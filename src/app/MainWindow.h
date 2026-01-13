@@ -1,0 +1,171 @@
+/**
+ * @file MainWindow.h
+ * @brief Main application window
+ */
+
+#pragma once
+
+#include <QMainWindow>
+#include <QPointer>
+#include <QUndoStack>
+#include <vtkSmartPointer.h>
+#include <vtkPolyData.h>
+
+// Forward declarations
+class VTKViewerWidget;
+class StlLoader;
+class TubeBuilder;
+class CenterlineExtractor;
+class SegmentManager;
+class ProjectManager;
+struct ExtractionResult;
+class QLabel;
+class QProgressBar;
+class QDockWidget;
+class QListWidget;
+class QDoubleSpinBox;
+class QPushButton;
+class QComboBox;
+class QCheckBox;
+class QAction;
+class QUndoView;
+
+/**
+ * @class MainWindow
+ * @brief Cửa sổ chính của ứng dụng TubeCAD
+ *
+ * Chứa VTK viewer, menu bar, toolbar và status bar
+ */
+class MainWindow : public QMainWindow
+{
+    Q_OBJECT
+
+public:
+    explicit MainWindow(QWidget* parent = nullptr);
+    ~MainWindow() override;
+
+public slots:
+    // File operations
+    void onImportSTL();
+    void onSaveProject();
+    void onOpenProject();
+    void onExportSTEP();
+    void onExportLRA();
+
+    // View operations
+    void onToggleXRay(bool enabled);
+    void onResetCamera();
+    void onViewFront();
+    void onViewTop();
+    void onViewRight();
+    void onViewIsometric();
+
+    // Tools
+    void onTogglePicking(bool enabled);
+    void onToggleSnap(bool enabled);
+    void onAutoExtractCenterline();
+
+    // Segment mode
+    void onSegmentModeChanged(int index);
+    void onCreateLineSegment();
+    void onCreateArcSegment();
+    void onCreateTangentArc();
+    void onDeleteSelectedPoint();
+    void onClearAllSegments();
+    void onExportSegmentsSTEP();
+
+    // Tube operations
+    void onAddPIPoint(double x, double y, double z);
+    void onAddCenterlinePoint(double x, double y, double z,
+                              double axisX, double axisY, double axisZ,
+                              double radius);
+    void onRemovePIPoint();
+    void onClearPIPoints();
+    void onBuildTube();
+
+private slots:
+    // STL Loader callbacks
+    void onStlLoadStarted(const QString& filePath);
+    void onStlLoadComplete(vtkPolyData* data);
+    void onStlLoadProgress(int percent, const QString& stage);
+    void onStlLoadError(const QString& error);
+
+    // Centerline extraction callbacks
+    void onExtractionProgress(int percent, const QString& stage);
+    void onExtractionComplete(const ExtractionResult& result);
+
+protected:
+    void closeEvent(QCloseEvent* event) override;
+    void dragEnterEvent(QDragEnterEvent* event) override;
+    void dropEvent(QDropEvent* event) override;
+
+private:
+    void setupUI();
+    void setupMenuBar();
+    void setupToolBar();
+    void setupStatusBar();
+    void setupDockWidgets();
+    void setupTubePanel();
+    void setupUndoRedo();
+    void createConnections();
+
+    void loadSTLFile(const QString& filePath);
+    void updateStatusBar(const QString& message);
+    void updatePolygonCount(qint64 display, qint64 original = 0, bool decimated = false);
+    void updatePIPointList();
+    void updateSegmentButtons();
+
+    // UI Components
+    VTKViewerWidget* m_vtkWidget;
+    StlLoader* m_stlLoader;
+    TubeBuilder* m_tubeBuilder;
+    CenterlineExtractor* m_centerlineExtractor;
+    SegmentManager* m_segmentManager;
+    ProjectManager* m_projectManager;
+
+    // Status bar widgets
+    QLabel* m_statusLabel;
+    QLabel* m_polygonLabel;
+    QProgressBar* m_progressBar;
+
+    // Dock widgets
+    QDockWidget* m_propertiesDock;
+    QDockWidget* m_sceneTreeDock;
+    QDockWidget* m_tubePanelDock;
+
+    // Tube panel widgets
+    QListWidget* m_piPointList;
+    QDoubleSpinBox* m_diameterSpin;
+    QDoubleSpinBox* m_bendRadiusSpin;
+    QPushButton* m_autoExtractBtn;
+    QPushButton* m_buildButton;
+    QPushButton* m_exportStepBtn;
+    QPushButton* m_exportLraBtn;
+
+    // Segment mode widgets
+    QComboBox* m_segmentModeCombo;
+    QPushButton* m_createLineBtn;
+    QPushButton* m_createArcBtn;
+    QPushButton* m_createTangentArcBtn;
+    QPushButton* m_deletePointBtn;
+    QPushButton* m_clearSegmentsBtn;
+    QPushButton* m_exportSegmentsBtn;
+    QCheckBox* m_transparentMeshCheck;
+    QCheckBox* m_dragModeCheck;
+
+    // State
+    QString m_currentFilePath;
+    QString m_currentProjectPath;
+    bool m_xrayEnabled;
+    bool m_pickingEnabled;
+    bool m_snapEnabled;
+
+    // Undo/Redo
+    QUndoStack* m_undoStack;
+    QAction* m_undoAction;
+    QAction* m_redoAction;
+
+    // Accessor for undo stack (for commands)
+public:
+    QUndoStack* undoStack() const { return m_undoStack; }
+};

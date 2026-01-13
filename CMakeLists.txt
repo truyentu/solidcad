@@ -1,0 +1,315 @@
+# ============================================================
+# CMakeLists.txt - TubeCAD
+# Phần Mềm Kỹ Thuật Ngược Ống Dẫn
+# Phase 1: Qt 6 + VTK 9 Viewer
+# ============================================================
+
+cmake_minimum_required(VERSION 3.20)
+project(TubeCAD VERSION 1.0.0 LANGUAGES CXX)
+
+# ============================================================
+# C++ Standard
+# ============================================================
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# ============================================================
+# Qt Configuration
+# ============================================================
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTORCC ON)
+set(CMAKE_AUTOUIC ON)
+
+# ============================================================
+# Output Directories
+# ============================================================
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
+set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
+
+# ============================================================
+# Find Packages
+# ============================================================
+
+# --- Qt 6 ---
+# Set Qt6_DIR if needed: cmake .. -DQt6_DIR=C:/Qt/6.x/msvc2022_64/lib/cmake/Qt6
+find_package(Qt6 REQUIRED COMPONENTS
+    Core
+    Gui
+    Widgets
+    OpenGLWidgets
+    Concurrent
+)
+message(STATUS "Found Qt6: ${Qt6_VERSION}")
+
+# --- GLEW (required by VTK from conda) ---
+set(GLEW_DIR "C:/Users/brand/miniconda3/Library/lib/cmake")
+find_package(GLEW REQUIRED)
+
+# --- VTK 9 ---
+# VTK must be built with VTK_GROUP_ENABLE_Qt=YES
+# Using VTK from conda: C:/Users/brand/miniconda3/Library/lib/cmake/vtk-9.3
+find_package(VTK 9.0 REQUIRED COMPONENTS
+    CommonCore
+    CommonDataModel
+    CommonExecutionModel
+    FiltersCore
+    FiltersSources
+    FiltersGeometry
+    InteractionStyle
+    RenderingCore
+    RenderingOpenGL2
+    RenderingUI
+    RenderingLOD
+    GUISupportQt
+    IOGeometry
+)
+message(STATUS "Found VTK: ${VTK_VERSION}")
+
+# --- OpenCASCADE (for Phase 3, configured now) ---
+set(OpenCASCADE_DIR "C:/OpenCASCADE/occt-vc144-64/cmake")
+find_package(OpenCASCADE CONFIG REQUIRED)
+message(STATUS "Found OpenCASCADE: ${OpenCASCADE_MAJOR_VERSION}.${OpenCASCADE_MINOR_VERSION}")
+
+# --- Eigen (for Phase 2 - RANSAC snap-to-centerline) ---
+# Using Eigen from conda (header-only library)
+set(EIGEN3_INCLUDE_DIR "C:/Users/brand/miniconda3/Library/include/eigen3")
+find_package(Eigen3 3.3 REQUIRED NO_MODULE)
+message(STATUS "Found Eigen3: ${Eigen3_VERSION}")
+
+# ============================================================
+# Source Files - Phase 1 + Phase 2 + Phase 3
+# ============================================================
+set(SOURCES
+    src/main.cpp
+    src/app/MainWindow.cpp
+    src/viewer/VTKViewerWidget.cpp
+    src/viewer/CustomInteractorStyle.cpp
+    src/viewer/TubePreviewManager.cpp
+    src/viewer/DraggablePointWidget.cpp
+    src/viewer/SegmentManager.cpp
+    src/core/stl/StlLoader.cpp
+    # Phase 2 - Eigen-only RANSAC snap-to-centerline
+    src/core/pcl/PclBridge.cpp
+    src/core/pcl/SnapPicker.cpp
+    # Phase 3 - OCCT TubeBuilder
+    src/core/occt/TubeBuilder.cpp
+    # Phase 4 - Automatic Centerline Extraction
+    src/core/centerline/CenterlineExtractor.cpp
+    # Phase 5 - Undo/Redo Commands
+    src/commands/TubeCommands.cpp
+    # Phase 6 - Project Save/Load
+    src/core/ProjectManager.cpp
+)
+
+set(HEADERS
+    src/app/MainWindow.h
+    src/viewer/VTKViewerWidget.h
+    src/viewer/CustomInteractorStyle.h
+    src/viewer/TubePreviewManager.h
+    src/viewer/DraggablePointWidget.h
+    src/viewer/SegmentManager.h
+    src/core/stl/StlLoader.h
+    # Phase 2 - Eigen-only RANSAC snap-to-centerline
+    src/core/pcl/PclBridge.h
+    src/core/pcl/SnapPicker.h
+    # Phase 3 - OCCT TubeBuilder
+    src/core/occt/TubeBuilder.h
+    # Phase 4 - Automatic Centerline Extraction
+    src/core/centerline/CenterlineExtractor.h
+    # Phase 5 - Undo/Redo Commands
+    src/commands/TubeCommands.h
+    # Phase 6 - Project Save/Load
+    src/core/ProjectManager.h
+)
+
+# ============================================================
+# Executable
+# ============================================================
+add_executable(${PROJECT_NAME} WIN32
+    ${SOURCES}
+    ${HEADERS}
+)
+
+# ============================================================
+# Include Directories
+# ============================================================
+target_include_directories(${PROJECT_NAME} PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+    ${OpenCASCADE_INCLUDE_DIR}
+    ${EIGEN3_INCLUDE_DIR}
+)
+
+# ============================================================
+# Link Libraries - Qt
+# ============================================================
+target_link_libraries(${PROJECT_NAME} PRIVATE
+    Qt6::Core
+    Qt6::Gui
+    Qt6::Widgets
+    Qt6::OpenGLWidgets
+    Qt6::Concurrent
+)
+
+# ============================================================
+# Link Libraries - VTK
+# ============================================================
+target_link_libraries(${PROJECT_NAME} PRIVATE
+    ${VTK_LIBRARIES}
+)
+
+# VTK module auto-initialization
+vtk_module_autoinit(
+    TARGETS ${PROJECT_NAME}
+    MODULES ${VTK_LIBRARIES}
+)
+
+# ============================================================
+# Link Libraries - Eigen (header-only, just for target property)
+# ============================================================
+target_link_libraries(${PROJECT_NAME} PRIVATE
+    Eigen3::Eigen
+)
+
+# ============================================================
+# Link Libraries - OpenCASCADE (Phase 3 complete)
+# ============================================================
+target_link_libraries(${PROJECT_NAME} PRIVATE
+    # Kernel
+    TKernel
+    TKMath
+    # Geometry
+    TKG2d
+    TKG3d
+    TKGeomBase
+    TKGeomAlgo
+    # Topology
+    TKBRep
+    TKTopAlgo
+    TKPrim
+    TKShHealing
+    # Offset/Pipe operations
+    TKOffset
+    TKFillet
+    # Data Exchange (OCCT 7.9)
+    TKDESTEP
+    TKDE
+    TKXSBase
+)
+
+# ============================================================
+# OpenCASCADE 3rdparty
+# ============================================================
+set(OCCT_3RDPARTY_DIR "C:/OpenCASCADE/3rdparty-vc14-64")
+target_link_directories(${PROJECT_NAME} PRIVATE
+    ${OpenCASCADE_LIBRARY_DIR}
+    ${OCCT_3RDPARTY_DIR}/tbb-2021.13.0-x64/lib
+    ${OCCT_3RDPARTY_DIR}/freetype-2.13.3-x64/lib
+)
+
+# ============================================================
+# Platform-specific Configuration
+# ============================================================
+if(MSVC)
+    target_compile_definitions(${PROJECT_NAME} PRIVATE
+        WNT
+        _CRT_SECURE_NO_WARNINGS
+        NOMINMAX
+        _USE_MATH_DEFINES
+    )
+
+    # MSVC Runtime
+    set_property(TARGET ${PROJECT_NAME} PROPERTY
+        MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL"
+    )
+
+    # Debugger environment for DLLs (include conda and OCCT)
+    set_target_properties(${PROJECT_NAME} PROPERTIES
+        VS_DEBUGGER_ENVIRONMENT "PATH=C:/Users/brand/miniconda3/Library/bin;C:/OpenCASCADE/occt-vc144-64/win64/vc14/bin;$ENV{PATH}"
+    )
+endif()
+
+# ============================================================
+# Post-build: Copy OpenCASCADE DLLs
+# ============================================================
+set(OCCT_BIN_DIR "C:/OpenCASCADE/occt-vc144-64/win64/vc14/bin")
+
+# Copy TK*.dll
+file(GLOB OCCT_DLLS "${OCCT_BIN_DIR}/TK*.dll")
+foreach(DLL ${OCCT_DLLS})
+    add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${DLL}" "$<TARGET_FILE_DIR:${PROJECT_NAME}>"
+    )
+endforeach()
+
+# Copy 3rdparty DLLs
+set(OCCT_3RDPARTY_BIN_DIRS
+    "C:/OpenCASCADE/3rdparty-vc14-64/tbb-2021.13.0-x64/bin"
+    "C:/OpenCASCADE/3rdparty-vc14-64/freetype-2.13.3-x64/bin"
+)
+
+foreach(BIN_DIR ${OCCT_3RDPARTY_BIN_DIRS})
+    if(EXISTS "${BIN_DIR}")
+        file(GLOB THIRD_PARTY_DLLS "${BIN_DIR}/*.dll")
+        foreach(DLL ${THIRD_PARTY_DLLS})
+            add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                    "${DLL}" "$<TARGET_FILE_DIR:${PROJECT_NAME}>"
+            )
+        endforeach()
+    endif()
+endforeach()
+
+# ============================================================
+# Post-build: Copy all DLLs from conda (VTK, Qt, dependencies)
+# ============================================================
+set(CONDA_BIN_DIR "C:/Users/brand/miniconda3/Library/bin")
+set(QT_PLUGINS_DIR "C:/Users/brand/miniconda3/Library/lib/qt6/plugins")
+
+# Copy all DLLs from conda (includes VTK, Qt, and all dependencies)
+file(GLOB CONDA_DLLS "${CONDA_BIN_DIR}/*.dll")
+foreach(DLL ${CONDA_DLLS})
+    add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${DLL}" "$<TARGET_FILE_DIR:${PROJECT_NAME}>"
+    )
+endforeach()
+
+# Copy Qt platforms plugin
+add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:${PROJECT_NAME}>/platforms"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${QT_PLUGINS_DIR}/platforms/qwindows.dll"
+        "$<TARGET_FILE_DIR:${PROJECT_NAME}>/platforms/"
+)
+
+# Copy Qt styles plugin
+add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:${PROJECT_NAME}>/styles"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${QT_PLUGINS_DIR}/styles/qmodernwindowsstyle.dll"
+        "$<TARGET_FILE_DIR:${PROJECT_NAME}>/styles/"
+        COMMAND_EXPAND_LISTS
+)
+
+# ============================================================
+# Install Configuration
+# ============================================================
+install(TARGETS ${PROJECT_NAME}
+    RUNTIME DESTINATION bin
+)
+
+# ============================================================
+# Summary
+# ============================================================
+message(STATUS "")
+message(STATUS "=== TubeCAD Build Configuration ===")
+message(STATUS "  Qt6 Version:    ${Qt6_VERSION}")
+message(STATUS "  VTK Version:    ${VTK_VERSION}")
+message(STATUS "  OCCT Version:   ${OpenCASCADE_MAJOR_VERSION}.${OpenCASCADE_MINOR_VERSION}")
+message(STATUS "  Eigen Version:  ${Eigen3_VERSION}")
+message(STATUS "  C++ Standard:   ${CMAKE_CXX_STANDARD}")
+message(STATUS "  Build Type:     ${CMAKE_BUILD_TYPE}")
+message(STATUS "===================================")
+message(STATUS "")

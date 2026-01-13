@@ -1,0 +1,59 @@
+# Build directories
+build/
+out/
+cmake-build-*/
+x64/
+Debug/
+Release/
+
+# IDE and editor files
+.vs/
+.vscode/
+*.suo
+*.user
+*.sln.docstates
+*.vcxproj.user
+.idea/
+
+# Compiled files
+*.obj
+*.o
+*.exe
+*.dll
+*.lib
+*.pdb
+*.ilk
+*.exp
+
+# CMake generated
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+*.cmake
+
+# Package managers
+vcpkg_installed/
+
+# Documentation (PDF and Markdown)
+*.pdf
+*.md
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+*.bak
+*~
+
+# OS files
+Thumbs.db
+.DS_Store
+nul
+tmpclaude-*
+
+# Qt generated
+moc_*.cpp
+ui_*.h
+qrc_*.cpp
+*.qm
