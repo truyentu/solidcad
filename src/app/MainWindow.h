@@ -18,6 +18,8 @@ class TubeBuilder;
 class CenterlineExtractor;
 class SegmentManager;
 class ProjectManager;
+class RollCageProject;
+class RollCageDock;
 struct ExtractionResult;
 class QLabel;
 class QProgressBar;
@@ -132,6 +134,10 @@ private:
     QDockWidget* m_propertiesDock;
     QDockWidget* m_sceneTreeDock;
     QDockWidget* m_tubePanelDock;
+    RollCageDock* m_rollCageDock;
+
+    // Roll Cage Project
+    RollCageProject* m_rollCageProject;
 
     // Tube panel widgets
     QListWidget* m_piPointList;

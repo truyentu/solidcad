@@ -10,9 +10,11 @@
 #include "viewer/CustomInteractorStyle.h"
 #include "core/stl/StlLoader.h"
 #include "core/occt/TubeBuilder.h"
+#include "core/occt/RollCageProject.h"
 #include "core/centerline/CenterlineExtractor.h"
 #include "core/ProjectManager.h"
 #include "commands/TubeCommands.h"
+#include "ui/RollCageDock.h"
 
 #include <QMenuBar>
 #include <QToolBar>
@@ -55,6 +57,8 @@ MainWindow::MainWindow(QWidget* parent)
     , m_propertiesDock(nullptr)
     , m_sceneTreeDock(nullptr)
     , m_tubePanelDock(nullptr)
+    , m_rollCageDock(nullptr)
+    , m_rollCageProject(nullptr)
     , m_piPointList(nullptr)
     , m_diameterSpin(nullptr)
     , m_bendRadiusSpin(nullptr)
@@ -339,6 +343,34 @@ void MainWindow::setupDockWidgets()
     m_sceneTreeDock->setWidget(new QLabel(tr("Scene Tree - Coming in Phase 4")));
     addDockWidget(Qt::LeftDockWidgetArea, m_sceneTreeDock);
     m_sceneTreeDock->hide(); // Hide until Phase 4
+
+    // === Roll Cage Designer Dock ===
+    // Create Roll Cage Project
+    m_rollCageProject = new RollCageProject(this);
+
+    // Create Roll Cage Dock
+    m_rollCageDock = new RollCageDock(this);
+    m_rollCageDock->setAllowedAreas(Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea);
+    addDockWidget(Qt::LeftDockWidgetArea, m_rollCageDock);
+
+    // Connect dock to VTK renderer, viewer widget, and project
+    m_rollCageDock->setRenderer(m_vtkWidget->getRenderer());
+    m_rollCageDock->setViewerWidget(m_vtkWidget);
+    m_rollCageDock->setProject(m_rollCageProject);
+
+    // Connect VTK picker to Roll Cage Dock for point picking
+    connect(m_vtkWidget, &VTKViewerWidget::pointPicked,
+            m_rollCageDock, &RollCageDock::onPointPickedFromMesh);
+
+    // Connect dock signals
+    connect(m_rollCageDock, &RollCageDock::newProjectRequested, this, [this]() {
+        updateStatusBar(tr("New Roll Cage project created"));
+    });
+
+    connect(m_rollCageDock, &RollCageDock::errorMessage, this, [this](const QString& error) {
+        QMessageBox::warning(this, tr("Roll Cage Error"), error);
+        updateStatusBar(tr("Error: %1").arg(error));
+    });
 }
 
 void MainWindow::setupTubePanel()
@@ -514,9 +546,9 @@ void MainWindow::createConnections()
     connect(m_stlLoader, &StlLoader::loadProgress,
             this, &MainWindow::onStlLoadProgress);
 
-    // VTK Widget signals - connect picking to PI point collection
-    connect(m_vtkWidget, &VTKViewerWidget::pointPicked,
-            this, &MainWindow::onAddPIPoint);
+    // VTK Widget signals - picking now handled by RollCageDock
+    // (Connection moved to setupDockWidgets for Roll Cage Designer)
+    // Legacy PI Points panel uses centerlinePicked instead
 
     // Connect centerline picking (snap-to-centerline)
     connect(m_vtkWidget, &VTKViewerWidget::centerlinePicked,

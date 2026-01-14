@@ -458,3 +458,28 @@ void VTKViewerWidget::setUndoStack(QUndoStack* stack)
         m_interactorStyle->SetUndoStack(stack);
     }
 }
+
+void VTKViewerWidget::setCustomInteractorStyle(vtkInteractorObserver* style)
+{
+    if (!m_renderWindow) return;
+
+    auto interactor = m_renderWindow->GetInteractor();
+    if (!interactor) return;
+
+    if (style) {
+        interactor->SetInteractorStyle(style);
+    } else {
+        // Restore default
+        restoreDefaultInteractorStyle();
+    }
+}
+
+void VTKViewerWidget::restoreDefaultInteractorStyle()
+{
+    if (!m_renderWindow || !m_interactorStyle) return;
+
+    auto interactor = m_renderWindow->GetInteractor();
+    if (interactor) {
+        interactor->SetInteractorStyle(m_interactorStyle);
+    }
+}

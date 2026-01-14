@@ -65,7 +65,7 @@ void StlLoader::loadAsync(const QString& filePath, const LoadOptions& options)
             this, [this, watcher, filePath]() {
                 m_isLoading = false;
 
-                m_lastResult = watcher->result();
+                m_lastResult = watcher->future().result();
                 if (m_lastResult.data && m_lastResult.data->GetNumberOfPoints() > 0) {
                     emit loadComplete(m_lastResult.data.Get());
                     emit loadCompleteEx(m_lastResult);

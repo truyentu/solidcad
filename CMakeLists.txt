@@ -88,6 +88,8 @@ set(SOURCES
     src/viewer/TubePreviewManager.cpp
     src/viewer/DraggablePointWidget.cpp
     src/viewer/SegmentManager.cpp
+    src/viewer/CenterlineVisualizer.cpp
+    src/viewer/PointDragInteractorStyle.cpp
     src/core/stl/StlLoader.cpp
     # Phase 2 - Eigen-only RANSAC snap-to-centerline
     src/core/pcl/PclBridge.cpp
@@ -100,6 +102,17 @@ set(SOURCES
     src/commands/TubeCommands.cpp
     # Phase 6 - Project Save/Load
     src/core/ProjectManager.cpp
+    # Roll Cage Multi-Tube System
+    src/core/occt/RollCageProject.cpp
+    src/core/occt/TubeIntersection.cpp
+    src/viewer/MultiTubeManager.cpp
+    src/viewer/IntersectionVisualizer.cpp
+    src/ui/RollCageDock.cpp
+    src/ui/TubeListPanel.cpp
+    src/ui/TubePropertiesPanel.cpp
+    # Tube Centerline Drawing
+    src/core/tube/TubeCenterline.cpp
+    src/core/tube/TubeArcInserter.cpp
 )
 
 set(HEADERS
@@ -109,6 +122,8 @@ set(HEADERS
     src/viewer/TubePreviewManager.h
     src/viewer/DraggablePointWidget.h
     src/viewer/SegmentManager.h
+    src/viewer/CenterlineVisualizer.h
+    src/viewer/PointDragInteractorStyle.h
     src/core/stl/StlLoader.h
     # Phase 2 - Eigen-only RANSAC snap-to-centerline
     src/core/pcl/PclBridge.h
@@ -121,6 +136,18 @@ set(HEADERS
     src/commands/TubeCommands.h
     # Phase 6 - Project Save/Load
     src/core/ProjectManager.h
+    # Roll Cage Multi-Tube System
+    src/core/occt/RollCageProject.h
+    src/core/occt/TubeIntersection.h
+    src/viewer/MultiTubeManager.h
+    src/viewer/IntersectionVisualizer.h
+    src/ui/RollCageDock.h
+    src/ui/TubeListPanel.h
+    src/ui/TubePropertiesPanel.h
+    # Tube Centerline Drawing
+    src/core/tube/CenterlinePoint.h
+    src/core/tube/TubeCenterline.h
+    src/core/tube/TubeArcInserter.h
 )
 
 # ============================================================
@@ -144,11 +171,11 @@ target_include_directories(${PROJECT_NAME} PRIVATE
 # Link Libraries - Qt
 # ============================================================
 target_link_libraries(${PROJECT_NAME} PRIVATE
-    Qt6::Core
-    Qt6::Gui
-    Qt6::Widgets
-    Qt6::OpenGLWidgets
     Qt6::Concurrent
+    Qt6::OpenGLWidgets
+    Qt6::Widgets
+    Qt6::Gui
+    Qt6::Core
 )
 
 # ============================================================
@@ -191,6 +218,8 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
     # Offset/Pipe operations
     TKOffset
     TKFillet
+    # Boolean operations (for tube intersection trimming)
+    TKBool
     # Data Exchange (OCCT 7.9)
     TKDESTEP
     TKDE

@@ -15,6 +15,7 @@
 
 // Forward declarations
 class vtkPolyData;
+class vtkInteractorObserver;
 class CustomInteractorStyle;
 class PclBridge;
 class SnapPicker;
@@ -86,6 +87,18 @@ public:
     // Accessors
     vtkRenderer* getRenderer() const { return m_renderer; }
     CustomInteractorStyle* interactorStyle() const;
+    vtkActor* meshActor() const { return vtkActor::SafeDownCast(m_meshActor); }
+
+    /**
+     * @brief Set a custom interactor style (for drawing mode)
+     * @param style The new style to use, or nullptr to restore default
+     */
+    void setCustomInteractorStyle(vtkInteractorObserver* style);
+
+    /**
+     * @brief Restore the default interactor style
+     */
+    void restoreDefaultInteractorStyle();
 
 signals:
     void pointPicked(double x, double y, double z);
