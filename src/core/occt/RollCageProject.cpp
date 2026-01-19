@@ -10,6 +10,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonArray>
+#include <QDebug>
 
 #include <BRepAlgoAPI_Cut.hxx>
 #include <BRepAlgoAPI_Common.hxx>
@@ -22,6 +23,7 @@
 #include <STEPControl_Writer.hxx>
 #include <TopoDS_Compound.hxx>
 #include <BRep_Builder.hxx>
+#include <BRepOffsetAPI_MakeOffsetShape.hxx>
 
 #include <algorithm>
 #include <cmath>
@@ -44,6 +46,8 @@ int RollCageProject::addTube(const QString& name)
     tube.id = generateTubeId();
     tube.name = name;
     tube.partNumber = QString("RC-%1").arg(tube.id, 3, 10, QChar('0'));
+    tube.creationOrder = tube.id;  // Use ID as creation order
+    tube.state = TubeState::DRAWING;
 
     m_tubes.push_back(std::move(tube));
 
@@ -61,6 +65,9 @@ int RollCageProject::addTube(const TubeMember& tube)
     }
     if (newTube.partNumber.isEmpty()) {
         newTube.partNumber = QString("RC-%1").arg(newTube.id, 3, 10, QChar('0'));
+    }
+    if (newTube.creationOrder == 0) {
+        newTube.creationOrder = newTube.id;
     }
 
     m_tubes.push_back(std::move(newTube));
@@ -143,6 +150,10 @@ bool RollCageProject::removeTube(int id)
 
 void RollCageProject::clearAllTubes()
 {
+    // Nullify OCCT shapes before clearing to prevent CRT mismatch crash
+    for (auto& tube : m_tubes) {
+        tube.nullifyShapes();
+    }
     m_tubes.clear();
     m_nodes.clear();
     m_nextTubeId = 1;
@@ -360,51 +371,72 @@ bool RollCageProject::buildTube(int tubeId)
         return false;
     }
 
-    if (tube->centerlinePoints.size() < 2) {
-        m_lastError = QString("Tube '%1' needs at least 2 centerline points").arg(tube->name);
-        emit errorOccurred(m_lastError);
-        return false;
-    }
-
-    // Configure builder
-    m_tubeBuilder->clearNodes();
+    // Configure builder dimensions
     m_tubeBuilder->setOuterDiameter(tube->outerDiameter);
     m_tubeBuilder->setWallThickness(tube->wallThickness);
 
-    // Add nodes
-    for (size_t i = 0; i < tube->centerlinePoints.size(); ++i) {
-        const gp_Pnt& pt = tube->centerlinePoints[i];
-        double radius = (i < tube->bendRadii.size()) ? tube->bendRadii[i] : 0;
+    // === Option B: Prefer builderSegments for WYSIWYG ===
+    if (!tube->builderSegments.empty()) {
+        // Use segments directly - WYSIWYG path
+        qDebug() << "buildTube: Using WYSIWYG path with" << tube->builderSegments.size() << "segments";
 
-        // Endpoints have no bend
-        if (i == 0 || i == tube->centerlinePoints.size() - 1) {
-            radius = 0;
+        if (!m_tubeBuilder->buildSolidPipeFromSegments(tube->builderSegments)) {
+            m_lastError = QString("Failed to build solid from segments for '%1': %2")
+                .arg(tube->name)
+                .arg(QString::fromStdString(m_tubeBuilder->lastError()));
+            emit errorOccurred(m_lastError);
+            return false;
         }
 
-        m_tubeBuilder->addNode(pt.X(), pt.Y(), pt.Z(), radius);
+        tube->solidShape = m_tubeBuilder->solidPipe();
     }
+    // === Legacy path: Use centerlinePoints + bendRadii ===
+    else if (tube->centerlinePoints.size() >= 2) {
+        qDebug() << "buildTube: Using legacy path with" << tube->centerlinePoints.size() << "points";
 
-    // Build
-    if (!m_tubeBuilder->buildCenterline()) {
-        m_lastError = QString("Failed to build centerline for '%1': %2")
-            .arg(tube->name)
-            .arg(QString::fromStdString(m_tubeBuilder->lastError()));
+        m_tubeBuilder->clearNodes();
+
+        // Add nodes
+        for (size_t i = 0; i < tube->centerlinePoints.size(); ++i) {
+            const gp_Pnt& pt = tube->centerlinePoints[i];
+            double radius = (i < tube->bendRadii.size()) ? tube->bendRadii[i] : 0;
+
+            // Endpoints have no bend
+            if (i == 0 || i == tube->centerlinePoints.size() - 1) {
+                radius = 0;
+            }
+
+            m_tubeBuilder->addNode(pt.X(), pt.Y(), pt.Z(), radius);
+        }
+
+        // Build centerline + solid
+        if (!m_tubeBuilder->buildCenterline()) {
+            m_lastError = QString("Failed to build centerline for '%1': %2")
+                .arg(tube->name)
+                .arg(QString::fromStdString(m_tubeBuilder->lastError()));
+            emit errorOccurred(m_lastError);
+            return false;
+        }
+
+        if (!m_tubeBuilder->buildSolidPipe()) {
+            m_lastError = QString("Failed to build solid for '%1': %2")
+                .arg(tube->name)
+                .arg(QString::fromStdString(m_tubeBuilder->lastError()));
+            emit errorOccurred(m_lastError);
+            return false;
+        }
+
+        tube->solidShape = m_tubeBuilder->solidPipe();
+    }
+    else {
+        m_lastError = QString("Tube '%1' has no segments and insufficient centerline points").arg(tube->name);
         emit errorOccurred(m_lastError);
         return false;
     }
-
-    if (!m_tubeBuilder->buildSolidPipe()) {
-        m_lastError = QString("Failed to build solid for '%1': %2")
-            .arg(tube->name)
-            .arg(QString::fromStdString(m_tubeBuilder->lastError()));
-        emit errorOccurred(m_lastError);
-        return false;
-    }
-
-    tube->solidShape = m_tubeBuilder->solidPipe();
     tube->trimmedShape = tube->solidShape;  // Initially same as solid
     tube->isBuilt = true;
     tube->isTrimmed = false;
+    tube->state = TubeState::BUILT;  // Update state to BUILT
 
     // Calculate properties
     GProp_GProps props;
@@ -460,9 +492,32 @@ bool RollCageProject::trimBranchWithHeader(TubeMember& branch, const TubeMember&
     double minRadius = std::min(branch.outerDiameter / 2, header.outerDiameter / 2);
     double fuzzy = 0.001 * minRadius;
 
-    // Perform boolean cut
-    BRepAlgoAPI_Cut cutter(branch.trimmedShape, header.solidShape);
+    // Create cutting tool - optionally with weld gap offset
+    TopoDS_Shape cuttingTool = header.solidShape;
+
+    if (m_weldGap > 0.0) {
+        // Offset the header shape outward by weld gap amount
+        // This creates a larger cutting tool, leaving a gap on the branch
+        try {
+            BRepOffsetAPI_MakeOffsetShape offsetMaker;
+            offsetMaker.PerformByJoin(header.solidShape, m_weldGap, fuzzy);
+
+            if (offsetMaker.IsDone()) {
+                cuttingTool = offsetMaker.Shape();
+            } else {
+                // Offset failed, use original shape (no gap)
+                qWarning() << "RollCageProject: Offset failed for weld gap, using original shape";
+            }
+        } catch (...) {
+            // Offset exception, use original shape
+            qWarning() << "RollCageProject: Offset exception for weld gap";
+        }
+    }
+
+    // Perform boolean cut with parallel processing
+    BRepAlgoAPI_Cut cutter(branch.trimmedShape, cuttingTool);
     cutter.SetFuzzyValue(fuzzy);
+    cutter.SetRunParallel(Standard_True);  // Enable multi-threading for better performance
     cutter.Build();
 
     if (!cutter.IsDone()) {
@@ -485,6 +540,7 @@ bool RollCageProject::trimBranchWithHeader(TubeMember& branch, const TubeMember&
 
     branch.trimmedShape = result;
     branch.isTrimmed = true;
+    branch.state = TubeState::TRIMMED;  // Update state to TRIMMED
 
     return true;
 }
@@ -501,13 +557,20 @@ bool RollCageProject::trimAllIntersections()
         if (node.connectedTubeIds.size() < 2) continue;
 
         // Sort tubes by OD (larger = header)
+        // For equal diameter: earlier creationOrder = header (first drawn wins)
         std::vector<int> sortedIds = node.connectedTubeIds;
         std::sort(sortedIds.begin(), sortedIds.end(),
             [this](int a, int b) {
                 const TubeMember* ta = getTube(a);
                 const TubeMember* tb = getTube(b);
                 if (!ta || !tb) return false;
-                return ta->outerDiameter > tb->outerDiameter;
+
+                // Primary: larger diameter is header
+                if (std::abs(ta->outerDiameter - tb->outerDiameter) > DIAMETER_TOLERANCE) {
+                    return ta->outerDiameter > tb->outerDiameter;
+                }
+                // Secondary: earlier creation order is header
+                return ta->creationOrder < tb->creationOrder;
             });
 
         // First tube is header (not trimmed)
@@ -523,6 +586,9 @@ bool RollCageProject::trimAllIntersections()
             // Trim with header
             if (trimBranchWithHeader(*branch, *header)) {
                 trimCount++;
+                emit tubeTrimmed(branch->id, true);
+            } else {
+                emit tubeTrimmed(branch->id, false);
             }
 
             // Also trim with previously processed branches (cascading)
@@ -540,6 +606,7 @@ bool RollCageProject::trimAllIntersections()
     }
 
     emit intersectionsTrimmed(trimCount);
+    emit allTubesTrimmed(true);
     return true;
 }
 
@@ -668,6 +735,8 @@ bool RollCageProject::saveProject(const QString& path) const
         tubeObj["wallThickness"] = tube.wallThickness;
         tubeObj["materialId"] = tube.materialId;
         tubeObj["profileId"] = tube.profileId;
+        tubeObj["creationOrder"] = tube.creationOrder;
+        tubeObj["state"] = static_cast<int>(tube.state);
 
         // Centerline points
         QJsonArray pointsArray;
@@ -686,6 +755,41 @@ bool RollCageProject::saveProject(const QString& path) const
             radiiArray.append(r);
         }
         tubeObj["bendRadii"] = radiiArray;
+
+        // Builder segments (Option B - WYSIWYG)
+        if (!tube.builderSegments.empty()) {
+            QJsonArray segmentsArray;
+            for (const auto& seg : tube.builderSegments) {
+                QJsonObject segObj;
+                segObj["type"] = (seg.type == CenterlineSegmentType::Arc) ? "ARC" : "LINE";
+
+                // p1
+                QJsonArray p1Array;
+                p1Array.append(seg.p1.X());
+                p1Array.append(seg.p1.Y());
+                p1Array.append(seg.p1.Z());
+                segObj["p1"] = p1Array;
+
+                // p2
+                QJsonArray p2Array;
+                p2Array.append(seg.p2.X());
+                p2Array.append(seg.p2.Y());
+                p2Array.append(seg.p2.Z());
+                segObj["p2"] = p2Array;
+
+                // p3 (for arcs)
+                if (seg.type == CenterlineSegmentType::Arc) {
+                    QJsonArray p3Array;
+                    p3Array.append(seg.p3.X());
+                    p3Array.append(seg.p3.Y());
+                    p3Array.append(seg.p3.Z());
+                    segObj["p3"] = p3Array;
+                }
+
+                segmentsArray.append(segObj);
+            }
+            tubeObj["builderSegments"] = segmentsArray;
+        }
 
         tubesArray.append(tubeObj);
     }
@@ -743,6 +847,8 @@ bool RollCageProject::loadProject(const QString& path)
         tube.wallThickness = tubeObj["wallThickness"].toDouble(3.0);
         tube.materialId = tubeObj["materialId"].toString();
         tube.profileId = tubeObj["profileId"].toString();
+        tube.creationOrder = tubeObj["creationOrder"].toInt(tube.id);
+        tube.state = static_cast<TubeState>(tubeObj["state"].toInt(static_cast<int>(TubeState::DRAWING)));
 
         // Centerline points
         QJsonArray pointsArray = tubeObj["centerlinePoints"].toArray();
@@ -761,6 +867,41 @@ bool RollCageProject::loadProject(const QString& path)
         QJsonArray radiiArray = tubeObj["bendRadii"].toArray();
         for (const QJsonValue& rVal : radiiArray) {
             tube.bendRadii.push_back(rVal.toDouble());
+        }
+
+        // Builder segments (Option B - WYSIWYG)
+        if (tubeObj.contains("builderSegments")) {
+            QJsonArray segmentsArray = tubeObj["builderSegments"].toArray();
+            for (const QJsonValue& segVal : segmentsArray) {
+                QJsonObject segObj = segVal.toObject();
+                CenterlineSegment seg;
+
+                // Type
+                QString typeStr = segObj["type"].toString("LINE");
+                seg.type = (typeStr == "ARC") ? CenterlineSegmentType::Arc : CenterlineSegmentType::Line;
+
+                // p1
+                QJsonArray p1Array = segObj["p1"].toArray();
+                if (p1Array.size() >= 3) {
+                    seg.p1 = gp_Pnt(p1Array[0].toDouble(), p1Array[1].toDouble(), p1Array[2].toDouble());
+                }
+
+                // p2
+                QJsonArray p2Array = segObj["p2"].toArray();
+                if (p2Array.size() >= 3) {
+                    seg.p2 = gp_Pnt(p2Array[0].toDouble(), p2Array[1].toDouble(), p2Array[2].toDouble());
+                }
+
+                // p3 (for arcs)
+                if (seg.type == CenterlineSegmentType::Arc && segObj.contains("p3")) {
+                    QJsonArray p3Array = segObj["p3"].toArray();
+                    if (p3Array.size() >= 3) {
+                        seg.p3 = gp_Pnt(p3Array[0].toDouble(), p3Array[1].toDouble(), p3Array[2].toDouble());
+                    }
+                }
+
+                tube.builderSegments.push_back(seg);
+            }
         }
 
         // Update next ID

@@ -14,8 +14,32 @@
 #include <gp_Pnt.hxx>
 #include <gp_Dir.hxx>
 
+#include "TubeBuilder.h"  // For CenterlineSegment
+
 // Forward declarations
 class TubeBuilder;
+
+/**
+ * @enum TubeState
+ * @brief State of a tube in the workflow
+ */
+enum class TubeState {
+    DRAWING,    // Actively being drawn - centerline editable
+    FINISHED,   // Centerline complete, ready to build
+    BUILT,      // Solid geometry generated
+    TRIMMED     // Intersections cut (notched)
+};
+
+// Helper for state names (for UI/debug)
+inline QString tubeStateToString(TubeState state) {
+    switch (state) {
+        case TubeState::DRAWING:  return QStringLiteral("Drawing");
+        case TubeState::FINISHED: return QStringLiteral("Finished");
+        case TubeState::BUILT:    return QStringLiteral("Built");
+        case TubeState::TRIMMED:  return QStringLiteral("Trimmed");
+    }
+    return QStringLiteral("Unknown");
+}
 
 /**
  * @struct TubeMember
@@ -27,8 +51,9 @@ struct TubeMember {
     QString partNumber;                   // Part number (e.g., "RC-MAIN-HOOP")
 
     // Geometry - centerline definition
-    std::vector<gp_Pnt> centerlinePoints; // PI points
-    std::vector<double> bendRadii;        // Bend radius at each PI
+    std::vector<gp_Pnt> centerlinePoints; // PI points (legacy)
+    std::vector<double> bendRadii;        // Bend radius at each PI (legacy)
+    std::vector<CenterlineSegment> builderSegments;  // Segments for WYSIWYG build (Option B)
 
     // Tube dimensions
     double outerDiameter = 50.8;          // OD in mm (default 2")
@@ -47,15 +72,156 @@ struct TubeMember {
     double weight = 0;                    // Weight (kg)
     int bendCount = 0;                    // Number of bends
 
-    // State flags
+    // State management (Phase 1)
+    TubeState state = TubeState::DRAWING; // Current workflow state
+    int creationOrder = 0;                // Order of creation (for equal diameter trim)
+
+    // State flags (legacy - kept for compatibility)
     bool isBuilt = false;                 // True if solidShape is valid
     bool isTrimmed = false;               // True if trimmedShape is valid
     bool isVisible = true;                // Visibility in scene
     bool isSelected = false;              // Selection state
 
+    // Convenience methods for state checking
+    bool isDrawing() const { return state == TubeState::DRAWING; }
+    bool isFinished() const { return state == TubeState::FINISHED; }
+    bool hasGeometry() const { return state >= TubeState::BUILT; }
+    bool canEdit() const { return state <= TubeState::FINISHED; }
+    bool editRequiresRebuild() const { return state >= TubeState::BUILT; }
+
+    // Safe cleanup for OCCT objects (prevents CRT mismatch crash on Windows)
+    void nullifyShapes() {
+        solidShape.Nullify();
+        trimmedShape.Nullify();
+    }
+
     TubeMember() = default;
     TubeMember(int tubeId, const QString& tubeName)
         : id(tubeId), name(tubeName) {}
+
+    // Destructor that safely cleans up OCCT shapes
+    ~TubeMember() {
+        nullifyShapes();
+    }
+
+    // Move constructor
+    TubeMember(TubeMember&& other) noexcept
+        : id(other.id)
+        , name(std::move(other.name))
+        , partNumber(std::move(other.partNumber))
+        , centerlinePoints(std::move(other.centerlinePoints))
+        , bendRadii(std::move(other.bendRadii))
+        , builderSegments(std::move(other.builderSegments))
+        , outerDiameter(other.outerDiameter)
+        , wallThickness(other.wallThickness)
+        , materialId(std::move(other.materialId))
+        , profileId(std::move(other.profileId))
+        , solidShape(std::move(other.solidShape))
+        , trimmedShape(std::move(other.trimmedShape))
+        , cutLength(other.cutLength)
+        , weight(other.weight)
+        , bendCount(other.bendCount)
+        , state(other.state)
+        , creationOrder(other.creationOrder)
+        , isBuilt(other.isBuilt)
+        , isTrimmed(other.isTrimmed)
+        , isVisible(other.isVisible)
+        , isSelected(other.isSelected)
+    {
+        // Nullify source shapes to prevent double-free
+        other.solidShape.Nullify();
+        other.trimmedShape.Nullify();
+    }
+
+    // Move assignment
+    TubeMember& operator=(TubeMember&& other) noexcept {
+        if (this != &other) {
+            // Clean up existing shapes first
+            nullifyShapes();
+
+            id = other.id;
+            name = std::move(other.name);
+            partNumber = std::move(other.partNumber);
+            centerlinePoints = std::move(other.centerlinePoints);
+            bendRadii = std::move(other.bendRadii);
+            builderSegments = std::move(other.builderSegments);
+            outerDiameter = other.outerDiameter;
+            wallThickness = other.wallThickness;
+            materialId = std::move(other.materialId);
+            profileId = std::move(other.profileId);
+            solidShape = std::move(other.solidShape);
+            trimmedShape = std::move(other.trimmedShape);
+            cutLength = other.cutLength;
+            weight = other.weight;
+            bendCount = other.bendCount;
+            state = other.state;
+            creationOrder = other.creationOrder;
+            isBuilt = other.isBuilt;
+            isTrimmed = other.isTrimmed;
+            isVisible = other.isVisible;
+            isSelected = other.isSelected;
+
+            // Nullify source shapes
+            other.solidShape.Nullify();
+            other.trimmedShape.Nullify();
+        }
+        return *this;
+    }
+
+    // Copy constructor
+    TubeMember(const TubeMember& other)
+        : id(other.id)
+        , name(other.name)
+        , partNumber(other.partNumber)
+        , centerlinePoints(other.centerlinePoints)
+        , bendRadii(other.bendRadii)
+        , builderSegments(other.builderSegments)
+        , outerDiameter(other.outerDiameter)
+        , wallThickness(other.wallThickness)
+        , materialId(other.materialId)
+        , profileId(other.profileId)
+        , solidShape(other.solidShape)
+        , trimmedShape(other.trimmedShape)
+        , cutLength(other.cutLength)
+        , weight(other.weight)
+        , bendCount(other.bendCount)
+        , state(other.state)
+        , creationOrder(other.creationOrder)
+        , isBuilt(other.isBuilt)
+        , isTrimmed(other.isTrimmed)
+        , isVisible(other.isVisible)
+        , isSelected(other.isSelected)
+    {}
+
+    // Copy assignment
+    TubeMember& operator=(const TubeMember& other) {
+        if (this != &other) {
+            nullifyShapes();
+
+            id = other.id;
+            name = other.name;
+            partNumber = other.partNumber;
+            centerlinePoints = other.centerlinePoints;
+            bendRadii = other.bendRadii;
+            builderSegments = other.builderSegments;
+            outerDiameter = other.outerDiameter;
+            wallThickness = other.wallThickness;
+            materialId = other.materialId;
+            profileId = other.profileId;
+            solidShape = other.solidShape;
+            trimmedShape = other.trimmedShape;
+            cutLength = other.cutLength;
+            weight = other.weight;
+            bendCount = other.bendCount;
+            state = other.state;
+            creationOrder = other.creationOrder;
+            isBuilt = other.isBuilt;
+            isTrimmed = other.isTrimmed;
+            isVisible = other.isVisible;
+            isSelected = other.isSelected;
+        }
+        return *this;
+    }
 };
 
 /**
@@ -254,13 +420,24 @@ public:
      */
     bool loadProject(const QString& path);
 
+    // === Weld Gap Settings ===
+
+    /**
+     * @brief Set weld gap (gap between branch and header after coping)
+     * @param gap Gap in mm (typical: 1.0 - 3.0 mm)
+     */
+    void setWeldGap(double gap) { m_weldGap = gap; }
+    double weldGap() const { return m_weldGap; }
+
 signals:
     void tubeAdded(int tubeId);
     void tubeRemoved(int tubeId);
     void tubeModified(int tubeId);
     void tubeBuilt(int tubeId, bool success);
+    void tubeTrimmed(int tubeId, bool success);
     void nodesDetected(int nodeCount);
     void intersectionsTrimmed(int count);
+    void allTubesTrimmed(bool success);
     void projectModified();
     void errorOccurred(const QString& error);
 
@@ -303,6 +480,10 @@ private:
     // State
     int m_nextTubeId = 1;
     QString m_lastError;
+    double m_weldGap = 1.5;  // Default weld gap in mm
+
+    // Constants
+    static constexpr double DIAMETER_TOLERANCE = 0.01;  // mm - for equal diameter comparison
 
     // Internal builder
     std::unique_ptr<TubeBuilder> m_tubeBuilder;
