@@ -892,6 +892,7 @@ void RollCageDock::startCenterlineDrawing()
         m_drawingInteractor->SetTubePreviewManager(m_viewerWidget->tubePreview());
         m_drawingInteractor->SetEditingEnabled(true);
         m_drawingInteractor->SetPlacingAnchor(true);
+        m_drawingInteractor->SetPhase2Mode(false);  // Reset Phase 2 mode for new tube
 
         qDebug() << "startCenterlineDrawing: setCustomInteractorStyle";
         // Swap to drawing interactor
