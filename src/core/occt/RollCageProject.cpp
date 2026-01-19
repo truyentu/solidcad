@@ -177,6 +177,8 @@ void RollCageProject::detectNodes(double tolerance)
         return;
     }
 
+    qDebug() << "detectNodes: checking" << m_tubes.size() << "tubes";
+
     // Compare all pairs of tubes
     for (size_t i = 0; i < m_tubes.size(); ++i) {
         const auto& tube1 = m_tubes[i];
@@ -186,55 +188,104 @@ void RollCageProject::detectNodes(double tolerance)
             const auto& tube2 = m_tubes[j];
             if (tube2.centerlinePoints.empty()) continue;
 
-            // Get endpoints
-            std::vector<gp_Pnt> ends1 = {
-                tube1.centerlinePoints.front(),
-                tube1.centerlinePoints.back()
-            };
-            std::vector<gp_Pnt> ends2 = {
-                tube2.centerlinePoints.front(),
-                tube2.centerlinePoints.back()
-            };
+            bool foundIntersection = false;
+            gp_Pnt intersectionPos;
 
-            // Check all endpoint combinations
-            for (const auto& p1 : ends1) {
-                for (const auto& p2 : ends2) {
-                    double dist = p1.Distance(p2);
-                    if (dist < tolerance) {
-                        // Found a connection - check if node exists
-                        bool found = false;
-                        for (auto& node : m_nodes) {
-                            if (node.position.Distance(p1) < tolerance) {
-                                // Add to existing node
-                                if (std::find(node.connectedTubeIds.begin(),
-                                              node.connectedTubeIds.end(),
-                                              tube1.id) == node.connectedTubeIds.end()) {
-                                    node.connectedTubeIds.push_back(tube1.id);
-                                }
-                                if (std::find(node.connectedTubeIds.begin(),
-                                              node.connectedTubeIds.end(),
-                                              tube2.id) == node.connectedTubeIds.end()) {
-                                    node.connectedTubeIds.push_back(tube2.id);
-                                }
-                                found = true;
-                                break;
-                            }
+            // === METHOD 1: Check solid intersection (if both tubes are built) ===
+            if (tube1.isBuilt && tube2.isBuilt &&
+                !tube1.solidShape.IsNull() && !tube2.solidShape.IsNull()) {
+
+                qDebug() << "detectNodes: checking solid intersection between"
+                         << tube1.name << "and" << tube2.name;
+
+                try {
+                    BRepAlgoAPI_Common commonOp(tube1.solidShape, tube2.solidShape);
+                    commonOp.Build();
+
+                    if (commonOp.IsDone()) {
+                        TopoDS_Shape intersection = commonOp.Shape();
+
+                        // Check if intersection has volume
+                        GProp_GProps props;
+                        BRepGProp::VolumeProperties(intersection, props);
+                        double volume = props.Mass();
+
+                        qDebug() << "detectNodes: intersection volume =" << volume;
+
+                        if (volume > 1e-6) {  // Has meaningful volume
+                            // Get center of mass as intersection point
+                            gp_Pnt centerOfMass = props.CentreOfMass();
+                            intersectionPos = centerOfMass;
+                            foundIntersection = true;
+
+                            qDebug() << "detectNodes: FOUND solid intersection at"
+                                     << centerOfMass.X() << centerOfMass.Y() << centerOfMass.Z();
                         }
+                    }
+                } catch (...) {
+                    qDebug() << "detectNodes: BRepAlgoAPI_Common failed";
+                }
+            }
 
-                        if (!found) {
-                            // Create new node
-                            CageNode node;
-                            node.id = static_cast<int>(m_nodes.size()) + 1;
-                            node.position = gp_Pnt(
+            // === METHOD 2: Check endpoint proximity (fallback) ===
+            if (!foundIntersection) {
+                std::vector<gp_Pnt> ends1 = {
+                    tube1.centerlinePoints.front(),
+                    tube1.centerlinePoints.back()
+                };
+                std::vector<gp_Pnt> ends2 = {
+                    tube2.centerlinePoints.front(),
+                    tube2.centerlinePoints.back()
+                };
+
+                for (const auto& p1 : ends1) {
+                    for (const auto& p2 : ends2) {
+                        double dist = p1.Distance(p2);
+                        if (dist < tolerance) {
+                            intersectionPos = gp_Pnt(
                                 (p1.X() + p2.X()) / 2,
                                 (p1.Y() + p2.Y()) / 2,
                                 (p1.Z() + p2.Z()) / 2
                             );
-                            node.connectedTubeIds.push_back(tube1.id);
-                            node.connectedTubeIds.push_back(tube2.id);
-                            m_nodes.push_back(std::move(node));
+                            foundIntersection = true;
+                            qDebug() << "detectNodes: found endpoint proximity at dist=" << dist;
+                            break;
                         }
                     }
+                    if (foundIntersection) break;
+                }
+            }
+
+            // === Create or update node ===
+            if (foundIntersection) {
+                bool nodeExists = false;
+                for (auto& node : m_nodes) {
+                    if (node.position.Distance(intersectionPos) < tolerance) {
+                        // Add to existing node
+                        if (std::find(node.connectedTubeIds.begin(),
+                                      node.connectedTubeIds.end(),
+                                      tube1.id) == node.connectedTubeIds.end()) {
+                            node.connectedTubeIds.push_back(tube1.id);
+                        }
+                        if (std::find(node.connectedTubeIds.begin(),
+                                      node.connectedTubeIds.end(),
+                                      tube2.id) == node.connectedTubeIds.end()) {
+                            node.connectedTubeIds.push_back(tube2.id);
+                        }
+                        nodeExists = true;
+                        break;
+                    }
+                }
+
+                if (!nodeExists) {
+                    CageNode node;
+                    node.id = static_cast<int>(m_nodes.size()) + 1;
+                    node.position = intersectionPos;
+                    node.connectedTubeIds.push_back(tube1.id);
+                    node.connectedTubeIds.push_back(tube2.id);
+                    m_nodes.push_back(std::move(node));
+                    qDebug() << "detectNodes: created node" << m_nodes.size()
+                             << "connecting tubes" << tube1.id << "and" << tube2.id;
                 }
             }
         }
@@ -250,6 +301,7 @@ void RollCageProject::detectNodes(double tolerance)
         node.requiresGusset = needsGusset(node);
     }
 
+    qDebug() << "detectNodes: total nodes detected =" << m_nodes.size();
     emit nodesDetected(static_cast<int>(m_nodes.size()));
 }
 
