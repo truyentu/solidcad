@@ -973,6 +973,42 @@ bool RollCageProject::loadProject(const QString& path)
         m_tubes.push_back(std::move(tube));
     }
 
+    // === AUTO-REBUILD: Rebuild tubes that were in BUILT or TRIMMED state ===
+    bool needsTrim = false;
+    for (auto& tube : m_tubes) {
+        if (tube.state >= TubeState::BUILT) {
+            qDebug() << "loadProject: auto-rebuilding tube" << tube.name;
+
+            // Rebuild from builderSegments
+            if (!tube.builderSegments.empty()) {
+                m_tubeBuilder->setOuterDiameter(tube.outerDiameter);
+                m_tubeBuilder->setWallThickness(tube.wallThickness);
+
+                if (m_tubeBuilder->buildSolidPipeFromSegments(tube.builderSegments)) {
+                    tube.solidShape = m_tubeBuilder->solidPipe();
+                    tube.isBuilt = true;
+                    qDebug() << "loadProject: rebuilt tube" << tube.name << "successfully";
+
+                    if (tube.state == TubeState::TRIMMED) {
+                        needsTrim = true;
+                    }
+                } else {
+                    qDebug() << "loadProject: failed to rebuild tube" << tube.name;
+                    // Reset state since we couldn't rebuild
+                    tube.state = TubeState::FINISHED;
+                    tube.isBuilt = false;
+                }
+            }
+        }
+    }
+
+    // Re-trim if any tube was in TRIMMED state
+    if (needsTrim) {
+        qDebug() << "loadProject: auto-trimming intersections";
+        detectNodes();
+        trimAllIntersections();
+    }
+
     emit projectModified();
     return true;
 }
