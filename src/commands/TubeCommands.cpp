@@ -5,6 +5,9 @@
 
 #include "TubeCommands.h"
 #include "viewer/SegmentManager.h"
+#include "../core/occt/RollCageProject.h"
+#include "../core/tube/TubeCenterline.h"
+#include "../core/tube/CenterlinePoint.h"
 
 // ============================================================
 // Base Command Class
@@ -375,4 +378,161 @@ void ChangeTubeParamsCommand::undo() {
     if (m_applyFunc) {
         m_applyFunc(m_oldParams);
     }
+}
+
+// ============================================================
+// Multi-Tube Project Commands (RollCageProject)
+// ============================================================
+
+// AddTubeMemberCommand
+
+AddTubeMemberCommand::AddTubeMemberCommand(RollCageProject* project, const QString& tubeName,
+                                           QUndoCommand* parent)
+    : QUndoCommand(QObject::tr("Add Tube"), parent)
+    , m_project(project)
+    , m_tubeName(tubeName)
+    , m_tubeId(-1)
+{
+}
+
+void AddTubeMemberCommand::redo() {
+    m_tubeId = m_project->addTube(m_tubeName);
+}
+
+void AddTubeMemberCommand::undo() {
+    if (m_tubeId >= 0) {
+        m_project->removeTube(m_tubeId);
+    }
+}
+
+// RemoveTubeMemberCommand
+
+RemoveTubeMemberCommand::RemoveTubeMemberCommand(RollCageProject* project, int tubeId,
+                                                 QUndoCommand* parent)
+    : QUndoCommand(QObject::tr("Remove Tube"), parent)
+    , m_project(project)
+    , m_tubeId(tubeId)
+    , m_tubeBackup(nullptr)
+{
+    // Backup tube for undo
+    const TubeMember* tube = project->getTube(tubeId);
+    if (tube) {
+        m_tubeBackup = std::make_unique<TubeMember>(*tube);
+    }
+}
+
+void RemoveTubeMemberCommand::redo() {
+    m_project->removeTube(m_tubeId);
+}
+
+void RemoveTubeMemberCommand::undo() {
+    if (m_tubeBackup) {
+        m_project->addTube(*m_tubeBackup);
+    }
+}
+
+// MoveCenterlinePointCommand
+
+MoveCenterlinePointCommand::MoveCenterlinePointCommand(TubeCenterline* centerline, int pointIndex,
+                                                       double newX, double newY, double newZ,
+                                                       QUndoCommand* parent)
+    : QUndoCommand(QObject::tr("Move Point"), parent)
+    , m_centerline(centerline)
+    , m_pointIndex(pointIndex)
+    , m_newX(newX), m_newY(newY), m_newZ(newZ)
+{
+    // Capture old position
+    TubeCenterlinePoint* pt = centerline->getPoint(pointIndex);
+    if (pt) {
+        m_oldX = pt->position.X();
+        m_oldY = pt->position.Y();
+        m_oldZ = pt->position.Z();
+    } else {
+        m_oldX = m_oldY = m_oldZ = 0.0;
+    }
+}
+
+void MoveCenterlinePointCommand::redo() {
+    m_centerline->movePoint(m_pointIndex, gp_Pnt(m_newX, m_newY, m_newZ));
+}
+
+void MoveCenterlinePointCommand::undo() {
+    m_centerline->movePoint(m_pointIndex, gp_Pnt(m_oldX, m_oldY, m_oldZ));
+}
+
+int MoveCenterlinePointCommand::id() const {
+    return MERGE_ID_BASE + m_pointIndex;
+}
+
+bool MoveCenterlinePointCommand::mergeWith(const QUndoCommand* other) {
+    if (other->id() != id()) {
+        return false;
+    }
+
+    const MoveCenterlinePointCommand* moveCmd =
+        static_cast<const MoveCenterlinePointCommand*>(other);
+
+    if (moveCmd->m_pointIndex != m_pointIndex || moveCmd->m_centerline != m_centerline) {
+        return false;
+    }
+
+    // Keep old position from this command, update new position from other
+    m_newX = moveCmd->m_newX;
+    m_newY = moveCmd->m_newY;
+    m_newZ = moveCmd->m_newZ;
+
+    return true;
+}
+
+// AddCenterlinePointCommand
+
+AddCenterlinePointCommand::AddCenterlinePointCommand(TubeCenterline* centerline,
+                                                     double x, double y, double z,
+                                                     QUndoCommand* parent)
+    : QUndoCommand(QObject::tr("Add Point"), parent)
+    , m_centerline(centerline)
+    , m_x(x), m_y(y), m_z(z)
+    , m_pointIndex(-1)
+{
+}
+
+void AddCenterlinePointCommand::redo() {
+    m_pointIndex = m_centerline->addFixedPoint(gp_Pnt(m_x, m_y, m_z));
+}
+
+void AddCenterlinePointCommand::undo() {
+    if (m_pointIndex >= 0) {
+        m_centerline->deletePoint(m_pointIndex);
+    }
+}
+
+// RemoveCenterlinePointCommand
+
+RemoveCenterlinePointCommand::RemoveCenterlinePointCommand(TubeCenterline* centerline,
+                                                           int pointIndex,
+                                                           QUndoCommand* parent)
+    : QUndoCommand(QObject::tr("Remove Point"), parent)
+    , m_centerline(centerline)
+    , m_pointIndex(pointIndex)
+    , m_x(0), m_y(0), m_z(0)
+    , m_pointType(0)
+{
+    // Backup point for undo
+    const TubeCenterlinePoint* pt = centerline->getPoint(pointIndex);
+    if (pt) {
+        m_x = pt->position.X();
+        m_y = pt->position.Y();
+        m_z = pt->position.Z();
+        m_pointType = static_cast<int>(pt->state);
+    }
+}
+
+void RemoveCenterlinePointCommand::redo() {
+    m_centerline->deletePoint(m_pointIndex);
+}
+
+void RemoveCenterlinePointCommand::undo() {
+    // Note: This is a simplified undo - full undo would need to restore exact state
+    // For now, just re-add a fixed point at the position
+    m_centerline->addFixedPoint(gp_Pnt(m_x, m_y, m_z));
 }

@@ -13,11 +13,15 @@
 #include <array>
 #include <vector>
 #include <functional>
+#include <memory>
 
 // Forward declarations
 class SegmentManager;
+class RollCageProject;
+class TubeCenterline;
 struct Segment;
 struct CenterlineSegment;
+struct TubeMember;
 
 /**
  * @brief Parameters for tube geometry
@@ -284,4 +288,111 @@ private:
     TubeParams m_oldParams;
     TubeParams m_newParams;
     std::function<void(const TubeParams&)> m_applyFunc;
+};
+
+// ============================================================
+// Multi-Tube Project Commands (RollCageProject)
+// ============================================================
+
+/**
+ * @class AddTubeMemberCommand
+ * @brief Command to add a new tube to the project
+ */
+class AddTubeMemberCommand : public QUndoCommand {
+public:
+    AddTubeMemberCommand(RollCageProject* project, const QString& tubeName,
+                         QUndoCommand* parent = nullptr);
+
+    void redo() override;
+    void undo() override;
+
+    int addedTubeId() const { return m_tubeId; }
+
+private:
+    RollCageProject* m_project;
+    QString m_tubeName;
+    int m_tubeId;
+};
+
+/**
+ * @class RemoveTubeMemberCommand
+ * @brief Command to remove a tube from the project
+ */
+class RemoveTubeMemberCommand : public QUndoCommand {
+public:
+    RemoveTubeMemberCommand(RollCageProject* project, int tubeId,
+                            QUndoCommand* parent = nullptr);
+
+    void redo() override;
+    void undo() override;
+
+private:
+    RollCageProject* m_project;
+    int m_tubeId;
+    std::unique_ptr<TubeMember> m_tubeBackup;  // Stored copy for undo
+};
+
+/**
+ * @class MoveCenterlinePointCommand
+ * @brief Command to move a point in a TubeCenterline (with merging for drag)
+ */
+class MoveCenterlinePointCommand : public QUndoCommand {
+public:
+    MoveCenterlinePointCommand(TubeCenterline* centerline, int pointIndex,
+                               double newX, double newY, double newZ,
+                               QUndoCommand* parent = nullptr);
+
+    void redo() override;
+    void undo() override;
+
+    int id() const override;
+    bool mergeWith(const QUndoCommand* other) override;
+
+private:
+    TubeCenterline* m_centerline;
+    int m_pointIndex;
+    double m_oldX, m_oldY, m_oldZ;
+    double m_newX, m_newY, m_newZ;
+
+    static const int MERGE_ID_BASE = 2000;
+};
+
+/**
+ * @class AddCenterlinePointCommand
+ * @brief Command to add a point to a TubeCenterline
+ */
+class AddCenterlinePointCommand : public QUndoCommand {
+public:
+    AddCenterlinePointCommand(TubeCenterline* centerline,
+                              double x, double y, double z,
+                              QUndoCommand* parent = nullptr);
+
+    void redo() override;
+    void undo() override;
+
+    int addedPointIndex() const { return m_pointIndex; }
+
+private:
+    TubeCenterline* m_centerline;
+    double m_x, m_y, m_z;
+    int m_pointIndex;
+};
+
+/**
+ * @class RemoveCenterlinePointCommand
+ * @brief Command to remove a point from a TubeCenterline
+ */
+class RemoveCenterlinePointCommand : public QUndoCommand {
+public:
+    RemoveCenterlinePointCommand(TubeCenterline* centerline, int pointIndex,
+                                 QUndoCommand* parent = nullptr);
+
+    void redo() override;
+    void undo() override;
+
+private:
+    TubeCenterline* m_centerline;
+    int m_pointIndex;
+    double m_x, m_y, m_z;  // Backup for undo
+    int m_pointType;       // Backup point type
 };
