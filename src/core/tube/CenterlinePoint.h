@@ -77,20 +77,26 @@ struct TubeCenterlinePoint {
 };
 
 /**
- * @enum CenterlineSegmentType
- * @brief Type of segment between centerline points
+ * @enum DrawingSegmentType
+ * @brief Type of segment between centerline points (for interactive drawing)
+ *
+ * Note: Renamed from CenterlineSegmentType to avoid conflict with
+ * CenterlineSegmentType in TubeBuilder.h which is used for OCCT solid building.
  */
-enum class CenterlineSegmentType {
+enum class DrawingSegmentType {
     LINE,       ///< Straight line segment
     ARC         ///< Tangent arc (bend)
 };
 
 /**
- * @struct CenterlineSegment
- * @brief A segment connecting two centerline points
+ * @struct DrawingSegment
+ * @brief A segment connecting two centerline points (for interactive drawing)
+ *
+ * Note: Renamed from CenterlineSegment to avoid conflict with
+ * CenterlineSegment in TubeBuilder.h which is used for OCCT solid building.
  */
-struct CenterlineSegment {
-    CenterlineSegmentType type = CenterlineSegmentType::LINE;
+struct DrawingSegment {
+    DrawingSegmentType type = DrawingSegmentType::LINE;
     int startPointIdx = -1;               ///< Index of start point
     int endPointIdx = -1;                 ///< Index of end point
     bool confirmed = false;               ///< True when both points are FIXED/ANCHOR
@@ -105,8 +111,8 @@ struct CenterlineSegment {
     std::vector<gp_Pnt> arcSamples;       ///< Sampled points for VTK rendering
 
     // Default constructor
-    CenterlineSegment()
-        : type(CenterlineSegmentType::LINE)
+    DrawingSegment()
+        : type(DrawingSegmentType::LINE)
         , startPointIdx(-1)
         , endPointIdx(-1)
         , confirmed(false)
@@ -120,7 +126,7 @@ struct CenterlineSegment {
     {}
 
     // Parameterized constructor
-    CenterlineSegment(int start, int end, CenterlineSegmentType t = CenterlineSegmentType::LINE)
+    DrawingSegment(int start, int end, DrawingSegmentType t = DrawingSegmentType::LINE)
         : type(t)
         , startPointIdx(start)
         , endPointIdx(end)
@@ -135,11 +141,11 @@ struct CenterlineSegment {
     {}
 
     // Rule of Five: Explicit copy/move to ensure proper memory management
-    CenterlineSegment(const CenterlineSegment&) = default;
-    CenterlineSegment(CenterlineSegment&&) noexcept = default;
-    CenterlineSegment& operator=(const CenterlineSegment&) = default;
-    CenterlineSegment& operator=(CenterlineSegment&&) noexcept = default;
-    ~CenterlineSegment() = default;
+    DrawingSegment(const DrawingSegment&) = default;
+    DrawingSegment(DrawingSegment&&) noexcept = default;
+    DrawingSegment& operator=(const DrawingSegment&) = default;
+    DrawingSegment& operator=(DrawingSegment&&) noexcept = default;
+    ~DrawingSegment() = default;
 };
 
 /**

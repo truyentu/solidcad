@@ -551,6 +551,15 @@ bool RollCageProject::trimAllIntersections()
         detectNodes();
     }
 
+    // Validate all tubes are built
+    for (const auto& tube : m_tubes) {
+        if (tube.state < TubeState::BUILT) {
+            m_lastError = QString("Tube '%1' must be built before trimming").arg(tube.name);
+            emit errorOccurred(m_lastError);
+            return false;
+        }
+    }
+
     int trimCount = 0;
 
     for (const auto& node : m_nodes) {

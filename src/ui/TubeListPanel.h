@@ -69,6 +69,11 @@ public:
      */
     void setPhase2Enabled(bool enabled);
 
+    /**
+     * @brief Enable/disable draw button (during drawing/editing modes)
+     */
+    void setDrawButtonEnabled(bool enabled);
+
 signals:
     // Tube selection changed
     void tubeSelected(int tubeId);

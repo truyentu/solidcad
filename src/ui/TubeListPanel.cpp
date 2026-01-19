@@ -261,6 +261,11 @@ void TubeListPanel::setPhase2Enabled(bool enabled)
     m_arcBtn->setEnabled(enabled);
 }
 
+void TubeListPanel::setDrawButtonEnabled(bool enabled)
+{
+    m_drawBtn->setEnabled(enabled);
+}
+
 void TubeListPanel::refreshList()
 {
     m_listWidget->clear();

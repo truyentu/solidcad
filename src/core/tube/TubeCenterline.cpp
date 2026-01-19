@@ -5,6 +5,7 @@
 
 #include "TubeCenterline.h"
 #include "TubeArcInserter.h"
+#include "../occt/TubeBuilder.h"  // For CenterlineSegment (OCCT builder format)
 #include <gp_Vec.hxx>
 #include <cmath>
 #include <algorithm>
@@ -466,8 +467,8 @@ void TubeCenterline::rebuildSegments()
         qDebug() << "rebuildSegments() updating segment" << i;
 
         // Update segment in-place instead of creating new and push_back
-        CenterlineSegment& seg = m_segments[i];
-        seg.type = CenterlineSegmentType::LINE;
+        DrawingSegment& seg = m_segments[i];
+        seg.type = DrawingSegmentType::LINE;
         seg.startPointIdx = static_cast<int>(i);
         seg.endPointIdx = static_cast<int>(i + 1);
         seg.arcRadius = 0.0;
@@ -765,7 +766,7 @@ bool TubeCenterline::insertAutomaticArc(int junctionIdx)
     // Find the segment ending at junction point (segment junctionIdx-1)
     // and update it with arc data
     if (junctionIdx - 1 >= 0 && junctionIdx - 1 < static_cast<int>(m_segments.size())) {
-        CenterlineSegment& seg = m_segments[junctionIdx - 1];
+        DrawingSegment& seg = m_segments[junctionIdx - 1];
         // This segment stays LINE, but we mark the junction has arc
 
         // Actually, we need to store arc info somewhere
@@ -952,7 +953,7 @@ int TubeCenterline::addTangentPoint(int segmentIndex, double parameter)
     // Clamp parameter to valid range
     parameter = std::clamp(parameter, 0.01, 0.99);
 
-    const CenterlineSegment& seg = m_segments[segmentIndex];
+    const DrawingSegment& seg = m_segments[segmentIndex];
 
     if (seg.startPointIdx < 0 || seg.startPointIdx >= static_cast<int>(m_points.size()) ||
         seg.endPointIdx < 0 || seg.endPointIdx >= static_cast<int>(m_points.size())) {
@@ -1005,7 +1006,7 @@ bool TubeCenterline::moveTangentPoint(int pointIndex, double newParameter)
     // Clamp parameter
     newParameter = std::clamp(newParameter, 0.01, 0.99);
 
-    const CenterlineSegment& seg = m_segments[segIdx];
+    const DrawingSegment& seg = m_segments[segIdx];
     const gp_Pnt& p1 = m_points[seg.startPointIdx].position;
     const gp_Pnt& p2 = m_points[seg.endPointIdx].position;
 
@@ -1152,4 +1153,257 @@ void TubeCenterline::clearSections()
         m_needsRebuild = true;
         emit centerlineChanged();
     }
+}
+
+std::vector<CenterlineSegment> TubeCenterline::toBuilderSegments() const
+{
+    std::vector<CenterlineSegment> result;
+
+    qDebug() << "toBuilderSegments: m_points.size()=" << m_points.size()
+             << ", m_segments.size()=" << m_segments.size();
+
+    if (m_points.size() < 2) {
+        qDebug() << "toBuilderSegments: not enough points, returning empty";
+        return result;
+    }
+
+    // Reserve estimated capacity to avoid reallocations (Risk 2 mitigation)
+    result.reserve(m_segments.size() * 2);
+
+    // Use const references directly instead of copying to avoid OCCT CRT mismatch crashes
+    // This is safe because:
+    // 1. Function is called from UI thread
+    // 2. rebuildSegments() is also called from UI thread
+    // 3. No concurrent access during onFinishDrawingTube()
+    const std::vector<DrawingSegment>& segmentsCopy = m_segments;
+    const std::vector<TubeCenterlinePoint>& pointsCopy = m_points;
+
+    if (segmentsCopy.empty() || pointsCopy.size() < 2) {
+        qDebug() << "toBuilderSegments: segmentsCopy.empty()=" << segmentsCopy.empty()
+                 << ", pointsCopy.size()=" << pointsCopy.size() << ", returning empty";
+        return result;
+    }
+
+    // Algorithm:
+    // 1. For each DrawingSegment in segmentsCopy:
+    //    - If segment has arcSamples (bend at start junction):
+    //      - Add LINE from previous end to T1
+    //      - Add ARC from T1 through mid to T2
+    //    - Add LINE from current position to next junction or end
+    //
+    // Key insight: arcSamples are stored in the segment AFTER the junction point
+    // Example: 3 points P0, P1, P2 with bend at P1
+    //   - segmentsCopy[0]: P0 → P1, no arc (first segment)
+    //   - segmentsCopy[1]: P1 → P2, has arcSamples (bend at P1)
+    //   - arcSamples[0] = T1 (on segment 0), arcSamples[last] = T2 (on segment 1)
+
+    gp_Pnt currentPos = pointsCopy[0].position;  // Start from first point
+
+    for (size_t i = 0; i < segmentsCopy.size(); ++i) {
+        const DrawingSegment& seg = segmentsCopy[i];
+
+        // Safety check - validate indices (Risk 6 mitigation)
+        if (seg.startPointIdx < 0 || seg.startPointIdx >= static_cast<int>(pointsCopy.size()) ||
+            seg.endPointIdx < 0 || seg.endPointIdx >= static_cast<int>(pointsCopy.size())) {
+            qWarning() << "toBuilderSegments: invalid segment indices at" << i << ", skipping";
+            continue;
+        }
+
+        const gp_Pnt& endPos = pointsCopy[seg.endPointIdx].position;
+
+        // Check if this segment has arc at its start (junction point)
+        // Risk 3 mitigation: Validate arcSamples has >= 3 points
+        if (!seg.arcSamples.empty() && seg.arcSamples.size() >= 3) {
+            // === Arc exists at junction ===
+
+            gp_Pnt t1 = seg.arcSamples.front();  // Tangent point 1
+            gp_Pnt t2 = seg.arcSamples.back();   // Tangent point 2
+
+            // 1. LINE: from currentPos to T1
+            if (currentPos.Distance(t1) > 1e-6) {
+                CenterlineSegment lineSeg;
+                lineSeg.type = CenterlineSegmentType::Line;
+                lineSeg.p1 = currentPos;
+                lineSeg.p2 = t1;
+                result.push_back(lineSeg);
+            }
+
+            // 2. ARC: from T1 through mid to T2
+            CenterlineSegment arcSeg;
+            arcSeg.type = CenterlineSegmentType::Arc;
+            arcSeg.p1 = t1;
+            arcSeg.p3 = t2;
+
+            // Mid point for GC_MakeArcOfCircle (use middle sample - Risk 5 mitigation)
+            size_t midIdx = seg.arcSamples.size() / 2;
+            arcSeg.p2 = seg.arcSamples[midIdx];
+
+            // Arc parameters
+            arcSeg.center = seg.arcCenter;
+            arcSeg.radius = seg.arcRadius;
+            arcSeg.normal = gp_Dir(
+                seg.arcNormal.X(),
+                seg.arcNormal.Y(),
+                seg.arcNormal.Z()
+            );
+
+            result.push_back(arcSeg);
+
+            // Update current position to T2
+            currentPos = t2;
+
+        } else if (seg.arcSamples.size() == 2) {
+            // Edge case: Only 2 points (T1, T2) - fallback to LINE (Risk 3 mitigation)
+            gp_Pnt t1 = seg.arcSamples.front();
+            gp_Pnt t2 = seg.arcSamples.back();
+
+            // LINE from currentPos to T1
+            if (currentPos.Distance(t1) > 1e-6) {
+                CenterlineSegment lineSeg;
+                lineSeg.type = CenterlineSegmentType::Line;
+                lineSeg.p1 = currentPos;
+                lineSeg.p2 = t1;
+                result.push_back(lineSeg);
+            }
+
+            // LINE from T1 to T2 (instead of ARC)
+            if (t1.Distance(t2) > 1e-6) {
+                CenterlineSegment lineSeg;
+                lineSeg.type = CenterlineSegmentType::Line;
+                lineSeg.p1 = t1;
+                lineSeg.p2 = t2;
+                result.push_back(lineSeg);
+            }
+
+            currentPos = t2;
+        }
+
+        // === LINE to end point ===
+        // Check if next segment has arc (then line ends at T1 of next arc)
+        gp_Pnt lineEnd = endPos;
+
+        if (i + 1 < segmentsCopy.size()) {
+            const DrawingSegment& nextSeg = segmentsCopy[i + 1];
+            if (!nextSeg.arcSamples.empty() && nextSeg.arcSamples.size() >= 2) {
+                // Next segment has arc, line ends at T1
+                lineEnd = nextSeg.arcSamples.front();
+            }
+        }
+
+        // Add line segment if not degenerate
+        if (currentPos.Distance(lineEnd) > 1e-6) {
+            CenterlineSegment lineSeg;
+            lineSeg.type = CenterlineSegmentType::Line;
+            lineSeg.p1 = currentPos;
+            lineSeg.p2 = lineEnd;
+            result.push_back(lineSeg);
+            qDebug() << "toBuilderSegments: added LINE segment" << result.size()
+                     << "from (" << currentPos.X() << currentPos.Y() << currentPos.Z() << ")"
+                     << "to (" << lineEnd.X() << lineEnd.Y() << lineEnd.Z() << ")";
+        } else {
+            qDebug() << "toBuilderSegments: skipping degenerate LINE segment at" << i
+                     << ", distance=" << currentPos.Distance(lineEnd);
+        }
+
+        // Update current position
+        currentPos = lineEnd;
+    }
+
+    qDebug() << "toBuilderSegments: created" << result.size() << "builder segments from"
+             << segmentsCopy.size() << "drawing segments";
+
+    return result;
+}
+
+bool TubeCenterline::restoreFromBuilderSegments(const std::vector<CenterlineSegment>& segments)
+{
+    if (segments.empty()) {
+        qWarning() << "restoreFromBuilderSegments: empty segments vector";
+        return false;
+    }
+
+    // Clear existing data
+    clear();
+
+    qDebug() << "restoreFromBuilderSegments: restoring from" << segments.size() << "segments";
+
+    // Reconstruct points from segments
+    // Each segment contributes its start point, and the last segment contributes its end point
+    for (size_t i = 0; i < segments.size(); ++i) {
+        const CenterlineSegment& seg = segments[i];
+
+        if (seg.type == CenterlineSegmentType::Line) {
+            // Line segment: p1 = start, p2 = end
+            if (i == 0) {
+                // First point - add as ANCHOR (or FIXED if not mesh-attached)
+                TubeCenterlinePoint pt(seg.p1, PointState::FIXED);
+                pt.id = generatePointId();
+                m_points.push_back(pt);
+            }
+
+            // Add end point as FIXED
+            TubeCenterlinePoint endPt(seg.p2, PointState::FIXED);
+            endPt.id = generatePointId();
+            m_points.push_back(endPt);
+
+        } else if (seg.type == CenterlineSegmentType::Arc) {
+            // Arc segment: p1 = start (T1), p2 = mid, p3 = end (T2)
+            if (i == 0) {
+                // First point
+                TubeCenterlinePoint pt(seg.p1, PointState::FIXED);
+                pt.id = generatePointId();
+                m_points.push_back(pt);
+            }
+
+            // For arc, we need the junction point (where the bend happens)
+            // The junction is the vertex of the original angle, which is not directly stored
+            // For simplicity, add the tangent end point as FIXED with bend info
+            TubeCenterlinePoint arcEndPt(seg.p3, PointState::FIXED);
+            arcEndPt.id = generatePointId();
+            arcEndPt.hasBend = true;
+            arcEndPt.bendRadius = seg.radius;
+            m_points.push_back(arcEndPt);
+        }
+    }
+
+    // Remove duplicate consecutive points (where line ends meet)
+    std::vector<TubeCenterlinePoint> uniquePoints;
+    uniquePoints.reserve(m_points.size());
+
+    for (size_t i = 0; i < m_points.size(); ++i) {
+        if (i == 0) {
+            uniquePoints.push_back(m_points[i]);
+        } else {
+            double dist = m_points[i].position.Distance(uniquePoints.back().position);
+            if (dist > 0.01) {  // 0.01mm tolerance
+                uniquePoints.push_back(m_points[i]);
+            } else {
+                // Merge bend info if present
+                if (m_points[i].hasBend) {
+                    uniquePoints.back().hasBend = true;
+                    uniquePoints.back().bendRadius = m_points[i].bendRadius;
+                }
+            }
+        }
+    }
+
+    m_points = std::move(uniquePoints);
+
+    // Set first point as ANCHOR if we have points
+    if (!m_points.empty()) {
+        m_points[0].state = PointState::ANCHOR;
+    }
+
+    // Rebuild segments from points
+    rebuildSegments();
+
+    // Mark as complete (not in drawing mode)
+    m_isComplete = true;
+    m_needsRebuild = false;
+
+    qDebug() << "restoreFromBuilderSegments: restored" << m_points.size() << "points and"
+             << m_segments.size() << "segments";
+
+    emit centerlineChanged();
+    return true;
 }

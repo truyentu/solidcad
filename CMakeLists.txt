@@ -89,6 +89,7 @@ set(SOURCES
     src/viewer/DraggablePointWidget.cpp
     src/viewer/SegmentManager.cpp
     src/viewer/CenterlineVisualizer.cpp
+    src/viewer/CenterlineVisualizerPool.cpp
     src/viewer/PointDragInteractorStyle.cpp
     src/core/stl/StlLoader.cpp
     # Phase 2 - Eigen-only RANSAC snap-to-centerline
@@ -123,6 +124,7 @@ set(HEADERS
     src/viewer/DraggablePointWidget.h
     src/viewer/SegmentManager.h
     src/viewer/CenterlineVisualizer.h
+    src/viewer/CenterlineVisualizerPool.h
     src/viewer/PointDragInteractorStyle.h
     src/core/stl/StlLoader.h
     # Phase 2 - Eigen-only RANSAC snap-to-centerline

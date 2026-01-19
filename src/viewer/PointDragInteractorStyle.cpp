@@ -5,6 +5,7 @@
 
 #include "PointDragInteractorStyle.h"
 #include "CenterlineVisualizer.h"
+#include "TubePreviewManager.h"
 #include "../core/tube/TubeCenterline.h"
 
 #include <vtkObjectFactory.h>
@@ -137,7 +138,7 @@ void PointDragInteractorStyle::OnLeftButtonDown()
                     if (m_constrainedSegmentIndex >= 0) {
                         const auto& segments = m_centerline->segments();
                         if (m_constrainedSegmentIndex < static_cast<int>(segments.size())) {
-                            const CenterlineSegment& seg = segments[m_constrainedSegmentIndex];
+                            const DrawingSegment& seg = segments[m_constrainedSegmentIndex];
                             const TubeCenterlinePoint* p1 = m_centerline->getPoint(seg.startPointIdx);
                             const TubeCenterlinePoint* p2 = m_centerline->getPoint(seg.endPointIdx);
                             if (p1 && p2) {
@@ -539,6 +540,24 @@ void PointDragInteractorStyle::OnKeyPress()
     std::string key = this->Interactor->GetKeySym();
     qDebug() << "OnKeyPress:" << QString::fromStdString(key) << "m_phase2Mode=" << m_phase2Mode;
 
+    // === TAB KEY: Toggle tube preview transparency (works in both phases) ===
+    if (key == "Tab") {
+        if (m_tubePreview) {
+            double currentOpacity = m_tubePreview->tubeOpacity();
+            // Toggle between transparent (0.3) and solid (1.0)
+            double newOpacity = (currentOpacity < 0.9) ? 1.0 : 0.3;
+            m_tubePreview->setTubeOpacity(newOpacity);
+            m_tubePreview->updateVisualization();
+            qDebug() << "Tab: Toggled tube opacity from" << currentOpacity << "to" << newOpacity;
+
+            // Refresh render
+            if (this->Interactor && this->Interactor->GetRenderWindow()) {
+                this->Interactor->GetRenderWindow()->Render();
+            }
+        }
+        return;
+    }
+
     // === PHASE 2 MODE: Limited key handling ===
     if (m_phase2Mode) {
         // Delete key - remove selected TANGENT point
@@ -719,7 +738,7 @@ int PointDragInteractorStyle::pickCenterlineSegment(int x, int y, double& parame
     double pickTolerancePixels = 15.0;
 
     for (size_t i = 0; i < segments.size(); ++i) {
-        const CenterlineSegment& seg = segments[i];
+        const DrawingSegment& seg = segments[i];
         qDebug() << "  Segment" << i << ": startIdx=" << seg.startPointIdx
                  << "endIdx=" << seg.endPointIdx << "confirmed=" << seg.confirmed;
 

@@ -371,7 +371,7 @@ void CenterlineVisualizer::updateSegmentsData()
     // if rebuildSegments() is called via Qt signals during iteration.
     // This prevents crash when segments vector is modified while we're reading it.
     qDebug() << "updateSegmentsData() copying segments...";
-    std::vector<CenterlineSegment> segments;
+    std::vector<DrawingSegment> segments;
     try {
         segments = m_centerline->segments();  // Copy, not reference
     } catch (...) {
@@ -413,7 +413,7 @@ void CenterlineVisualizer::updateSegmentsData()
 
     // Build line segments
     for (size_t s = 0; s < segCount; ++s) {
-        const CenterlineSegment& seg = segments[s];
+        const DrawingSegment& seg = segments[s];
 
         if (seg.startPointIdx < 0 || seg.startPointIdx >= numPoints ||
             seg.endPointIdx < 0 || seg.endPointIdx >= numPoints) {
@@ -495,7 +495,7 @@ void CenterlineVisualizer::updateSegmentsData()
             // don't draw this segment (next segment will draw prev->T1)
             bool nextSegHasArc = false;
             if (s + 1 < segCount) {
-                const CenterlineSegment& nextSeg = segments[s + 1];
+                const DrawingSegment& nextSeg = segments[s + 1];
                 if (!nextSeg.arcSamples.empty() && nextSeg.arcSamples.size() >= 2) {
                     nextSegHasArc = true;
                 }

@@ -17,6 +17,7 @@
 
 class TubeCenterline;
 class CenterlineVisualizer;
+class TubePreviewManager;
 class vtkCellPicker;
 class vtkPointPicker;
 class vtkRenderer;
@@ -49,6 +50,12 @@ public:
      */
     void SetMeshActor(vtkActor* actor);
     vtkActor* GetMeshActor() const { return m_meshActor; }
+
+    /**
+     * @brief Set the tube preview manager for opacity toggle
+     */
+    void SetTubePreviewManager(TubePreviewManager* manager) { m_tubePreview = manager; }
+    TubePreviewManager* GetTubePreviewManager() const { return m_tubePreview; }
 
     /**
      * @brief Enable/disable centerline editing mode
@@ -123,6 +130,7 @@ private:
     TubeCenterline* m_centerline = nullptr;
     CenterlineVisualizer* m_visualizer = nullptr;
     vtkActor* m_meshActor = nullptr;
+    TubePreviewManager* m_tubePreview = nullptr;
 
     // Pickers
     vtkSmartPointer<vtkCellPicker> m_cellPicker;

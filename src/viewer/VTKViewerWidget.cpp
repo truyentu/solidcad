@@ -108,28 +108,40 @@ void VTKViewerWidget::setupLighting()
     // Remove default lights
     m_renderer->RemoveAllLights();
 
-    // Key light (main)
+    // Key light (main) - follows camera
     auto keyLight = vtkSmartPointer<vtkLight>::New();
-    keyLight->SetLightTypeToSceneLight();
+    keyLight->SetLightTypeToCameraLight();
     keyLight->SetPosition(1, 1, 1);
-    keyLight->SetIntensity(0.8);
+    keyLight->SetIntensity(0.7);
     keyLight->SetColor(1.0, 1.0, 1.0);
     m_renderer->AddLight(keyLight);
 
-    // Fill light (softer, opposite side)
+    // Fill light (softer, opposite side) - follows camera
     auto fillLight = vtkSmartPointer<vtkLight>::New();
-    fillLight->SetLightTypeToSceneLight();
+    fillLight->SetLightTypeToCameraLight();
     fillLight->SetPosition(-1, 0.5, -1);
-    fillLight->SetIntensity(0.4);
+    fillLight->SetIntensity(0.5);
     fillLight->SetColor(0.9, 0.9, 1.0);
     m_renderer->AddLight(fillLight);
 
-    // Back light (rim)
+    // Back light (rim) - follows camera
     auto backLight = vtkSmartPointer<vtkLight>::New();
-    backLight->SetLightTypeToSceneLight();
-    backLight->SetPosition(0, -1, 0);
-    backLight->SetIntensity(0.3);
+    backLight->SetLightTypeToCameraLight();
+    backLight->SetPosition(0, -1, -0.5);
+    backLight->SetIntensity(0.4);
     m_renderer->AddLight(backLight);
+
+    // Ambient light - provides base illumination from all directions
+    auto ambientLight = vtkSmartPointer<vtkLight>::New();
+    ambientLight->SetLightTypeToCameraLight();
+    ambientLight->SetPosition(0, 0, 1);
+    ambientLight->SetIntensity(0.3);
+    ambientLight->SetAmbientColor(1.0, 1.0, 1.0);
+    ambientLight->SetDiffuseColor(0.3, 0.3, 0.3);
+    m_renderer->AddLight(ambientLight);
+
+    // Set global ambient lighting
+    m_renderer->SetAmbient(0.2, 0.2, 0.2);
 }
 
 void VTKViewerWidget::enableDepthPeeling()

@@ -156,6 +156,6 @@ private:
     unsigned char m_previewLineColor[3] = {0, 204, 0};      // Green
 
     // Sizes
-    double m_pointSize = 10.0;
+    double m_pointSize = 3.0;  // Reduced from 10.0 to 30%
     double m_lineWidth = 2.0;
 };

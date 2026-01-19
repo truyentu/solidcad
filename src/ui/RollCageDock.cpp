@@ -14,6 +14,7 @@
 #include "../viewer/PointDragInteractorStyle.h"
 #include "../viewer/VTKViewerWidget.h"
 #include "../viewer/TubePreviewManager.h"
+#include "../commands/TubeCommands.h"
 
 #include <QVBoxLayout>
 #include <QHBoxLayout>
@@ -26,15 +27,19 @@
 #include <QGroupBox>
 #include <QInputDialog>
 #include <QMessageBox>
+#include <QFileDialog>
+#include <QApplication>
 #include <QDoubleSpinBox>
 #include <QDialog>
 #include <QDebug>
+#include <QUndoStack>
 
 #include <vtkRenderer.h>
 
 RollCageDock::RollCageDock(QWidget* parent)
     : QDockWidget(tr("Roll Cage Designer"), parent)
 {
+    m_undoStack = new QUndoStack(this);
     setupUI();
     setupConnections();
 }
@@ -82,6 +87,12 @@ void RollCageDock::setupUI()
     m_rebuildBtn->setToolTip(tr("Rebuild All (Build + Nodes + Trim)"));
     m_toolbar->addWidget(m_rebuildBtn);
 
+    m_toolbar->addSeparator();
+
+    m_exportStepBtn = new QPushButton(tr("Export STEP"));
+    m_exportStepBtn->setToolTip(tr("Export all tubes to STEP file"));
+    m_toolbar->addWidget(m_exportStepBtn);
+
     mainLayout->addWidget(m_toolbar);
 
     // === Tab Widget ===
@@ -127,6 +138,28 @@ void RollCageDock::setupUI()
     m_bendRadiusSpin->setToolTip(tr("Default centerline radius (CLR) for bends"));
     radiusLayout->addWidget(m_bendRadiusSpin);
     bendLayout->addLayout(radiusLayout);
+
+    // Tube Diameter
+    QHBoxLayout* diameterLayout = new QHBoxLayout();
+    diameterLayout->addWidget(new QLabel(tr("Tube Diameter (mm):"), this));
+    m_tubeDiameterSpin = new QDoubleSpinBox(this);
+    m_tubeDiameterSpin->setRange(10.0, 200.0);
+    m_tubeDiameterSpin->setValue(50.8);  // Default 2" OD
+    m_tubeDiameterSpin->setSingleStep(1.0);
+    m_tubeDiameterSpin->setToolTip(tr("Outer diameter of tube (applies to entire centerline)"));
+    diameterLayout->addWidget(m_tubeDiameterSpin);
+    bendLayout->addLayout(diameterLayout);
+
+    // Weld Gap
+    QHBoxLayout* weldGapLayout = new QHBoxLayout();
+    weldGapLayout->addWidget(new QLabel(tr("Weld Gap (mm):"), this));
+    m_weldGapSpin = new QDoubleSpinBox(this);
+    m_weldGapSpin->setRange(0.0, 10.0);
+    m_weldGapSpin->setValue(1.5);  // Default weld gap
+    m_weldGapSpin->setSingleStep(0.5);
+    m_weldGapSpin->setToolTip(tr("Gap between branch and header tubes after coping (for welding)"));
+    weldGapLayout->addWidget(m_weldGapSpin);
+    bendLayout->addLayout(weldGapLayout);
 
     // Auto-Arc Checkbox
     m_autoArcCheck = new QCheckBox(tr("Auto-Insert Arcs"), this);
@@ -194,6 +227,8 @@ void RollCageDock::setupConnections()
             this, &RollCageDock::onTrimIntersections);
     connect(m_rebuildBtn, &QPushButton::clicked,
             this, &RollCageDock::onRebuildAll);
+    connect(m_exportStepBtn, &QPushButton::clicked,
+            this, &RollCageDock::onExportSTEP);
 
     // Tube list signals
     connect(m_tubeListPanel, &TubeListPanel::tubeSelected,
@@ -254,6 +289,30 @@ void RollCageDock::setupConnections()
             this, [this](bool checked) {
         if (m_activeCenterline) {
             m_activeCenterline->setApplyRadiusToAll(checked);
+        }
+    });
+
+    // Tube Diameter - update centerline and preview
+    connect(m_tubeDiameterSpin, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
+            this, [this](double value) {
+        if (m_activeCenterline) {
+            m_activeCenterline->setOuterDiameter(value);
+        }
+        // Update tube preview
+        if (m_viewerWidget && m_viewerWidget->tubePreview()) {
+            m_viewerWidget->tubePreview()->setTubeRadius(value / 2.0);
+            m_viewerWidget->tubePreview()->updateVisualization();
+            if (m_viewerWidget->renderWindow()) {
+                m_viewerWidget->renderWindow()->Render();
+            }
+        }
+    });
+
+    // Weld Gap - update project setting
+    connect(m_weldGapSpin, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
+            this, [this](double value) {
+        if (m_project) {
+            m_project->setWeldGap(value);
         }
     });
 }
@@ -359,6 +418,12 @@ void RollCageDock::onBuildAllTubes()
 {
     if (!m_project) return;
 
+    // Auto-finish drawing if still in centerline drawing mode
+    if (m_centerlineDrawing && m_activeCenterline && m_activeCenterline->pointCount() >= 2) {
+        qDebug() << "onBuildAllTubes: Auto-finishing centerline drawing before build";
+        onFinishDrawingTube();
+    }
+
     m_statusLabel->setText(tr("Building tubes..."));
     m_progressBar->setVisible(true);
     m_progressBar->setRange(0, 0);  // Indeterminate
@@ -445,13 +510,71 @@ void RollCageDock::onRebuildAll()
     updateStatusDisplay();
 }
 
+void RollCageDock::onExportSTEP()
+{
+    if (!m_project) return;
+
+    // Check if any tubes are built
+    bool hasBuiltTubes = false;
+    for (int i = 0; i < m_project->tubeCount(); ++i) {
+        const TubeMember* tube = m_project->getTubeAt(i);
+        if (tube && tube->isBuilt) {
+            hasBuiltTubes = true;
+            break;
+        }
+    }
+
+    if (!hasBuiltTubes) {
+        QMessageBox::warning(this, tr("Export STEP"),
+            tr("No tubes have been built yet.\nPlease build tubes first using the Build button."));
+        return;
+    }
+
+    // Get save file path
+    QString filePath = QFileDialog::getSaveFileName(
+        this,
+        tr("Export STEP File"),
+        QString(),
+        tr("STEP Files (*.step *.stp);;All Files (*.*)")
+    );
+
+    if (filePath.isEmpty()) return;
+
+    // Ensure extension
+    if (!filePath.endsWith(".step", Qt::CaseInsensitive) &&
+        !filePath.endsWith(".stp", Qt::CaseInsensitive)) {
+        filePath += ".step";
+    }
+
+    m_statusLabel->setText(tr("Exporting STEP..."));
+    QApplication::setOverrideCursor(Qt::WaitCursor);
+
+    bool success = m_project->exportSTEP(filePath);
+
+    QApplication::restoreOverrideCursor();
+
+    if (success) {
+        m_statusLabel->setText(tr("Export complete"));
+        QMessageBox::information(this, tr("Export STEP"),
+            tr("STEP file exported successfully:\n%1").arg(filePath));
+        emit exportSTEPRequested();  // Notify MainWindow if needed
+    } else {
+        m_statusLabel->setText(tr("Export failed"));
+        QMessageBox::critical(this, tr("Export STEP"),
+            tr("Failed to export STEP file:\n%1").arg(m_project->lastError()));
+    }
+}
+
 void RollCageDock::onAddTube()
 {
     if (!m_project) return;
 
     QString name = generateNewTubeName();
 
-    int tubeId = m_project->addTube(name);
+    // Use undo command
+    AddTubeMemberCommand* cmd = new AddTubeMemberCommand(m_project, name);
+    m_undoStack->push(cmd);
+    int tubeId = cmd->addedTubeId();
 
     // Select the new tube in list
     m_tubeListPanel->selectTube(tubeId);
@@ -477,7 +600,8 @@ void RollCageDock::onRemoveTube(int tubeId)
         QMessageBox::Yes | QMessageBox::No);
 
     if (result == QMessageBox::Yes) {
-        m_project->removeTube(tubeId);
+        // Use undo command
+        m_undoStack->push(new RemoveTubeMemberCommand(m_project, tubeId));
         updateStatusDisplay();
     }
 }
@@ -711,6 +835,7 @@ void RollCageDock::startCenterlineDrawing()
 
     // Apply current UI settings to the centerline
     m_activeCenterline->setDefaultBendRadius(m_bendRadiusSpin->value());
+    m_activeCenterline->setOuterDiameter(m_tubeDiameterSpin->value());
     m_activeCenterline->setAutoArcEnabled(m_autoArcCheck->isChecked());
     m_activeCenterline->setAngleThreshold(m_angleThresholdSpin->value());
     m_activeCenterline->setApplyRadiusToAll(m_applyRadiusToAllCheck->isChecked());
@@ -764,6 +889,7 @@ void RollCageDock::startCenterlineDrawing()
         }
         m_drawingInteractor->SetCenterline(m_activeCenterline);
         m_drawingInteractor->SetVisualizer(m_centerlineVis);
+        m_drawingInteractor->SetTubePreviewManager(m_viewerWidget->tubePreview());
         m_drawingInteractor->SetEditingEnabled(true);
         m_drawingInteractor->SetPlacingAnchor(true);
 
@@ -855,12 +981,26 @@ void RollCageDock::onFinishDrawingTube()
         m_activeCenterline->finish();
     }
 
-    // Transfer points to the tube
+    // Transfer points AND segments to the tube
     TubeMember* tube = m_project->getTube(m_selectedTubeId);
     if (tube) {
+        // Legacy: polyline for compatibility
         tube->centerlinePoints = m_activeCenterline->toPointVector();
+
+        // NEW: segments for WYSIWYG solid generation (Option B)
+        tube->builderSegments = m_activeCenterline->toBuilderSegments();
+
+        // Transfer tube dimensions from centerline settings
+        tube->outerDiameter = m_activeCenterline->outerDiameter();
+
         tube->isBuilt = false;
         tube->isTrimmed = false;
+
+        qDebug() << "onFinishDrawingTube: transferred"
+                 << tube->centerlinePoints.size() << "points,"
+                 << tube->builderSegments.size() << "segments,"
+                 << "diameter=" << tube->outerDiameter;
+
         emit m_project->tubeModified(m_selectedTubeId);
     }
 
@@ -1145,5 +1285,139 @@ void RollCageDock::showBendRadiusDialog(int flexiblePointIndex, double bendAngle
         // User cancelled - do nothing, point remains flexible
         m_statusLabel->setText(tr("Bend radius input cancelled"));
     }
+}
+
+// === App Mode Management ===
+
+void RollCageDock::enterSelectMode()
+{
+    if (m_appMode == AppMode::Select) {
+        return;  // Already in select mode
+    }
+
+    // Clean up from previous mode
+    if (m_appMode == AppMode::DrawTube || m_appMode == AppMode::EditTube) {
+        stopCenterlineDrawing();
+    }
+
+    m_appMode = AppMode::Select;
+    m_editingTubeId = -1;
+    m_drawingTubeId = -1;
+
+    // Update UI state
+    m_tubeListPanel->setDrawButtonEnabled(true);
+    m_statusLabel->setText(tr("Select a tube or click Draw to create new"));
+
+    emit appModeChanged(AppMode::Select);
+    qDebug() << "RollCageDock: Entered Select mode";
+}
+
+void RollCageDock::enterDrawMode()
+{
+    if (m_appMode == AppMode::DrawTube) {
+        return;  // Already in draw mode
+    }
+
+    // Clean up from previous mode
+    if (m_appMode == AppMode::EditTube) {
+        stopCenterlineDrawing();
+    }
+
+    m_appMode = AppMode::DrawTube;
+    m_editingTubeId = -1;
+
+    // Start drawing (this creates the tube and sets m_drawingTubeId)
+    startCenterlineDrawing();
+
+    // Update UI state
+    m_tubeListPanel->setDrawButtonEnabled(false);
+
+    emit appModeChanged(AppMode::DrawTube);
+    qDebug() << "RollCageDock: Entered DrawTube mode, tubeId=" << m_drawingTubeId;
+}
+
+void RollCageDock::enterEditMode(int tubeId)
+{
+    if (m_appMode == AppMode::EditTube && m_editingTubeId == tubeId) {
+        return;  // Already editing this tube
+    }
+
+    // Clean up from previous mode
+    if (m_appMode == AppMode::DrawTube) {
+        // Cancel current drawing if any
+        onCancelDrawingTube();
+    } else if (m_appMode == AppMode::EditTube) {
+        stopCenterlineDrawing();
+    }
+
+    // Get the tube to edit
+    if (!m_project) {
+        m_statusLabel->setText(tr("No project available"));
+        return;
+    }
+
+    TubeMember* tube = m_project->getTube(tubeId);
+    if (!tube) {
+        m_statusLabel->setText(tr("Tube not found"));
+        return;
+    }
+
+    // Check if tube can be edited
+    if (!tube->canEdit()) {
+        // Warn user that editing will require rebuild
+        QMessageBox::StandardButton reply = QMessageBox::question(
+            this, tr("Edit Built Tube"),
+            tr("This tube has been built. Editing will revert it to drawing state. Continue?"),
+            QMessageBox::Yes | QMessageBox::No);
+
+        if (reply != QMessageBox::Yes) {
+            return;
+        }
+
+        // Revert state to DRAWING
+        tube->state = TubeState::DRAWING;
+        tube->isBuilt = false;
+        tube->isTrimmed = false;
+        tube->nullifyShapes();  // Clear geometry
+    }
+
+    m_appMode = AppMode::EditTube;
+    m_editingTubeId = tubeId;
+    m_drawingTubeId = -1;
+
+    // Phase 6: Recreate centerline from builderSegments for editing
+    // First setup the centerline system
+    setupCenterlineSystem();
+
+    if (m_activeCenterline && !tube->builderSegments.empty()) {
+        // Restore centerline from saved segments
+        if (m_activeCenterline->restoreFromBuilderSegments(tube->builderSegments)) {
+            // Apply tube parameters
+            m_activeCenterline->setOuterDiameter(tube->outerDiameter);
+            m_activeCenterline->setDefaultBendRadius(m_bendRadiusSpin->value());
+
+            // Update visualizer
+            if (m_centerlineVis) {
+                m_centerlineVis->setCenterline(m_activeCenterline);
+                m_centerlineVis->update();
+            }
+
+            qDebug() << "RollCageDock: Restored centerline for editing, points="
+                     << m_activeCenterline->pointCount();
+        } else {
+            qWarning() << "RollCageDock: Failed to restore centerline, starting fresh";
+            startCenterlineDrawing();
+        }
+    } else {
+        // No saved segments, start fresh drawing
+        startCenterlineDrawing();
+    }
+
+    // Update UI state
+    m_tubeListPanel->setDrawButtonEnabled(false);
+    m_statusLabel->setText(tr("Editing tube: %1").arg(tube->name));
+
+    emit appModeChanged(AppMode::EditTube);
+    qDebug() << "RollCageDock: Entered EditTube mode, tubeId=" << tubeId;
 }
 

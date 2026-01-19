@@ -27,6 +27,27 @@ class QLabel;
 class QCheckBox;
 class QProgressBar;
 class QDoubleSpinBox;
+class QUndoStack;
+
+/**
+ * @enum AppMode
+ * @brief Application mode for multi-tube workflow
+ */
+enum class AppMode {
+    Select,     // Default - select and view tubes
+    DrawTube,   // Drawing new tube centerline
+    EditTube    // Editing existing tube centerline
+};
+
+// Helper for mode names
+inline QString appModeToString(AppMode mode) {
+    switch (mode) {
+        case AppMode::Select:   return QStringLiteral("Select");
+        case AppMode::DrawTube: return QStringLiteral("Draw Tube");
+        case AppMode::EditTube: return QStringLiteral("Edit Tube");
+    }
+    return QStringLiteral("Unknown");
+}
 
 /**
  * @class RollCageDock
@@ -72,6 +93,11 @@ public:
      */
     IntersectionVisualizer* intersectionVisualizer() const { return m_intersectionVis; }
 
+    /**
+     * @brief Get the undo stack for undo/redo operations
+     */
+    QUndoStack* undoStack() const { return m_undoStack; }
+
     // === Centerline Drawing Mode ===
 
     /**
@@ -100,7 +126,33 @@ public:
      */
     CenterlineVisualizer* centerlineVisualizer() const { return m_centerlineVis; }
 
+    // === App Mode Management ===
+
+    /**
+     * @brief Get current application mode
+     */
+    AppMode currentMode() const { return m_appMode; }
+
+    /**
+     * @brief Switch to select mode
+     */
+    void enterSelectMode();
+
+    /**
+     * @brief Switch to draw tube mode
+     */
+    void enterDrawMode();
+
+    /**
+     * @brief Switch to edit tube mode
+     * @param tubeId ID of tube to edit
+     */
+    void enterEditMode(int tubeId);
+
 signals:
+    // Mode changes
+    void appModeChanged(AppMode newMode);
+
     // File operations
     void newProjectRequested();
     void openProjectRequested();
@@ -119,6 +171,7 @@ public slots:
     void onDetectNodes();
     void onTrimIntersections();
     void onRebuildAll();
+    void onExportSTEP();
 
     // === Tube Operations ===
     void onAddTube();
@@ -176,6 +229,7 @@ private:
     MultiTubeManager* m_tubeManager = nullptr;
     IntersectionVisualizer* m_intersectionVis = nullptr;
     vtkRenderer* m_renderer = nullptr;
+    QUndoStack* m_undoStack = nullptr;
 
     // Centerline drawing
     TubeCenterline* m_activeCenterline = nullptr;
@@ -201,6 +255,7 @@ private:
     QPushButton* m_detectNodesBtn;
     QPushButton* m_trimBtn;
     QPushButton* m_rebuildBtn;
+    QPushButton* m_exportStepBtn;
 
     // Status panel
     QWidget* m_statusPanel;
@@ -215,10 +270,15 @@ private:
 
     // Bend Settings (Auto-Arc)
     QDoubleSpinBox* m_bendRadiusSpin;
+    QDoubleSpinBox* m_tubeDiameterSpin;
+    QDoubleSpinBox* m_weldGapSpin;
     QCheckBox* m_autoArcCheck;
     QDoubleSpinBox* m_angleThresholdSpin;
     QCheckBox* m_applyRadiusToAllCheck;
 
     // State
     int m_selectedTubeId = -1;  // Currently selected tube for point picking
+    AppMode m_appMode = AppMode::Select;  // Current application mode
+    int m_editingTubeId = -1;  // Tube being edited (in EditTube mode)
+    int m_drawingTubeId = -1;  // Tube being drawn (in DrawTube mode)
 };

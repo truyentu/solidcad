@@ -158,7 +158,7 @@ public:
     /**
      * @brief Get all segments
      */
-    const std::vector<CenterlineSegment>& segments() const { return m_segments; }
+    const std::vector<DrawingSegment>& segments() const { return m_segments; }
 
     /**
      * @brief Rebuild segments from points
@@ -326,6 +326,31 @@ public:
     // === Export to gp_Pnt vector (for TubeBuilder compatibility) ===
     std::vector<gp_Pnt> toPointVector() const;
 
+    /**
+     * @brief Export to TubeBuilder segment format (for WYSIWYG solid generation)
+     *
+     * Converts internal DrawingSegment format to TubeBuilder's CenterlineSegment format.
+     * This ensures the solid geometry matches exactly what is shown in preview.
+     *
+     * Output format:
+     * - LINE segments: p1 = start, p2 = end
+     * - ARC segments: p1 = T1 (tangent start), p2 = mid point, p3 = T2 (tangent end)
+     *
+     * @return Vector of CenterlineSegment for buildSolidPipeFromSegments()
+     */
+    std::vector<struct CenterlineSegment> toBuilderSegments() const;
+
+    /**
+     * @brief Restore centerline from saved CenterlineSegment vector
+     *
+     * Used for re-editing a previously built tube. Reconstructs points and
+     * segments from the builderSegments stored in TubeMember.
+     *
+     * @param segments Vector of CenterlineSegment from TubeMember::builderSegments
+     * @return true if restoration successful
+     */
+    bool restoreFromBuilderSegments(const std::vector<struct CenterlineSegment>& segments);
+
 signals:
     void pointAdded(int index);
     void pointRemoved(int index);
@@ -366,7 +391,7 @@ private:
 
     // Points and segments
     std::vector<TubeCenterlinePoint> m_points;
-    std::vector<CenterlineSegment> m_segments;
+    std::vector<DrawingSegment> m_segments;
 
     // Tube sections (Phase 2 workflow)
     std::vector<TubeSection> m_sections;

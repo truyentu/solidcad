@@ -163,6 +163,15 @@ void MultiTubeManager::updateAllActors()
         return;
     }
 
+    // Disable rendering during batch update for better performance
+    vtkRenderWindow* renderWindow = nullptr;
+    if (m_renderer) {
+        renderWindow = m_renderer->GetRenderWindow();
+        if (renderWindow) {
+            renderWindow->SetAbortRender(1);
+        }
+    }
+
     // Remove actors for tubes that no longer exist
     QList<int> existingIds = m_tubeActors.keys();
     for (int id : existingIds) {
@@ -176,6 +185,12 @@ void MultiTubeManager::updateAllActors()
         if (tube.isBuilt) {
             updateTubeActor(tube.id);
         }
+    }
+
+    // Re-enable rendering and perform single render at end
+    if (renderWindow) {
+        renderWindow->SetAbortRender(0);
+        renderWindow->Render();
     }
 }
 
