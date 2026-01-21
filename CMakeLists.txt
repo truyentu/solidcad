@@ -369,6 +369,9 @@ if(TUBECAD_BUILD_NEW_LIBS)
 
     # UI layer (Phase 4)
     add_subdirectory(libs/TubeCAD.UI)
+
+    # App layer (Phase 5)
+    add_subdirectory(libs/TubeCAD.App)
 endif()
 
 if(TUBECAD_BUILD_TESTS)
