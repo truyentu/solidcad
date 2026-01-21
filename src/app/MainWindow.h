@@ -37,6 +37,7 @@ class ViewTogglePopup;
 class OriginVisualizer;
 class SketchToolbar;
 class FeatureTreeWidget;
+class FeaturePropertyPanel;
 
 // NEW: TubeCAD Model
 namespace TubeCAD::Model {
@@ -204,6 +205,8 @@ private:
     TubeCAD::Model::PartDocument* m_partDocument;
     QDockWidget* m_featureTreeDock;
     FeatureTreeWidget* m_featureTreeWidget;
+    QDockWidget* m_featurePropertyDock;
+    FeaturePropertyPanel* m_featurePropertyPanel;
 #endif
 
     // Accessor for undo stack (for commands)

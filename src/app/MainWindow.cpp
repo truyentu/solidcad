@@ -51,6 +51,7 @@
 #include <TubeCAD/Model/Features/IFeature.h>
 #include <TubeCAD/Model/Sketch/Sketch.h>
 #include "ui/FeatureTreeWidget.h"
+#include "ui/FeaturePropertyPanel.h"
 #endif
 
 MainWindow::MainWindow(QWidget* parent)
@@ -98,6 +99,8 @@ MainWindow::MainWindow(QWidget* parent)
     , m_partDocument(nullptr)
     , m_featureTreeDock(nullptr)
     , m_featureTreeWidget(nullptr)
+    , m_featurePropertyDock(nullptr)
+    , m_featurePropertyPanel(nullptr)
 #endif
 {
     setupUI();
@@ -391,6 +394,12 @@ void MainWindow::setupDockWidgets()
     m_featureTreeWidget = new FeatureTreeWidget(m_featureTreeDock);
     m_featureTreeDock->setWidget(m_featureTreeWidget);
     addDockWidget(Qt::LeftDockWidgetArea, m_featureTreeDock);
+
+    // Feature Property dock
+    m_featurePropertyDock = new QDockWidget(tr("Properties"), this);
+    m_featurePropertyPanel = new FeaturePropertyPanel(m_featurePropertyDock);
+    m_featurePropertyDock->setWidget(m_featurePropertyPanel);
+    addDockWidget(Qt::RightDockWidgetArea, m_featurePropertyDock);
 #endif
 
     // Create Roll Cage Dock
