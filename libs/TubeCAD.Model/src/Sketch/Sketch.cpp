@@ -15,10 +15,13 @@
 #include <GC_MakeCircle.hxx>
 #include <GC_MakeArcOfCircle.hxx>
 #include <gp_Pnt.hxx>
+#include <gp_Pln.hxx>
 #include <gp_Circ.hxx>
 #include <gp_Dir.hxx>
 #include <gp_Ax2.hxx>
 #include <Geom_TrimmedCurve.hxx>
+
+#include <Standard_Failure.hxx>
 
 #include <unordered_map>
 #include <unordered_set>
@@ -454,9 +457,29 @@ TopoDS_Face Sketch::toFace() const {
         return TopoDS_Face();
     }
 
-    BRepBuilderAPI_MakeFace faceMaker(wire, true);
-    if (faceMaker.IsDone()) {
-        return faceMaker.Face();
+    try {
+        // Create face using the sketch plane explicitly
+        double nx = m_plane.normal().x();
+        double ny = m_plane.normal().y();
+        double nz = m_plane.normal().z();
+
+        // Check if normal is valid (non-zero magnitude)
+        double mag = std::sqrt(nx*nx + ny*ny + nz*nz);
+        if (mag < 1e-10) {
+            return TopoDS_Face();
+        }
+
+        gp_Pln gpPlane(
+            gp_Pnt(m_plane.origin().x(), m_plane.origin().y(), m_plane.origin().z()),
+            gp_Dir(nx, ny, nz)
+        );
+
+        BRepBuilderAPI_MakeFace faceMaker(gpPlane, wire, true);
+        if (faceMaker.IsDone()) {
+            return faceMaker.Face();
+        }
+    } catch (const Standard_Failure&) {
+        // OCCT exception - return null face
     }
 
     return TopoDS_Face();

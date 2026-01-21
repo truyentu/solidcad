@@ -391,7 +391,7 @@ endif()
 
 if(TUBECAD_BUILD_TESTS)
     enable_testing()
-    # TODO: add_subdirectory(tests) when test files are ready
+    add_subdirectory(tests)
 endif()
 
 # Feature flags for incremental migration
