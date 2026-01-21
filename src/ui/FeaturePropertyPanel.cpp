@@ -22,6 +22,8 @@
 #include <TubeCAD/Model/Features/RevolveFeature.h>
 #include <TubeCAD/Model/Features/FilletFeature.h>
 #include <TubeCAD/Model/Features/BooleanFeature.h>
+#include <TubeCAD/Model/Features/ChamferFeature.h>
+#include <TubeCAD/Model/Features/CutRevolveFeature.h>
 #endif
 
 FeaturePropertyPanel::FeaturePropertyPanel(QWidget* parent)
@@ -39,8 +41,11 @@ FeaturePropertyPanel::FeaturePropertyPanel(QWidget* parent)
     , m_throughAllCheck(nullptr)
     , m_flipDirectionCheck(nullptr)
     , m_filletAllEdgesCheck(nullptr)
+    , m_chamferAllEdgesCheck(nullptr)
     , m_directionCombo(nullptr)
     , m_booleanTypeCombo(nullptr)
+    , m_distanceSpin(nullptr)
+    , m_distance2Spin(nullptr)
     , m_applyButton(nullptr)
     , m_currentFeature(nullptr)
     , m_modified(false)
@@ -99,8 +104,11 @@ void FeaturePropertyPanel::clearProperties()
     m_throughAllCheck = nullptr;
     m_flipDirectionCheck = nullptr;
     m_filletAllEdgesCheck = nullptr;
+    m_chamferAllEdgesCheck = nullptr;
     m_directionCombo = nullptr;
     m_booleanTypeCombo = nullptr;
+    m_distanceSpin = nullptr;
+    m_distance2Spin = nullptr;
 }
 
 void FeaturePropertyPanel::setFeature(TubeCAD::Model::IFeature* feature)
@@ -130,6 +138,10 @@ void FeaturePropertyPanel::setFeature(TubeCAD::Model::IFeature* feature)
         setupFilletProperties();
     } else if (typeName == "BooleanFeature") {
         setupBooleanProperties();
+    } else if (typeName == "ChamferFeature") {
+        setupChamferProperties();
+    } else if (typeName == "CutRevolveFeature") {
+        setupCutRevolveProperties();
     } else if (typeName == "TubeFeature") {
         setupTubeProperties();
     }
@@ -292,6 +304,58 @@ void FeaturePropertyPanel::setupTubeProperties()
             this, &FeaturePropertyPanel::onValueChanged);
 }
 
+void FeaturePropertyPanel::setupChamferProperties()
+{
+#ifdef TUBECAD_NEW_MODEL
+    auto* chamfer = dynamic_cast<TubeCAD::Model::ChamferFeature*>(m_currentFeature);
+    if (!chamfer) return;
+
+    // Distance 1
+    m_distanceSpin = new QDoubleSpinBox(this);
+    m_distanceSpin->setRange(0.1, 1000.0);
+    m_distanceSpin->setDecimals(2);
+    m_distanceSpin->setSuffix(" mm");
+    m_distanceSpin->setValue(chamfer->distance());
+    m_formLayout->addRow(tr("Distance:"), m_distanceSpin);
+    connect(m_distanceSpin, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
+            this, &FeaturePropertyPanel::onValueChanged);
+
+    // Distance 2 (for asymmetric chamfer)
+    m_distance2Spin = new QDoubleSpinBox(this);
+    m_distance2Spin->setRange(0.1, 1000.0);
+    m_distance2Spin->setDecimals(2);
+    m_distance2Spin->setSuffix(" mm");
+    m_distance2Spin->setValue(chamfer->distance2());
+    m_formLayout->addRow(tr("Distance 2:"), m_distance2Spin);
+    connect(m_distance2Spin, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
+            this, &FeaturePropertyPanel::onValueChanged);
+
+    // Chamfer All Edges
+    m_chamferAllEdgesCheck = new QCheckBox(this);
+    m_chamferAllEdgesCheck->setChecked(chamfer->isChamferAllEdges());
+    m_formLayout->addRow(tr("All Edges:"), m_chamferAllEdgesCheck);
+    connect(m_chamferAllEdgesCheck, &QCheckBox::toggled, this, &FeaturePropertyPanel::onValueChanged);
+#endif
+}
+
+void FeaturePropertyPanel::setupCutRevolveProperties()
+{
+#ifdef TUBECAD_NEW_MODEL
+    auto* cutRevolve = dynamic_cast<TubeCAD::Model::CutRevolveFeature*>(m_currentFeature);
+    if (!cutRevolve) return;
+
+    // Angle
+    m_angleSpin = new QDoubleSpinBox(this);
+    m_angleSpin->setRange(1.0, 360.0);
+    m_angleSpin->setDecimals(1);
+    m_angleSpin->setSuffix(" deg");
+    m_angleSpin->setValue(cutRevolve->angle());
+    m_formLayout->addRow(tr("Angle:"), m_angleSpin);
+    connect(m_angleSpin, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
+            this, &FeaturePropertyPanel::onValueChanged);
+#endif
+}
+
 void FeaturePropertyPanel::onValueChanged()
 {
     m_modified = true;
@@ -320,6 +384,10 @@ void FeaturePropertyPanel::onApplyClicked()
         applyFilletChanges();
     } else if (typeName == "BooleanFeature") {
         applyBooleanChanges();
+    } else if (typeName == "ChamferFeature") {
+        applyChamferChanges();
+    } else if (typeName == "CutRevolveFeature") {
+        applyCutRevolveChanges();
     } else if (typeName == "TubeFeature") {
         applyTubeChanges();
     }
@@ -412,4 +480,34 @@ void FeaturePropertyPanel::applyBooleanChanges()
 void FeaturePropertyPanel::applyTubeChanges()
 {
     // TubeFeature changes - handled by existing tube panel
+}
+
+void FeaturePropertyPanel::applyChamferChanges()
+{
+#ifdef TUBECAD_NEW_MODEL
+    auto* chamfer = dynamic_cast<TubeCAD::Model::ChamferFeature*>(m_currentFeature);
+    if (!chamfer) return;
+
+    if (m_distanceSpin) {
+        chamfer->setDistance(m_distanceSpin->value());
+    }
+    if (m_distance2Spin) {
+        chamfer->setDistance2(m_distance2Spin->value());
+    }
+    if (m_chamferAllEdgesCheck) {
+        chamfer->setChamferAllEdges(m_chamferAllEdgesCheck->isChecked());
+    }
+#endif
+}
+
+void FeaturePropertyPanel::applyCutRevolveChanges()
+{
+#ifdef TUBECAD_NEW_MODEL
+    auto* cutRevolve = dynamic_cast<TubeCAD::Model::CutRevolveFeature*>(m_currentFeature);
+    if (!cutRevolve) return;
+
+    if (m_angleSpin) {
+        cutRevolve->setAngle(m_angleSpin->value());
+    }
+#endif
 }

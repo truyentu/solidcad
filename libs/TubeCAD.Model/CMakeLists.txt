@@ -16,6 +16,8 @@ set(MODEL_SOURCES
     src/Features/RevolveFeature.cpp
     src/Features/FilletFeature.cpp
     src/Features/BooleanFeature.cpp
+    src/Features/ChamferFeature.cpp
+    src/Features/CutRevolveFeature.cpp
     src/Documents/PartDocument.cpp
     src/Documents/AssemblyDocument.cpp
     src/Documents/DrawingDocument.cpp
@@ -38,6 +40,8 @@ set(MODEL_HEADERS
     include/TubeCAD/Model/Features/RevolveFeature.h
     include/TubeCAD/Model/Features/FilletFeature.h
     include/TubeCAD/Model/Features/BooleanFeature.h
+    include/TubeCAD/Model/Features/ChamferFeature.h
+    include/TubeCAD/Model/Features/CutRevolveFeature.h
     include/TubeCAD/Model/Features/Tube/TubeFeature.h
     include/TubeCAD/Model/Documents/IDocument.h
     include/TubeCAD/Model/Documents/PartDocument.h

@@ -61,6 +61,8 @@ private:
     void setupFilletProperties();
     void setupBooleanProperties();
     void setupTubeProperties();
+    void setupChamferProperties();
+    void setupCutRevolveProperties();
 
     void applyExtrudeChanges();
     void applyCutExtrudeChanges();
@@ -68,6 +70,8 @@ private:
     void applyFilletChanges();
     void applyBooleanChanges();
     void applyTubeChanges();
+    void applyChamferChanges();
+    void applyCutRevolveChanges();
 
     QFormLayout* m_formLayout;
     QLabel* m_titleLabel;
@@ -86,8 +90,11 @@ private:
     QCheckBox* m_throughAllCheck;
     QCheckBox* m_flipDirectionCheck;
     QCheckBox* m_filletAllEdgesCheck;
+    QCheckBox* m_chamferAllEdgesCheck;
     QComboBox* m_directionCombo;
     QComboBox* m_booleanTypeCombo;
+    QDoubleSpinBox* m_distanceSpin;
+    QDoubleSpinBox* m_distance2Spin;
 
     QPushButton* m_applyButton;
 
