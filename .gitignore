@@ -35,9 +35,8 @@ Makefile
 # Package managers
 vcpkg_installed/
 
-# Documentation (PDF and Markdown)
+# Documentation (PDF only, keep Markdown for docs/)
 *.pdf
-*.md
 
 # Temporary files
 *.tmp
