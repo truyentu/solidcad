@@ -124,6 +124,10 @@ set(SOURCES
     # Sketch Visualization (Hybrid CAD Phase B)
     src/viewer/SketchVisualizer.cpp
     src/viewer/SketchInteractorStyle.cpp
+    # UI Integration (Hybrid CAD Phase D)
+    src/ui/SketchToolbar.cpp
+    src/ui/FeatureTreeWidget.cpp
+    src/ui/FeaturePropertyPanel.cpp
 )
 
 set(HEADERS
@@ -170,6 +174,11 @@ set(HEADERS
     # Sketch Visualization (Hybrid CAD Phase B)
     src/viewer/SketchVisualizer.h
     src/viewer/SketchInteractorStyle.h
+    # UI Integration (Hybrid CAD Phase D)
+    src/app/AppMode.h
+    src/ui/SketchToolbar.h
+    src/ui/FeatureTreeWidget.h
+    src/ui/FeaturePropertyPanel.h
 )
 
 # ============================================================

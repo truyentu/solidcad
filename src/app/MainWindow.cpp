@@ -8,6 +8,7 @@
 #include "viewer/TubePreviewManager.h"
 #include "viewer/SegmentManager.h"
 #include "viewer/CustomInteractorStyle.h"
+#include "viewer/OriginVisualizer.h"
 #include "core/stl/StlLoader.h"
 #include "core/occt/TubeBuilder.h"
 #include "core/occt/RollCageProject.h"
@@ -15,6 +16,8 @@
 #include "core/ProjectManager.h"
 #include "commands/TubeCommands.h"
 #include "ui/RollCageDock.h"
+#include "ui/ViewTogglePopup.h"
+#include "ui/SketchToolbar.h"
 
 #include <QMenuBar>
 #include <QToolBar>
@@ -80,9 +83,14 @@ MainWindow::MainWindow(QWidget* parent)
     , m_undoStack(nullptr)
     , m_undoAction(nullptr)
     , m_redoAction(nullptr)
+    , m_viewToggleBtn(nullptr)
+    , m_viewTogglePopup(nullptr)
+    , m_originVisualizer(nullptr)
+    , m_sketchToolbar(nullptr)
 {
     setupUI();
     setupUndoRedo();
+    setupViewToggle();
     createConnections();
 
     // Enable drag & drop
@@ -313,6 +321,19 @@ void MainWindow::setupToolBar()
     QAction* autoExtractAction = toolbar->addAction(tr("Auto Extract"));
     autoExtractAction->setToolTip(tr("Auto Extract Centerline (Ctrl+E)"));
     connect(autoExtractAction, &QAction::triggered, this, &MainWindow::onAutoExtractCenterline);
+
+    // Create Sketch Toolbar (hidden by default, shown in Sketch mode)
+    m_sketchToolbar = new SketchToolbar(this);
+    addToolBar(Qt::TopToolBarArea, m_sketchToolbar);
+    m_sketchToolbar->hide();
+
+    // Connect sketch toolbar signals
+    connect(m_sketchToolbar, &SketchToolbar::closeSketch, this, [this]() {
+        setAppMode(HybridAppMode::Normal);
+    });
+    connect(m_sketchToolbar, &SketchToolbar::cancelSketch, this, [this]() {
+        setAppMode(HybridAppMode::Normal);
+    });
 }
 
 void MainWindow::setupStatusBar()
@@ -361,6 +382,14 @@ void MainWindow::setupDockWidgets()
     // Connect VTK picker to Roll Cage Dock for point picking
     connect(m_vtkWidget, &VTKViewerWidget::pointPicked,
             m_rollCageDock, &RollCageDock::onPointPickedFromMesh);
+
+    // Connect actor picking for plane/axis selection
+    connect(m_vtkWidget, &VTKViewerWidget::actorPicked,
+            m_rollCageDock, &RollCageDock::onActorPicked);
+
+    // Connect picked point drag for datum creation mode
+    connect(m_vtkWidget, &VTKViewerWidget::pickedPointDragged,
+            m_rollCageDock, &RollCageDock::onPickedPointDragged);
 
     // Connect dock signals
     connect(m_rollCageDock, &RollCageDock::newProjectRequested, this, [this]() {
@@ -630,6 +659,15 @@ void MainWindow::onSaveProject()
         m_bendRadiusSpin->value()
     );
 
+    // Also save RollCageProject (tubes) alongside the main project
+    if (success && m_rollCageProject && m_rollCageProject->tubeCount() > 0) {
+        QString rollCagePath = filePath;
+        rollCagePath.replace(".tubeproj", ".rollcage.json");
+        if (!m_rollCageProject->saveProject(rollCagePath)) {
+            qWarning() << "Failed to save RollCageProject to" << rollCagePath;
+        }
+    }
+
     QApplication::restoreOverrideCursor();
 
     if (success) {
@@ -672,6 +710,17 @@ void MainWindow::onOpenProject()
 
     if (success) {
         m_currentProjectPath = filePath;
+
+        // Also load RollCageProject (tubes) if exists
+        QString rollCagePath = filePath;
+        rollCagePath.replace(".tubeproj", ".rollcage.json");
+        if (m_rollCageProject && QFile::exists(rollCagePath)) {
+            if (m_rollCageProject->loadProject(rollCagePath)) {
+                qDebug() << "Loaded RollCageProject with" << m_rollCageProject->tubeCount() << "tubes";
+            } else {
+                qWarning() << "Failed to load RollCageProject from" << rollCagePath;
+            }
+        }
 
         // Update UI with loaded parameters
         m_diameterSpin->setValue(outerDiameter);
@@ -1518,4 +1567,184 @@ void MainWindow::setupUndoRedo()
     if (m_vtkWidget) {
         m_vtkWidget->setUndoStack(m_undoStack);
     }
+}
+
+// === View Toggle Setup ===
+
+void MainWindow::setupViewToggle()
+{
+    // No longer create OriginVisualizer - removed per user request
+    m_originVisualizer = nullptr;
+
+    // Create View Toggle popup
+    m_viewTogglePopup = new ViewTogglePopup(this);
+
+    // Add toggle items
+    m_viewTogglePopup->addItem("planes", tr("Planes"), tr("Show/Hide datum planes"), true);
+    m_viewTogglePopup->addItem("axes", tr("Axes"), tr("Show/Hide datum axes"), true);
+    m_viewTogglePopup->addItem("stl", tr("STL Model"), tr("Show/Hide STL mesh model"), true);
+    m_viewTogglePopup->addItem("tubes", tr("Tubes"), tr("Show/Hide tube previews and points"), true);
+
+    // Connect toggle signals
+    connect(m_viewTogglePopup, &ViewTogglePopup::itemToggled, this, [this](const QString& id, bool visible) {
+        if (id == "planes") {
+            // Toggle all datum planes via RollCageDock's DatumVisualizer
+            if (m_rollCageDock) {
+                if (visible) {
+                    m_rollCageDock->showAllDatumPlanes();
+                } else {
+                    m_rollCageDock->hideAllDatumPlanes();
+                }
+            }
+            updateStatusBar(visible ? tr("Planes visible") : tr("Planes hidden"));
+        }
+        else if (id == "axes") {
+            // Toggle all datum axes
+            if (m_rollCageDock) {
+                if (visible) {
+                    m_rollCageDock->showAllDatumAxes();
+                } else {
+                    m_rollCageDock->hideAllDatumAxes();
+                }
+            }
+            updateStatusBar(visible ? tr("Axes visible") : tr("Axes hidden"));
+        }
+        else if (id == "stl") {
+            // Toggle STL mesh model visibility
+            if (m_vtkWidget) {
+                m_vtkWidget->setMeshVisible(visible);
+            }
+            updateStatusBar(visible ? tr("STL Model visible") : tr("STL Model hidden"));
+        }
+        else if (id == "tubes") {
+            // Toggle tube previews and segment points
+            TubePreviewManager* preview = m_vtkWidget->tubePreview();
+            if (preview) {
+                preview->setVisible(visible);
+            }
+            if (m_segmentManager) {
+                m_segmentManager->setPointsVisible(visible);
+                m_segmentManager->setSegmentsVisible(visible);
+            }
+            m_vtkWidget->renderWindow()->Render();
+            updateStatusBar(visible ? tr("Tubes/Points visible") : tr("Tubes/Points hidden"));
+        }
+    });
+
+    // Create View Toggle button for toolbar
+    m_viewToggleBtn = new QToolButton(this);
+    m_viewToggleBtn->setText(tr("View"));
+    m_viewToggleBtn->setToolTip(tr("Toggle visibility of planes, axes, origin, tubes"));
+    m_viewToggleBtn->setToolButtonStyle(Qt::ToolButtonTextOnly);
+    m_viewToggleBtn->setPopupMode(QToolButton::InstantPopup);
+
+    // Style the button
+    m_viewToggleBtn->setStyleSheet(
+        "QToolButton {"
+        "  padding: 4px 8px;"
+        "  border: 1px solid #aaa;"
+        "  border-radius: 4px;"
+        "  background-color: #f0f0f0;"
+        "}"
+        "QToolButton:hover {"
+        "  background-color: #e0e0e0;"
+        "}"
+        "QToolButton::menu-indicator {"
+        "  image: none;"
+        "}"
+    );
+
+    // Connect button click to show popup
+    connect(m_viewToggleBtn, &QToolButton::clicked, this, [this]() {
+        QPoint pos = m_viewToggleBtn->mapToGlobal(
+            QPoint(0, m_viewToggleBtn->height())
+        );
+        m_viewTogglePopup->showAt(pos);
+    });
+
+    // Add to toolbar
+    QList<QToolBar*> toolbars = findChildren<QToolBar*>();
+    if (!toolbars.isEmpty()) {
+        QToolBar* mainToolbar = toolbars.first();
+        mainToolbar->addSeparator();
+        mainToolbar->addWidget(m_viewToggleBtn);
+    }
+}
+
+// ============================================================================
+// App Mode Switching
+// ============================================================================
+
+void MainWindow::setAppMode(HybridAppMode mode)
+{
+    if (m_currentMode == mode) {
+        return;
+    }
+
+    m_currentMode = mode;
+
+    switch (mode) {
+    case HybridAppMode::Normal:
+        enterNormalMode();
+        break;
+    case HybridAppMode::Sketch:
+        enterSketchMode();
+        break;
+    case HybridAppMode::Tube:
+        enterTubeMode();
+        break;
+    }
+
+    emit appModeChanged(mode);
+}
+
+void MainWindow::enterNormalMode()
+{
+    updateStatusBar(tr("Normal Mode - 3D navigation and selection"));
+
+    // Hide sketch toolbar
+    if (m_sketchToolbar) {
+        m_sketchToolbar->hide();
+    }
+
+    // Show normal toolbars, hide sketch-specific UI
+    if (m_rollCageDock) {
+        m_rollCageDock->setEnabled(true);
+    }
+}
+
+void MainWindow::enterSketchMode()
+{
+    updateStatusBar(tr("Sketch Mode - 2D drawing with constraints"));
+
+    // Show sketch toolbar
+    if (m_sketchToolbar) {
+        m_sketchToolbar->show();
+    }
+
+    // Hide tube dock in sketch mode
+    if (m_rollCageDock) {
+        m_rollCageDock->setEnabled(false);
+    }
+}
+
+void MainWindow::enterTubeMode()
+{
+    updateStatusBar(tr("Tube Mode - Click on STL mesh to draw tubes"));
+
+    // Hide sketch toolbar
+    if (m_sketchToolbar) {
+        m_sketchToolbar->hide();
+    }
+
+    // Enable tube drawing
+    if (m_rollCageDock) {
+        m_rollCageDock->setEnabled(true);
+    }
+}
+
+void MainWindow::onEscapePressed()
+{
+    // Return to Normal mode from any mode
+    setAppMode(HybridAppMode::Normal);
 }

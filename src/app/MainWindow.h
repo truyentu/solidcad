@@ -10,6 +10,7 @@
 #include <QUndoStack>
 #include <vtkSmartPointer.h>
 #include <vtkPolyData.h>
+#include "AppMode.h"
 
 // Forward declarations
 class VTKViewerWidget;
@@ -31,6 +32,10 @@ class QComboBox;
 class QCheckBox;
 class QAction;
 class QUndoView;
+class QToolButton;
+class ViewTogglePopup;
+class OriginVisualizer;
+class SketchToolbar;
 
 /**
  * @class MainWindow
@@ -76,6 +81,13 @@ public slots:
     void onClearAllSegments();
     void onExportSegmentsSTEP();
 
+    // App Mode switching
+    void setAppMode(HybridAppMode mode);
+    void enterNormalMode();
+    void enterSketchMode();
+    void enterTubeMode();
+    void onEscapePressed();
+
     // Tube operations
     void onAddPIPoint(double x, double y, double z);
     void onAddCenterlinePoint(double x, double y, double z,
@@ -109,6 +121,7 @@ private:
     void setupDockWidgets();
     void setupTubePanel();
     void setupUndoRedo();
+    void setupViewToggle();
     void createConnections();
 
     void loadSTLFile(const QString& filePath);
@@ -165,13 +178,26 @@ private:
     bool m_xrayEnabled;
     bool m_pickingEnabled;
     bool m_snapEnabled;
+    HybridAppMode m_currentMode = HybridAppMode::Normal;
 
     // Undo/Redo
     QUndoStack* m_undoStack;
     QAction* m_undoAction;
     QAction* m_redoAction;
 
+    // View Toggle
+    QToolButton* m_viewToggleBtn;
+    ViewTogglePopup* m_viewTogglePopup;
+    OriginVisualizer* m_originVisualizer;
+
+    // Sketch Toolbar
+    SketchToolbar* m_sketchToolbar;
+
     // Accessor for undo stack (for commands)
 public:
     QUndoStack* undoStack() const { return m_undoStack; }
+    HybridAppMode currentMode() const { return m_currentMode; }
+
+signals:
+    void appModeChanged(HybridAppMode mode);
 };
