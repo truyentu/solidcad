@@ -37,6 +37,11 @@ class ViewTogglePopup;
 class OriginVisualizer;
 class SketchToolbar;
 
+// NEW: TubeCAD Model
+namespace TubeCAD::Model {
+    class PartDocument;
+}
+
 /**
  * @class MainWindow
  * @brief Cửa sổ chính của ứng dụng TubeCAD
@@ -192,6 +197,11 @@ private:
 
     // Sketch Toolbar
     SketchToolbar* m_sketchToolbar;
+
+    // NEW: Parametric Model (feature flags)
+#ifdef TUBECAD_NEW_MODEL
+    TubeCAD::Model::PartDocument* m_partDocument;
+#endif
 
     // Accessor for undo stack (for commands)
 public:

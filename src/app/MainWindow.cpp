@@ -46,6 +46,12 @@
 
 #include <vtkPolyData.h>
 
+#ifdef TUBECAD_NEW_MODEL
+#include <TubeCAD/Model/Documents/PartDocument.h>
+#include <TubeCAD/Model/Features/IFeature.h>
+#include <TubeCAD/Model/Sketch/Sketch.h>
+#endif
+
 MainWindow::MainWindow(QWidget* parent)
     : QMainWindow(parent)
     , m_vtkWidget(nullptr)
@@ -87,6 +93,9 @@ MainWindow::MainWindow(QWidget* parent)
     , m_viewTogglePopup(nullptr)
     , m_originVisualizer(nullptr)
     , m_sketchToolbar(nullptr)
+#ifdef TUBECAD_NEW_MODEL
+    , m_partDocument(nullptr)
+#endif
 {
     setupUI();
     setupUndoRedo();
@@ -368,6 +377,12 @@ void MainWindow::setupDockWidgets()
     // === Roll Cage Designer Dock ===
     // Create Roll Cage Project
     m_rollCageProject = new RollCageProject(this);
+
+#ifdef TUBECAD_NEW_MODEL
+    // Create new parametric document
+    m_partDocument = new TubeCAD::Model::PartDocument(this);
+    m_partDocument->setName("Untitled");
+#endif
 
     // Create Roll Cage Dock
     m_rollCageDock = new RollCageDock(this);
