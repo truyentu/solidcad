@@ -10,6 +10,12 @@ set(MODEL_SOURCES
     src/Sketch/SketchArc.cpp
     src/Sketch/Sketch.cpp
     src/Features/TubeFeature.cpp
+    src/Features/SketchBasedFeature.cpp
+    src/Features/ExtrudeFeature.cpp
+    src/Features/CutExtrudeFeature.cpp
+    src/Features/RevolveFeature.cpp
+    src/Features/FilletFeature.cpp
+    src/Features/BooleanFeature.cpp
     src/Documents/PartDocument.cpp
     src/Documents/AssemblyDocument.cpp
     src/Documents/DrawingDocument.cpp
@@ -26,6 +32,12 @@ set(MODEL_HEADERS
     include/TubeCAD/Model/Sketch/SketchArc.h
     include/TubeCAD/Model/Sketch/Sketch.h
     include/TubeCAD/Model/Features/IFeature.h
+    include/TubeCAD/Model/Features/SketchBasedFeature.h
+    include/TubeCAD/Model/Features/ExtrudeFeature.h
+    include/TubeCAD/Model/Features/CutExtrudeFeature.h
+    include/TubeCAD/Model/Features/RevolveFeature.h
+    include/TubeCAD/Model/Features/FilletFeature.h
+    include/TubeCAD/Model/Features/BooleanFeature.h
     include/TubeCAD/Model/Features/Tube/TubeFeature.h
     include/TubeCAD/Model/Documents/IDocument.h
     include/TubeCAD/Model/Documents/PartDocument.h
@@ -64,6 +76,11 @@ target_link_libraries(TubeCAD.Model
         TKMath
         TKBRep
         TKTopAlgo
+        TKPrim
+        TKGeomBase
+        TKGeomAlgo
+        TKFillet
+        TKBO
         # STEP/STL export
         TKDESTEP
         TKDESTL
