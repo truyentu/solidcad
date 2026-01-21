@@ -46,13 +46,17 @@
 
 #include <vtkPolyData.h>
 
+#include <QInputDialog>
+
 #ifdef TUBECAD_NEW_MODEL
 #include <TubeCAD/Model/Documents/PartDocument.h>
 #include <TubeCAD/Model/Features/IFeature.h>
+#include <TubeCAD/Model/Features/ExtrudeFeature.h>
 #include <TubeCAD/Model/Sketch/Sketch.h>
 #include <TubeCAD/Geometry/Math/Plane.h>
 #include <TubeCAD/Geometry/Math/Point3.h>
 #include <TubeCAD/Geometry/Math/Vector3.h>
+#include <TopoDS_Shape.hxx>
 #include "ui/FeatureTreeWidget.h"
 #include "ui/FeaturePropertyPanel.h"
 #endif
@@ -1896,7 +1900,42 @@ void MainWindow::onNewSketch()
 
 void MainWindow::onExtrude()
 {
-    updateStatusBar("Extrude clicked");
+    // Get first closed sketch
+    TubeCAD::Model::Sketch* sketch = nullptr;
+    for (auto* s : m_partDocument->sketches()) {
+        if (s->isClosed()) {
+            sketch = s;
+            break;
+        }
+    }
+
+    if (!sketch) {
+        QMessageBox::warning(this, tr("Error"),
+            tr("No closed sketch available for extrusion"));
+        return;
+    }
+
+    // Ask for depth
+    bool ok;
+    double depth = QInputDialog::getDouble(this, tr("Extrude"),
+        tr("Extrusion depth (mm):"), 50.0, 0.1, 10000.0, 2, &ok);
+
+    if (!ok) return;
+
+    // Create extrude feature
+    auto extrude = std::make_unique<TubeCAD::Model::ExtrudeFeature>(
+        m_partDocument->featureCount() + 1);
+    extrude->setSketch(sketch);
+    extrude->setDepth(depth);
+
+    // Add to document (this triggers recompute)
+    m_partDocument->addFeature(std::move(extrude));
+    m_partDocument->recompute();
+
+    // Update visualization
+    updateFeatureVisualization();
+
+    updateStatusBar(QString("Created Extrude with depth %1mm").arg(depth));
 }
 
 void MainWindow::onCutExtrude()
@@ -1968,5 +2007,19 @@ void MainWindow::onSketchCircleTool()
 void MainWindow::onSketchRectangleTool()
 {
     updateStatusBar("Rectangle tool active - click two corners");
+}
+
+void MainWindow::updateFeatureVisualization()
+{
+    // Get combined shape from document
+    const TopoDS_Shape& shape = m_partDocument->shape();
+
+    if (shape.IsNull()) {
+        return;
+    }
+
+    // TODO: Convert to VTK and display
+    // m_vtkWidget->setPartDocumentShape(shape);
+    updateStatusBar("Feature shape updated");
 }
 #endif

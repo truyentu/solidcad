@@ -129,6 +129,9 @@ private slots:
     void onSketchLineTool();
     void onSketchCircleTool();
     void onSketchRectangleTool();
+
+    // Feature visualization
+    void updateFeatureVisualization();
 #endif
 
 protected:
