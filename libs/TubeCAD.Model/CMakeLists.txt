@@ -11,6 +11,11 @@ set(MODEL_SOURCES
     src/Sketch/Sketch.cpp
     src/Features/TubeFeature.cpp
     src/Documents/PartDocument.cpp
+    src/Documents/AssemblyDocument.cpp
+    src/Documents/DrawingDocument.cpp
+    src/Assembly/AssemblyConstraint.cpp
+    src/Drawing/DrawingView.cpp
+    src/Drawing/BOM.cpp
 )
 
 set(MODEL_HEADERS
@@ -24,6 +29,12 @@ set(MODEL_HEADERS
     include/TubeCAD/Model/Features/Tube/TubeFeature.h
     include/TubeCAD/Model/Documents/IDocument.h
     include/TubeCAD/Model/Documents/PartDocument.h
+    include/TubeCAD/Model/Documents/AssemblyDocument.h
+    include/TubeCAD/Model/Documents/DrawingDocument.h
+    include/TubeCAD/Model/Assembly/AssemblyConstraint.h
+    include/TubeCAD/Model/Drawing/DrawingView.h
+    include/TubeCAD/Model/Drawing/Annotation.h
+    include/TubeCAD/Model/Drawing/BOM.h
 )
 
 add_library(TubeCAD.Model STATIC ${MODEL_SOURCES} ${MODEL_HEADERS})
@@ -50,7 +61,14 @@ target_link_libraries(TubeCAD.Model
         Qt6::Core
         # OCCT for TopoDS_Shape
         TKernel
+        TKMath
         TKBRep
+        TKTopAlgo
+        # STEP/STL export
+        TKDESTEP
+        TKDESTL
+        TKDE
+        TKXSBase
 )
 
 set_target_properties(TubeCAD.Model PROPERTIES
