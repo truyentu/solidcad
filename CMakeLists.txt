@@ -121,6 +121,9 @@ set(SOURCES
     src/viewer/OriginVisualizer.cpp
     src/ui/DatumPanel.cpp
     src/ui/ViewTogglePopup.cpp
+    # Sketch Visualization (Hybrid CAD Phase B)
+    src/viewer/SketchVisualizer.cpp
+    src/viewer/SketchInteractorStyle.cpp
 )
 
 set(HEADERS
@@ -164,6 +167,9 @@ set(HEADERS
     src/viewer/OriginVisualizer.h
     src/ui/DatumPanel.h
     src/ui/ViewTogglePopup.h
+    # Sketch Visualization (Hybrid CAD Phase B)
+    src/viewer/SketchVisualizer.h
+    src/viewer/SketchInteractorStyle.h
 )
 
 # ============================================================
@@ -394,6 +400,8 @@ endif()
 
 if(TUBECAD_USE_NEW_MODEL)
     target_compile_definitions(${PROJECT_NAME} PRIVATE TUBECAD_NEW_MODEL=1)
+    # Link TubeCAD.Model library for Sketch support
+    target_link_libraries(${PROJECT_NAME} PRIVATE TubeCAD.Model)
 endif()
 
 # ============================================================

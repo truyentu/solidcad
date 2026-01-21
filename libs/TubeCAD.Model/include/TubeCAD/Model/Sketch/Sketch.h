@@ -10,6 +10,8 @@
 
 // Forward declaration for OCCT
 class TopoDS_Wire;
+class TopoDS_Face;
+class TopoDS_Edge;
 
 namespace TubeCAD::Model {
 
@@ -90,6 +92,29 @@ public:
      * @brief Check if sketch forms a closed profile
      */
     bool isClosed() const;
+
+    /**
+     * @brief Convert sketch to TopoDS_Wire
+     * @return Wire geometry, or empty wire if conversion fails
+     */
+    TopoDS_Wire toWire() const;
+
+    /**
+     * @brief Convert sketch to TopoDS_Face (requires closed profile)
+     * @return Face geometry, or empty face if not closed
+     */
+    TopoDS_Face toFace() const;
+
+    /**
+     * @brief Get list of open endpoints (if any)
+     * @return Vector of points that are not connected to two curves
+     */
+    std::vector<SketchPoint*> openEndpoints() const;
+
+    /**
+     * @brief Check if sketch has any self-intersections
+     */
+    bool hasSelfIntersections() const;
 
 private:
     int m_id;
