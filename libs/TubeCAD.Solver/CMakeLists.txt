@@ -31,21 +31,19 @@ target_link_libraries(TubeCAD.Solver
 )
 
 if(TUBECAD_USE_SOLVESPACE)
-    # Build SolveSpace from source if available
-    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/solvespace/CMakeLists.txt")
+    # Build libslvs from source using our minimal CMake wrapper
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/build-slvs/CMakeLists.txt")
         if(NOT TARGET slvs)
-            set(ENABLE_GUI OFF CACHE BOOL "" FORCE)
-            set(ENABLE_CLI OFF CACHE BOOL "" FORCE)
-            set(ENABLE_TESTS OFF CACHE BOOL "" FORCE)
-            add_subdirectory(thirdparty/solvespace EXCLUDE_FROM_ALL)
+            add_subdirectory(thirdparty/build-slvs slvs-build EXCLUDE_FROM_ALL)
         endif()
         target_link_libraries(TubeCAD.Solver PRIVATE slvs)
         target_compile_definitions(TubeCAD.Solver PRIVATE TUBECAD_HAS_SOLVESPACE=1)
         target_include_directories(TubeCAD.Solver PRIVATE
             thirdparty/solvespace/include
         )
+        message(STATUS "TubeCAD.Solver: Using SolveSpace constraint solver")
     else()
-        message(WARNING "SolveSpace not found in thirdparty/solvespace. Using stub solver.")
+        message(WARNING "SolveSpace build wrapper not found. Using stub solver.")
     endif()
 endif()
 
@@ -53,3 +51,13 @@ set_target_properties(TubeCAD.Solver PROPERTIES
     CXX_STANDARD 17
     CXX_STANDARD_REQUIRED ON
 )
+
+# Test executable (optional)
+if(TUBECAD_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_sketch_solver.cpp")
+    add_executable(test_sketch_solver tests/test_sketch_solver.cpp)
+    target_link_libraries(test_sketch_solver PRIVATE TubeCAD.Solver)
+    set_target_properties(test_sketch_solver PROPERTIES
+        CXX_STANDARD 17
+        CXX_STANDARD_REQUIRED ON
+    )
+endif()

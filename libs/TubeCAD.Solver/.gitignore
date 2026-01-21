@@ -1,0 +1,5 @@
+# SolveSpace thirdparty (clone locally, don't track in git)
+thirdparty/solvespace/
+
+# Build wrapper is tracked, but not the SolveSpace source
+# To setup: git submodule update --init --recursive in thirdparty/solvespace

@@ -2,6 +2,7 @@
 #include <TubeCAD/Solver/Sketch/SketchSolver.h>
 #include <unordered_map>
 #include <cmath>
+#include <vector>
 
 #ifdef TUBECAD_HAS_SOLVESPACE
 #include <slvs.h>
@@ -10,7 +11,7 @@
 namespace TubeCAD::Solver {
 
 // ============================================================================
-// Stub Implementation (when SolveSpace is not available)
+// Data structures
 // ============================================================================
 
 struct EntityData {
@@ -18,6 +19,10 @@ struct EntityData {
     double x = 0, y = 0;      // For points
     double radius = 0;        // For circles/arcs
     int ref1 = -1, ref2 = -1, ref3 = -1; // References to other entities
+
+#ifdef TUBECAD_HAS_SOLVESPACE
+    Slvs_Entity slvsEntity = {};  // SolveSpace entity handle
+#endif
 };
 
 struct ConstraintData {
@@ -36,23 +41,26 @@ public:
     int dof = 0;
 
 #ifdef TUBECAD_HAS_SOLVESPACE
-    Slvs_System sys;
-    bool systemDirty = true;
-#endif
+    static constexpr uint32_t GROUP_ID = 1;
+    Slvs_Entity workplane = {};
+    bool workplaneCreated = false;
 
-    Impl() {
-#ifdef TUBECAD_HAS_SOLVESPACE
-        memset(&sys, 0, sizeof(sys));
-#endif
+    void ensureWorkplane() {
+        if (!workplaneCreated) {
+            workplane = Slvs_AddBase2D(GROUP_ID);
+            workplaneCreated = true;
+        }
     }
 
-    ~Impl() {
-#ifdef TUBECAD_HAS_SOLVESPACE
-        if (sys.param) free(sys.param);
-        if (sys.entity) free(sys.entity);
-        if (sys.constraint) free(sys.constraint);
-#endif
+    void clearSlvsState() {
+        Slvs_ClearSketch();
+        workplaneCreated = false;
+        workplane = {};
     }
+#endif
+
+    Impl() = default;
+    ~Impl() = default;
 };
 
 SketchSolver::SketchSolver() : m_impl(std::make_unique<Impl>()) {}
@@ -172,10 +180,175 @@ ConstraintResult SketchSolver::solve() {
     ConstraintResult result;
 
 #ifdef TUBECAD_HAS_SOLVESPACE
-    // TODO: Implement SolveSpace solving
-    result.solved = false;
-    result.message = "SolveSpace integration not yet implemented";
-    result.status = ConstraintResult::Status::SolverError;
+    // Clear previous SolveSpace state
+    m_impl->clearSlvsState();
+    m_impl->ensureWorkplane();
+
+    // Build entities in SolveSpace
+    // First pass: create all points
+    for (auto& [id, data] : m_impl->entities) {
+        if (data.type == EntityType::Point) {
+            data.slvsEntity = Slvs_AddPoint2D(Impl::GROUP_ID, data.x, data.y, m_impl->workplane);
+        }
+    }
+
+    // Second pass: create lines and circles that reference points
+    for (auto& [id, data] : m_impl->entities) {
+        if (data.type == EntityType::Line) {
+            auto it1 = m_impl->entities.find(data.ref1);
+            auto it2 = m_impl->entities.find(data.ref2);
+            if (it1 != m_impl->entities.end() && it2 != m_impl->entities.end()) {
+                data.slvsEntity = Slvs_AddLine2D(Impl::GROUP_ID,
+                                                  it1->second.slvsEntity,
+                                                  it2->second.slvsEntity,
+                                                  m_impl->workplane);
+            }
+        } else if (data.type == EntityType::Circle) {
+            auto itCenter = m_impl->entities.find(data.ref1);
+            if (itCenter != m_impl->entities.end()) {
+                Slvs_Entity normal = Slvs_AddNormal2D(Impl::GROUP_ID, m_impl->workplane);
+                Slvs_Entity radiusE = Slvs_AddDistance(Impl::GROUP_ID, data.radius, m_impl->workplane);
+                data.slvsEntity = Slvs_AddCircle(Impl::GROUP_ID, normal,
+                                                  itCenter->second.slvsEntity,
+                                                  radiusE, m_impl->workplane);
+            }
+        }
+    }
+
+    // Add constraints
+    for (const auto& [id, cdata] : m_impl->constraints) {
+        auto it1 = m_impl->entities.find(cdata.entity1);
+        auto it2 = m_impl->entities.find(cdata.entity2);
+
+        Slvs_Entity e1 = (it1 != m_impl->entities.end()) ? it1->second.slvsEntity : Slvs_Entity{};
+        Slvs_Entity e2 = (it2 != m_impl->entities.end()) ? it2->second.slvsEntity : Slvs_Entity{};
+
+        switch (cdata.type) {
+            case ConstraintType::Coincident:
+                if (e1.h && e2.h) {
+                    Slvs_Coincident(Impl::GROUP_ID, e1, e2, m_impl->workplane);
+                }
+                break;
+
+            case ConstraintType::Horizontal:
+                if (e1.h) {
+                    Slvs_Horizontal(Impl::GROUP_ID, e1, m_impl->workplane, Slvs_Entity{});
+                }
+                break;
+
+            case ConstraintType::Vertical:
+                if (e1.h) {
+                    Slvs_Vertical(Impl::GROUP_ID, e1, m_impl->workplane, Slvs_Entity{});
+                }
+                break;
+
+            case ConstraintType::Distance:
+                if (e1.h && e2.h) {
+                    Slvs_Distance(Impl::GROUP_ID, e1, e2, cdata.value, m_impl->workplane);
+                }
+                break;
+
+            case ConstraintType::Parallel:
+                if (e1.h && e2.h) {
+                    Slvs_Parallel(Impl::GROUP_ID, e1, e2, m_impl->workplane);
+                }
+                break;
+
+            case ConstraintType::Perpendicular:
+                if (e1.h && e2.h) {
+                    Slvs_Perpendicular(Impl::GROUP_ID, e1, e2, m_impl->workplane, 0);
+                }
+                break;
+
+            case ConstraintType::Equal:
+                if (e1.h && e2.h) {
+                    Slvs_Equal(Impl::GROUP_ID, e1, e2, m_impl->workplane);
+                }
+                break;
+
+            case ConstraintType::Fixed:
+                if (e1.h) {
+                    Slvs_Dragged(Impl::GROUP_ID, e1, m_impl->workplane);
+                }
+                break;
+
+            case ConstraintType::Diameter:
+                if (e1.h) {
+                    Slvs_Diameter(Impl::GROUP_ID, e1, cdata.value);
+                }
+                break;
+
+            default:
+                // Other constraint types not yet implemented
+                break;
+        }
+    }
+
+    // Solve
+    Slvs_hConstraint* failedConstraints = nullptr;
+    Slvs_SolveResult solveResult = Slvs_SolveSketch(Impl::GROUP_ID, &failedConstraints);
+
+    result.dof = solveResult.dof;
+
+    switch (solveResult.result) {
+        case SLVS_RESULT_OKAY:
+        case SLVS_RESULT_REDUNDANT_OKAY:
+            result.solved = true;
+            if (solveResult.dof == 0) {
+                result.status = ConstraintResult::Status::OK;
+                result.message = "Fully constrained";
+            } else {
+                result.status = ConstraintResult::Status::Underconstrained;
+                result.message = "Underconstrained: " + std::to_string(solveResult.dof) + " DOF";
+            }
+            break;
+
+        case SLVS_RESULT_INCONSISTENT:
+            result.solved = false;
+            result.status = ConstraintResult::Status::Overconstrained;
+            result.message = "Inconsistent constraints";
+            break;
+
+        case SLVS_RESULT_DIDNT_CONVERGE:
+            result.solved = false;
+            result.status = ConstraintResult::Status::SolverError;
+            result.message = "Solver did not converge";
+            break;
+
+        case SLVS_RESULT_TOO_MANY_UNKNOWNS:
+            result.solved = false;
+            result.status = ConstraintResult::Status::SolverError;
+            result.message = "Too many unknowns";
+            break;
+
+        default:
+            result.solved = false;
+            result.status = ConstraintResult::Status::SolverError;
+            result.message = "Unknown solver error";
+            break;
+    }
+
+    // Update entity positions from solved params
+    if (result.solved) {
+        for (auto& [id, data] : m_impl->entities) {
+            if (data.type == EntityType::Point && data.slvsEntity.h != 0) {
+                // Get solved param values for this point
+                // Point2D uses param[0] for u and param[1] for v
+                if (data.slvsEntity.param[0] != 0) {
+                    data.x = Slvs_GetParamValue(data.slvsEntity.param[0]);
+                }
+                if (data.slvsEntity.param[1] != 0) {
+                    data.y = Slvs_GetParamValue(data.slvsEntity.param[1]);
+                }
+            }
+        }
+    }
+
+    // Free failed constraints array if allocated
+    if (failedConstraints) {
+        free(failedConstraints);
+    }
+
 #else
     // Stub solver: just report current state
     result.dof = m_impl->dof;
@@ -233,6 +406,10 @@ void SketchSolver::clear() {
     m_impl->nextEntityId = 1;
     m_impl->nextConstraintId = 1;
     m_impl->dof = 0;
+
+#ifdef TUBECAD_HAS_SOLVESPACE
+    m_impl->clearSlvsState();
+#endif
 }
 
 int SketchSolver::entityCount() const {
