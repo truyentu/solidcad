@@ -638,6 +638,37 @@ void MainWindow::createConnections()
             m_vtkWidget->renderWindow()->Render();
         }
     });
+
+#ifdef TUBECAD_NEW_MODEL
+    // Connect PartDocument signals to FeatureTree
+    connect(m_partDocument, &TubeCAD::Model::PartDocument::featureAdded,
+            this, [this](int featureId) {
+        if (auto* feature = m_partDocument->feature(featureId)) {
+            m_featureTreeWidget->addFeature(feature);
+        }
+    });
+
+    connect(m_partDocument, &TubeCAD::Model::PartDocument::featureRemoved,
+            this, [this](int featureId) {
+        m_featureTreeWidget->removeFeature(featureId);
+    });
+
+    connect(m_partDocument, &TubeCAD::Model::PartDocument::featureModified,
+            this, [this](int featureId) {
+        m_featureTreeWidget->updateFeature(featureId);
+    });
+
+    // Connect FeatureTree selection to PropertyPanel
+    connect(m_featureTreeWidget, &FeatureTreeWidget::featureSelected,
+            m_featurePropertyPanel, &FeaturePropertyPanel::setFeature);
+
+    // Connect PropertyPanel changes to document
+    connect(m_featurePropertyPanel, &FeaturePropertyPanel::featureModified,
+            this, [this](int featureId) {
+        m_partDocument->recompute();
+        m_featureTreeWidget->updateFeature(featureId);
+    });
+#endif
 }
 
 // === File Operations ===
