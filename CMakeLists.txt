@@ -38,7 +38,6 @@ find_package(Qt6 REQUIRED COMPONENTS
     Gui
     Widgets
     OpenGLWidgets
-    Concurrent
 )
 message(STATUS "Found Qt6: ${Qt6_VERSION}")
 
@@ -57,10 +56,12 @@ find_package(VTK 9.0 REQUIRED COMPONENTS
     FiltersSources
     FiltersGeometry
     InteractionStyle
+    InteractionWidgets
     RenderingCore
     RenderingOpenGL2
     RenderingUI
     RenderingLOD
+    RenderingAnnotation
     GUISupportQt
     IOGeometry
 )
@@ -114,6 +115,12 @@ set(SOURCES
     # Tube Centerline Drawing
     src/core/tube/TubeCenterline.cpp
     src/core/tube/TubeArcInserter.cpp
+    # Datum Geometry (Reference Planes)
+    src/core/datum/DatumManager.cpp
+    src/viewer/DatumVisualizer.cpp
+    src/viewer/OriginVisualizer.cpp
+    src/ui/DatumPanel.cpp
+    src/ui/ViewTogglePopup.cpp
 )
 
 set(HEADERS
@@ -150,6 +157,13 @@ set(HEADERS
     src/core/tube/CenterlinePoint.h
     src/core/tube/TubeCenterline.h
     src/core/tube/TubeArcInserter.h
+    # Datum Geometry (Reference Planes)
+    src/core/datum/DatumGeometry.h
+    src/core/datum/DatumManager.h
+    src/viewer/DatumVisualizer.h
+    src/viewer/OriginVisualizer.h
+    src/ui/DatumPanel.h
+    src/ui/ViewTogglePopup.h
 )
 
 # ============================================================
@@ -173,11 +187,10 @@ target_include_directories(${PROJECT_NAME} PRIVATE
 # Link Libraries - Qt
 # ============================================================
 target_link_libraries(${PROJECT_NAME} PRIVATE
-    Qt6::Concurrent
-    Qt6::OpenGLWidgets
-    Qt6::Widgets
-    Qt6::Gui
     Qt6::Core
+    Qt6::Gui
+    Qt6::Widgets
+    Qt6::OpenGLWidgets
 )
 
 # ============================================================
@@ -224,6 +237,8 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
     TKBool
     # Data Exchange (OCCT 7.9)
     TKDESTEP
+    TKDESTL
+    TKDEIGES
     TKDE
     TKXSBase
 )
@@ -332,6 +347,53 @@ install(TARGETS ${PROJECT_NAME}
 )
 
 # ============================================================
+# TubeCAD Modular Libraries (New Architecture)
+# ============================================================
+# Enable with: cmake -DTUBECAD_BUILD_NEW_LIBS=ON
+option(TUBECAD_BUILD_NEW_LIBS "Build new modular TubeCAD libraries" OFF)
+option(TUBECAD_BUILD_TESTS "Build TubeCAD unit tests" OFF)
+
+if(TUBECAD_BUILD_NEW_LIBS)
+    message(STATUS "Building TubeCAD modular libraries...")
+
+    # Foundation libraries (Phase 1)
+    add_subdirectory(libs/TubeCAD.Geometry)
+    add_subdirectory(libs/TubeCAD.Solver)
+    add_subdirectory(libs/TubeCAD.Parametric)
+
+    # Model layer (Phase 2) - TODO: uncomment when ready
+    # add_subdirectory(libs/TubeCAD.Model)
+
+    # Viewer layer (Phase 3) - TODO: uncomment when ready
+    # add_subdirectory(libs/TubeCAD.Viewer)
+
+    # UI layer (Phase 4) - TODO: uncomment when ready
+    # add_subdirectory(libs/TubeCAD.UI)
+endif()
+
+if(TUBECAD_BUILD_TESTS)
+    enable_testing()
+    # TODO: add_subdirectory(tests) when test files are ready
+endif()
+
+# Feature flags for incremental migration
+option(TUBECAD_USE_NEW_GEOMETRY "Use new TubeCAD.Geometry layer" OFF)
+option(TUBECAD_USE_NEW_VIEWER "Use new TubeCAD.Viewer layer" OFF)
+option(TUBECAD_USE_NEW_MODEL "Use new TubeCAD.Model layer" OFF)
+
+if(TUBECAD_USE_NEW_GEOMETRY)
+    target_compile_definitions(${PROJECT_NAME} PRIVATE TUBECAD_NEW_GEOMETRY=1)
+endif()
+
+if(TUBECAD_USE_NEW_VIEWER)
+    target_compile_definitions(${PROJECT_NAME} PRIVATE TUBECAD_NEW_VIEWER=1)
+endif()
+
+if(TUBECAD_USE_NEW_MODEL)
+    target_compile_definitions(${PROJECT_NAME} PRIVATE TUBECAD_NEW_MODEL=1)
+endif()
+
+# ============================================================
 # Summary
 # ============================================================
 message(STATUS "")
@@ -342,5 +404,10 @@ message(STATUS "  OCCT Version:   ${OpenCASCADE_MAJOR_VERSION}.${OpenCASCADE_MIN
 message(STATUS "  Eigen Version:  ${Eigen3_VERSION}")
 message(STATUS "  C++ Standard:   ${CMAKE_CXX_STANDARD}")
 message(STATUS "  Build Type:     ${CMAKE_BUILD_TYPE}")
+if(TUBECAD_BUILD_NEW_LIBS)
+    message(STATUS "  New Libs:       ON (TubeCAD.Geometry, TubeCAD.Solver, TubeCAD.Parametric)")
+else()
+    message(STATUS "  New Libs:       OFF (enable with -DTUBECAD_BUILD_NEW_LIBS=ON)")
+endif()
 message(STATUS "===================================")
 message(STATUS "")
