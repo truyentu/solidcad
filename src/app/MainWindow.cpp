@@ -100,6 +100,7 @@ MainWindow::MainWindow(QWidget* parent)
     , m_sketchToolbar(nullptr)
 #ifdef TUBECAD_NEW_MODEL
     , m_partDocument(nullptr)
+    , m_currentSketch(nullptr)
     , m_featureTreeDock(nullptr)
     , m_featureTreeWidget(nullptr)
     , m_featurePropertyDock(nullptr)
@@ -384,13 +385,7 @@ void MainWindow::setupToolBar()
     addToolBar(Qt::TopToolBarArea, m_sketchToolbar);
     m_sketchToolbar->hide();
 
-    // Connect sketch toolbar signals
-    connect(m_sketchToolbar, &SketchToolbar::closeSketch, this, [this]() {
-        setAppMode(HybridAppMode::Normal);
-    });
-    connect(m_sketchToolbar, &SketchToolbar::cancelSketch, this, [this]() {
-        setAppMode(HybridAppMode::Normal);
-    });
+    // Sketch toolbar signals are connected in createConnections()
 }
 
 void MainWindow::setupStatusBar()
@@ -710,6 +705,21 @@ void MainWindow::createConnections()
         m_partDocument->recompute();
         m_featureTreeWidget->updateFeature(featureId);
     });
+
+    // Connect sketch toolbar to sketch operations
+    if (m_sketchToolbar) {
+        connect(m_sketchToolbar, &SketchToolbar::closeSketch,
+                this, &MainWindow::onCloseSketch);
+        connect(m_sketchToolbar, &SketchToolbar::cancelSketch,
+                this, &MainWindow::onCancelSketch);
+
+        connect(m_sketchToolbar, &SketchToolbar::lineToolActivated,
+                this, &MainWindow::onSketchLineTool);
+        connect(m_sketchToolbar, &SketchToolbar::circleToolActivated,
+                this, &MainWindow::onSketchCircleTool);
+        connect(m_sketchToolbar, &SketchToolbar::rectangleToolActivated,
+                this, &MainWindow::onSketchRectangleTool);
+    }
 #endif
 }
 
@@ -1867,6 +1877,9 @@ void MainWindow::onNewSketch()
         return;
     }
 
+    // Set current sketch
+    m_currentSketch = sketch;
+
     // Add to feature tree
     m_featureTreeWidget->addSketch(sketch);
 
@@ -1904,5 +1917,56 @@ void MainWindow::onFillet()
 void MainWindow::onChamfer()
 {
     updateStatusBar("Chamfer clicked");
+}
+
+void MainWindow::onCloseSketch()
+{
+    if (m_currentSketch) {
+        m_currentSketch->solve();
+        m_currentSketch = nullptr;
+    }
+
+    enterNormalMode();
+    if (m_sketchToolbar) {
+        m_sketchToolbar->setVisible(false);
+    }
+
+    // Enable feature actions if sketch is closed
+    bool hasClosedSketch = false;
+    for (auto* sketch : m_partDocument->sketches()) {
+        if (sketch->isClosed()) {
+            hasClosedSketch = true;
+            break;
+        }
+    }
+    m_extrudeAction->setEnabled(hasClosedSketch);
+    m_revolveAction->setEnabled(hasClosedSketch);
+
+    updateStatusBar("Sketch closed");
+}
+
+void MainWindow::onCancelSketch()
+{
+    m_currentSketch = nullptr;
+    enterNormalMode();
+    if (m_sketchToolbar) {
+        m_sketchToolbar->setVisible(false);
+    }
+    updateStatusBar("Sketch cancelled");
+}
+
+void MainWindow::onSketchLineTool()
+{
+    updateStatusBar("Line tool active - click to place points");
+}
+
+void MainWindow::onSketchCircleTool()
+{
+    updateStatusBar("Circle tool active - click center then edge");
+}
+
+void MainWindow::onSketchRectangleTool()
+{
+    updateStatusBar("Rectangle tool active - click two corners");
 }
 #endif

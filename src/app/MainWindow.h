@@ -42,6 +42,7 @@ class FeaturePropertyPanel;
 // NEW: TubeCAD Model
 namespace TubeCAD::Model {
     class PartDocument;
+    class Sketch;
 }
 
 /**
@@ -123,6 +124,11 @@ private slots:
     void onRevolve();
     void onFillet();
     void onChamfer();
+    void onCloseSketch();
+    void onCancelSketch();
+    void onSketchLineTool();
+    void onSketchCircleTool();
+    void onSketchRectangleTool();
 #endif
 
 protected:
@@ -213,6 +219,7 @@ private:
     // NEW: Parametric Model (feature flags)
 #ifdef TUBECAD_NEW_MODEL
     TubeCAD::Model::PartDocument* m_partDocument;
+    TubeCAD::Model::Sketch* m_currentSketch;
     QDockWidget* m_featureTreeDock;
     FeatureTreeWidget* m_featureTreeWidget;
     QDockWidget* m_featurePropertyDock;
