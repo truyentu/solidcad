@@ -11,7 +11,7 @@
 | Phase | Status | Progress | File |
 |-------|--------|----------|------|
 | Phase 0: Migration | REVIEWED | docs only | `phase-0-migration.md` |
-| Phase 1: Foundation | NOT_STARTED | 0/5 tasks | `phase-1-foundation.md` |
+| Phase 1: Foundation | COMPLETED | 5/5 tasks | `phase-1-foundation.md` |
 | Phase 2: Model Layer | NOT_STARTED | 0/3 tasks | `phase-2-model-layer.md` |
 | Phase 3: Viewer Layer | NOT_STARTED | 0/5 tasks | `phase-3-viewer-layer.md` |
 | Phase 4: UI Layer | NOT_STARTED | 0/5 tasks | `phase-4-ui-layer.md` |
@@ -24,17 +24,15 @@
 
 ## Current Work
 
-**Phase:** Phase 0 (reviewed) → Ready for Phase 1
-**Task:** -
+**Phase:** Phase 2 - Model Layer
+**Task:** Starting
 **Step:** -
 
 **Blockers:** None
 
 **Notes:**
-- Plan split into hybrid structure on 2026-01-21
-- Phase 0 reviewed - migration strategy documentation complete
-- Phase 0 contains reference tables, will implement adapters when needed
-- Ready to start Phase 1: Foundation (actual code implementation)
+- Phase 1 completed and committed (0f4362b)
+- Ready to start Phase 2: Model Layer
 
 ---
 

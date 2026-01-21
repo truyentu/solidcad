@@ -361,8 +361,8 @@ if(TUBECAD_BUILD_NEW_LIBS)
     add_subdirectory(libs/TubeCAD.Solver)
     add_subdirectory(libs/TubeCAD.Parametric)
 
-    # Model layer (Phase 2) - TODO: uncomment when ready
-    # add_subdirectory(libs/TubeCAD.Model)
+    # Model layer (Phase 2)
+    add_subdirectory(libs/TubeCAD.Model)
 
     # Viewer layer (Phase 3) - TODO: uncomment when ready
     # add_subdirectory(libs/TubeCAD.Viewer)
