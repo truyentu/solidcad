@@ -101,6 +101,12 @@ MainWindow::MainWindow(QWidget* parent)
     , m_featureTreeWidget(nullptr)
     , m_featurePropertyDock(nullptr)
     , m_featurePropertyPanel(nullptr)
+    , m_newSketchAction(nullptr)
+    , m_extrudeAction(nullptr)
+    , m_cutExtrudeAction(nullptr)
+    , m_revolveAction(nullptr)
+    , m_filletAction(nullptr)
+    , m_chamferAction(nullptr)
 #endif
 {
     setupUI();
@@ -293,10 +299,43 @@ void MainWindow::setupMenuBar()
     connect(aboutAction, &QAction::triggered, this, [this]() {
         QMessageBox::about(this, tr("About TubeCAD"),
             tr("<h3>TubeCAD v1.0.0</h3>"
-               "<p>Phần Mềm Kỹ Thuật Ngược Ống Dẫn</p>"
-               "<p>Chuyển đổi STL → STEP → LRA/YBC</p>"
+               "<p>Phan Mem Ky Thuat Nguoc Ong Dan</p>"
+               "<p>Chuyen doi STL → STEP → LRA/YBC</p>"
                "<p>© 2026 TubeCAD Team</p>"));
     });
+
+#ifdef TUBECAD_NEW_MODEL
+    // === Feature Menu ===
+    QMenu* featureMenu = menuBar()->addMenu(tr("&Features"));
+
+    m_newSketchAction = featureMenu->addAction(tr("New Sketch..."));
+    m_newSketchAction->setShortcut(QKeySequence("Ctrl+Shift+S"));
+    connect(m_newSketchAction, &QAction::triggered, this, &MainWindow::onNewSketch);
+
+    featureMenu->addSeparator();
+
+    m_extrudeAction = featureMenu->addAction(tr("Extrude..."));
+    m_extrudeAction->setEnabled(false);
+    connect(m_extrudeAction, &QAction::triggered, this, &MainWindow::onExtrude);
+
+    m_cutExtrudeAction = featureMenu->addAction(tr("Cut Extrude..."));
+    m_cutExtrudeAction->setEnabled(false);
+    connect(m_cutExtrudeAction, &QAction::triggered, this, &MainWindow::onCutExtrude);
+
+    m_revolveAction = featureMenu->addAction(tr("Revolve..."));
+    m_revolveAction->setEnabled(false);
+    connect(m_revolveAction, &QAction::triggered, this, &MainWindow::onRevolve);
+
+    featureMenu->addSeparator();
+
+    m_filletAction = featureMenu->addAction(tr("Fillet..."));
+    m_filletAction->setEnabled(false);
+    connect(m_filletAction, &QAction::triggered, this, &MainWindow::onFillet);
+
+    m_chamferAction = featureMenu->addAction(tr("Chamfer..."));
+    m_chamferAction->setEnabled(false);
+    connect(m_chamferAction, &QAction::triggered, this, &MainWindow::onChamfer);
+#endif
 }
 
 void MainWindow::setupToolBar()
@@ -1812,3 +1851,35 @@ void MainWindow::onEscapePressed()
     // Return to Normal mode from any mode
     setAppMode(HybridAppMode::Normal);
 }
+
+#ifdef TUBECAD_NEW_MODEL
+void MainWindow::onNewSketch()
+{
+    updateStatusBar("New Sketch clicked");
+}
+
+void MainWindow::onExtrude()
+{
+    updateStatusBar("Extrude clicked");
+}
+
+void MainWindow::onCutExtrude()
+{
+    updateStatusBar("Cut Extrude clicked");
+}
+
+void MainWindow::onRevolve()
+{
+    updateStatusBar("Revolve clicked");
+}
+
+void MainWindow::onFillet()
+{
+    updateStatusBar("Fillet clicked");
+}
+
+void MainWindow::onChamfer()
+{
+    updateStatusBar("Chamfer clicked");
+}
+#endif

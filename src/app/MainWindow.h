@@ -115,6 +115,16 @@ private slots:
     void onExtractionProgress(int percent, const QString& stage);
     void onExtractionComplete(const ExtractionResult& result);
 
+#ifdef TUBECAD_NEW_MODEL
+    // Feature menu slots
+    void onNewSketch();
+    void onExtrude();
+    void onCutExtrude();
+    void onRevolve();
+    void onFillet();
+    void onChamfer();
+#endif
+
 protected:
     void closeEvent(QCloseEvent* event) override;
     void dragEnterEvent(QDragEnterEvent* event) override;
@@ -207,6 +217,14 @@ private:
     FeatureTreeWidget* m_featureTreeWidget;
     QDockWidget* m_featurePropertyDock;
     FeaturePropertyPanel* m_featurePropertyPanel;
+
+    // Feature actions
+    QAction* m_newSketchAction;
+    QAction* m_extrudeAction;
+    QAction* m_cutExtrudeAction;
+    QAction* m_revolveAction;
+    QAction* m_filletAction;
+    QAction* m_chamferAction;
 #endif
 
     // Accessor for undo stack (for commands)
