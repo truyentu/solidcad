@@ -12,8 +12,8 @@
 |-------|--------|----------|------|
 | Phase 0: Migration | REVIEWED | docs only | `phase-0-migration.md` |
 | Phase 1: Foundation | COMPLETED | 5/5 tasks | `phase-1-foundation.md` |
-| Phase 2: Model Layer | NOT_STARTED | 0/3 tasks | `phase-2-model-layer.md` |
-| Phase 3: Viewer Layer | NOT_STARTED | 0/5 tasks | `phase-3-viewer-layer.md` |
+| Phase 2: Model Layer | COMPLETED | 3/3 tasks | `phase-2-model-layer.md` |
+| Phase 3: Viewer Layer | COMPLETED | 5/5 tasks | `phase-3-viewer-layer.md` |
 | Phase 4: UI Layer | NOT_STARTED | 0/5 tasks | `phase-4-ui-layer.md` |
 | Phase 5: Application | NOT_STARTED | 0/3 tasks | `phase-5-application.md` |
 | Phase 6: Assembly | NOT_STARTED | 0/5 tasks | `phase-6-assembly-drawing.md` |
@@ -24,7 +24,7 @@
 
 ## Current Work
 
-**Phase:** Phase 2 - Model Layer
+**Phase:** Phase 4 - UI Layer
 **Task:** Starting
 **Step:** -
 
@@ -32,7 +32,9 @@
 
 **Notes:**
 - Phase 1 completed and committed (0f4362b)
-- Ready to start Phase 2: Model Layer
+- Phase 2 completed and committed (4d102f3)
+- Phase 3 completed and committed (2f4ec35)
+- Ready to start Phase 4: UI Layer
 
 ---
 
