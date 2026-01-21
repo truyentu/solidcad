@@ -12,6 +12,11 @@
 #include <vtkActor.h>
 #include <vtkPolyDataMapper.h>
 #include <vtkLODActor.h>
+#include <vtkCameraOrientationWidget.h>
+
+#ifdef TUBECAD_NEW_MODEL
+#include <TopoDS_Shape.hxx>
+#endif
 
 // Forward declarations
 class vtkPolyData;
@@ -63,6 +68,10 @@ public:
     void setPickingEnabled(bool enabled);
     bool isPickingEnabled() const { return m_pickingEnabled; }
 
+    // Actor picking (for picking plane/axis actors)
+    void setActorPickingEnabled(bool enabled);
+    bool isActorPickingEnabled() const { return m_actorPickingEnabled; }
+
     // Snap-to-centerline (Phase 2)
     void setSnapEnabled(bool enabled);
     bool isSnapEnabled() const { return m_snapEnabled; }
@@ -84,10 +93,31 @@ public:
     // Undo/Redo support
     void setUndoStack(class QUndoStack* stack);
 
+    // DatumManager for snap-to-axis
+    void setDatumManager(class DatumManager* manager);
+
+    // DatumVisualizer for resize handles
+    void setDatumVisualizer(class DatumVisualizer* visualizer);
+
+    // Axis snap tolerance
+    void setAxisSnapTolerance(double tolerance);
+    double axisSnapTolerance() const;
+
     // Accessors
     vtkRenderer* getRenderer() const { return m_renderer; }
     CustomInteractorStyle* interactorStyle() const;
     vtkActor* meshActor() const { return vtkActor::SafeDownCast(m_meshActor); }
+
+    /**
+     * @brief Set mesh visibility
+     * @param visible true to show, false to hide
+     */
+    void setMeshVisible(bool visible);
+
+    /**
+     * @brief Check if mesh is visible
+     */
+    bool isMeshVisible() const;
 
     /**
      * @brief Set a custom interactor style (for drawing mode)
@@ -100,17 +130,48 @@ public:
      */
     void restoreDefaultInteractorStyle();
 
+    // === View Orientation ===
+
+    /**
+     * @brief Orient camera to look at a plane (plane normal facing camera)
+     * @param normal The plane normal direction
+     * @param center The plane center point
+     */
+    void orientCameraToPlane(double normalX, double normalY, double normalZ,
+                              double centerX, double centerY, double centerZ);
+
+    /**
+     * @brief Enable/disable the camera orientation widget (ViewCube)
+     */
+    void setCameraOrientationWidgetVisible(bool visible);
+
+#ifdef TUBECAD_NEW_MODEL
+    /**
+     * @brief Set and display a TopoDS_Shape from PartDocument
+     * @param shape The OCCT shape to visualize
+     */
+    void setPartDocumentShape(const TopoDS_Shape& shape);
+#endif
+
 signals:
     void pointPicked(double x, double y, double z);
     void cellPicked(vtkIdType cellId);
     void centerlinePicked(double x, double y, double z,
                           double axisX, double axisY, double axisZ,
                           double radius);
+    void actorPicked(vtkActor* actor, double x, double y, double z);
+    void planeOrientRequested(double normalX, double normalY, double normalZ,
+                               double centerX, double centerY, double centerZ);
 
     // Segment mode signals
     void segmentPointAdded(int index, double x, double y, double z);
     void segmentPointMoved(int index, double x, double y, double z);
     void segmentPointSelected(int index);
+
+    // Picked point drag signals (for datum creation mode)
+    void pickedPointDragStarted(int index);
+    void pickedPointDragged(int index, double x, double y, double z);
+    void pickedPointDragEnded(int index, double x, double y, double z);
 
 private:
     void initialize();
@@ -132,6 +193,7 @@ private:
     // State
     bool m_xrayEnabled;
     bool m_pickingEnabled;
+    bool m_actorPickingEnabled;
     bool m_snapEnabled;
     bool m_segmentModeEnabled;
     double m_originalOpacity;
@@ -147,4 +209,12 @@ private:
 
     // Segment Manager
     SegmentManager* m_segmentManager;
+
+    // Camera Orientation Widget (ViewCube-like)
+    vtkSmartPointer<vtkCameraOrientationWidget> m_cameraOrientWidget;
+
+#ifdef TUBECAD_NEW_MODEL
+    // Actor for displaying OCCT feature shapes
+    vtkSmartPointer<vtkActor> m_featureShapeActor;
+#endif
 };

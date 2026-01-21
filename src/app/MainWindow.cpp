@@ -2018,8 +2018,8 @@ void MainWindow::updateFeatureVisualization()
         return;
     }
 
-    // TODO: Convert to VTK and display
-    // m_vtkWidget->setPartDocumentShape(shape);
+    // Convert OCCT shape to VTK and display
+    m_vtkWidget->setPartDocumentShape(shape);
     updateStatusBar("Feature shape updated");
 }
 #endif

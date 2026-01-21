@@ -6,10 +6,13 @@
 #include "VTKViewerWidget.h"
 #include "CustomInteractorStyle.h"
 #include "TubePreviewManager.h"
+#include "DatumVisualizer.h"
 #include "core/pcl/PclBridge.h"
 #include "core/pcl/SnapPicker.h"
+#include "core/datum/DatumManager.h"
 
 #include <QUndoStack>
+#include <cmath>
 
 #include <vtkGenericOpenGLRenderWindow.h>
 #include <vtkRenderer.h>
@@ -25,11 +28,26 @@
 #include <vtkLODActor.h>
 #include <vtkStripper.h>
 #include <vtkPointData.h>
+#include <vtkCameraOrientationRepresentation.h>
+
+#ifdef TUBECAD_NEW_MODEL
+#include <BRepMesh_IncrementalMesh.hxx>
+#include <TopExp_Explorer.hxx>
+#include <TopoDS.hxx>
+#include <TopoDS_Face.hxx>
+#include <BRep_Tool.hxx>
+#include <Poly_Triangulation.hxx>
+#include <TopLoc_Location.hxx>
+#include <vtkPoints.h>
+#include <vtkCellArray.h>
+#include <vtkTriangle.h>
+#endif
 
 VTKViewerWidget::VTKViewerWidget(QWidget* parent)
     : QVTKOpenGLNativeWidget(parent)
     , m_xrayEnabled(false)
     , m_pickingEnabled(false)
+    , m_actorPickingEnabled(false)
     , m_snapEnabled(false)
     , m_segmentModeEnabled(false)
     , m_originalOpacity(1.0)
@@ -39,6 +57,9 @@ VTKViewerWidget::VTKViewerWidget(QWidget* parent)
     , m_snapPicker(nullptr)
     , m_tubePreview(nullptr)
     , m_segmentManager(nullptr)
+#ifdef TUBECAD_NEW_MODEL
+    , m_featureShapeActor(nullptr)
+#endif
 {
     initialize();
 }
@@ -54,6 +75,12 @@ void VTKViewerWidget::initialize()
 {
     // 1. Create Render Window (MUST use Generic for Qt integration)
     m_renderWindow = vtkSmartPointer<vtkGenericOpenGLRenderWindow>::New();
+
+    // Enable alpha bit planes BEFORE attaching to Qt widget
+    // This is required for depth peeling transparency to work
+    m_renderWindow->SetAlphaBitPlanes(1);
+    m_renderWindow->SetMultiSamples(0);  // Disable multisampling for depth peeling
+
     setRenderWindow(m_renderWindow);
 
     // 2. Setup renderer
@@ -74,6 +101,23 @@ void VTKViewerWidget::initialize()
     // 7. Initialize tube preview manager
     m_tubePreview = new TubePreviewManager(m_renderer, this);
     m_tubePreview->setTubeRadius(m_tubeDiameter / 2.0);
+
+    // 8. Initialize camera orientation widget (ViewCube-like)
+    m_cameraOrientWidget = vtkSmartPointer<vtkCameraOrientationWidget>::New();
+    m_cameraOrientWidget->SetParentRenderer(m_renderer);
+
+    // Get the representation to configure cube appearance
+    auto* rep = vtkCameraOrientationRepresentation::SafeDownCast(
+        m_cameraOrientWidget->GetRepresentation());
+    if (rep) {
+        // Configure the cube size (default is quite small)
+        // The representation shows a 3D cube with face labels
+        rep->AnchorToLowerRight();
+    }
+
+    // Enable the widget
+    m_cameraOrientWidget->On();
+    m_cameraOrientWidget->On();
 }
 
 void VTKViewerWidget::setupRenderer()
@@ -101,6 +145,20 @@ void VTKViewerWidget::setupInteractor()
             this, &VTKViewerWidget::pointPicked);
     connect(m_interactorStyle.Get(), &CustomInteractorStyle::cellPicked,
             this, &VTKViewerWidget::cellPicked);
+    connect(m_interactorStyle.Get(), &CustomInteractorStyle::actorPicked,
+            this, &VTKViewerWidget::actorPicked);
+
+    // Connect picked point drag signals (for datum creation mode)
+    connect(m_interactorStyle.Get(), &CustomInteractorStyle::pickedPointDragStarted,
+            this, &VTKViewerWidget::pickedPointDragStarted);
+    connect(m_interactorStyle.Get(), &CustomInteractorStyle::pickedPointDragged,
+            this, &VTKViewerWidget::pickedPointDragged);
+    connect(m_interactorStyle.Get(), &CustomInteractorStyle::pickedPointDragEnded,
+            this, &VTKViewerWidget::pickedPointDragEnded);
+
+    // Connect plane orientation signal (double-click on plane)
+    connect(m_interactorStyle.Get(), &CustomInteractorStyle::planeOrientRequested,
+            this, &VTKViewerWidget::planeOrientRequested);
 }
 
 void VTKViewerWidget::setupLighting()
@@ -146,6 +204,9 @@ void VTKViewerWidget::setupLighting()
 
 void VTKViewerWidget::enableDepthPeeling()
 {
+    // Note: SetAlphaBitPlanes and SetMultiSamples are called in initialize()
+    // before setRenderWindow() - this is required for depth peeling to work
+
     // Enable depth peeling for correct transparency rendering
     m_renderer->SetUseDepthPeeling(1);
     m_renderer->SetMaximumNumberOfPeels(100);
@@ -390,6 +451,12 @@ void VTKViewerWidget::setPickingEnabled(bool enabled)
     m_interactorStyle->SetPickingEnabled(enabled);
 }
 
+void VTKViewerWidget::setActorPickingEnabled(bool enabled)
+{
+    m_actorPickingEnabled = enabled;
+    m_interactorStyle->SetActorPickingEnabled(enabled);
+}
+
 void VTKViewerWidget::setSnapEnabled(bool enabled)
 {
     m_snapEnabled = enabled;
@@ -464,11 +531,56 @@ CustomInteractorStyle* VTKViewerWidget::interactorStyle() const
     return m_interactorStyle.Get();
 }
 
+void VTKViewerWidget::setMeshVisible(bool visible)
+{
+    if (m_meshActor) {
+        m_meshActor->SetVisibility(visible ? 1 : 0);
+        m_renderWindow->Render();
+    }
+}
+
+bool VTKViewerWidget::isMeshVisible() const
+{
+    if (m_meshActor) {
+        return m_meshActor->GetVisibility() != 0;
+    }
+    return false;
+}
+
 void VTKViewerWidget::setUndoStack(QUndoStack* stack)
 {
     if (m_interactorStyle) {
         m_interactorStyle->SetUndoStack(stack);
     }
+}
+
+void VTKViewerWidget::setDatumManager(DatumManager* manager)
+{
+    if (m_interactorStyle) {
+        m_interactorStyle->SetDatumManager(manager);
+    }
+}
+
+void VTKViewerWidget::setDatumVisualizer(DatumVisualizer* visualizer)
+{
+    if (m_interactorStyle) {
+        m_interactorStyle->SetDatumVisualizer(visualizer);
+    }
+}
+
+void VTKViewerWidget::setAxisSnapTolerance(double tolerance)
+{
+    if (m_interactorStyle) {
+        m_interactorStyle->SetAxisSnapTolerance(tolerance);
+    }
+}
+
+double VTKViewerWidget::axisSnapTolerance() const
+{
+    if (m_interactorStyle) {
+        return m_interactorStyle->GetAxisSnapTolerance();
+    }
+    return 20.0;  // Default
 }
 
 void VTKViewerWidget::setCustomInteractorStyle(vtkInteractorObserver* style)
@@ -495,3 +607,127 @@ void VTKViewerWidget::restoreDefaultInteractorStyle()
         interactor->SetInteractorStyle(m_interactorStyle);
     }
 }
+
+void VTKViewerWidget::orientCameraToPlane(double normalX, double normalY, double normalZ,
+                                           double centerX, double centerY, double centerZ)
+{
+    if (!m_renderer) return;
+
+    auto camera = m_renderer->GetActiveCamera();
+    if (!camera) return;
+
+    // Reset camera first to get proper distance
+    m_renderer->ResetCamera();
+    double distance = camera->GetDistance();
+
+    // Position camera along the plane normal, looking at the center
+    camera->SetFocalPoint(centerX, centerY, centerZ);
+    camera->SetPosition(centerX + normalX * distance,
+                        centerY + normalY * distance,
+                        centerZ + normalZ * distance);
+
+    // Calculate view up vector (perpendicular to normal)
+    // Try to use world Y as up, unless normal is parallel to Y
+    double upX = 0.0, upY = 1.0, upZ = 0.0;
+
+    // Check if normal is close to Y axis
+    double dotY = std::abs(normalY);
+    if (dotY > 0.9) {
+        // Normal is close to Y, use Z as up instead
+        upX = 0.0;
+        upY = 0.0;
+        upZ = (normalY > 0) ? -1.0 : 1.0;
+    }
+
+    camera->SetViewUp(upX, upY, upZ);
+
+    m_renderer->ResetCameraClippingRange();
+    m_renderWindow->Render();
+}
+
+void VTKViewerWidget::setCameraOrientationWidgetVisible(bool visible)
+{
+    if (m_cameraOrientWidget) {
+        if (visible) {
+            m_cameraOrientWidget->On();
+        } else {
+            m_cameraOrientWidget->Off();
+        }
+        m_renderWindow->Render();
+    }
+}
+
+#ifdef TUBECAD_NEW_MODEL
+void VTKViewerWidget::setPartDocumentShape(const TopoDS_Shape& shape)
+{
+    // Remove existing actor
+    if (m_featureShapeActor) {
+        m_renderer->RemoveActor(m_featureShapeActor);
+        m_featureShapeActor = nullptr;
+    }
+
+    if (shape.IsNull()) {
+        m_renderWindow->Render();
+        return;
+    }
+
+    // Mesh the shape
+    BRepMesh_IncrementalMesh mesher(shape, 0.1, false, 0.5, true);
+
+    // Create VTK data structures
+    vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+    vtkSmartPointer<vtkCellArray> triangles = vtkSmartPointer<vtkCellArray>::New();
+
+    int pointOffset = 0;
+
+    // Extract triangles from each face
+    for (TopExp_Explorer exp(shape, TopAbs_FACE); exp.More(); exp.Next()) {
+        TopoDS_Face face = TopoDS::Face(exp.Current());
+        TopLoc_Location loc;
+        Handle(Poly_Triangulation) tri = BRep_Tool::Triangulation(face, loc);
+
+        if (tri.IsNull()) continue;
+
+        // Add nodes
+        const TColgp_Array1OfPnt& nodes = tri->Nodes();
+        for (int i = nodes.Lower(); i <= nodes.Upper(); i++) {
+            gp_Pnt p = nodes(i).Transformed(loc);
+            points->InsertNextPoint(p.X(), p.Y(), p.Z());
+        }
+
+        // Add triangles
+        const Poly_Array1OfTriangle& tris = tri->Triangles();
+        for (int i = tris.Lower(); i <= tris.Upper(); i++) {
+            int n1, n2, n3;
+            tris(i).Get(n1, n2, n3);
+
+            vtkSmartPointer<vtkTriangle> vtri = vtkSmartPointer<vtkTriangle>::New();
+            vtri->GetPointIds()->SetId(0, pointOffset + n1 - 1);
+            vtri->GetPointIds()->SetId(1, pointOffset + n2 - 1);
+            vtri->GetPointIds()->SetId(2, pointOffset + n3 - 1);
+            triangles->InsertNextCell(vtri);
+        }
+
+        pointOffset += nodes.Size();
+    }
+
+    // Create polydata
+    vtkSmartPointer<vtkPolyData> polyData = vtkSmartPointer<vtkPolyData>::New();
+    polyData->SetPoints(points);
+    polyData->SetPolys(triangles);
+
+    // Create mapper and actor
+    vtkSmartPointer<vtkPolyDataMapper> mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+    mapper->SetInputData(polyData);
+
+    m_featureShapeActor = vtkSmartPointer<vtkActor>::New();
+    m_featureShapeActor->SetMapper(mapper);
+    m_featureShapeActor->GetProperty()->SetColor(0.7, 0.7, 0.85);
+    m_featureShapeActor->GetProperty()->SetAmbient(0.3);
+    m_featureShapeActor->GetProperty()->SetDiffuse(0.7);
+    m_featureShapeActor->GetProperty()->SetSpecular(0.2);
+
+    m_renderer->AddActor(m_featureShapeActor);
+    m_renderWindow->Render();
+}
+#endif
