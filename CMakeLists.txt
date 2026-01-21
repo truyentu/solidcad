@@ -367,8 +367,8 @@ if(TUBECAD_BUILD_NEW_LIBS)
     # Viewer layer (Phase 3)
     add_subdirectory(libs/TubeCAD.Viewer)
 
-    # UI layer (Phase 4) - TODO: uncomment when ready
-    # add_subdirectory(libs/TubeCAD.UI)
+    # UI layer (Phase 4)
+    add_subdirectory(libs/TubeCAD.UI)
 endif()
 
 if(TUBECAD_BUILD_TESTS)
