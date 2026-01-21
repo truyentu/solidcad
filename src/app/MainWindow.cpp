@@ -50,6 +50,7 @@
 #include <TubeCAD/Model/Documents/PartDocument.h>
 #include <TubeCAD/Model/Features/IFeature.h>
 #include <TubeCAD/Model/Sketch/Sketch.h>
+#include "ui/FeatureTreeWidget.h"
 #endif
 
 MainWindow::MainWindow(QWidget* parent)
@@ -95,6 +96,8 @@ MainWindow::MainWindow(QWidget* parent)
     , m_sketchToolbar(nullptr)
 #ifdef TUBECAD_NEW_MODEL
     , m_partDocument(nullptr)
+    , m_featureTreeDock(nullptr)
+    , m_featureTreeWidget(nullptr)
 #endif
 {
     setupUI();
@@ -382,6 +385,12 @@ void MainWindow::setupDockWidgets()
     // Create new parametric document
     m_partDocument = new TubeCAD::Model::PartDocument(this);
     m_partDocument->setName("Untitled");
+
+    // Feature Tree dock
+    m_featureTreeDock = new QDockWidget(tr("Feature Tree"), this);
+    m_featureTreeWidget = new FeatureTreeWidget(m_featureTreeDock);
+    m_featureTreeDock->setWidget(m_featureTreeWidget);
+    addDockWidget(Qt::LeftDockWidgetArea, m_featureTreeDock);
 #endif
 
     // Create Roll Cage Dock

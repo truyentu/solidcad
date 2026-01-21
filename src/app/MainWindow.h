@@ -36,6 +36,7 @@ class QToolButton;
 class ViewTogglePopup;
 class OriginVisualizer;
 class SketchToolbar;
+class FeatureTreeWidget;
 
 // NEW: TubeCAD Model
 namespace TubeCAD::Model {
@@ -201,6 +202,8 @@ private:
     // NEW: Parametric Model (feature flags)
 #ifdef TUBECAD_NEW_MODEL
     TubeCAD::Model::PartDocument* m_partDocument;
+    QDockWidget* m_featureTreeDock;
+    FeatureTreeWidget* m_featureTreeWidget;
 #endif
 
     // Accessor for undo stack (for commands)
