@@ -29,7 +29,9 @@ enum class SketchTool {
     Line,       // Draw lines
     Rectangle,  // Draw rectangle (4 lines)
     Circle,     // Draw circle (center + radius)
-    Arc         // Draw arc (center + start + end)
+    Arc,        // Draw arc (center + start + end)
+    Trim,       // Trim entities at intersections
+    Offset      // Offset entities
 };
 
 /**
@@ -188,6 +190,16 @@ private:
     void handleSelectionClick(int screenX, int screenY);
 
     /**
+     * @brief Handle click for trim tool
+     */
+    void handleTrimClick(double x, double y);
+
+    /**
+     * @brief Handle click for offset tool
+     */
+    void handleOffsetClick(double x, double y);
+
+    /**
      * @brief Update preview based on current mouse position
      */
     void updatePreview(double x, double y);
@@ -196,6 +208,11 @@ private:
      * @brief Check if shift key is pressed (for ortho mode)
      */
     bool isShiftPressed();
+
+    /**
+     * @brief Check if Ctrl key is pressed (for multi-select)
+     */
+    bool isCtrlPressed();
 
     TubeCAD::Model::Sketch* m_sketch = nullptr;
     SketchVisualizer* m_visualizer = nullptr;

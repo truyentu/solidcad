@@ -126,6 +126,14 @@ void SketchInteractorStyle::OnLeftButtonDown()
     case SketchTool::Rectangle:
         handleRectangleClick(sketchX, sketchY);
         break;
+
+    case SketchTool::Trim:
+        handleTrimClick(sketchX, sketchY);
+        break;
+
+    case SketchTool::Offset:
+        handleOffsetClick(sketchX, sketchY);
+        break;
     }
 }
 
@@ -504,13 +512,30 @@ void SketchInteractorStyle::handleSelectionClick(int screenX, int screenY)
     // Try to find entity at click position
     int entityId = m_visualizer->findPointAtScreenPos(screenX, screenY, m_pointSnapTolerance);
 
-    m_selectedEntityId = entityId;
-    m_visualizer->highlightEntity(entityId);
+    // Also try to find lines/curves if no point found
+    if (entityId < 0) {
+        // TODO: Implement findEntityAtScreenPos for lines/circles
+        // For now, only point selection works
+    }
+
+    bool ctrlPressed = isCtrlPressed();
+
+    if (ctrlPressed) {
+        // Ctrl+Click: Toggle selection
+        if (entityId >= 0) {
+            m_visualizer->toggleSelection(entityId);
+        }
+        // Don't clear selection when clicking empty space with Ctrl
+    } else {
+        // Normal click: Single selection
+        m_selectedEntityId = entityId;
+        m_visualizer->highlightEntity(entityId);
+    }
 
     emit entitySelected(entityId);
 
-    // Start drag if point selected
-    if (entityId >= 0 && m_sketch) {
+    // Start drag if point selected (only for single selection)
+    if (!ctrlPressed && entityId >= 0 && m_sketch) {
         auto* entity = m_sketch->entity(entityId);
         if (entity && entity->type() == TubeCAD::Model::SketchEntityType::Point) {
             m_isDragging = true;
@@ -519,6 +544,70 @@ void SketchInteractorStyle::handleSelectionClick(int screenX, int screenY)
             m_dragStartY = m_dragPoint->y();
         }
     }
+}
+
+void SketchInteractorStyle::handleTrimClick(double x, double y)
+{
+    if (!m_sketch || !m_visualizer) return;
+
+    // Find nearest entity to click point
+    // For now, implement basic line trimming
+    double minDist = 1e9;
+    TubeCAD::Model::SketchLine* nearestLine = nullptr;
+
+    for (auto* line : m_sketch->lines()) {
+        // Calculate distance from point to line segment
+        double x1 = line->startPoint()->x();
+        double y1 = line->startPoint()->y();
+        double x2 = line->endPoint()->x();
+        double y2 = line->endPoint()->y();
+
+        // Vector from start to end
+        double dx = x2 - x1;
+        double dy = y2 - y1;
+        double len2 = dx * dx + dy * dy;
+
+        if (len2 < 1e-10) continue;
+
+        // Project point onto line
+        double t = ((x - x1) * dx + (y - y1) * dy) / len2;
+        t = std::max(0.0, std::min(1.0, t));
+
+        double projX = x1 + t * dx;
+        double projY = y1 + t * dy;
+
+        double dist = std::sqrt((x - projX) * (x - projX) + (y - projY) * (y - projY));
+
+        if (dist < minDist) {
+            minDist = dist;
+            nearestLine = line;
+        }
+    }
+
+    // Only process if click is close enough
+    if (nearestLine && minDist < 10.0) {  // 10mm tolerance
+        // For now, just delete the line
+        // Full implementation would find intersections and split
+        m_sketch->removeEntity(nearestLine->id());
+        m_visualizer->updateAll();
+        emit sketchModified();
+    }
+}
+
+void SketchInteractorStyle::handleOffsetClick(double x, double y)
+{
+    if (!m_sketch || !m_visualizer) return;
+
+    // TODO: Implement offset tool
+    // 1. Select entity on first click
+    // 2. Drag to set offset distance
+    // 3. Create new parallel entity
+
+    // For now, just show that it's not implemented
+    // The actual implementation would need:
+    // - Entity selection
+    // - Drag tracking
+    // - Parallel curve creation
 }
 
 void SketchInteractorStyle::updatePreview(double x, double y)
@@ -579,6 +668,12 @@ bool SketchInteractorStyle::isShiftPressed()
 {
     if (!this->GetInteractor()) return false;
     return this->GetInteractor()->GetShiftKey() != 0;
+}
+
+bool SketchInteractorStyle::isCtrlPressed()
+{
+    if (!this->GetInteractor()) return false;
+    return this->GetInteractor()->GetControlKey() != 0;
 }
 
 #endif // TUBECAD_NEW_MODEL

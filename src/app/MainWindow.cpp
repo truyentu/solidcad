@@ -9,6 +9,8 @@
 #include "viewer/SegmentManager.h"
 #include "viewer/CustomInteractorStyle.h"
 #include "viewer/OriginVisualizer.h"
+#include "viewer/SketchInteractorStyle.h"
+#include "viewer/SketchVisualizer.h"
 #include "core/stl/StlLoader.h"
 #include "core/occt/TubeBuilder.h"
 #include "core/occt/RollCageProject.h"
@@ -53,6 +55,11 @@
 #include <TubeCAD/Model/Features/IFeature.h>
 #include <TubeCAD/Model/Features/ExtrudeFeature.h>
 #include <TubeCAD/Model/Sketch/Sketch.h>
+#include <TubeCAD/Model/Sketch/ISketchEntity.h>
+#include <TubeCAD/Model/Sketch/SketchPoint.h>
+#include <TubeCAD/Model/Sketch/SketchLine.h>
+#include <TubeCAD/Model/Sketch/SketchCircle.h>
+#include <TubeCAD/Model/Sketch/SketchArc.h>
 #include <TubeCAD/Geometry/Math/Plane.h>
 #include <TubeCAD/Geometry/Math/Point3.h>
 #include <TubeCAD/Geometry/Math/Vector3.h>
@@ -115,6 +122,8 @@ MainWindow::MainWindow(QWidget* parent)
     , m_revolveAction(nullptr)
     , m_filletAction(nullptr)
     , m_chamferAction(nullptr)
+    , m_sketchInteractorStyle(nullptr)
+    , m_sketchVisualizer(nullptr)
 #endif
 {
     setupUI();
@@ -430,6 +439,36 @@ void MainWindow::setupDockWidgets()
     m_partDocument = new TubeCAD::Model::PartDocument(this);
     m_partDocument->setName("Untitled");
 
+    // Create sketch visualization and interaction support
+    m_sketchVisualizer = new SketchVisualizer(m_vtkWidget->getRenderer(), this);
+
+    m_sketchInteractorStyle = vtkSmartPointer<SketchInteractorStyle>::New();
+    m_sketchInteractorStyle->SetDefaultRenderer(m_vtkWidget->getRenderer());
+    m_sketchInteractorStyle->SetVisualizer(m_sketchVisualizer);
+
+    // Connect sketch interactor signals
+    connect(m_sketchInteractorStyle, &SketchInteractorStyle::sketchModified,
+            this, [this]() {
+                if (m_sketchVisualizer) {
+                    m_sketchVisualizer->updateAll();
+                }
+                // Update DOF display
+                if (m_sketchToolbar && m_currentSketch) {
+                    m_sketchToolbar->updateDOF(m_currentSketch->degreesOfFreedom());
+                }
+                updateFeatureVisualization();
+            });
+
+    connect(m_sketchInteractorStyle, &SketchInteractorStyle::drawingStarted,
+            this, [this]() {
+                updateStatusBar("Drawing...");
+            });
+
+    connect(m_sketchInteractorStyle, &SketchInteractorStyle::drawingEnded,
+            this, [this]() {
+                updateStatusBar("Drawing completed");
+            });
+
     // Feature Tree dock
     m_featureTreeDock = new QDockWidget(tr("Feature Tree"), this);
     m_featureTreeWidget = new FeatureTreeWidget(m_featureTreeDock);
@@ -723,6 +762,34 @@ void MainWindow::createConnections()
                 this, &MainWindow::onSketchCircleTool);
         connect(m_sketchToolbar, &SketchToolbar::rectangleToolActivated,
                 this, &MainWindow::onSketchRectangleTool);
+        connect(m_sketchToolbar, &SketchToolbar::arcToolActivated,
+                this, &MainWindow::onSketchArcTool);
+        connect(m_sketchToolbar, &SketchToolbar::trimToolActivated,
+                this, &MainWindow::onSketchTrimTool);
+        connect(m_sketchToolbar, &SketchToolbar::offsetToolActivated,
+                this, &MainWindow::onSketchOffsetTool);
+
+        // Constraint tool connections
+        connect(m_sketchToolbar, &SketchToolbar::coincidentConstraint,
+                this, &MainWindow::onCoincidentConstraint);
+        connect(m_sketchToolbar, &SketchToolbar::horizontalConstraint,
+                this, &MainWindow::onHorizontalConstraint);
+        connect(m_sketchToolbar, &SketchToolbar::verticalConstraint,
+                this, &MainWindow::onVerticalConstraint);
+        connect(m_sketchToolbar, &SketchToolbar::parallelConstraint,
+                this, &MainWindow::onParallelConstraint);
+        connect(m_sketchToolbar, &SketchToolbar::perpendicularConstraint,
+                this, &MainWindow::onPerpendicularConstraint);
+        connect(m_sketchToolbar, &SketchToolbar::equalConstraint,
+                this, &MainWindow::onEqualConstraint);
+        connect(m_sketchToolbar, &SketchToolbar::distanceConstraint,
+                this, &MainWindow::onDistanceConstraint);
+        connect(m_sketchToolbar, &SketchToolbar::angleConstraint,
+                this, &MainWindow::onAngleConstraint);
+        connect(m_sketchToolbar, &SketchToolbar::radiusConstraint,
+                this, &MainWindow::onRadiusConstraint);
+        connect(m_sketchToolbar, &SketchToolbar::fixConstraint,
+                this, &MainWindow::onFixConstraint);
     }
 #endif
 }
@@ -1893,9 +1960,22 @@ void MainWindow::onNewSketch()
     // Show sketch toolbar
     if (m_sketchToolbar) {
         m_sketchToolbar->setVisible(true);
+        m_sketchToolbar->updateDOF(sketch->degreesOfFreedom());
     }
 
     updateStatusBar(QString("Editing %1").arg(sketch->name()));
+
+    // Setup sketch visualization
+    m_sketchVisualizer->setSketch(m_currentSketch);
+    m_sketchVisualizer->setVisible(true);
+
+    // Switch to sketch interactor style
+    m_sketchInteractorStyle->SetSketch(m_currentSketch);
+    m_sketchInteractorStyle->SetTool(SketchTool::None);
+    m_vtkWidget->setCustomInteractorStyle(m_sketchInteractorStyle);
+
+    // Orient camera to sketch plane (XY for now)
+    m_vtkWidget->orientCameraToPlane(0, 0, 1, 0, 0, 0);
 }
 
 void MainWindow::onExtrude()
@@ -1962,6 +2042,22 @@ void MainWindow::onCloseSketch()
 {
     if (m_currentSketch) {
         m_currentSketch->solve();
+
+        // Cancel any active drawing operation
+        if (m_sketchInteractorStyle) {
+            m_sketchInteractorStyle->CancelOperation();
+            m_sketchInteractorStyle->SetSketch(nullptr);
+        }
+
+        // Hide sketch visualization
+        if (m_sketchVisualizer) {
+            m_sketchVisualizer->setVisible(false);
+            m_sketchVisualizer->setSketch(nullptr);
+        }
+
+        // Restore default interactor style
+        m_vtkWidget->restoreDefaultInteractorStyle();
+
         m_currentSketch = nullptr;
     }
 
@@ -1996,17 +2092,523 @@ void MainWindow::onCancelSketch()
 
 void MainWindow::onSketchLineTool()
 {
-    updateStatusBar("Line tool active - click to place points");
+    if (!m_sketchInteractorStyle || !m_currentSketch) {
+        updateStatusBar("Error: No active sketch");
+        return;
+    }
+
+    m_sketchInteractorStyle->SetTool(SketchTool::Line);
+    updateStatusBar("Line tool: Click to start, click again to place endpoints. Right-click to finish.");
 }
 
 void MainWindow::onSketchCircleTool()
 {
-    updateStatusBar("Circle tool active - click center then edge");
+    if (!m_sketchInteractorStyle || !m_currentSketch) {
+        updateStatusBar("Error: No active sketch");
+        return;
+    }
+
+    m_sketchInteractorStyle->SetTool(SketchTool::Circle);
+    updateStatusBar("Circle tool: Click center, then click to set radius.");
 }
 
 void MainWindow::onSketchRectangleTool()
 {
-    updateStatusBar("Rectangle tool active - click two corners");
+    if (!m_sketchInteractorStyle || !m_currentSketch) {
+        updateStatusBar("Error: No active sketch");
+        return;
+    }
+
+    m_sketchInteractorStyle->SetTool(SketchTool::Rectangle);
+    updateStatusBar("Rectangle tool: Click first corner, then opposite corner.");
+}
+
+void MainWindow::onSketchArcTool()
+{
+    if (!m_sketchInteractorStyle || !m_currentSketch) {
+        updateStatusBar("Error: No active sketch");
+        return;
+    }
+
+    m_sketchInteractorStyle->SetTool(SketchTool::Arc);
+    updateStatusBar("Arc tool: Click center, then start point, then end point.");
+}
+
+void MainWindow::onSketchTrimTool()
+{
+    if (!m_sketchInteractorStyle || !m_currentSketch) {
+        updateStatusBar("Error: No active sketch");
+        return;
+    }
+
+    m_sketchInteractorStyle->SetTool(SketchTool::Trim);
+    updateStatusBar("Trim tool: Click on a line segment to remove it.");
+}
+
+void MainWindow::onSketchOffsetTool()
+{
+    if (!m_sketchInteractorStyle || !m_currentSketch) {
+        updateStatusBar("Error: No active sketch");
+        return;
+    }
+
+    m_sketchInteractorStyle->SetTool(SketchTool::Offset);
+    updateStatusBar("Offset tool: Select an entity and drag to create offset (not fully implemented).");
+}
+
+// === Constraint Slots ===
+
+void MainWindow::onCoincidentConstraint()
+{
+    if (!m_currentSketch) {
+        updateStatusBar("Error: No active sketch");
+        return;
+    }
+
+    if (!m_sketchVisualizer) return;
+
+    const auto& selected = m_sketchVisualizer->selectedEntityIds();
+    if (selected.size() != 2) {
+        updateStatusBar("Coincident: Select exactly 2 points (use Ctrl+Click).");
+        return;
+    }
+
+    auto it = selected.begin();
+    int id1 = *it++;
+    int id2 = *it;
+
+    auto* e1 = m_currentSketch->entity(id1);
+    auto* e2 = m_currentSketch->entity(id2);
+    if (!e1 || !e2 ||
+        e1->type() != TubeCAD::Model::SketchEntityType::Point ||
+        e2->type() != TubeCAD::Model::SketchEntityType::Point) {
+        updateStatusBar("Coincident: Please select two points.");
+        return;
+    }
+
+    int constraintId = m_currentSketch->addCoincidentConstraint(id1, id2);
+    if (constraintId > 0) {
+        m_currentSketch->solve();
+        m_sketchVisualizer->updateAll();
+        m_sketchVisualizer->clearHighlight();
+        updateStatusBar("Added coincident constraint.");
+
+        if (m_sketchToolbar) {
+            m_sketchToolbar->updateDOF(m_currentSketch->degreesOfFreedom());
+        }
+    } else {
+        updateStatusBar("Failed to add coincident constraint.");
+    }
+}
+
+void MainWindow::onHorizontalConstraint()
+{
+    if (!m_currentSketch) {
+        updateStatusBar("Error: No active sketch");
+        return;
+    }
+
+    if (!m_sketchVisualizer) return;
+
+    int selectedId = m_sketchVisualizer->selectedEntityId();
+    if (selectedId < 0) {
+        updateStatusBar("Horizontal: Select a line to make horizontal.");
+        return;
+    }
+
+    auto* entity = m_currentSketch->entity(selectedId);
+    if (!entity || entity->type() != TubeCAD::Model::SketchEntityType::Line) {
+        updateStatusBar("Horizontal: Please select a line.");
+        return;
+    }
+
+    int constraintId = m_currentSketch->addHorizontalConstraint(selectedId);
+    if (constraintId > 0) {
+        m_currentSketch->solve();
+        m_sketchVisualizer->updateAll();
+        updateStatusBar(QString("Added horizontal constraint to line %1").arg(selectedId));
+
+        // Update DOF display
+        if (m_sketchToolbar) {
+            m_sketchToolbar->updateDOF(m_currentSketch->degreesOfFreedom());
+        }
+    } else {
+        updateStatusBar("Failed to add horizontal constraint.");
+    }
+}
+
+void MainWindow::onVerticalConstraint()
+{
+    if (!m_currentSketch) {
+        updateStatusBar("Error: No active sketch");
+        return;
+    }
+
+    if (!m_sketchVisualizer) return;
+
+    int selectedId = m_sketchVisualizer->selectedEntityId();
+    if (selectedId < 0) {
+        updateStatusBar("Vertical: Select a line to make vertical.");
+        return;
+    }
+
+    auto* entity = m_currentSketch->entity(selectedId);
+    if (!entity || entity->type() != TubeCAD::Model::SketchEntityType::Line) {
+        updateStatusBar("Vertical: Please select a line.");
+        return;
+    }
+
+    int constraintId = m_currentSketch->addVerticalConstraint(selectedId);
+    if (constraintId > 0) {
+        m_currentSketch->solve();
+        m_sketchVisualizer->updateAll();
+        updateStatusBar(QString("Added vertical constraint to line %1").arg(selectedId));
+
+        if (m_sketchToolbar) {
+            m_sketchToolbar->updateDOF(m_currentSketch->degreesOfFreedom());
+        }
+    } else {
+        updateStatusBar("Failed to add vertical constraint.");
+    }
+}
+
+void MainWindow::onParallelConstraint()
+{
+    if (!m_currentSketch) {
+        updateStatusBar("Error: No active sketch");
+        return;
+    }
+
+    if (!m_sketchVisualizer) return;
+
+    const auto& selected = m_sketchVisualizer->selectedEntityIds();
+    if (selected.size() != 2) {
+        updateStatusBar("Parallel: Select exactly 2 lines (use Ctrl+Click).");
+        return;
+    }
+
+    auto it = selected.begin();
+    int id1 = *it++;
+    int id2 = *it;
+
+    auto* e1 = m_currentSketch->entity(id1);
+    auto* e2 = m_currentSketch->entity(id2);
+    if (!e1 || !e2 ||
+        e1->type() != TubeCAD::Model::SketchEntityType::Line ||
+        e2->type() != TubeCAD::Model::SketchEntityType::Line) {
+        updateStatusBar("Parallel: Please select two lines.");
+        return;
+    }
+
+    int constraintId = m_currentSketch->addParallelConstraint(id1, id2);
+    if (constraintId > 0) {
+        m_currentSketch->solve();
+        m_sketchVisualizer->updateAll();
+        m_sketchVisualizer->clearHighlight();
+        updateStatusBar("Added parallel constraint.");
+
+        if (m_sketchToolbar) {
+            m_sketchToolbar->updateDOF(m_currentSketch->degreesOfFreedom());
+        }
+    } else {
+        updateStatusBar("Failed to add parallel constraint.");
+    }
+}
+
+void MainWindow::onPerpendicularConstraint()
+{
+    if (!m_currentSketch) {
+        updateStatusBar("Error: No active sketch");
+        return;
+    }
+
+    if (!m_sketchVisualizer) return;
+
+    const auto& selected = m_sketchVisualizer->selectedEntityIds();
+    if (selected.size() != 2) {
+        updateStatusBar("Perpendicular: Select exactly 2 lines (use Ctrl+Click).");
+        return;
+    }
+
+    auto it = selected.begin();
+    int id1 = *it++;
+    int id2 = *it;
+
+    auto* e1 = m_currentSketch->entity(id1);
+    auto* e2 = m_currentSketch->entity(id2);
+    if (!e1 || !e2 ||
+        e1->type() != TubeCAD::Model::SketchEntityType::Line ||
+        e2->type() != TubeCAD::Model::SketchEntityType::Line) {
+        updateStatusBar("Perpendicular: Please select two lines.");
+        return;
+    }
+
+    int constraintId = m_currentSketch->addPerpendicularConstraint(id1, id2);
+    if (constraintId > 0) {
+        m_currentSketch->solve();
+        m_sketchVisualizer->updateAll();
+        m_sketchVisualizer->clearHighlight();
+        updateStatusBar("Added perpendicular constraint.");
+
+        if (m_sketchToolbar) {
+            m_sketchToolbar->updateDOF(m_currentSketch->degreesOfFreedom());
+        }
+    } else {
+        updateStatusBar("Failed to add perpendicular constraint.");
+    }
+}
+
+void MainWindow::onEqualConstraint()
+{
+    if (!m_currentSketch) {
+        updateStatusBar("Error: No active sketch");
+        return;
+    }
+
+    if (!m_sketchVisualizer) return;
+
+    const auto& selected = m_sketchVisualizer->selectedEntityIds();
+    if (selected.size() != 2) {
+        updateStatusBar("Equal: Select exactly 2 entities of same type (use Ctrl+Click).");
+        return;
+    }
+
+    auto it = selected.begin();
+    int id1 = *it++;
+    int id2 = *it;
+
+    auto* e1 = m_currentSketch->entity(id1);
+    auto* e2 = m_currentSketch->entity(id2);
+    if (!e1 || !e2) {
+        updateStatusBar("Equal: Invalid selection.");
+        return;
+    }
+
+    // Check that both entities are the same type (Line or Circle)
+    if (e1->type() != e2->type()) {
+        updateStatusBar("Equal: Please select two entities of the same type.");
+        return;
+    }
+
+    if (e1->type() != TubeCAD::Model::SketchEntityType::Line &&
+        e1->type() != TubeCAD::Model::SketchEntityType::Circle) {
+        updateStatusBar("Equal: Please select two lines or two circles.");
+        return;
+    }
+
+    int constraintId = m_currentSketch->addEqualConstraint(id1, id2);
+    if (constraintId > 0) {
+        m_currentSketch->solve();
+        m_sketchVisualizer->updateAll();
+        m_sketchVisualizer->clearHighlight();
+        updateStatusBar("Added equal constraint.");
+
+        if (m_sketchToolbar) {
+            m_sketchToolbar->updateDOF(m_currentSketch->degreesOfFreedom());
+        }
+    } else {
+        updateStatusBar("Failed to add equal constraint.");
+    }
+}
+
+void MainWindow::onDistanceConstraint()
+{
+    if (!m_currentSketch) {
+        updateStatusBar("Error: No active sketch");
+        return;
+    }
+
+    if (!m_sketchVisualizer) return;
+
+    int selectedId = m_sketchVisualizer->selectedEntityId();
+    if (selectedId < 0) {
+        updateStatusBar("Distance: Select a line to set its length, or two points for distance.");
+        return;
+    }
+
+    auto* entity = m_currentSketch->entity(selectedId);
+    if (!entity) {
+        updateStatusBar("Distance: Invalid selection.");
+        return;
+    }
+
+    if (entity->type() == TubeCAD::Model::SketchEntityType::Line) {
+        // Ask for distance value
+        bool ok;
+        double distance = QInputDialog::getDouble(this, tr("Distance Constraint"),
+            tr("Enter line length (mm):"), 100.0, 0.1, 10000.0, 2, &ok);
+
+        if (ok) {
+            // Get line endpoints
+            auto* line = static_cast<TubeCAD::Model::SketchLine*>(entity);
+            int startId = line->startPoint()->id();
+            int endId = line->endPoint()->id();
+
+            int constraintId = m_currentSketch->addDistanceConstraint(startId, endId, distance);
+            if (constraintId > 0) {
+                m_currentSketch->solve();
+                m_sketchVisualizer->updateAll();
+                updateStatusBar(QString("Set line length to %1mm").arg(distance));
+
+                if (m_sketchToolbar) {
+                    m_sketchToolbar->updateDOF(m_currentSketch->degreesOfFreedom());
+                }
+            }
+        }
+    } else {
+        updateStatusBar("Distance: Please select a line or two points.");
+    }
+}
+
+void MainWindow::onAngleConstraint()
+{
+    if (!m_currentSketch) {
+        updateStatusBar("Error: No active sketch");
+        return;
+    }
+
+    if (!m_sketchVisualizer) return;
+
+    const auto& selected = m_sketchVisualizer->selectedEntityIds();
+    if (selected.size() != 2) {
+        updateStatusBar("Angle: Select exactly 2 lines (use Ctrl+Click).");
+        return;
+    }
+
+    auto it = selected.begin();
+    int id1 = *it++;
+    int id2 = *it;
+
+    auto* e1 = m_currentSketch->entity(id1);
+    auto* e2 = m_currentSketch->entity(id2);
+    if (!e1 || !e2 ||
+        e1->type() != TubeCAD::Model::SketchEntityType::Line ||
+        e2->type() != TubeCAD::Model::SketchEntityType::Line) {
+        updateStatusBar("Angle: Please select two lines.");
+        return;
+    }
+
+    // Prompt for angle value
+    bool ok;
+    double angle = QInputDialog::getDouble(this, tr("Angle Constraint"),
+        tr("Enter angle (degrees):"), 90.0, 0.0, 360.0, 2, &ok);
+
+    if (!ok) return;
+
+    int constraintId = m_currentSketch->addAngleConstraint(id1, id2, angle);
+    if (constraintId > 0) {
+        m_currentSketch->solve();
+        m_sketchVisualizer->updateAll();
+        m_sketchVisualizer->clearHighlight();
+        updateStatusBar(QString("Added angle constraint: %1 degrees.").arg(angle));
+
+        if (m_sketchToolbar) {
+            m_sketchToolbar->updateDOF(m_currentSketch->degreesOfFreedom());
+        }
+    } else {
+        updateStatusBar("Failed to add angle constraint.");
+    }
+}
+
+void MainWindow::onRadiusConstraint()
+{
+    if (!m_currentSketch) {
+        updateStatusBar("Error: No active sketch");
+        return;
+    }
+
+    if (!m_sketchVisualizer) return;
+
+    int selectedId = m_sketchVisualizer->selectedEntityId();
+    if (selectedId < 0) {
+        updateStatusBar("Radius: Select a circle or arc to set its radius.");
+        return;
+    }
+
+    auto* entity = m_currentSketch->entity(selectedId);
+    if (!entity) {
+        updateStatusBar("Radius: Invalid selection.");
+        return;
+    }
+
+    if (entity->type() == TubeCAD::Model::SketchEntityType::Circle) {
+        auto* circle = static_cast<TubeCAD::Model::SketchCircle*>(entity);
+        bool ok;
+        double radius = QInputDialog::getDouble(this, tr("Radius Constraint"),
+            tr("Enter radius (mm):"), circle->radius(), 0.1, 10000.0, 2, &ok);
+
+        if (ok) {
+            int constraintId = m_currentSketch->addRadiusConstraint(selectedId, radius);
+            if (constraintId > 0) {
+                m_currentSketch->solve();
+                m_sketchVisualizer->updateAll();
+                updateStatusBar(QString("Set circle radius to %1mm").arg(radius));
+
+                if (m_sketchToolbar) {
+                    m_sketchToolbar->updateDOF(m_currentSketch->degreesOfFreedom());
+                }
+            } else {
+                updateStatusBar("Failed to add radius constraint.");
+            }
+        }
+    } else if (entity->type() == TubeCAD::Model::SketchEntityType::Arc) {
+        auto* arc = static_cast<TubeCAD::Model::SketchArc*>(entity);
+        bool ok;
+        double radius = QInputDialog::getDouble(this, tr("Radius Constraint"),
+            tr("Enter arc radius (mm):"), arc->radius(), 0.1, 10000.0, 2, &ok);
+
+        if (ok) {
+            int constraintId = m_currentSketch->addRadiusConstraint(selectedId, radius);
+            if (constraintId > 0) {
+                m_currentSketch->solve();
+                m_sketchVisualizer->updateAll();
+                updateStatusBar(QString("Set arc radius to %1mm").arg(radius));
+
+                if (m_sketchToolbar) {
+                    m_sketchToolbar->updateDOF(m_currentSketch->degreesOfFreedom());
+                }
+            } else {
+                updateStatusBar("Failed to add radius constraint to arc.");
+            }
+        }
+    } else {
+        updateStatusBar("Radius: Please select a circle or arc.");
+    }
+}
+
+void MainWindow::onFixConstraint()
+{
+    if (!m_currentSketch) {
+        updateStatusBar("Error: No active sketch");
+        return;
+    }
+
+    if (!m_sketchVisualizer) return;
+
+    int selectedId = m_sketchVisualizer->selectedEntityId();
+    if (selectedId < 0) {
+        updateStatusBar("Fix: Select a point to fix its position.");
+        return;
+    }
+
+    auto* entity = m_currentSketch->entity(selectedId);
+    if (!entity || entity->type() != TubeCAD::Model::SketchEntityType::Point) {
+        updateStatusBar("Fix: Please select a point.");
+        return;
+    }
+
+    int constraintId = m_currentSketch->addFixedConstraint(selectedId);
+    if (constraintId > 0) {
+        m_currentSketch->solve();
+        m_sketchVisualizer->updateAll();
+        updateStatusBar(QString("Fixed point %1").arg(selectedId));
+
+        if (m_sketchToolbar) {
+            m_sketchToolbar->updateDOF(m_currentSketch->degreesOfFreedom());
+        }
+    } else {
+        updateStatusBar("Failed to fix point.");
+    }
 }
 
 void MainWindow::updateFeatureVisualization()

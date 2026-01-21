@@ -257,6 +257,44 @@ int Sketch::addAngleConstraint(int line1, int line2, double angle) {
     return id;
 }
 
+int Sketch::addRadiusConstraint(int circleOrArcId, double radius)
+{
+    if (!m_solver) return -1;
+
+    auto* entity = this->entity(circleOrArcId);
+    if (!entity) return -1;
+
+    // Check entity type
+    if (entity->type() != SketchEntityType::Circle &&
+        entity->type() != SketchEntityType::Arc) {
+        return -1;
+    }
+
+    // Get solver entity ID
+    int solverEntityId = -1;
+    if (entity->type() == SketchEntityType::Circle) {
+        solverEntityId = static_cast<SketchCircle*>(entity)->solverEntityId();
+    } else {
+        solverEntityId = static_cast<SketchArc*>(entity)->solverEntityId();
+    }
+
+    if (solverEntityId < 0) return -1;
+
+    int constraintId = m_solver->addConstraint(
+        Solver::ConstraintType::Radius,
+        solverEntityId,
+        -1,
+        radius
+    );
+
+    if (constraintId > 0) {
+        entity->addConstraint(constraintId);
+        m_isDirty = true;
+    }
+
+    return constraintId;
+}
+
 bool Sketch::removeConstraint(int constraintId) {
     m_solver->removeConstraint(constraintId);
     return true;

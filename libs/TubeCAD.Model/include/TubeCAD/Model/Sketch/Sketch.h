@@ -78,6 +78,7 @@ public:
     int addFixedConstraint(int pointId);
     int addDistanceConstraint(int entity1, int entity2, double distance);
     int addAngleConstraint(int line1, int line2, double angle);
+    int addRadiusConstraint(int circleOrArcId, double radius);
 
     bool removeConstraint(int constraintId);
 

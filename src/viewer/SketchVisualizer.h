@@ -12,6 +12,7 @@
 
 #include <QObject>
 #include <QMap>
+#include <set>
 
 #include <vtkSmartPointer.h>
 #include <vtkActor.h>
@@ -106,9 +107,43 @@ public:
     void clearHighlight();
 
     /**
-     * @brief Get selected entity ID
+     * @brief Get selected entity ID (first selected, for backward compatibility)
      */
-    int selectedEntityId() const { return m_selectedEntityId; }
+    int selectedEntityId() const {
+        return m_selectedEntityIds.empty() ? -1 : *m_selectedEntityIds.begin();
+    }
+
+    /**
+     * @brief Get all selected entity IDs
+     */
+    const std::set<int>& selectedEntityIds() const { return m_selectedEntityIds; }
+
+    /**
+     * @brief Check if entity is selected
+     */
+    bool isSelected(int entityId) const {
+        return m_selectedEntityIds.find(entityId) != m_selectedEntityIds.end();
+    }
+
+    /**
+     * @brief Add entity to selection (for Ctrl+Click)
+     */
+    void addToSelection(int entityId);
+
+    /**
+     * @brief Remove entity from selection
+     */
+    void removeFromSelection(int entityId);
+
+    /**
+     * @brief Toggle entity selection
+     */
+    void toggleSelection(int entityId);
+
+    /**
+     * @brief Get selection count
+     */
+    int selectionCount() const { return static_cast<int>(m_selectedEntityIds.size()); }
 
     // === Picking ===
 
@@ -125,6 +160,22 @@ public:
      * @return Point entity ID or -1
      */
     int findPointAtScreenPos(int screenX, int screenY, double tolerance = 10.0) const;
+
+    /**
+     * @brief Find line at screen position
+     * @param screenX, screenY Screen coordinates
+     * @param tolerance Tolerance in pixels
+     * @return Line entity ID or -1
+     */
+    int findLineAtScreenPos(int screenX, int screenY, double tolerance = 10.0) const;
+
+    /**
+     * @brief Find any entity at screen position
+     * @param screenX, screenY Screen coordinates
+     * @param tolerance Tolerance in pixels
+     * @return Entity ID or -1
+     */
+    int findEntityAtScreenPos(int screenX, int screenY, double tolerance = 10.0) const;
 
     // === Visual Settings ===
 
@@ -277,7 +328,7 @@ private:
     bool m_visible = true;
     bool m_constructionVisible = true;
     bool m_constraintsVisible = true;
-    int m_selectedEntityId = -1;
+    std::set<int> m_selectedEntityIds;
     int m_hoverEntityId = -1;
 
     // Constraint visualization actors

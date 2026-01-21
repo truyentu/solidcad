@@ -131,7 +131,7 @@ void SketchVisualizer::updateEntity(int entityId)
     if (actor) {
         m_entityActors[entityId] = actor;
         m_renderer->AddActor(actor);
-        applyEntityStyle(entityId, entityId == m_selectedEntityId, entityId == m_hoverEntityId);
+        applyEntityStyle(entityId, isSelected(entityId), entityId == m_hoverEntityId);
     }
 
     render();
@@ -159,7 +159,7 @@ void SketchVisualizer::clearAll()
         m_previewActor = nullptr;
     }
 
-    m_selectedEntityId = -1;
+    m_selectedEntityIds.clear();
     m_hoverEntityId = -1;
 
     render();
@@ -200,14 +200,20 @@ void SketchVisualizer::setConstructionVisible(bool visible)
 
 void SketchVisualizer::highlightEntity(int entityId)
 {
-    // Clear old selection
-    if (m_selectedEntityId >= 0 && m_entityActors.contains(m_selectedEntityId)) {
-        applyEntityStyle(m_selectedEntityId, false, m_selectedEntityId == m_hoverEntityId);
+    // Clear old selection styling
+    for (int id : m_selectedEntityIds) {
+        if (m_entityActors.contains(id)) {
+            applyEntityStyle(id, false, id == m_hoverEntityId);
+        }
     }
 
-    m_selectedEntityId = entityId;
+    // Update selection set
+    m_selectedEntityIds.clear();
+    if (entityId >= 0) {
+        m_selectedEntityIds.insert(entityId);
+    }
 
-    // Apply new selection
+    // Apply new selection styling
     if (entityId >= 0 && m_entityActors.contains(entityId)) {
         applyEntityStyle(entityId, true, false);
     }
@@ -221,14 +227,14 @@ void SketchVisualizer::setHoverEntity(int entityId)
 
     // Clear old hover
     if (m_hoverEntityId >= 0 && m_entityActors.contains(m_hoverEntityId)) {
-        applyEntityStyle(m_hoverEntityId, m_hoverEntityId == m_selectedEntityId, false);
+        applyEntityStyle(m_hoverEntityId, isSelected(m_hoverEntityId), false);
     }
 
     m_hoverEntityId = entityId;
 
     // Apply new hover
     if (entityId >= 0 && m_entityActors.contains(entityId)) {
-        applyEntityStyle(entityId, entityId == m_selectedEntityId, true);
+        applyEntityStyle(entityId, isSelected(entityId), true);
     }
 
     render();
@@ -236,8 +242,44 @@ void SketchVisualizer::setHoverEntity(int entityId)
 
 void SketchVisualizer::clearHighlight()
 {
-    highlightEntity(-1);
+    for (int id : m_selectedEntityIds) {
+        if (m_entityActors.contains(id)) {
+            applyEntityStyle(id, false, false);
+        }
+    }
+    m_selectedEntityIds.clear();
     setHoverEntity(-1);
+}
+
+void SketchVisualizer::addToSelection(int entityId)
+{
+    if (entityId < 0 || !m_entityActors.contains(entityId)) return;
+
+    m_selectedEntityIds.insert(entityId);
+    applyEntityStyle(entityId, true, false);
+    render();
+}
+
+void SketchVisualizer::removeFromSelection(int entityId)
+{
+    if (entityId < 0 || m_selectedEntityIds.find(entityId) == m_selectedEntityIds.end()) return;
+
+    m_selectedEntityIds.erase(entityId);
+    if (m_entityActors.contains(entityId)) {
+        applyEntityStyle(entityId, false, entityId == m_hoverEntityId);
+    }
+    render();
+}
+
+void SketchVisualizer::toggleSelection(int entityId)
+{
+    if (entityId < 0) return;
+
+    if (isSelected(entityId)) {
+        removeFromSelection(entityId);
+    } else {
+        addToSelection(entityId);
+    }
 }
 
 int SketchVisualizer::findEntityByActor(vtkActor* actor) const
@@ -275,6 +317,74 @@ int SketchVisualizer::findPointAtScreenPos(int screenX, int screenY, double tole
             return point->id();
         }
     }
+
+    return -1;
+}
+
+int SketchVisualizer::findLineAtScreenPos(int screenX, int screenY, double tolerance) const
+{
+    if (!m_sketch || !m_renderer) return -1;
+
+    // Convert screen position to world coordinates on sketch plane
+    double displayPos[3] = { static_cast<double>(screenX), static_cast<double>(screenY), 0 };
+    m_renderer->SetDisplayPoint(displayPos);
+    m_renderer->DisplayToWorld();
+    double* worldPos = m_renderer->GetWorldPoint();
+    if (worldPos[3] == 0.0) return -1;
+
+    double clickX = worldPos[0] / worldPos[3];
+    double clickY = worldPos[1] / worldPos[3];
+
+    double minDist = 1e9;
+    int nearestId = -1;
+
+    for (auto* line : m_sketch->lines()) {
+        double x1 = line->startPoint()->x();
+        double y1 = line->startPoint()->y();
+        double x2 = line->endPoint()->x();
+        double y2 = line->endPoint()->y();
+
+        // Distance from point to line segment
+        double dx = x2 - x1;
+        double dy = y2 - y1;
+        double len2 = dx * dx + dy * dy;
+
+        if (len2 < 1e-10) continue;
+
+        double t = ((clickX - x1) * dx + (clickY - y1) * dy) / len2;
+        t = std::max(0.0, std::min(1.0, t));
+
+        double projX = x1 + t * dx;
+        double projY = y1 + t * dy;
+
+        double dist = std::sqrt((clickX - projX) * (clickX - projX) +
+                                (clickY - projY) * (clickY - projY));
+
+        if (dist < minDist) {
+            minDist = dist;
+            nearestId = line->id();
+        }
+    }
+
+    // Convert world tolerance to approximate value (simplified)
+    if (minDist < tolerance) {
+        return nearestId;
+    }
+
+    return -1;
+}
+
+int SketchVisualizer::findEntityAtScreenPos(int screenX, int screenY, double tolerance) const
+{
+    // First try points (higher priority)
+    int pointId = findPointAtScreenPos(screenX, screenY, tolerance);
+    if (pointId >= 0) return pointId;
+
+    // Then try lines
+    int lineId = findLineAtScreenPos(screenX, screenY, tolerance);
+    if (lineId >= 0) return lineId;
+
+    // TODO: Add circle and arc detection
 
     return -1;
 }
@@ -602,8 +712,11 @@ void SketchVisualizer::applyEntityStyle(int entityId, bool highlighted, bool hov
     auto* entity = m_sketch->entity(entityId);
     if (!entity) return;
 
+    // Check if entity is in selection set (override highlighted parameter)
+    bool isInSelection = m_selectedEntityIds.find(entityId) != m_selectedEntityIds.end();
+
     double* color;
-    if (highlighted) {
+    if (highlighted || isInSelection) {
         color = m_selectedColor;
     } else if (hovered) {
         color = m_hoverColor;

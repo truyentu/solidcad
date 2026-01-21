@@ -36,6 +36,8 @@ class QToolButton;
 class ViewTogglePopup;
 class OriginVisualizer;
 class SketchToolbar;
+class SketchInteractorStyle;
+class SketchVisualizer;
 class FeatureTreeWidget;
 class FeaturePropertyPanel;
 
@@ -129,6 +131,21 @@ private slots:
     void onSketchLineTool();
     void onSketchCircleTool();
     void onSketchRectangleTool();
+    void onSketchArcTool();
+    void onSketchTrimTool();
+    void onSketchOffsetTool();
+
+    // Constraint slots
+    void onCoincidentConstraint();
+    void onHorizontalConstraint();
+    void onVerticalConstraint();
+    void onParallelConstraint();
+    void onPerpendicularConstraint();
+    void onEqualConstraint();
+    void onDistanceConstraint();
+    void onAngleConstraint();
+    void onRadiusConstraint();
+    void onFixConstraint();
 
     // Feature visualization
     void updateFeatureVisualization();
@@ -235,6 +252,10 @@ private:
     QAction* m_revolveAction;
     QAction* m_filletAction;
     QAction* m_chamferAction;
+
+    // Sketch drawing
+    vtkSmartPointer<SketchInteractorStyle> m_sketchInteractorStyle;
+    SketchVisualizer* m_sketchVisualizer;
 #endif
 
     // Accessor for undo stack (for commands)
