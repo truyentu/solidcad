@@ -50,6 +50,9 @@
 #include <TubeCAD/Model/Documents/PartDocument.h>
 #include <TubeCAD/Model/Features/IFeature.h>
 #include <TubeCAD/Model/Sketch/Sketch.h>
+#include <TubeCAD/Geometry/Math/Plane.h>
+#include <TubeCAD/Geometry/Math/Point3.h>
+#include <TubeCAD/Geometry/Math/Vector3.h>
 #include "ui/FeatureTreeWidget.h"
 #include "ui/FeaturePropertyPanel.h"
 #endif
@@ -1855,7 +1858,27 @@ void MainWindow::onEscapePressed()
 #ifdef TUBECAD_NEW_MODEL
 void MainWindow::onNewSketch()
 {
-    updateStatusBar("New Sketch clicked");
+    // Create sketch on XY plane (default)
+    TubeCAD::Geometry::Plane xyPlane = TubeCAD::Geometry::Plane::XY();
+
+    TubeCAD::Model::Sketch* sketch = m_partDocument->addSketch(xyPlane);
+    if (!sketch) {
+        QMessageBox::warning(this, tr("Error"), tr("Failed to create sketch"));
+        return;
+    }
+
+    // Add to feature tree
+    m_featureTreeWidget->addSketch(sketch);
+
+    // Enter sketch mode
+    enterSketchMode();
+
+    // Show sketch toolbar
+    if (m_sketchToolbar) {
+        m_sketchToolbar->setVisible(true);
+    }
+
+    updateStatusBar(QString("Editing %1").arg(sketch->name()));
 }
 
 void MainWindow::onExtrude()
