@@ -746,6 +746,10 @@ void MainWindow::createConnections()
     connect(m_featureTreeWidget, &FeatureTreeWidget::deleteSketchRequested,
             this, &MainWindow::onDeleteSketchRequested);
 
+    // Connect FeatureTree sketch double-click to edit
+    connect(m_featureTreeWidget, &FeatureTreeWidget::sketchDoubleClicked,
+            this, &MainWindow::onEditSketch);
+
     // Connect PropertyPanel changes to document
     connect(m_featurePropertyPanel, &FeaturePropertyPanel::featureModified,
             this, [this](int featureId) {
@@ -2099,6 +2103,50 @@ void MainWindow::onCloseSketch()
     m_revolveAction->setEnabled(hasClosedSketch);
 
     updateStatusBar("Sketch closed");
+}
+
+void MainWindow::onEditSketch(TubeCAD::Model::Sketch* sketch)
+{
+    if (!sketch) return;
+
+    // If already editing this sketch, do nothing
+    if (m_currentSketch == sketch) {
+        return;
+    }
+
+    // If editing another sketch, close it first
+    if (m_currentSketch) {
+        onCloseSketch();
+    }
+
+    // Set current sketch
+    m_currentSketch = sketch;
+
+    // Enter sketch mode
+    enterSketchMode();
+
+    // Show sketch toolbar
+    if (m_sketchToolbar) {
+        m_sketchToolbar->setVisible(true);
+        m_sketchToolbar->updateDOF(sketch->degreesOfFreedom());
+    }
+
+    updateStatusBar(QString("Editing %1").arg(sketch->name()));
+
+    // Setup sketch visualization - setSketch() calls updateAll() internally
+    m_sketchVisualizer->setSketch(m_currentSketch);
+    m_sketchVisualizer->setVisible(true);
+
+    // Switch to sketch interactor style
+    m_sketchInteractorStyle->SetSketch(m_currentSketch);
+    m_sketchInteractorStyle->SetTool(SketchTool::None);
+    m_vtkWidget->setCustomInteractorStyle(m_sketchInteractorStyle);
+
+    // Orient camera to sketch plane
+    auto plane = sketch->plane();
+    m_vtkWidget->orientCameraToPlane(
+        plane.normal().x(), plane.normal().y(), plane.normal().z(),
+        plane.origin().x(), plane.origin().y(), plane.origin().z());
 }
 
 void MainWindow::onDeleteSketchRequested(TubeCAD::Model::Sketch* sketch)

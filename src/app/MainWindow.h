@@ -127,6 +127,7 @@ private slots:
     void onFillet();
     void onChamfer();
     void onCloseSketch();
+    void onEditSketch(TubeCAD::Model::Sketch* sketch);
     void onDeleteSketchRequested(TubeCAD::Model::Sketch* sketch);
     void onSketchLineTool();
     void onSketchCircleTool();
