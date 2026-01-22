@@ -141,6 +141,17 @@ void FeatureTreeWidget::removeFeature(int featureId)
     }
 }
 
+void FeatureTreeWidget::removeSketch(TubeCAD::Model::Sketch* sketch)
+{
+    if (!sketch) return;
+
+    QTreeWidgetItem* item = m_sketchItems.value(sketch, nullptr);
+    if (item) {
+        delete item;
+        m_sketchItems.remove(sketch);
+    }
+}
+
 void FeatureTreeWidget::updateFeature(int featureId)
 {
 #ifdef TUBECAD_NEW_MODEL
@@ -238,11 +249,20 @@ void FeatureTreeWidget::contextMenuEvent(QContextMenuEvent* event)
 
 #ifdef TUBECAD_NEW_MODEL
     if (type == "Sketch") {
-        menu.addAction(tr("Edit Sketch"), this, [this, item]() {
-            TubeCAD::Model::Sketch* sketch =
-                static_cast<TubeCAD::Model::Sketch*>(item->data(0, Qt::UserRole).value<void*>());
+        TubeCAD::Model::Sketch* sketch =
+            static_cast<TubeCAD::Model::Sketch*>(item->data(0, Qt::UserRole).value<void*>());
+
+        menu.addAction(tr("Edit Sketch"), this, [this, sketch]() {
             if (sketch) {
                 emit sketchDoubleClicked(sketch);
+            }
+        });
+
+        menu.addSeparator();
+
+        menu.addAction(tr("Delete Sketch"), this, [this, sketch]() {
+            if (sketch) {
+                emit deleteSketchRequested(sketch);
             }
         });
     } else {

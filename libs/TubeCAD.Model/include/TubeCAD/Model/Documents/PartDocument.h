@@ -107,6 +107,17 @@ public:
      */
     std::vector<Sketch*> sketches() const;
 
+    /**
+     * @brief Remove a sketch from document
+     * @return true if removed
+     */
+    bool removeSketch(Sketch* sketch);
+
+    /**
+     * @brief Check if sketch is used by any feature
+     */
+    bool isSketchUsedByFeature(Sketch* sketch) const;
+
     // === Recompute ===
 
     /**
@@ -140,6 +151,7 @@ signals:
     void featureAdded(int featureId);
     void featureRemoved(int featureId);
     void featureModified(int featureId);
+    void sketchRemoved(Sketch* sketch);
     void recomputeStarted();
     void recomputeFinished();
 

@@ -2,6 +2,7 @@
 #include <TubeCAD/Model/Documents/PartDocument.h>
 #include <TubeCAD/Model/Features/IFeature.h>
 #include <TubeCAD/Model/Features/Tube/TubeFeature.h>
+#include <TubeCAD/Model/Features/SketchBasedFeature.h>
 #include <TubeCAD/Model/Sketch/Sketch.h>
 
 #include <BRep_Builder.hxx>
@@ -271,6 +272,36 @@ std::vector<Sketch*> PartDocument::sketches() const {
         result.push_back(s.get());
     }
     return result;
+}
+
+bool PartDocument::removeSketch(Sketch* sketch) {
+    if (!sketch) return false;
+
+    auto it = std::find_if(m_sketches.begin(), m_sketches.end(),
+        [sketch](const std::unique_ptr<Sketch>& s) {
+            return s.get() == sketch;
+        });
+
+    if (it == m_sketches.end()) {
+        return false;
+    }
+
+    emit sketchRemoved(sketch);
+    m_sketches.erase(it);
+    setModified(true);
+
+    return true;
+}
+
+bool PartDocument::isSketchUsedByFeature(Sketch* sketch) const {
+    for (const auto& feature : m_features) {
+        if (auto* sbf = dynamic_cast<SketchBasedFeature*>(feature.get())) {
+            if (sbf->sketch() == sketch) {
+                return true;
+            }
+        }
+    }
+    return false;
 }
 
 // === Recompute ===

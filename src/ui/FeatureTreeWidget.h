@@ -41,6 +41,7 @@ public:
     void clear();
     void addOriginItem();
     void addSketch(TubeCAD::Model::Sketch* sketch);
+    void removeSketch(TubeCAD::Model::Sketch* sketch);
     void addFeature(TubeCAD::Model::IFeature* feature);
     void removeFeature(int featureId);
     void updateFeature(int featureId);
@@ -48,6 +49,7 @@ public:
 
 signals:
     void sketchDoubleClicked(TubeCAD::Model::Sketch* sketch);
+    void deleteSketchRequested(TubeCAD::Model::Sketch* sketch);
     void featureSelected(TubeCAD::Model::IFeature* feature);
     void featureDoubleClicked(TubeCAD::Model::IFeature* feature);
     void suppressFeature(int featureId, bool suppress);

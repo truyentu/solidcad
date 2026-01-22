@@ -52,7 +52,6 @@ signals:
 
     // Sketch operations
     void closeSketch();
-    void cancelSketch();
 
 private:
     void setupDrawingTools();
@@ -81,7 +80,6 @@ private:
 
     // Sketch operations
     QAction* m_closeAction;
-    QAction* m_cancelAction;
 
     // Status
     QLabel* m_dofLabel;

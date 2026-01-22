@@ -70,6 +70,11 @@ void SketchInteractorStyle::CancelOperation()
     }
 }
 
+bool SketchInteractorStyle::HasPendingOperation() const
+{
+    return m_isDrawing && m_drawStep > 0;
+}
+
 void SketchInteractorStyle::CompleteOperation()
 {
     CancelOperation();

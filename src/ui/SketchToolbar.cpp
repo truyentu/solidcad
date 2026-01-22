@@ -28,7 +28,6 @@ SketchToolbar::SketchToolbar(QWidget* parent)
     , m_radiusAction(nullptr)
     , m_fixAction(nullptr)
     , m_closeAction(nullptr)
-    , m_cancelAction(nullptr)
     , m_dofLabel(nullptr)
 {
     setObjectName("SketchToolbar");
@@ -185,13 +184,6 @@ void SketchToolbar::setupSketchOperations()
     m_closeAction->setShortcut(QKeySequence(Qt::Key_Return));
     addAction(m_closeAction);
     connect(m_closeAction, &QAction::triggered, this, &SketchToolbar::closeSketch);
-
-    // Cancel
-    m_cancelAction = new QAction(tr("Cancel"), this);
-    m_cancelAction->setToolTip(tr("Cancel sketch editing (Escape)"));
-    m_cancelAction->setShortcut(QKeySequence(Qt::Key_Escape));
-    addAction(m_cancelAction);
-    connect(m_cancelAction, &QAction::triggered, this, &SketchToolbar::cancelSketch);
 }
 
 void SketchToolbar::updateDOF(int dof)

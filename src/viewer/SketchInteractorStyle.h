@@ -101,6 +101,12 @@ public:
     void CancelOperation();
 
     /**
+     * @brief Check if there's a pending drawing operation
+     * @return true if drawing is in progress (has pending points)
+     */
+    bool HasPendingOperation() const;
+
+    /**
      * @brief Complete current drawing operation
      */
     void CompleteOperation();

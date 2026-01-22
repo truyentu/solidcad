@@ -742,6 +742,10 @@ void MainWindow::createConnections()
     connect(m_featureTreeWidget, &FeatureTreeWidget::featureSelected,
             m_featurePropertyPanel, &FeaturePropertyPanel::setFeature);
 
+    // Connect FeatureTree delete sketch request
+    connect(m_featureTreeWidget, &FeatureTreeWidget::deleteSketchRequested,
+            this, &MainWindow::onDeleteSketchRequested);
+
     // Connect PropertyPanel changes to document
     connect(m_featurePropertyPanel, &FeaturePropertyPanel::featureModified,
             this, [this](int featureId) {
@@ -753,8 +757,6 @@ void MainWindow::createConnections()
     if (m_sketchToolbar) {
         connect(m_sketchToolbar, &SketchToolbar::closeSketch,
                 this, &MainWindow::onCloseSketch);
-        connect(m_sketchToolbar, &SketchToolbar::cancelSketch,
-                this, &MainWindow::onCancelSketch);
 
         connect(m_sketchToolbar, &SketchToolbar::lineToolActivated,
                 this, &MainWindow::onSketchLineTool);
@@ -1932,7 +1934,26 @@ void MainWindow::enterTubeMode()
 
 void MainWindow::onEscapePressed()
 {
-    // Return to Normal mode from any mode
+#ifdef TUBECAD_NEW_MODEL
+    // In sketch mode: cancel current drawing operation, don't exit sketch
+    if (m_currentMode == HybridAppMode::Sketch) {
+        if (m_sketchInteractorStyle) {
+            bool hadPendingOperation = m_sketchInteractorStyle->HasPendingOperation();
+            m_sketchInteractorStyle->CancelOperation();
+
+            if (hadPendingOperation) {
+                updateStatusBar("Operation cancelled");
+            } else {
+                // No pending operation -> deselect tool
+                m_sketchInteractorStyle->SetTool(SketchTool::None);
+                updateStatusBar("Tool deselected. Click Close Sketch to exit.");
+            }
+        }
+        return;
+    }
+#endif
+
+    // Return to Normal mode from other modes
     setAppMode(HybridAppMode::Normal);
 }
 
@@ -2080,14 +2101,57 @@ void MainWindow::onCloseSketch()
     updateStatusBar("Sketch closed");
 }
 
-void MainWindow::onCancelSketch()
+void MainWindow::onDeleteSketchRequested(TubeCAD::Model::Sketch* sketch)
 {
-    m_currentSketch = nullptr;
-    enterNormalMode();
-    if (m_sketchToolbar) {
-        m_sketchToolbar->setVisible(false);
+    if (!sketch || !m_partDocument) return;
+
+    // Check if sketch is used by any feature
+    if (m_partDocument->isSketchUsedByFeature(sketch)) {
+        QMessageBox::warning(this, tr("Cannot Delete Sketch"),
+            tr("Sketch '%1' is used by a feature.\n"
+               "Delete the dependent feature first.")
+            .arg(sketch->name()));
+        return;
     }
-    updateStatusBar("Sketch cancelled");
+
+    // Confirmation dialog
+    QMessageBox::StandardButton reply = QMessageBox::question(this,
+        tr("Delete Sketch"),
+        tr("Are you sure you want to delete sketch '%1'?\n"
+           "This action cannot be undone.")
+        .arg(sketch->name()),
+        QMessageBox::Yes | QMessageBox::No,
+        QMessageBox::No);
+
+    if (reply != QMessageBox::Yes) {
+        return;
+    }
+
+    // If sketch is currently being edited, exit sketch mode first
+    if (m_currentSketch == sketch) {
+        if (m_sketchInteractorStyle) {
+            m_sketchInteractorStyle->CancelOperation();
+            m_sketchInteractorStyle->SetSketch(nullptr);
+        }
+        if (m_sketchVisualizer) {
+            m_sketchVisualizer->setVisible(false);
+            m_sketchVisualizer->setSketch(nullptr);
+        }
+        m_vtkWidget->restoreDefaultInteractorStyle();
+        m_currentSketch = nullptr;
+        enterNormalMode();
+        if (m_sketchToolbar) {
+            m_sketchToolbar->setVisible(false);
+        }
+    }
+
+    // Remove from UI tree
+    m_featureTreeWidget->removeSketch(sketch);
+
+    // Remove from document
+    m_partDocument->removeSketch(sketch);
+
+    updateStatusBar(tr("Sketch deleted"));
 }
 
 void MainWindow::onSketchLineTool()
