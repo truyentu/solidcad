@@ -98,6 +98,24 @@ set(SOURCES
     src/core/pcl/SnapPicker.cpp
     # Phase 3 - OCCT TubeBuilder
     src/core/occt/TubeBuilder.cpp
+    src/core/export/DevelopedCenterline.cpp
+    src/core/export/TubeMaterialMapper.cpp
+    src/core/export/StraightTubeBuilder.cpp
+    src/core/export/CutNormalizer.cpp
+    src/core/export/CutterContourSectionBuilder.cpp
+    src/core/export/EndCopeCutNormalizer.cpp
+    src/core/export/NotchBoundaryClassifier.cpp
+    src/core/export/ParametricEndCopeBuilder.cpp
+    src/core/export/OuterSurfaceLaserPathBuilder.cpp
+    src/core/export/OuterSurfaceCutTopology.cpp
+    src/core/export/OuterSurfaceAnalyticCylinderPreviewBuilder.cpp
+    src/core/export/OuterSurfaceCamSafeCylinderBuilder.cpp
+    src/core/export/OuterSurfaceTrimmedTubeBuilder.cpp
+    src/core/export/NotchLoopExtractor.cpp
+    src/core/export/StraightTubeStepWriter.cpp
+    src/core/export/StraightNotchedTubeExporter.cpp
+    src/core/import/solidworks/SolidWorksTubePayloadReader.cpp
+    src/core/import/solidworks/SolidWorksTubePayloadConverter.cpp
     # Phase 4 - Automatic Centerline Extraction
     src/core/centerline/CenterlineExtractor.cpp
     # Phase 5 - Undo/Redo Commands
@@ -124,6 +142,7 @@ set(SOURCES
     # Sketch Visualization (Hybrid CAD Phase B)
     src/viewer/SketchVisualizer.cpp
     src/viewer/SketchInteractorStyle.cpp
+    src/viewer/ReferencePlaneVisualizer.cpp
     # UI Integration (Hybrid CAD Phase D)
     src/ui/SketchToolbar.cpp
     src/ui/FeatureTreeWidget.cpp
@@ -146,6 +165,25 @@ set(HEADERS
     src/core/pcl/SnapPicker.h
     # Phase 3 - OCCT TubeBuilder
     src/core/occt/TubeBuilder.h
+    src/core/export/StraightExportTypes.h
+    src/core/export/DevelopedCenterline.h
+    src/core/export/TubeMaterialMapper.h
+    src/core/export/StraightTubeBuilder.h
+    src/core/export/CutNormalizer.h
+    src/core/export/EndCopeCutNormalizer.h
+    src/core/export/NotchBoundaryClassifier.h
+    src/core/export/ParametricEndCopeBuilder.h
+    src/core/export/OuterSurfaceLaserPathBuilder.h
+    src/core/export/OuterSurfaceCutTopology.h
+    src/core/export/OuterSurfaceAnalyticCylinderPreviewBuilder.h
+    src/core/export/OuterSurfaceCamSafeCylinderBuilder.h
+    src/core/export/OuterSurfaceTrimmedTubeBuilder.h
+    src/core/export/NotchLoopExtractor.h
+    src/core/export/StraightTubeStepWriter.h
+    src/core/export/StraightNotchedTubeExporter.h
+    src/core/import/solidworks/SolidWorksTubePayload.h
+    src/core/import/solidworks/SolidWorksTubePayloadReader.h
+    src/core/import/solidworks/SolidWorksTubePayloadConverter.h
     # Phase 4 - Automatic Centerline Extraction
     src/core/centerline/CenterlineExtractor.h
     # Phase 5 - Undo/Redo Commands
@@ -174,6 +212,7 @@ set(HEADERS
     # Sketch Visualization (Hybrid CAD Phase B)
     src/viewer/SketchVisualizer.h
     src/viewer/SketchInteractorStyle.h
+    src/viewer/ReferencePlaneVisualizer.h
     # UI Integration (Hybrid CAD Phase D)
     src/app/AppMode.h
     src/ui/SketchToolbar.h
@@ -245,6 +284,7 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
     TKTopAlgo
     TKPrim
     TKShHealing
+    TKMesh
     # Offset/Pipe operations
     TKOffset
     TKFillet
@@ -353,6 +393,87 @@ add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
         "$<TARGET_FILE_DIR:${PROJECT_NAME}>/styles/"
         COMMAND_EXPAND_LISTS
 )
+
+# ============================================================
+# Headless TubeCAD Worker
+# ============================================================
+add_executable(tubecad_worker
+    src/cli/tubecad_worker_main.cpp
+    src/cli/WorkerResult.h
+    src/core/export/DevelopedCenterline.cpp
+    src/core/export/TubeMaterialMapper.cpp
+    src/core/export/StraightTubeBuilder.cpp
+    src/core/export/CutNormalizer.cpp
+    src/core/export/CutterContourSectionBuilder.cpp
+    src/core/export/EndCopeCutNormalizer.cpp
+    src/core/export/NotchBoundaryClassifier.cpp
+    src/core/export/ParametricEndCopeBuilder.cpp
+    src/core/export/OuterSurfaceLaserPathBuilder.cpp
+    src/core/export/OuterSurfaceCutTopology.cpp
+    src/core/export/OuterSurfaceAnalyticCylinderPreviewBuilder.cpp
+    src/core/export/OuterSurfaceCamSafeCylinderBuilder.cpp
+    src/core/export/OuterSurfaceTrimmedTubeBuilder.cpp
+    src/core/export/NotchLoopExtractor.cpp
+    src/core/export/StraightTubeStepWriter.cpp
+    src/core/export/StraightNotchedTubeExporter.cpp
+    src/core/import/solidworks/SolidWorksTubePayloadReader.cpp
+    src/core/import/solidworks/SolidWorksTubePayloadConverter.cpp
+    src/core/datum/DatumManager.cpp
+    src/core/datum/DatumManager.h
+    src/core/occt/RollCageProject.cpp
+    src/core/occt/RollCageProject.h
+    src/core/occt/TubeBuilder.cpp
+    src/core/occt/TubeIntersection.cpp
+)
+
+target_include_directories(tubecad_worker PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+    ${OpenCASCADE_INCLUDE_DIR}
+)
+
+target_link_directories(tubecad_worker PRIVATE
+    ${OpenCASCADE_LIBRARY_DIR}
+    ${OCCT_3RDPARTY_DIR}/tbb-2021.13.0-x64/lib
+    ${OCCT_3RDPARTY_DIR}/freetype-2.13.3-x64/lib
+)
+
+target_link_libraries(tubecad_worker PRIVATE
+    Qt6::Core
+    TKernel
+    TKMath
+    TKG2d
+    TKG3d
+    TKGeomBase
+    TKGeomAlgo
+    TKBRep
+    TKTopAlgo
+    TKPrim
+    TKShHealing
+    TKMesh
+    TKOffset
+    TKFillet
+    TKBool
+    TKBO
+    TKDESTEP
+    TKDESTL
+    TKDEIGES
+    TKDE
+    TKXSBase
+)
+
+set_target_properties(tubecad_worker PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
+
+if(MSVC)
+    target_compile_definitions(tubecad_worker PRIVATE
+        WNT
+        _CRT_SECURE_NO_WARNINGS
+        NOMINMAX
+        _USE_MATH_DEFINES
+    )
+    set_property(TARGET tubecad_worker PROPERTY
+        MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL"
+    )
+endif()
 
 # ============================================================
 # Install Configuration

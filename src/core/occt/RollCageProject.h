@@ -18,6 +18,7 @@
 
 // Forward declarations
 class TubeBuilder;
+class DatumManager;
 
 /**
  * @enum TubeState
@@ -42,6 +43,46 @@ inline QString tubeStateToString(TubeState state) {
 }
 
 /**
+ * @struct TubeNotchBoundaryLoop
+ * @brief Explicit tube-surface notch boundary imported from external CAD payloads
+ */
+struct TubeNotchBoundaryLoop {
+    QString id;
+    QString sourceFeature;
+    QString extraction;
+    std::vector<gp_Pnt> points;
+};
+
+struct TubeCutterSegment {
+    QString type;
+    gp_Pnt p1;
+    gp_Pnt p2;
+    gp_Pnt p3;
+    gp_Pnt center;
+    gp_Dir normal{0, 0, 1};
+    double radiusMm = 0.0;
+    std::vector<gp_Pnt> points;
+};
+
+struct TubeCutterContour {
+    QString id;
+    QString sourceSketch;
+    bool closed = false;
+    std::vector<TubeCutterSegment> segments;
+};
+
+struct TubeCutExtrudeIntent {
+    QString notchId;
+    QString sourceFeature;
+    QString sourceSolidWorksFeature;
+    QString endCondition;
+    double depthMm = 0.0;
+    gp_Dir direction{0, 0, 1};
+    QString warning;
+    std::vector<TubeCutterContour> contours;
+};
+
+/**
  * @struct TubeMember
  * @brief Represents a single tube in the roll cage
  */
@@ -54,6 +95,8 @@ struct TubeMember {
     std::vector<gp_Pnt> centerlinePoints; // PI points (legacy)
     std::vector<double> bendRadii;        // Bend radius at each PI (legacy)
     std::vector<CenterlineSegment> builderSegments;  // Segments for WYSIWYG build (Option B)
+    std::vector<TubeNotchBoundaryLoop> explicitNotchLoops; // Imported cut-boundary loops from SolidWorks payloads
+    std::vector<TubeCutExtrudeIntent> explicitCutExtrudes; // Imported SolidWorks cut-extrude cutter intent
 
     // Tube dimensions
     double outerDiameter = 50.8;          // OD in mm (default 2")
@@ -112,6 +155,8 @@ struct TubeMember {
         , centerlinePoints(std::move(other.centerlinePoints))
         , bendRadii(std::move(other.bendRadii))
         , builderSegments(std::move(other.builderSegments))
+        , explicitNotchLoops(std::move(other.explicitNotchLoops))
+        , explicitCutExtrudes(std::move(other.explicitCutExtrudes))
         , outerDiameter(other.outerDiameter)
         , wallThickness(other.wallThickness)
         , materialId(std::move(other.materialId))
@@ -145,6 +190,8 @@ struct TubeMember {
             centerlinePoints = std::move(other.centerlinePoints);
             bendRadii = std::move(other.bendRadii);
             builderSegments = std::move(other.builderSegments);
+            explicitNotchLoops = std::move(other.explicitNotchLoops);
+            explicitCutExtrudes = std::move(other.explicitCutExtrudes);
             outerDiameter = other.outerDiameter;
             wallThickness = other.wallThickness;
             materialId = std::move(other.materialId);
@@ -176,6 +223,8 @@ struct TubeMember {
         , centerlinePoints(other.centerlinePoints)
         , bendRadii(other.bendRadii)
         , builderSegments(other.builderSegments)
+        , explicitNotchLoops(other.explicitNotchLoops)
+        , explicitCutExtrudes(other.explicitCutExtrudes)
         , outerDiameter(other.outerDiameter)
         , wallThickness(other.wallThickness)
         , materialId(other.materialId)
@@ -204,6 +253,8 @@ struct TubeMember {
             centerlinePoints = other.centerlinePoints;
             bendRadii = other.bendRadii;
             builderSegments = other.builderSegments;
+            explicitNotchLoops = other.explicitNotchLoops;
+            explicitCutExtrudes = other.explicitCutExtrudes;
             outerDiameter = other.outerDiameter;
             wallThickness = other.wallThickness;
             materialId = other.materialId;
@@ -406,6 +457,48 @@ public:
     bool exportSTEP(const QString& path) const;
 
     /**
+     * @brief Export a single tube to STEP file
+     * @param tubeId ID of tube to export
+     * @param path Output file path
+     * @return true if successful
+     */
+    bool exportSingleTubeSTEP(int tubeId, const QString& path) const;
+
+    /**
+     * @brief Export a single tube to STL file
+     * @param tubeId ID of tube to export
+     * @param path Output file path
+     * @return true if successful
+     */
+    bool exportSingleTubeSTL(int tubeId, const QString& path) const;
+
+    /**
+     * @brief Export a single tube to IGES file
+     * @param tubeId ID of tube to export
+     * @param path Output file path
+     * @return true if successful
+     */
+    bool exportSingleTubeIGES(int tubeId, const QString& path) const;
+
+    /**
+     * @brief Export all tubes to STL file
+     */
+    bool exportSTL(const QString& path) const;
+
+    /**
+     * @brief Export all tubes to IGES file
+     */
+    bool exportIGES(const QString& path) const;
+
+    /**
+     * @brief Export all tubes to a folder (individual files + assembly)
+     * @param folderPath Destination folder path
+     * @param format Export format: "STEP", "STL", or "IGES"
+     * @return true if all exports succeeded
+     */
+    bool exportToFolder(const QString& folderPath, const QString& format) const;
+
+    /**
      * @brief Export BOM to CSV
      */
     bool exportBOM(const QString& path) const;
@@ -419,6 +512,22 @@ public:
      * @brief Load project from JSON
      */
     bool loadProject(const QString& path);
+
+    // === Datum Geometry ===
+
+    /**
+     * @brief Get the datum manager
+     */
+    DatumManager* datumManager() { return m_datumManager.get(); }
+    const DatumManager* datumManager() const { return m_datumManager.get(); }
+
+    /**
+     * @brief Mirror a tube across a datum plane
+     * @param tubeId ID of tube to mirror
+     * @param planeId ID of datum plane to mirror across
+     * @return ID of the new mirrored tube, or -1 on failure
+     */
+    int mirrorTube(int tubeId, int planeId);
 
     // === Weld Gap Settings ===
 
@@ -487,4 +596,7 @@ private:
 
     // Internal builder
     std::unique_ptr<TubeBuilder> m_tubeBuilder;
+
+    // Datum geometry manager
+    std::unique_ptr<DatumManager> m_datumManager;
 };

@@ -44,6 +44,7 @@ vcpkg_installed/
 *.log
 *.bak
 *~
+debug_output/
 
 # OS files
 Thumbs.db
@@ -56,3 +57,7 @@ moc_*.cpp
 ui_*.h
 qrc_*.cpp
 *.qm
+
+# Tool build output
+tools/**/bin/
+tools/**/obj/

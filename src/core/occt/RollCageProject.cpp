@@ -5,8 +5,11 @@
 
 #include "RollCageProject.h"
 #include "TubeBuilder.h"
+#include "../datum/DatumManager.h"
 
 #include <QFile>
+#include <QDir>
+#include <QRegularExpression>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonArray>
@@ -21,9 +24,14 @@
 #include <BRepBndLib.hxx>
 #include <Bnd_Box.hxx>
 #include <STEPControl_Writer.hxx>
+#include <StlAPI_Writer.hxx>
+#include <BRepMesh_IncrementalMesh.hxx>
+#include <IGESControl_Writer.hxx>
 #include <TopoDS_Compound.hxx>
 #include <BRep_Builder.hxx>
 #include <BRepOffsetAPI_MakeOffsetShape.hxx>
+#include <gp_Ax2.hxx>
+#include <gp_Trsf.hxx>
 
 #include <algorithm>
 #include <cmath>
@@ -31,9 +39,13 @@
 RollCageProject::RollCageProject(QObject* parent)
     : QObject(parent)
     , m_tubeBuilder(std::make_unique<TubeBuilder>())
+    , m_datumManager(std::make_unique<DatumManager>(this))
 {
     m_projectName = "New Roll Cage";
     m_regulation = "Custom";
+
+    // Create standard datum planes (XY, XZ, YZ)
+    m_datumManager->createStandardPlanes();
 }
 
 RollCageProject::~RollCageProject() = default;
@@ -686,6 +698,82 @@ bool RollCageProject::rebuild()
     return true;
 }
 
+// === Mirror Tube ===
+
+int RollCageProject::mirrorTube(int tubeId, int planeId)
+{
+    const TubeMember* source = getTube(tubeId);
+    if (!source) {
+        m_lastError = QString("Source tube not found: %1").arg(tubeId);
+        emit errorOccurred(m_lastError);
+        return -1;
+    }
+
+    if (!m_datumManager) {
+        m_lastError = "Datum manager not available";
+        emit errorOccurred(m_lastError);
+        return -1;
+    }
+
+    const DatumPlane* plane = m_datumManager->getPlane(planeId);
+    if (!plane) {
+        m_lastError = QString("Datum plane not found: %1").arg(planeId);
+        emit errorOccurred(m_lastError);
+        return -1;
+    }
+
+    // Create mirrored tube
+    TubeMember mirrored;
+    mirrored.id = 0;  // Will be auto-assigned
+    mirrored.name = source->name + " (Mirror)";
+    mirrored.outerDiameter = source->outerDiameter;
+    mirrored.wallThickness = source->wallThickness;
+    mirrored.materialId = source->materialId;
+    mirrored.profileId = source->profileId;
+
+    // Mirror transformation
+    gp_Trsf mirrorTrsf;
+    // SetMirror requires gp_Ax2, create from plane's position and normal
+    gp_Ax2 mirrorAxis(plane->plane.Location(), plane->plane.Axis().Direction());
+    mirrorTrsf.SetMirror(mirrorAxis);
+
+    // Mirror centerline points
+    mirrored.centerlinePoints.reserve(source->centerlinePoints.size());
+    for (const auto& pt : source->centerlinePoints) {
+        gp_Pnt mirroredPt = pt;
+        mirroredPt.Transform(mirrorTrsf);
+        mirrored.centerlinePoints.push_back(mirroredPt);
+    }
+
+    // Copy bend radii
+    mirrored.bendRadii = source->bendRadii;
+
+    // Mirror builder segments
+    mirrored.builderSegments.reserve(source->builderSegments.size());
+    for (const auto& seg : source->builderSegments) {
+        CenterlineSegment mirroredSeg = seg;
+        mirroredSeg.p1.Transform(mirrorTrsf);
+        mirroredSeg.p2.Transform(mirrorTrsf);
+        if (seg.type == CenterlineSegmentType::Arc) {
+            mirroredSeg.p3.Transform(mirrorTrsf);
+        }
+        mirrored.builderSegments.push_back(mirroredSeg);
+    }
+
+    // Set state - needs to be built
+    mirrored.state = TubeState::FINISHED;
+    mirrored.isBuilt = false;
+    mirrored.isTrimmed = false;
+
+    // Add the mirrored tube
+    int newId = addTube(mirrored);
+
+    qDebug() << "mirrorTube: Created mirrored tube" << mirrored.name << "id=" << newId
+             << "from source" << source->name << "across plane" << plane->name;
+
+    return newId;
+}
+
 // === Validation ===
 
 bool RollCageProject::validate(QString& errorMessage) const
@@ -773,6 +861,151 @@ bool RollCageProject::exportBOM(const QString& path) const
     out << "Total Nodes:," << m_nodes.size() << "\n";
 
     return true;
+}
+
+bool RollCageProject::exportSingleTubeSTEP(int tubeId, const QString& path) const
+{
+    const TubeMember* tube = getTube(tubeId);
+    if (!tube) {
+        return false;
+    }
+
+    const TopoDS_Shape& shape = tube->isTrimmed ? tube->trimmedShape : tube->solidShape;
+    if (shape.IsNull()) {
+        return false;
+    }
+
+    STEPControl_Writer writer;
+    writer.Transfer(shape, STEPControl_AsIs);
+    IFSelect_ReturnStatus status = writer.Write(path.toStdString().c_str());
+    return (status == IFSelect_RetDone);
+}
+
+bool RollCageProject::exportSingleTubeSTL(int tubeId, const QString& path) const
+{
+    const TubeMember* tube = getTube(tubeId);
+    if (!tube) {
+        return false;
+    }
+
+    const TopoDS_Shape& shape = tube->isTrimmed ? tube->trimmedShape : tube->solidShape;
+    if (shape.IsNull()) {
+        return false;
+    }
+
+    // Mesh the shape first (0.1mm deflection for good quality)
+    BRepMesh_IncrementalMesh mesh(shape, 0.1);
+
+    StlAPI_Writer writer;
+    writer.ASCIIMode() = false;  // Binary STL for smaller file size
+    return writer.Write(shape, path.toStdString().c_str());
+}
+
+bool RollCageProject::exportSingleTubeIGES(int tubeId, const QString& path) const
+{
+    const TubeMember* tube = getTube(tubeId);
+    if (!tube) {
+        return false;
+    }
+
+    const TopoDS_Shape& shape = tube->isTrimmed ? tube->trimmedShape : tube->solidShape;
+    if (shape.IsNull()) {
+        return false;
+    }
+
+    IGESControl_Writer writer;
+    writer.AddShape(shape);
+    writer.ComputeModel();
+    return writer.Write(path.toStdString().c_str());
+}
+
+bool RollCageProject::exportSTL(const QString& path) const
+{
+    // Create compound of all tube shapes
+    TopoDS_Compound compound;
+    BRep_Builder builder;
+    builder.MakeCompound(compound);
+
+    for (const auto& tube : m_tubes) {
+        const TopoDS_Shape& shape = tube.isTrimmed ? tube.trimmedShape : tube.solidShape;
+        if (!shape.IsNull()) {
+            builder.Add(compound, shape);
+        }
+    }
+
+    // Mesh the compound
+    BRepMesh_IncrementalMesh mesh(compound, 0.1);
+
+    StlAPI_Writer writer;
+    writer.ASCIIMode() = false;
+    return writer.Write(compound, path.toStdString().c_str());
+}
+
+bool RollCageProject::exportIGES(const QString& path) const
+{
+    IGESControl_Writer writer;
+
+    for (const auto& tube : m_tubes) {
+        const TopoDS_Shape& shape = tube.isTrimmed ? tube.trimmedShape : tube.solidShape;
+        if (!shape.IsNull()) {
+            writer.AddShape(shape);
+        }
+    }
+
+    writer.ComputeModel();
+    return writer.Write(path.toStdString().c_str());
+}
+
+bool RollCageProject::exportToFolder(const QString& folderPath, const QString& format) const
+{
+    QDir dir(folderPath);
+    if (!dir.exists()) {
+        if (!dir.mkpath(folderPath)) {
+            return false;
+        }
+    }
+
+    bool allSuccess = true;
+    QString extension;
+    if (format == "STEP") extension = ".step";
+    else if (format == "STL") extension = ".stl";
+    else if (format == "IGES") extension = ".iges";
+    else return false;
+
+    // Export each tube individually
+    for (const auto& tube : m_tubes) {
+        if (!tube.isBuilt) continue;
+
+        // Sanitize tube name for filename
+        QString safeName = tube.name;
+        safeName.replace(QRegularExpression("[\\\\/:*?\"<>|]"), "_");
+        QString filePath = dir.filePath(safeName + extension);
+
+        bool success = false;
+        if (format == "STEP") {
+            success = exportSingleTubeSTEP(tube.id, filePath);
+        } else if (format == "STL") {
+            success = exportSingleTubeSTL(tube.id, filePath);
+        } else if (format == "IGES") {
+            success = exportSingleTubeIGES(tube.id, filePath);
+        }
+
+        if (!success) {
+            allSuccess = false;
+        }
+    }
+
+    // Export assembly file
+    QString assemblyPath = dir.filePath("_Assembly" + extension);
+    if (format == "STEP") {
+        exportSTEP(assemblyPath);
+    } else if (format == "STL") {
+        exportSTL(assemblyPath);
+    } else if (format == "IGES") {
+        exportIGES(assemblyPath);
+    }
+
+    return allSuccess;
 }
 
 bool RollCageProject::saveProject(const QString& path) const
@@ -986,8 +1219,12 @@ bool RollCageProject::loadProject(const QString& path)
 
                 if (m_tubeBuilder->buildSolidPipeFromSegments(tube.builderSegments)) {
                     tube.solidShape = m_tubeBuilder->solidPipe();
+                    tube.trimmedShape = tube.solidShape;  // Initialize trimmed shape
                     tube.isBuilt = true;
                     qDebug() << "loadProject: rebuilt tube" << tube.name << "successfully";
+
+                    // Emit signal so MultiTubeManager can create VTK actor
+                    emit tubeBuilt(tube.id, true);
 
                     if (tube.state == TubeState::TRIMMED) {
                         needsTrim = true;
@@ -997,6 +1234,7 @@ bool RollCageProject::loadProject(const QString& path)
                     // Reset state since we couldn't rebuild
                     tube.state = TubeState::FINISHED;
                     tube.isBuilt = false;
+                    emit tubeBuilt(tube.id, false);
                 }
             }
         }
