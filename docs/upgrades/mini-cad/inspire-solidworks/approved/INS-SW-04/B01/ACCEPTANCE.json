@@ -1,0 +1,26 @@
+[
+  {
+    "id": "AC01",
+    "rule": "Nháy đúp hoặc chuột phải chọn 'Edit Feature' trên bất kỳ nút Feature nào trong Feature Tree, Scene Browser hoặc ParametricTimelineBar đều mở lại đúng FloatingCommandCard chứa thông số hiện tại của Feature đó kèm Live Preview; sửa thông số và bấm OK tự động chạy PartDocument::recompute() cập nhật chính xác mọi Feature phụ thuộc phía sau; bấm Cancel giữ nguyên 100% trạng thái cũ."
+  },
+  {
+    "id": "AC02",
+    "rule": "Edit Sketch Plane cho phép chuyển một Sketch đã có sang Reference Plane / Planar Solid Face hợp lệ khác (có nút Flip Normal và chặn vòng lặp phụ thuộc Cha-Con) và tự động tính lại các khối Extrude/Cut/Hole sinh ra từ Sketch đó."
+  },
+  {
+    "id": "AC03",
+    "rule": "Suppress / Unsuppress và Delete hoạt động đồng bộ trên cả Tree lẫn Timeline (có Undo/Redo đầy đủ và hộp cảnh báo rõ ràng khi xóa Feature đang có con phụ thuộc)."
+  },
+  {
+    "id": "AC04",
+    "rule": "Thanh Rollback Bar cho phép lùi lịch sử về bước bất kỳ, chèn Feature mới vào đúng vị trí giữa lịch sử rồi Roll to End thành công, và trạng thái Suppress/Rollback được lưu/nạp chuẩn xác trong .tcproj v2."
+  },
+  {
+    "id": "AC05",
+    "rule": "Khi thay đổi hình học phía trước làm đứt tham chiếu cạnh/mặt ở bước sau, nút bị ảnh hưởng hiện rõ cảnh báo và hộp What's Wrong cho phép mở thẳng chế độ Re-pick tham chiếu hoặc Suppress mà không văng hay treo ứng dụng."
+  },
+  {
+    "id": "AC06",
+    "rule": "100% CTest hiện hữu + unit/integration test vòng lặp lịch sử tham số cho INS-SW-04 PASS, 0 vi phạm check_guardrails.ps1, và kiểm thử thực tế bằng Windows Computer Use trên TubeCAD.exe PASS."
+  }
+]

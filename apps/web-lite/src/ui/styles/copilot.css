@@ -1,0 +1,371 @@
+/* apps/web-lite/src/ui/styles/copilot.css */
+/* Non-intrusive 5-Zone BYOK Spatial AI Co-Pilot Overlay Styles (Photo Booth & Dark Sky, 0 idle rAF) */
+
+.tc-copilot-ribbon-btn {
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.22), rgba(56, 189, 248, 0.14));
+  border-color: var(--tc-accent);
+  font-weight: 600;
+}
+
+.tc-prompt-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1 1 auto;
+  min-width: 120px;
+}
+
+.tc-state-hash-text {
+  font-family: 'Cascadia Mono', Consolas, monospace;
+  font-size: 11px;
+  white-space: nowrap;
+  margin-left: 8px;
+}
+
+.tc-copilot-strip-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 8px;
+  flex: 0 0 auto;
+}
+
+.tc-copilot-mode-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: var(--tc-chip-bg);
+  border: 1px solid var(--tc-card-border);
+  border-radius: 6px;
+  padding: 2px 4px;
+}
+
+.tc-copilot-lvl-btn {
+  border: none;
+  background: transparent;
+  color: var(--tc-text-muted);
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.tc-copilot-lvl-btn.active {
+  background: var(--tc-accent);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.tc-copilot-ctrlk-mini {
+  border: 1px solid var(--tc-accent);
+  background: var(--tc-accent-soft);
+  color: var(--tc-accent);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.tc-copilot-assist-pill {
+  border: 1px solid var(--tc-warn);
+  background: rgba(217, 119, 6, 0.14);
+  color: var(--tc-warn);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+/* Ctrl+K Command Palette (Top-Center Viewport, z-index: 75) */
+.tc-copilot-palette {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(680px, calc(100% - 28px));
+  max-height: calc(100% - 104px);
+  overflow-y: auto;
+  z-index: 75;
+  background: var(--tc-card-bg);
+  border: 1px solid var(--tc-card-border);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.24);
+  padding: 10px 12px;
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--tc-text-primary);
+  backdrop-filter: blur(8px);
+}
+
+.tc-copilot-palette.open {
+  display: flex;
+}
+
+.tc-copilot-palette > * {
+  flex-shrink: 0;
+}
+
+.tc-cp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tc-cp-title {
+  font-weight: 700;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tc-cp-context-chip {
+  font-size: 11px;
+  color: var(--tc-text-muted);
+  background: var(--tc-chip-bg);
+  border: 1px solid var(--tc-card-border);
+  border-radius: 999px;
+  padding: 2px 8px;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tc-cp-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tc-cp-select,
+.tc-cp-input {
+  background: var(--tc-input-bg);
+  color: var(--tc-text-primary);
+  border: 1px solid var(--tc-card-border);
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-size: 12px;
+  user-select: text;
+}
+
+.tc-cp-prompt-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.tc-cp-prompt-input {
+  flex: 1 1 auto;
+  padding: 7px 10px;
+  font-size: 12.5px;
+}
+
+.tc-cp-run-btn {
+  padding: 7px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--tc-accent);
+  background: var(--tc-accent);
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tc-cp-run-btn.cancel {
+  background: var(--tc-danger);
+  border-color: var(--tc-danger);
+}
+
+.tc-cp-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tc-cp-preset-chip {
+  border: 1px solid var(--tc-card-border);
+  background: var(--tc-chip-bg);
+  color: var(--tc-text-primary);
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.tc-cp-preset-chip:hover {
+  border-color: var(--tc-accent);
+  color: var(--tc-accent);
+}
+
+.tc-cp-settings-drawer {
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 8px;
+  background: var(--tc-panel-alt);
+  border: 1px solid var(--tc-card-border);
+}
+
+.tc-cp-settings-drawer.open {
+  display: flex;
+}
+
+.tc-cp-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.tc-cp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+  color: var(--tc-text-muted);
+}
+
+.tc-cp-row-inline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tc-cp-trace {
+  max-height: 115px;
+  overflow-y: auto;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--tc-input-bg);
+  border: 1px solid var(--tc-card-border);
+  font-family: 'Cascadia Mono', Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  user-select: text;
+}
+
+.tc-cp-cors-box {
+  padding: 7px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--tc-warn);
+  background: rgba(217, 119, 6, 0.1);
+  font-size: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  user-select: text;
+}
+
+.tc-cp-inspector {
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--tc-card-border);
+}
+
+.tc-cp-inspector.open {
+  display: flex;
+}
+
+.tc-cp-code-pre {
+  margin: 0;
+  max-height: 160px;
+  overflow: auto;
+  padding: 8px;
+  border-radius: 6px;
+  background: var(--tc-input-bg);
+  border: 1px solid var(--tc-card-border);
+  font-family: 'Cascadia Mono', Consolas, monospace;
+  font-size: 11px;
+  user-select: text;
+}
+
+.tc-cp-ortho-img {
+  max-width: 100%;
+  max-height: 220px;
+  object-fit: contain;
+  border-radius: 6px;
+  border: 1px solid var(--tc-card-border);
+  align-self: center;
+}
+
+/* Ghost Confirmation Banner (Bottom-Center Viewport, z-index: 72) */
+.tc-copilot-ghost-banner {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 72;
+  background: var(--tc-card-bg);
+  border: 1px solid var(--tc-accent);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.24);
+  padding: 7px 10px;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  max-width: calc(100% - 24px);
+  color: var(--tc-text-primary);
+}
+
+.tc-copilot-ghost-banner.open {
+  display: flex;
+}
+
+.tc-ghost-badge-ok {
+  background: rgba(22, 163, 74, 0.16);
+  color: var(--tc-sketch-green);
+  border: 1px solid var(--tc-sketch-green);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.tc-ghost-badge-warn {
+  background: rgba(217, 119, 6, 0.16);
+  color: var(--tc-warn);
+  border: 1px solid var(--tc-warn);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.tc-ghost-btn {
+  border: 1px solid var(--tc-card-border);
+  background: var(--tc-chip-bg);
+  color: var(--tc-text-primary);
+  border-radius: 6px;
+  padding: 4px 9px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tc-ghost-btn.accept {
+  background: var(--tc-sketch-green);
+  border-color: var(--tc-sketch-green);
+  color: #ffffff;
+}
+
+.tc-ghost-btn.tune {
+  background: var(--tc-accent);
+  border-color: var(--tc-accent);
+  color: #ffffff;
+}
+
+.tc-ghost-btn.reject {
+  border-color: var(--tc-danger);
+  color: var(--tc-danger);
+}

@@ -1,0 +1,17 @@
+[
+  {
+    "id": "AC01",
+    "rule": "Keep-Out Guard + 4 Wheel Arch Envelopes (<15 ms) + Glow [K] (<5 ms) + Auto Push-Out đạt min(dist - t) >= 9.95 mm và chặn tham số bánh sai bằng ERR_INVALID_WHEEL_ARCH_PARAMS.",
+    "expected": "Đạt GB-SF-06."
+  },
+  {
+    "id": "AC02",
+    "rule": "Shrink Wrap L1 đạt PG1 Interior RMS <= 0.15 mm, bảo toàn Pin (RMS <=0.15 mm) vs Free-Pull (|Δ_apex|<=1.0 mm) & lỗ 1.5 mm.",
+    "expected": "Đạt GB-SF-01 và GB-SF-08."
+  },
+  {
+    "id": "AC03",
+    "rule": "SurfaceInspectionStrip 5 nút Đáy-Giữa 0 px² chồng lấn, Mutual Exclusion 100% với FoldSimBar, LIFO 0% rò phím/hover/Esc×5.",
+    "expected": "Đạt GB-SF-10, GB-SF-UI-02, GB-SF-NEG-04."
+  }
+]

@@ -1,11 +1,14 @@
 // libs/TubeCAD.Model/include/TubeCAD/Model/Documents/PartDocument.h
 #pragma once
 
+#include "BodyRegistry.h"
 #include "IDocument.h"
+#include <TubeCAD/Model/Core/TopoRef.h>
 #include <TubeCAD/Parametric/DependencyGraph.h>
 #include <TubeCAD/Geometry/Math/Plane.h>
 #include <vector>
 #include <memory>
+#include <utility>
 
 #include <TopoDS_Shape.hxx>
 
@@ -14,15 +17,28 @@ namespace TubeCAD::Model {
 class IFeature;
 class Sketch;
 class TubeFeature;
+struct StlExtrudeTarget;
+
+struct DetachedFeatureRecord {
+    std::unique_ptr<IFeature> feature;
+    int originalIndex = 0;
+    bool wasRolledBack = false;
+    std::vector<std::pair<int, int>> detachedChildSlots;
+};
 
 /**
- * @brief Part document - contains features that build a single part
- *
- * Manages:
- * - Feature tree (ordered list of features)
- * - Dependency graph
- * - Recompute engine
- * - Combined output shape
+ * @brief Reference plane for sketching (Front, Top, Right, or user-defined)
+ */
+struct ReferencePlane {
+    int id = 0;
+    QString name;
+    Geometry::Plane plane;
+    bool isVisible = true;
+    bool isDefault = true;  // true for Front/Top/Right, false for user-created
+};
+
+/**
+ * @brief Part document - manages features, sketches, dependency graph, and active solid bodies.
  */
 class PartDocument : public IDocument {
     Q_OBJECT
@@ -52,90 +68,53 @@ public:
     bool exportSTL(const QString& path) const override;
 
     // === Feature Management ===
-
-    /**
-     * @brief Add a feature to the document
-     */
     void addFeature(std::unique_ptr<IFeature> feature);
-
-    /**
-     * @brief Remove a feature by ID
-     */
     bool removeFeature(int featureId);
-
-    /**
-     * @brief Get feature by ID
-     */
+    DetachedFeatureRecord detachFeatureForUndo(int featureId);
+    bool restoreDetachedFeature(DetachedFeatureRecord record);
     IFeature* feature(int id) const;
-
-    /**
-     * @brief Get all features (ordered)
-     */
     std::vector<IFeature*> features() const;
-
-    /**
-     * @brief Get feature count
-     */
     int featureCount() const { return static_cast<int>(m_features.size()); }
+    int rollbackIndex() const { return m_rollbackIndex; }
+    void setRollbackIndex(int index);
+    bool isFeatureRolledBack(int featureId) const;
+    int nextObjectId() { return m_nextObjectId++; }
+    void setNextObjectId(int nextId);
+    int nextObjectIdValue() const { return m_nextObjectId; }
+    void clearForLoad();
+    void takeStateFrom(PartDocument& other);
 
     // === Tube-Specific (for RollCageProject compatibility) ===
-
-    /**
-     * @brief Add a new tube feature
-     */
     TubeFeature* addTube(const QString& name = QString());
-
-    /**
-     * @brief Get all tube features
-     */
     std::vector<TubeFeature*> tubeFeatures() const;
-
-    /**
-     * @brief Build all tube solids
-     */
     bool buildAllTubes();
 
     // === Sketch Management ===
-
-    /**
-     * @brief Add a sketch on a plane
-     */
     Sketch* addSketch(const Geometry::Plane& plane);
-
-    /**
-     * @brief Get all sketches
-     */
+    Sketch* addSketchWithId(int id, const Geometry::Plane& plane);
+    Sketch* sketch(int id) const;
     std::vector<Sketch*> sketches() const;
-
-    /**
-     * @brief Remove a sketch from document
-     * @return true if removed
-     */
     bool removeSketch(Sketch* sketch);
-
-    /**
-     * @brief Check if sketch is used by any feature
-     */
+    std::unique_ptr<Sketch> detachSketchForUndo(int sketchId);
+    bool restoreDetachedSketch(std::unique_ptr<Sketch> sketch);
     bool isSketchUsedByFeature(Sketch* sketch) const;
+    bool attachSketchToReferencePlane(int sketchId, int referencePlaneId, bool flipNormal = false);
+    bool attachSketchToSolidFace(int sketchId, int hostFeatureId, const TopoRef& faceRef, bool flipNormal = false);
+    void clearSketchHostSupport(int sketchId);
+    void syncSketchDependencies();
+    bool hasCircularDependency() const;
 
     // === Recompute ===
-
-    /**
-     * @brief Recompute all dirty features
-     */
     void recompute();
-
-    /**
-     * @brief Force recompute all features
-     */
     void rebuild();
+    void markDirty(int objectId);
+    int rebindUpToStlTargets(const StlExtrudeTarget& target);
+    std::vector<int> missingTopoRefFeatures() const;
+    bool reattachFeatureReference(int featureId, int newHostFeatureId, const TopoDS_Face& newHostFace);
 
-    // === Combined Shape ===
-
-    /**
-     * @brief Get combined shape of all features
-     */
+    // === Combined Shape & Body Ownership ===
     const TopoDS_Shape& shape() const { return m_combinedShape; }
+    const BodyRegistry& bodyRegistry() const { return m_bodyRegistry; }
 
     // === Default Parameters ===
     double defaultOuterDiameter() const { return m_defaultOuterDiameter; }
@@ -147,15 +126,30 @@ public:
     double defaultBendRadius() const { return m_defaultBendRadius; }
     void setDefaultBendRadius(double br) { m_defaultBendRadius = br; }
 
+    // === Reference Planes ===
+    const std::vector<ReferencePlane>& referencePlanes() const { return m_referencePlanes; }
+    const ReferencePlane* referencePlane(int id) const;
+    const ReferencePlane* referencePlaneByName(const QString& name) const;
+    int addReferencePlane(const QString& name, const Geometry::Plane& plane);
+    int addReferencePlaneWithId(int id, const QString& name, const Geometry::Plane& plane, bool visible);
+    bool removeReferencePlane(int id);
+    void setReferencePlaneVisible(int id, bool visible);
+    int findReferencePlaneFeatureId(int planeId) const;
+    bool updateReferencePlaneGeometry(int planeId, const Geometry::Plane& newPlane);
+
 signals:
     void featureAdded(int featureId);
     void featureRemoved(int featureId);
     void featureModified(int featureId);
     void sketchRemoved(Sketch* sketch);
+    void referencePlaneVisibilityChanged(int planeId, bool visible);
     void recomputeStarted();
     void recomputeFinished();
 
 private:
+    void initDefaultReferencePlanes();
+    void bindDatumFeatureOwner(IFeature* feat);
+    void syncDependencyOrderRanks();
     void updateCombinedShape();
 
     QString m_name = "Untitled";
@@ -167,6 +161,7 @@ private:
 
     std::unique_ptr<Parametric::DependencyGraph> m_dependencyGraph;
 
+    BodyRegistry m_bodyRegistry;
     TopoDS_Shape m_combinedShape;
 
     // Default parameters for new tubes
@@ -174,8 +169,12 @@ private:
     double m_defaultWallThickness = 3.0;
     double m_defaultBendRadius = 76.2;     // 3"
 
-    int m_nextFeatureId = 1;
-    int m_nextSketchId = 1;
+    // Reference planes (Front, Top, Right + user-defined)
+    std::vector<ReferencePlane> m_referencePlanes;
+
+    // Use single counter for all objects to avoid ID conflicts
+    int m_nextObjectId = 1;
+    int m_rollbackIndex = -1; // -1 = rolled to end; 0..N = active rollback position
 };
 
 } // namespace TubeCAD::Model

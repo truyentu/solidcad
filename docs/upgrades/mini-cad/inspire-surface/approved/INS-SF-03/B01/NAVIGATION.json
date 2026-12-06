@@ -1,0 +1,10 @@
+[
+  {
+    "id": "N01",
+    "label": "SubDEditMode <-> Keep-Out Guard / Shrink Wrap + Persistent Bottom Inspection Strip",
+    "rule": "Card Keep-Out hoặc Shrink Wrap neo trái; SurfaceInspectionStrip luôn bám Đáy-Giữa và có thể bật/tắt [Tab/H/Z/T/Draft] song song mà không đóng Card.",
+    "destination": "FloatingCommandCard + SurfaceInspectionStrip",
+    "return_context": "SubDEditIdle",
+    "cancel": "Esc closes Card; never exits SubDEditMode"
+  }
+]

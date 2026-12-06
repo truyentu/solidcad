@@ -1,0 +1,17 @@
+[
+  {
+    "id": "AC01",
+    "rule": "Diagnostic Thicken hiển thị đỉnh clamped đỏ (<70% t) + Mold Offset −0.30 mm + Soft Bevel (2.5) mặc định vỏ scan dày; Hero #17 Fairing Boss chứng minh 0% SubDOuterSkin touched; Header hiện AsyncBRepConvert progress + Cancel.",
+    "expected": "Đạt GB-SF-07, GB-SF-10, GB-SF-NEG-01, GB-SF-NEG-02, GB-SF-NEG-06."
+  },
+  {
+    "id": "AC02",
+    "rule": "Trim/Split tích hợp đủ 4 phát hiện Spike P5: Worker nền L4 (Solid>50f/Shell>200f, preview <50 ms), đường giải tích (2.1× fast), bảng panelUid đọc ĐỘNG theo SplitPanelsResult::panels (3 hoặc 4+ tấm), và phân tách Soft Bevel vs Master Fillet.",
+    "expected": "Đạt GB-SF-09 và GB-SF-NEG-05 (đã PASS trên SurfaceTrimSplitP5Test CTest #137)."
+  },
+  {
+    "id": "AC03",
+    "rule": "Export STEP hiển thị banner WARN_STEP_CONTAINS_SURFACE_SHELL + Solid-only; .tcproj v3 reload cachedBrepZ <0.5 s; Command Finder [S] hiện đủ 6/6 lệnh Wave 2 (0 stub trên Ribbon).",
+    "expected": "Đạt GB-SF-11 và GB-SF-UI-01."
+  }
+]

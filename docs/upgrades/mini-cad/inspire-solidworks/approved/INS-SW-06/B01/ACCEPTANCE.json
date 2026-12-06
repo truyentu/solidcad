@@ -1,0 +1,17 @@
+[
+  {
+    "id": "AC01",
+    "rule": "Bo tròn 4 góc hình chữ nhật có kích thước 140×90 mm với Keep Constrained Corners = ON giữ nguyên kích thước 140×90 và DOF không bị báo lỗi.",
+    "expected": "ClosedProfileFinder nhận đúng 1 miền kín bo tròn 4 góc hợp lệ để Extrude."
+  },
+  {
+    "id": "AC02",
+    "rule": "Mirror, Linear Pattern và Circular Pattern (kể cả có Instances to Skip) hoạt động mượt, hỗ trợ Undo/Redo nguyên tử.",
+    "expected": "Sinh đúng số lỗ/biên dạng mong muốn."
+  },
+  {
+    "id": "AC03",
+    "rule": "Toàn bộ thanh Ribbon SKETCH 2D ở 1366×768 không có bất kỳ nhãn nào bị cắt '...'.",
+    "expected": "0 nhãn bị cắt chữ ở 1366×768."
+  }
+]

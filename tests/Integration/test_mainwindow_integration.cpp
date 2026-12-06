@@ -1,6 +1,6 @@
 /**
  * @file test_mainwindow_integration.cpp
- * @brief Integration tests for MainWindow + PartDocument
+ * @brief PartDocument/model integration tests with QApplication; no MainWindow.
  */
 
 #include <QApplication>
@@ -99,7 +99,7 @@ int main(int argc, char* argv[])
     QApplication app(argc, argv);
 
 #ifdef TUBECAD_NEW_MODEL
-    std::cout << "=== MainWindow Integration Tests ===" << std::endl;
+    std::cout << "=== PartDocument Model Integration Tests (no MainWindow) ===" << std::endl;
 
     testCreatePartDocument();
     testAddSketchToDocument();

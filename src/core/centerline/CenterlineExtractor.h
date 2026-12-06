@@ -1,28 +1,14 @@
 /**
  * @file CenterlineExtractor.h
- * @brief Automatic centerline extraction from tube STL mesh
- *
- * Algorithm: Adaptive Section Slicing + Circle Fitting
- * 1. Estimate tube axis via PCA
- * 2. Slice mesh with planes perpendicular to axis
- * 3. Fit circles to contours using least squares
- * 4. Adaptive refinement at high curvature regions
- * 5. Detect bend points from centerline curvature
+ * @brief VTK-free data structures and pure-Eigen math for automatic centerline extraction
  */
 
 #pragma once
 
-#include <QObject>
-#include <vtkSmartPointer.h>
 #include <Eigen/Core>
-#include <Eigen/Eigenvalues>
-#include <vector>
-#include <memory>
+#include <QString>
 
-class vtkPolyData;
-class vtkPlane;
-class vtkCutter;
-class vtkPoints;
+#include <vector>
 
 /**
  * @struct CenterlinePoint
@@ -89,80 +75,55 @@ struct ExtractionResult {
 };
 
 /**
- * @class CenterlineExtractor
- * @brief Extracts centerline from tube mesh using adaptive slicing
+ * @struct CircleFitResult
+ * @brief Result of 2D algebraic circle fitting on a cross-section slice
  */
-class CenterlineExtractor : public QObject
-{
-    Q_OBJECT
-
-public:
-    explicit CenterlineExtractor(QObject* parent = nullptr);
-    ~CenterlineExtractor() override;
-
-    // Configuration
-    void setConfig(const ExtractorConfig& config);
-    ExtractorConfig config() const { return m_config; }
-
-    // Main extraction
-    ExtractionResult extract(vtkPolyData* mesh);
-
-    // Step-by-step for debugging
-    bool estimateAxis(vtkPolyData* mesh);
-    Eigen::Vector3d getEstimatedAxis() const { return m_axis; }
-    Eigen::Vector3d getAxisOrigin() const { return m_axisOrigin; }
-
-signals:
-    void progressChanged(int percent, const QString& stage);
-    void extractionComplete(const ExtractionResult& result);
-
-private:
-    // Core algorithm steps
-    bool computePCA(vtkPolyData* mesh);
-    std::vector<CenterlinePoint> sliceAndFit(vtkPolyData* mesh);
-    void adaptiveRefinement(vtkPolyData* mesh, std::vector<CenterlinePoint>& points);
-    void detectBends(std::vector<CenterlinePoint>& points, std::vector<int>& bendIndices);
-    void smoothCenterline(std::vector<CenterlinePoint>& points);
-    void computeTangents(std::vector<CenterlinePoint>& points);
-    void computeCurvatures(std::vector<CenterlinePoint>& points);
-
-    // Circle fitting
-    struct CircleFitResult {
-        bool valid = false;
-        Eigen::Vector2d center;
-        double radius = 0;
-        double error = 0;  // RMS error
-    };
-
-    CircleFitResult fitCircle2D(const std::vector<Eigen::Vector2d>& points);
-
-    // Slicing helper
-    struct SliceResult {
-        bool valid = false;
-        Eigen::Vector3d center3D;
-        double radius = 0;
-        double fitError = 0;
-        int numPoints = 0;
-    };
-
-    SliceResult sliceAtPosition(vtkPolyData* mesh, double t);
-
-    // Coordinate transform (3D <-> slice plane 2D)
-    Eigen::Vector2d projectToPlane(const Eigen::Vector3d& point, const Eigen::Vector3d& planeOrigin);
-    Eigen::Vector3d unprojectFromPlane(const Eigen::Vector2d& point2D, const Eigen::Vector3d& planeOrigin);
-
-    // Members
-    ExtractorConfig m_config;
-
-    // PCA results
-    Eigen::Vector3d m_axis;           // Principal axis (tube direction)
-    Eigen::Vector3d m_axisOrigin;     // Origin point on axis
-    Eigen::Vector3d m_perpAxis1;      // First perpendicular axis
-    Eigen::Vector3d m_perpAxis2;      // Second perpendicular axis
-    double m_axisMin;                 // Min projection along axis
-    double m_axisMax;                 // Max projection along axis
-
-    // VTK objects (reused)
-    vtkSmartPointer<vtkPlane> m_cuttingPlane;
-    vtkSmartPointer<vtkCutter> m_cutter;
+struct CircleFitResult {
+    bool valid = false;
+    Eigen::Vector2d center = Eigen::Vector2d::Zero();
+    double radius = 0.0;
+    double error = 0.0;  // RMS error
 };
+
+/**
+ * @struct PcaAxisResult
+ * @brief Principal axis frame and extent computed via pure-Eigen PCA
+ */
+struct PcaAxisResult {
+    bool valid = false;
+    Eigen::Vector3d axis = Eigen::Vector3d::UnitZ();
+    Eigen::Vector3d origin = Eigen::Vector3d::Zero();
+    Eigen::Vector3d perpAxis1 = Eigen::Vector3d::UnitX();
+    Eigen::Vector3d perpAxis2 = Eigen::Vector3d::UnitY();
+    double axisMin = 0.0;
+    double axisMax = 0.0;
+};
+
+namespace CenterlineMath {
+
+PcaAxisResult computePCA(const std::vector<Eigen::Vector3d>& points);
+
+CircleFitResult fitCircle2D(const std::vector<Eigen::Vector2d>& points);
+
+Eigen::Vector2d projectToPlane(const Eigen::Vector3d& point,
+                               const Eigen::Vector3d& planeOrigin,
+                               const Eigen::Vector3d& perpAxis1,
+                               const Eigen::Vector3d& perpAxis2);
+
+Eigen::Vector3d unprojectFromPlane(const Eigen::Vector2d& point2D,
+                                   const Eigen::Vector3d& planeOrigin,
+                                   const Eigen::Vector3d& perpAxis1,
+                                   const Eigen::Vector3d& perpAxis2);
+
+void computeTangents(std::vector<CenterlinePoint>& points);
+
+void computeCurvatures(std::vector<CenterlinePoint>& points);
+
+void smoothCenterline(std::vector<CenterlinePoint>& points, int smoothingWindow);
+
+void detectBends(std::vector<CenterlinePoint>& points,
+                 std::vector<int>& bendIndices,
+                 double bendCurvatureMin,
+                 double bendMergeDistance);
+
+} // namespace CenterlineMath

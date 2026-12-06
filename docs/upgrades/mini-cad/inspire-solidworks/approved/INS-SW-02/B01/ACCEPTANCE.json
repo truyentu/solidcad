@@ -1,0 +1,26 @@
+[
+  {
+    "id": "AC01",
+    "rule": "Khi rê vẽ Line/Arc/Circle/Rect trong Sketch 2D, hệ thống hiện đúng đường gióng suy luận và badge vàng cho Horizontal, Vertical, Midpoint, Perpendicular, Parallel, Tangent, Concentric; click chuột tự động ghi Constraint vào SolveSpace (giữ Shift thì tạm bỏ qua)."
+  },
+  {
+    "id": "AC02",
+    "rule": "Khi đang kéo vẽ Line, Circle hoặc Corner/Center Rectangle, hộp số động đi theo con trỏ cho phép gõ trực tiếp kích thước, nhấn Tab đổi ô (W <-> H hoặc L <-> Angle) và nhấn Enter tạo ngay thực thể kèm Driving Dimension chuẩn xác (nếu chỉ click chuột không gõ số thì không tạo Dimension thừa)."
+  },
+  {
+    "id": "AC03",
+    "rule": "Công cụ Center Rectangle và Centerline hoạt động trực tiếp từ Ribbon SKETCH 2D và bảng phím S, tạo đúng đường chéo nét đứt đối xứng tâm và cập nhật miền kín tô bóng xanh ngay khi hoàn tất."
+  },
+  {
+    "id": "AC04",
+    "rule": "Power Trim cho phép nhấn giữ chuột trái quét cắt liên tiếp nhiều đoạn thừa trong 1 thao tác kèm vệt kéo trực quan, gom gọn thành 1 bước Undo, hỗ trợ tùy chọn Keep Trimmed as Construction và giữ Shift để Extend."
+  },
+  {
+    "id": "AC05",
+    "rule": "Convert Entities chiếu chính xác cạnh/vòng lỗ/mặt phẳng B-Rep được chọn sang Sketch 2D; Intersection Curve cắt chính xác thân ống Roll Cage / Solid Body bằng mặt phẳng Sketch (kể cả ống nghiêng sinh giao tuyến cong khép kín dùng để Extrude tai gá ôm ống)."
+  },
+  {
+    "id": "AC06",
+    "rule": "100% CTest hiện hữu + unit test hình học mới cho INS-SW-02 PASS, 0 vi phạm check_guardrails.ps1, và kiểm thử trực tiếp bằng Windows Computer Use trên TubeCAD.exe PASS."
+  }
+]

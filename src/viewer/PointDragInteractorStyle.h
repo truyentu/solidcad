@@ -69,12 +69,13 @@ public:
     void SetPlacingAnchor(bool placing) { m_placingAnchor = placing; }
     bool IsPlacingAnchor() const { return m_placingAnchor; }
 
-    // Mouse event overrides
+    // Mouse & key event overrides (OnChar suppressed to prevent VTK '3' stereo anaglyph / 'w' / 'q')
     void OnLeftButtonDown() override;
     void OnLeftButtonUp() override;
     void OnMouseMove() override;
     void OnRightButtonDown() override;
     void OnKeyPress() override;
+    void OnChar() override {}
     void OnLeftButtonDoubleClick() override;
 
     /**

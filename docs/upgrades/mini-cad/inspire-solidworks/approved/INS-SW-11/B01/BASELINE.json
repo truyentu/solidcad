@@ -1,0 +1,311 @@
+{
+  "schema_version": "inspire-1",
+  "screen_id": "INS-SW-11",
+  "baseline_id": "B01",
+  "created_utc": "2026-12-04T02:10:17.960993+00:00",
+  "review_sha256": "61eba1a219df4cd1262fef7d956b5dd9f09c7e6751e03f720ec7d7290667431d",
+  "dimensions": {
+    "layout": [
+      "v1-corners-etch-tabslot-light",
+      "v2-convert-rip-step-unfold-dark"
+    ],
+    "functions": [
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F05",
+      "F06",
+      "F07",
+      "F08",
+      "F09",
+      "F10"
+    ],
+    "data": [
+      "D01",
+      "D02",
+      "D03"
+    ],
+    "navigation": [
+      "N01",
+      "N02"
+    ],
+    "children": [],
+    "acceptance": [
+      "AC01",
+      "AC02",
+      "AC03"
+    ]
+  },
+  "inventory": {
+    "layout": [
+      "v1-corners-etch-tabslot-light",
+      "v2-convert-rip-step-unfold-dark"
+    ],
+    "functions": [
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F05",
+      "F06",
+      "F07",
+      "F08",
+      "F09",
+      "F10"
+    ],
+    "data": [
+      "D01",
+      "D02",
+      "D03"
+    ],
+    "navigation": [
+      "N01",
+      "N02"
+    ],
+    "children": [],
+    "acceptance": [
+      "AC01",
+      "AC02",
+      "AC03"
+    ]
+  },
+  "fingerprints": {
+    "layout": {
+      "v1-corners-etch-tabslot-light": "e133ead0efb620681fac94b3f5b1066945d452230677cc16918ac158c4ebfe7e",
+      "v2-convert-rip-step-unfold-dark": "04106aed02cc845c5dfd17f03701a8e539b7c777f25d60cd7095a0c425677adf"
+    },
+    "functions": {
+      "F01": "016f0298034d676b0aa5ab4230092b6cb50d3df254325682a93ba367c88bf8a1",
+      "F02": "c7876e81f3355cb01884a317c171a9b81fcee819a6ca71e384dfc636e3934403",
+      "F03": "a73f3368bffe35bf9040843eb00cffc67deb00ccdd61fcf7408ab495f6529893",
+      "F04": "98bbb4c25882db020e84278a41eb10eec8b56376e654fc2011b427dc97d44ab2",
+      "F05": "b2d47fc8889d47292bce5bbf71a140856feb79ab988c977f4f957f5594b604d3",
+      "F06": "a7536fa429e944aea1ffd478842200387a7a7802a348c8281f9a6f0105ef8f0a",
+      "F07": "527315a4a0d2e311bc8fc2fe9d13d3e0b581cf31b131a37a6c57ab7aacd8e8d4",
+      "F08": "d0fbb9e4153c770e4ff53f851af02923d3cb465d6e7067db34385440ab1b41c2",
+      "F09": "69e9d0075f398ce64202bd861415347f093ce6443595982434b8f713dafbce3f",
+      "F10": "563f1a22a5fecd7f5fd0c68f26b07ccf8940dac2642be8280f1e7b6af5f04853"
+    },
+    "data": {
+      "D01": "f7ed594f7a7a2c199ab93254221337cc361f2cd98bfe25705821297a33ab49a4",
+      "D02": "2f9b10868ab99941b9e587709a514e8160c443b61e03ec62ed8e9a543400ac99",
+      "D03": "5decf9e41ea5f7c16950d5c7c655b4d83f5fbddc8e9fad833856906d0270b37a"
+    },
+    "navigation": {
+      "N01": "136e4723dc605311c8c3a3eade7e66fdb828f0840876a9d8d4309eea8f287fc4",
+      "N02": "93273da40322625b22f76246a9695b2fa12b5d30f0a4d120037374c6d3c10c8c"
+    },
+    "children": {},
+    "acceptance": {
+      "AC01": "7334df7367dec39d4fdb95ccc6bde03e32bcb199f874018ed21d88c0d6edf5d3",
+      "AC02": "a27772c0a0c77c1ad1b6ec5c543b7106687a3dbe5068fb1f15db59e4c280c6a8",
+      "AC03": "026f35c1021ec77a5f8715235f0eb7296abf6d259588186b70eaf3f75da7db78"
+    }
+  },
+  "statuses": {
+    "layout": "APPROVED",
+    "functions": "APPROVED",
+    "data": "APPROVED",
+    "navigation": "APPROVED",
+    "children": "NOT_REVIEWED",
+    "acceptance": "APPROVED"
+  },
+  "implementation_verified": false,
+  "destination_layouts_approved": false,
+  "supersedes": null,
+  "sources": [
+    {
+      "id": "R62",
+      "path": "sources/R62_SW2026_Corners_Relief_Cuts_TabSlot_Convert_Rip.pdf",
+      "sha256": "bad9251391d2959f1d8e8394bb6173163fff4fa3bf76969dd2ee12c0342fc3b3",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "supplementary-behavior-compendium-pdf (verbatim Dassault Systemes SOLIDWORKS 2026 text + unmodified official vendor figures; primary UI shell remains TubeCAD Desktop UI v2.0 Photo Booth / Dark Sky)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_closed_corners.htm"
+    },
+    {
+      "id": "R77",
+      "path": "sources/raw/sw_sm_closed_corners.html",
+      "sha256": "125f4f9252b1968a1d87d6df1286fc4cdb03ad1d4d93af32589dbdb4a9d994a3",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (c_closed_corners.htm — Closed Corners and the Closed Corner PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_closed_corners.htm"
+    },
+    {
+      "id": "R78",
+      "path": "sources/raw/sw_sm_welded_corner_pm.html",
+      "sha256": "7ecfa3af642ff4a501f70a96f38ee689bc42039910dd26f896621d97d49c538e",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (HIDD_SHEET_METAL_WELD_BEAD.htm — Welded Corner PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_SHEET_METAL_WELD_BEAD.htm"
+    },
+    {
+      "id": "R79",
+      "path": "sources/raw/sw_sm_break_corner_pm.html",
+      "sha256": "b46716930b55701506090caedc6c121bac370d2d69cc10e9e7a82677d44ae054",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (HIDD_SHEET_METAL_BREAK_CORNER.htm — Break Corner/Corner-Trim PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_SHEET_METAL_BREAK_CORNER.htm"
+    },
+    {
+      "id": "R80",
+      "path": "sources/raw/sw_sm_corner_relief_pm.html",
+      "sha256": "6630a4927425438173d582161743f2cc5c75225a34cc600d0ac861bf0bc8a48b",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (HIDD_SHEET_METAL_CORNER_RELIEF.htm — Corner Relief PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_SHEET_METAL_CORNER_RELIEF.htm"
+    },
+    {
+      "id": "R81",
+      "path": "sources/raw/sw_sm_normal_cut_pm.html",
+      "sha256": "1b9dc6bf4fc9dc5e403e20e7d5aa6d8696abd6a66efb2a623c2f1ca351672133",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (r_normal_cut_propertymanager.htm — Normal Cut PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/r_normal_cut_propertymanager.htm"
+    },
+    {
+      "id": "R82",
+      "path": "sources/raw/sw_sm_bend_notch_pm.html",
+      "sha256": "21094b0282970aa6398aeeb36b9edc025dc7a1fb8c197af429d8622359134f35",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (r_bend_notch_propertymanager.htm — Bend Notch PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/r_bend_notch_propertymanager.htm"
+    },
+    {
+      "id": "R83",
+      "path": "sources/raw/sw_sm_tab_slot_pm.html",
+      "sha256": "ca3d3f66f49af6697de56b20dcd8c97604ed8f78bf13fb872ebe30bb48350310",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (r_tab_slot_propertymanager.htm — Tab and Slot PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/r_tab_slot_propertymanager.htm"
+    },
+    {
+      "id": "R84",
+      "path": "sources/raw/sw_sm_convert_sm_pm.html",
+      "sha256": "7c1b625bf5ccd2e577ae94ec7aa7365c67da0e686c6dd3d58fc0f0a47296e99e",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (HIDD_DVE_CONVERT_TO_SM.htm — Convert To Sheet Metal PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_DVE_CONVERT_TO_SM.htm"
+    },
+    {
+      "id": "R85",
+      "path": "sources/raw/sw_sm_rip_pm.html",
+      "sha256": "9cc366e98c6fd15523d39ccb7e73939443fc3ae1beafff429653541b759d0bbd",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (r_rip_pm.htm — Rip PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/r_rip_pm.htm"
+    },
+    {
+      "id": "R86",
+      "path": "sources/raw/sw_sm_insert_bends.html",
+      "sha256": "bd62c4c88bb3d1b47cd1ad3b76a0961f00f74a73e135127093b7078350ab6073",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (c_Insert_Bends.htm — Insert Bends)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_Insert_Bends.htm"
+    },
+    {
+      "id": "R87",
+      "path": "sources/raw/sw_sm_unfold_fold.html",
+      "sha256": "8b641228bbaefaa53b7cb3dea3a48f786d4cf1979fc81490b7c91d2a544d2fa5",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (t_Flattening_Sheet_Metal_Bends.htm — Flattening Sheet Metal Bends)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/t_Flattening_Sheet_Metal_Bends.htm"
+    }
+  ],
+  "approval_records": [
+    {
+      "schema_version": 1,
+      "screen_id": "INS-SW-11",
+      "baseline_id": "B01",
+      "review_sha256": "61eba1a219df4cd1262fef7d956b5dd9f09c7e6751e03f720ec7d7290667431d",
+      "decision_id": "DEC-INS-SW-11-B01",
+      "user_statement": "duyệt",
+      "dimensions": {
+        "layout": [
+          "v1-corners-etch-tabslot-light",
+          "v2-convert-rip-step-unfold-dark"
+        ],
+        "functions": [
+          "F01",
+          "F02",
+          "F03",
+          "F04",
+          "F05",
+          "F06",
+          "F07",
+          "F08",
+          "F09",
+          "F10"
+        ],
+        "data": [
+          "D01",
+          "D02",
+          "D03"
+        ],
+        "navigation": [
+          "N01",
+          "N02"
+        ],
+        "acceptance": [
+          "AC01",
+          "AC02",
+          "AC03"
+        ]
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "ACCEPTANCE.json",
+      "sha256": "12b123322b239b5f3fe9b4dc42bccd46e1ec5e8eaaf85e7187751d9627c6bda5"
+    },
+    {
+      "path": "DATA_SOURCES.json",
+      "sha256": "b1cc6f7246c2fb3433911fcaafd0711616d1e439ffee1f5a2ec045e9590a71e0"
+    },
+    {
+      "path": "FUNCTIONS.json",
+      "sha256": "fb021615e138f6ffa7892f5f4f0d1ce799f23edbed15d476dee18b101a4a400f"
+    },
+    {
+      "path": "NAVIGATION.json",
+      "sha256": "3b7b3c48b4a790c730fced13438d46cdabfa9d70371f9c03ac2011550d1b4e5c"
+    },
+    {
+      "path": "REVIEW.json",
+      "sha256": "dab964c0161d99916d584cd45a59fe1965de1b291a246a4f604c12467ca0ae3e"
+    },
+    {
+      "path": "sources/v1-corners-etch-tabslot-light.png",
+      "sha256": "90ec9d963a4b3d40224bd1992d3298ec0a7ffa137325178b404887966877b460"
+    },
+    {
+      "path": "sources/v2-convert-rip-step-unfold-dark.png",
+      "sha256": "99af7c563117e5901e9c167e30fa7ec88278495d28554364a1172cc0af226259"
+    },
+    {
+      "path": "SPEC.md",
+      "sha256": "1ebf0a3db4f1d054f3ffc084d1ec327d44cdf3ae93d76b282478ff01256f6323"
+    },
+    {
+      "path": "ui/v1-corners-etch-tabslot-light.png",
+      "sha256": "2bf26d287074cf11d789abde4e9085965f8a9f30126c647a4fd2d9c52468dd0a"
+    },
+    {
+      "path": "ui/v2-convert-rip-step-unfold-dark.png",
+      "sha256": "3185da96ece53d514bd11fa3e005ec6c507eee4fb59c69b8b1f93e6dd2dae3f3"
+    }
+  ]
+}

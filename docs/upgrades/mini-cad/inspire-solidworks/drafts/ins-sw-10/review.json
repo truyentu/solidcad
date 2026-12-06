@@ -1,0 +1,387 @@
+{
+  "schema_version": 1,
+  "project": "TubeCAD × SOLIDWORKS Sheet Metal Inspire — INS-SW-10 (Flanges, Bends & Direct Pull / Instant3D (UP-03, UP-04, UP-06))",
+  "sources": [
+    {
+      "id": "R61",
+      "path": "sources/R61_SW2026_Edge_Miter_Hem_Jog_SketchedBend.pdf",
+      "sha256": "14b835bd6219122fdc3f29b9b1dc19f7907e26e44ed89cc921f171647a807bb8",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "supplementary-behavior-compendium-pdf (verbatim Dassault Systemes SOLIDWORKS 2026 text + unmodified official vendor figures; primary UI shell remains TubeCAD Desktop UI v2.0 Photo Booth / Dark Sky)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_FEAT_SM_EDGE_FLANGE.htm"
+    },
+    {
+      "id": "R60",
+      "path": "sources/R60_SW2026_SheetMetal_Toolbar_Rules_BaseFlange.pdf",
+      "sha256": "8e9e32f10d4c9f4468ad092fa3e19a62861e4f3db5039a4ad41fd7d5949cfb3e",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "supplementary-behavior-compendium-pdf (verbatim Dassault Systemes SOLIDWORKS 2026 text + unmodified official vendor figures; primary UI shell remains TubeCAD Desktop UI v2.0 Photo Booth / Dark Sky)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_Bend_Positions.htm"
+    },
+    {
+      "id": "R71",
+      "path": "sources/raw/sw_sm_bend_positions.html",
+      "sha256": "e977b09fa38f3fe81f89f788e793aaf1c1a07a92116f71ab0c4ec82cee076274",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (c_Bend_Positions.htm — Bend Positions)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_Bend_Positions.htm"
+    },
+    {
+      "id": "R72",
+      "path": "sources/raw/sw_sm_edge_flange_pm.html",
+      "sha256": "7216cc883abea64a5955260869f362b977aa913c594dbe3df1457d1a9f6473e1",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (HIDD_FEAT_SM_EDGE_FLANGE.htm — Edge-Flange PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_FEAT_SM_EDGE_FLANGE.htm"
+    },
+    {
+      "id": "R73",
+      "path": "sources/raw/sw_sm_miter_flange_pm.html",
+      "sha256": "c8028d23d54d810dfd4031695638f8a2decfb26af426790fd95e7399cdd2791c",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (HIDD_SHEET_METAL_DVE_MITERED_FLANGE.htm — Miter Flange PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_SHEET_METAL_DVE_MITERED_FLANGE.htm"
+    },
+    {
+      "id": "R74",
+      "path": "sources/raw/sw_sm_hem_pm.html",
+      "sha256": "d1278eed22af692b149ec9f6c1232b0078c41b15227dd1180e4629081b1ed163",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (HIDD_SM_HEM.htm — Hem PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_SM_HEM.htm"
+    },
+    {
+      "id": "R75",
+      "path": "sources/raw/sw_sm_jogs.html",
+      "sha256": "09b7aedf638b899187ed1e3eb9f76b8ce89359b0ccebf16a2ce294f98290d7e7",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (c_Jogs.htm — Jogs)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_Jogs.htm"
+    },
+    {
+      "id": "R76",
+      "path": "sources/raw/sw_sm_sketched_bend_pm.html",
+      "sha256": "d9be1419b548a11b7e623f8a71dc04159508d8d58eb7f5ccc122751e1da4b1e9",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (HIDD_SHEET_METAL_DVE_3D_BEND.htm — Sketched Bend PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_SHEET_METAL_DVE_3D_BEND.htm"
+    }
+  ],
+  "screens": [
+    {
+      "id": "INS-SW-10",
+      "title": "Flanges, Bends & Direct Pull / Instant3D (UP-03, UP-04, UP-06)",
+      "viewport": [
+        1366,
+        768
+      ],
+      "prototype": "drafts/ins-sw-10/prototype.html",
+      "variants": [
+        {
+          "id": "v1-edge-flange-uptostl-pull-light",
+          "label": "v1 · Edge Flange Up-to-STL + Pull Edge Mini-Bar + Instant3D (Light)",
+          "preview": "drafts/ins-sw-10/captures/v1-edge-flange-uptostl-pull-light.png",
+          "preview_sha256": "2240dea6bcaa169fa466e2207a5c4d50ddc518455063d9cd36aa47ae0393419e",
+          "source_image": "sources/render-r61-v2/pdf-001.png",
+          "source_image_sha256": "1779ec5d12228f4380ec7819575f98f6d1683cc71914e82e72cab351fe755b7b",
+          "source_id": "R61",
+          "pdf_page": 1,
+          "printed_label": null,
+          "language": "en/vi",
+          "profile": "Photo Booth",
+          "state": "edge-flange-uptostl-instant3d-active",
+          "crop": [
+            42,
+            265,
+            1106,
+            1320
+          ],
+          "source_limit": "UPGRADE (UP-03, UP-04, UP-06): Đủ 100% tham số Edge-Flange PropertyManager SOLIDWORKS 2026 (R72: Multi-Edge Auto-Miter, 3 chuẩn Length OVS/IVS/Tangent, 5 Flange Positions R71, Edit Flange Profile, Offset, Trim Side Bends) + nâng cấp Up-to-STL + Weld Gap, Pull Edge Mini-Bar & thước kéo Instant3D Length/Angle."
+        },
+        {
+          "id": "v2-miter-hem-jog-sketched-dark",
+          "label": "v2 · Hem (4 Kiểu), Miter Flange, Jog & Sketched Bend (Dark Sky)",
+          "preview": "drafts/ins-sw-10/captures/v2-miter-hem-jog-sketched-dark.png",
+          "preview_sha256": "293c9860a26d97a292e68052421fea2c72dab7aae1c6ec82fd19f54496b45549",
+          "source_image": "sources/render-r61-v2/pdf-008.png",
+          "source_image_sha256": "c86cc67f597957d19d0eb00137867e7f3148f33bc5a37cbd905e69b6ce415104",
+          "source_id": "R61",
+          "pdf_page": 8,
+          "printed_label": null,
+          "language": "en/vi",
+          "profile": "Dark Sky",
+          "state": "hem-miter-jog-sketched-active",
+          "crop": [
+            42,
+            70,
+            1106,
+            1520
+          ],
+          "source_limit": "ADOPT (R73/R74/R75/R76): Hỗ trợ đầy đủ 4 kiểu gập mép Hem (Closed, Open, Tear Drop, Rolled + Miter Gap), Miter Flange quét chuỗi cạnh có Auto-Miter, Jog 2 đường chấn (Fix Projected Length) và Sketched Bend 4 vị trí đường chấn."
+        }
+      ],
+      "functions": [
+        {
+          "id": "F01",
+          "label": "Edge Flange (Multi-Edge Auto-Miter, 3 Length Datums, 5 Positions, Up-to-STL UP-06)",
+          "disposition": "UPGRADE",
+          "upgrade_source": "UP-06 (TubeCAD Up-to-STL + Weld Gap) + UP-03 (Instant3D)",
+          "rule": "Chọn 1 hoặc nhiều cạnh thẳng mép tấm tôn để bẻ cánh chấn; tự động cắt vát góc Auto-Miter với khe hở Gap Distance (mặc định 0.50 mm) khi chọn các cạnh liền kề. Hỗ trợ đủ 3 chuẩn đo chiều dài (Outer Virtual Sharp / Inner Virtual Sharp / Tangent Bend), 5 vị trí chấn (Material Inside / Material Outside / Bend Outside / Bend from Virtual Sharp / Tangent to Bend), chế độ End Condition (Blind / Up to Vertex / Up to Edge & Merge / Up to STL + Weld Gap), Offset, Trim Side Bends, Edit Flange Profile và override R/K/Auto-Relief.",
+          "source": "R61 PDF1-2 (R72 HIDD_FEAT_SM_EDGE_FLANGE.htm) + R60 PDF12 (R71 c_Bend_Positions.htm) + UP-06",
+          "trigger": "Click \"Edge Flange\" trên Ribbon hoặc nút \"↗ Pull Flange\" trên On-Canvas Mini-Bar.",
+          "preconditions": "Có >= 1 Sheet-Metal Body; chọn >= 1 cạnh phẳng hợp lệ trên mặt trên/dưới tấm tôn.",
+          "data_effect": "Thêm EdgeFlangeFeature vào Feature History + cập nhật Bend Tree (1 BendNode/cạnh) + tự tính góc vát Auto-Miter.",
+          "cancel_or_failure": "Esc / Cancel hủy Ghost Preview; nếu chiều dài < L_min V-Die hoặc giao cắt cánh kế -> báo DFM đỏ/vàng tức thì.",
+          "gate": "DESIGN_REVIEW_PENDING",
+          "bbox": [
+            256,
+            148,
+            256,
+            364
+          ],
+          "variant_ids": [
+            "v1-edge-flange-uptostl-pull-light"
+          ],
+          "behavior_contract": {
+            "selection_sync": "Pre/Post-select nhiều cạnh liên tiếp dạng Selection Chips (xóa lẻ từng cạnh bằng ×); đồng bộ highlight cạnh xanh dương, mạch Auto-Miter màu hổ phách và dòng Bend Table.",
+            "parameters_defaults": "Angle=90.0° (1..179°), EndCondition=Blind (default 45.0mm) | Up to Vertex | Up to Edge & Merge | Up to STL (Weld Gap 1.0mm), LengthDatum=Outer Virtual Sharp | Inner Virtual Sharp | Tangent Bend, FlangePosition=Material Inside (default) | Material Outside | Bend Outside | Bend from Virtual Sharp | Tangent to Bend, AutoMiterGap=0.50mm, TrimSideBends=ON, EditFlangeProfile, CustomR/K/Relief (collapsed).",
+            "affordances": "Live 3D translucent flange preview, đường đứt nét cam Auto-Miter Gap, mũi tên đổi chiều ⇄ Flip, tay kéo Instant3D chiều dài & cung kéo góc, kiểm soát biên dạng cắt xéo theo lưới STL khi chọn Up-to-STL.",
+            "math_protocol": "OCCT 7.9.0: Tính đúng dịch chuyển chân cánh theo từng Flange Position (Mat Inside không đổi kích thước phủ bì, Mat Outside cộng +T, Bend Outside cộng +R+T), tính chiều dài tiếp tuyến theo Outer/Inner Virtual Sharp chính xác <= 0.01 mm; Up-to-STL dùng BVH ray grid + detrended plane/contour trim giữ cạnh trên thẳng hoặc bám biên lưới cách đúng Weld Gap.",
+            "lifecycle": "Edit Feature in-place + Edit Flange Profile sketch (hỗ trợ thu hẹp/vát cánh), Rollback, Undo/Redo, .tcproj roundtrip, TubeScript edge_flange(...) trên Desktop & WASM.",
+            "edge_cases": "Tự sinh Auto-Relief (Obround/Rect/Tear) khi Edit Flange Profile thu hẹp cánh vào trong thân tấm; cảnh báo ngay nếu Angle <= 0° hoặc >= 180°, hoặc flange đâm xuyên chính tấm gốc."
+          },
+          "benchmark_ids": [
+            "GB-SM-04",
+            "GB-SM-05",
+            "GB-SM-13",
+            "GB-SM-NEG-02"
+          ]
+        },
+        {
+          "id": "F02",
+          "label": "Direct \"Pull Edge -> Flange\" Mini-Bar (UP-04) & Instant3D Flange Drag Handles (UP-03)",
+          "disposition": "UPGRADE",
+          "upgrade_source": "UP-04 (Ansys SpaceClaim Pull Edge -> Flange) + UP-03 (Siemens Solid Edge Synchronous / TubeCAD Instant3D)",
+          "rule": "Khi chọn cạnh mép tấm tôn ở trạng thái rảnh, bật On-Canvas Mini-Bar ngay cạnh con trỏ [↗ Pull Flange | ↻ Add Hem | ✂ Break Corner | ⇄ Flip] cho phép kéo thẳng chuột tạo cánh chấn trong 1 động tác không phải mở menu dài; trên mọi cánh chấn đã tạo, bật tay nắm Instant3D kéo trực tiếp chiều dài cánh (snap 5.0mm / Shift 0.5mm) và cung tròn xoay góc chấn (snap 5° / Shift 1°) kèm ô gõ số trực tiếp tại chỗ.",
+          "source": "Benchmark UP-03, UP-04 + INS-SW-05 Instant3DRulerOverlay",
+          "trigger": "Click cạnh mép tấm tôn ở chế độ rảnh (Mini-Bar) hoặc click mặt cánh chấn khi Instant3D ON (Drag handles).",
+          "preconditions": "Có Sheet-Metal Body hợp lệ; đối tượng chọn là cạnh mép tấm hoặc mặt cánh thuộc BendNode.",
+          "data_effect": "Tạo EdgeFlange mới (Pull) hoặc sửa trực tiếp lengthMm / angleDeg của EdgeFlangeFeature đang có kèm 1 bước QUndoCommand khi nhả chuột.",
+          "cancel_or_failure": "Esc giữa chừng khi kéo trả ngay về chiều dài/góc cũ; click ra ngoài ẩn Mini-Bar.",
+          "gate": "DESIGN_REVIEW_PENDING",
+          "bbox": [
+            688,
+            398,
+            640,
+            295
+          ],
+          "variant_ids": [
+            "v1-edge-flange-uptostl-pull-light"
+          ],
+          "behavior_contract": {
+            "selection_sync": "Kéo tay nắm Instant3D đồng bộ live số mm/độ về FloatingCommandCard, Bend Table, 2D Flat Pattern và Status Bar.",
+            "parameters_defaults": "Length snap=5.0 mm (Shift=0.5 mm), Angle snap=5.0° (Shift=1.0°), hỗ trợ nhập biểu thức toán (vd \"45+12.5\").",
+            "affordances": "Thanh On-Canvas Mini-Bar tối nổi sát cạnh chọn, thước vạch vàng Instant3D, cung xoay góc màu xanh ngọc, tag số monospace kẹp biên không đè HUD/Card.",
+            "math_protocol": "Tái chiếu tọa độ 3D->2D live theo vtkCamera::ModifiedEvent; khóa giới hạn góc [1°, 179°] và length > 0.",
+            "lifecycle": "Ghi nhận thành EdgeFlangeFeature tham số chuẩn (không phá hỏng lịch sử) + Undo/Redo nguyên tử.",
+            "edge_cases": "Kéo đảo chiều vượt qua 0 tự lật hướng bẻ cánh (Flip Direction) mượt mà; không kích hoạt khi đang mở Section View hoặc Measure."
+          },
+          "benchmark_ids": [
+            "GB-SM-04"
+          ]
+        },
+        {
+          "id": "F03",
+          "label": "Miter Flange (Biên dạng Sketch vuông góc quét quanh chuỗi cạnh có Auto-Miter)",
+          "disposition": "ADOPT",
+          "upgrade_source": null,
+          "rule": "Từ 1 Sketch hở đa đoạn vẽ trên mặt phẳng vuông góc với cạnh mép tấm tôn, quét đồng thời biên dạng cánh chấn dọc theo 1 hoặc nhiều cạnh liên tiếp (Propagate tiếp tuyến/kề nhau), tự động cắt vát góc Auto-Miter với Gap Distance, hỗ trợ Start/End Offset, 3 vị trí chấn và Trim Side Bends.",
+          "source": "R61 PDF6-7 (R73 HIDD_SHEET_METAL_DVE_MITERED_FLANGE.htm)",
+          "trigger": "Click \"Miter Flange\" trên Ribbon (Pre-select Sketch hở vuông góc cạnh hoặc Post-select cạnh rồi vẽ biên dạng).",
+          "preconditions": "Sketch hở gồm các đoạn Line/Arc liên tiếp nằm trong mặt phẳng vuông góc cạnh xuất phát của tấm tôn.",
+          "data_effect": "Tạo MiterFlangeFeature sinh nhiều BendNode nối tiếp dọc theo chuỗi cạnh và cắt góc vát tự động.",
+          "cancel_or_failure": "Esc / Cancel hủy preview; báo lỗi rõ nếu chuỗi cạnh bị gián đoạn không nối đỉnh hoặc biên dạng tự giao ở góc hẹp.",
+          "gate": "DESIGN_REVIEW_PENDING",
+          "bbox": [
+            946,
+            198,
+            396,
+            207
+          ],
+          "variant_ids": [
+            "v2-miter-hem-jog-sketched-dark"
+          ],
+          "behavior_contract": {
+            "selection_sync": "Chọn chuỗi cạnh bằng Selection Chips + nút \"Propagate\" tự gom chuỗi cạnh tiếp tuyến/kề nhau.",
+            "parameters_defaults": "FlangePosition=Material Inside (default) | Material Outside | Bend Outside, GapDistance=0.50mm, StartOffset=0mm, EndOffset=0mm, TrimSideBends=ON, UseDefaultRadius=ON.",
+            "affordances": "Live 3D preview toàn bộ chuỗi cánh chấn + vạch cam vị trí cắt góc Auto-Miter và mũi tên Start/End Offset.",
+            "math_protocol": "OCCT 7.9.0: Quét từng đoạn biên dạng trên mỗi cạnh, cắt giao phẳng phân giác góc nhị diện giữa 2 cạnh kề trừ 0.5*Gap mỗi phía, tạo BendNode cho cả đường chấn gốc lẫn các đường chấn phụ trong profile; dung sai <= 0.01 mm.",
+            "lifecycle": "Edit Feature & Edit Profile Sketch in-place, Rollback, Undo/Redo, .tcproj roundtrip, TubeScript miter_flange(...).",
+            "edge_cases": "Xử lý đúng góc nối khác 90° (vd 45°/135°); chặn khi GapDistance lớn hơn bề rộng cánh."
+          },
+          "benchmark_ids": [
+            "GB-SM-06"
+          ]
+        },
+        {
+          "id": "F04",
+          "label": "Hem — Đủ 4 Kiểu Gập Mép (Closed / Open / Tear Drop / Rolled)",
+          "disposition": "ADOPT",
+          "upgrade_source": null,
+          "rule": "Gập mép cạnh thẳng tấm tôn để tăng cứng và khử cạnh sắc bằng đủ 4 kiểu chuẩn SOLIDWORKS: (1) Closed (Length), (2) Open (Length + Gap Distance), (3) Tear Drop (Angle 180..270° + Radius), (4) Rolled (Angle 180..270° + Radius); hỗ trợ Material Inside vs Bend Outside, Reverse Direction, Miter Gap cho 2 mép gập giao nhau và Edit Hem Width.",
+          "source": "R61 PDF8-9 (R74 HIDD_SM_HEM.htm)",
+          "trigger": "Click \"Hem ▾\" trên Ribbon hoặc \"↻ Add Hem\" trên On-Canvas Mini-Bar.",
+          "preconditions": "Chọn >= 1 cạnh thẳng tự do trên tấm tôn.",
+          "data_effect": "Tạo HemFeature và thêm BendNode 180° (hoặc góc cuốn) vào Bend Tree; tính đúng triển khai trải phẳng theo độ dài cung mép gập.",
+          "cancel_or_failure": "Esc / Cancel hủy preview; cảnh báo DFM nếu chọn Closed Hem trên Nhôm cứng (Al 5052/6061) có nguy cơ nứt mép.",
+          "gate": "DESIGN_REVIEW_PENDING",
+          "bbox": [
+            256,
+            148,
+            256,
+            312
+          ],
+          "variant_ids": [
+            "v2-miter-hem-jog-sketched-dark"
+          ],
+          "behavior_contract": {
+            "selection_sync": "Chọn nhiều cạnh gập mép dạng Selection Chips; highlight mặt gập 3D và đường chấn Hem trên 2D Flat Pattern.",
+            "parameters_defaults": "Type=Open (default L=10.0mm, Gap=1.50mm) | Closed (L=10.0mm) | Tear Drop (Angle=210°, R=1.5mm) | Rolled (Angle=225°, R=2.0mm); Position=Material Inside | Bend Outside; MiterGap=0.50mm; EditHemWidth (Start/End offset).",
+            "affordances": "Segmented 4-kiểu Hem kèm sơ đồ mặt cắt minh họa, nút Flip Direction, nút tách biệt Edit Width…, banner cảnh báo bán kính gập an toàn theo vật liệu Rule.",
+            "math_protocol": "Theo chuẩn icon R74: Hem Length L đo từ đỉnh cung ngoài (R_out = R_in + T) tới đầu mút tự do của gờ gập, nên đoạn thẳng gờ L_hem_straight = L - R_out. Open Hem: R_in = Gap/2, BA_hem = pi*(R_in + K*T), L_flat(Mat Inside) = (L_base - R_out) + BA_hem + (L - R_out), L_flat(Bend Outside) = L_base + BA_hem + (L - R_out); Closed Hem chuẩn hóa R_in tối thiểu theo hệ số dập ép; TearDrop/Rolled dùng đúng cung A và R; sai số <= 0.01 mm.",
+            "lifecycle": "Edit Feature in-place (đổi qua lại 4 kiểu Hem không mất ID), Rollback, Undo/Redo, .tcproj, TubeScript hem(...).",
+            "edge_cases": "Từ chối Length <= R+T ở Open/Closed Hem hoặc Gap <= 0 ở Open Hem; tự cắt Miter Gap khi 2 Hem kề nhau chạm góc."
+          },
+          "benchmark_ids": [
+            "GB-SM-07"
+          ]
+        },
+        {
+          "id": "F05",
+          "label": "Jog (Bậc Chấn Kép từ 1 Đường Sketch)",
+          "disposition": "ADOPT",
+          "upgrade_source": null,
+          "rule": "Tạo bậc lệch song song gồm 2 đường chấn ngược chiều từ 1 đường thẳng Sketch trên mặt phẳng tấm tôn: chọn Fixed Face, nhập Offset Distance (3 chuẩn đo: Outside Offset / Inside Offset / Overall Dimension), chọn Jog Position (Bend Centerline / Material Inside / Material Outside / Bend Outside), bật/tắt Fix Projected Length và Jog Angle (mặc định 90°).",
+          "source": "R61 PDF10-11 (R75 c_Jogs.htm)",
+          "trigger": "Click \"Jog\" trên Ribbon (Pre-select Sketch chứa 1 đoạn thẳng trên mặt tấm tôn).",
+          "preconditions": "Sketch nằm trên mặt phẳng Sheet-Metal Body có 1 đoạn thẳng cắt ngang qua tấm.",
+          "data_effect": "Tạo JogFeature bổ sung cặp 2 BendNode ngược chiều (UP + DOWN) vào Bend Tree.",
+          "cancel_or_failure": "Esc / Cancel hủy; từ chối Offset quá nhỏ không đủ chứa 2 bán kính R+T.",
+          "gate": "DESIGN_REVIEW_PENDING",
+          "bbox": [
+            538,
+            417,
+            396,
+            207
+          ],
+          "variant_ids": [
+            "v2-miter-hem-jog-sketched-dark"
+          ],
+          "behavior_contract": {
+            "selection_sync": "Click chọn Fixed Face (tô xanh ngọc trên 3D), phía còn lại tự động dịch chuyển bậc kèm preview sống.",
+            "parameters_defaults": "OffsetDistance=12.0mm, DimensionRef=Outside Offset (default: mặt trên-tới-mặt trên = H_overall - T theo icon R75) | Inside Offset (H_overall - 2*T) | Overall Dimension (H_overall), FixProjectedLength=ON (bù thêm phôi giữ nguyên chiều dài hình chiếu 3D), JogPosition=Bend Centerline (default) | Material Inside | Material Outside | Bend Outside, JogAngle=90.0°.",
+            "affordances": "Highlight xanh lá Fixed Face, vạch đứt nét đường Sketch Jog, mũi tên vàng đổi chiều lên/xuống ⇄ Flip.",
+            "math_protocol": "OCCT 7.9.0 (2 góc chấn ngược chiều tạo bậc chữ Z): Điều kiện hình học tối thiểu không tự giao là H_overall >= T + (2*R + T)*(1 - cos(A)) [tương đương Outside Offset >= (2*R + T)*(1 - cos(A)) và Inside Offset >= (2*R + T)*(1 - cos(A)) - T; tại A=90°: H_overall >= 2*(R+T), Inside Offset >= 2*R]. Khi FixProjectedLength=ON tại A=90°, 2 nhánh ngang lệch nhau T nên L_flat = L_proj + H_overall - 4*R - 3*T + 2*BA = L_proj + H_outside_offset + 2*T - 2*BD (sai số <= 0.01 mm).",
+            "lifecycle": "Edit Feature & Edit Jog Sketch in-place, Rollback, Undo/Redo, .tcproj, TubeScript jog(...).",
+            "edge_cases": "Từ chối nếu đường Jog đi xuyên qua vùng trụ uốn đã có hoặc không cắt hết phần tách bậc."
+          },
+          "benchmark_ids": [
+            "GB-SM-08"
+          ]
+        },
+        {
+          "id": "F06",
+          "label": "Sketched Bend (Chấn Theo Đường Vẽ 2D Bất Kỳ Trên Mặt Tấm)",
+          "disposition": "ADOPT",
+          "upgrade_source": null,
+          "rule": "Bẻ cong 1 phần tấm tôn dọc theo 1 hoặc nhiều đường thẳng vẽ trên mặt phẳng tấm: chọn Fixed Face, chọn 1 trong 4 Bend Positions (Bend Centerline / Material Inside / Material Outside / Bend Outside), góc chấn Bend Angle (1..179°), Reverse Direction và bán kính/K-Factor tùy chọn.",
+          "source": "R61 PDF12 (R76 HIDD_SHEET_METAL_DVE_3D_BEND.htm) + R60 PDF12 (R71)",
+          "trigger": "Click \"Sketched Bend\" trên Ribbon (Pre/Post-select Sketch chứa >= 1 đường thẳng trên mặt tấm tôn).",
+          "preconditions": "Sketch nằm trên mặt phẳng tấm tôn chứa các đoạn thẳng không giao nhau.",
+          "data_effect": "Tạo SketchedBendFeature và sinh 1 BendNode/đường thẳng vào Bend Tree.",
+          "cancel_or_failure": "Esc / Cancel hủy; từ chối nếu 2 đường chấn cắt nhau trên cùng 1 mặt.",
+          "gate": "DESIGN_REVIEW_PENDING",
+          "bbox": [
+            946,
+            417,
+            396,
+            207
+          ],
+          "variant_ids": [
+            "v2-miter-hem-jog-sketched-dark"
+          ],
+          "behavior_contract": {
+            "selection_sync": "Click Fixed Face trên 3D (tô xanh lá); phần di động preview uốn sống theo góc kéo hoặc số nhập.",
+            "parameters_defaults": "BendPosition=Bend Centerline (default) | Material Inside | Material Outside | Bend Outside, BendAngle=90.0°, ReverseDirection=OFF, UseDefaultRadius=ON.",
+            "affordances": "Highlight Fixed Face xanh lá, đường chấn nét đứt hổ phách, mũi tên ⇄ Flip hướng uốn lên/xuống, cung hiển thị góc.",
+            "math_protocol": "OCCT 7.9.0: Tách vùng phẳng theo đường chấn (dịch biên tuyến tính theo BendPosition: -BA/2..+BA/2 cho Bend Centerline), dựng cung trụ bán kính R_in góc A và xoay cứng nhánh con quanh trục chấn; chiều dài triển khai bảo toàn <= 0.01 mm.",
+            "lifecycle": "Edit Feature & Edit Sketch in-place, Rollback, Undo/Redo, .tcproj, TubeScript sketched_bend(...).",
+            "edge_cases": "Từ chối đường chấn cắt nhau hoặc nằm hoàn toàn ngoài biên tấm tôn; tự cắt rãnh Relief nếu đường chấn chỉ kéo dài 1 phần bề rộng tấm."
+          },
+          "benchmark_ids": [
+            "GB-SM-08"
+          ]
+        }
+      ],
+      "data": [
+        {
+          "id": "D01",
+          "label": "EdgeFlangeSpec",
+          "meaning": "Tham số đầy đủ Edge Flange (edgeRefs[], angleDeg, endCondition, lengthMm, upToStlGapMm, lengthDatum, flangePosition, autoMiterGapMm, trimSideBends, customProfileSketchId, localOverride)",
+          "source": "TubeCAD.Model::EdgeFlangeFeature",
+          "units": "mm / deg",
+          "direction": "read/write",
+          "validity": "1 <= angleDeg <= 179, lengthMm > 0"
+        },
+        {
+          "id": "D02",
+          "label": "HemJogSketchedSpec",
+          "meaning": "Cấu trúc tham số hợp nhất cho Hem (4 types), MiterFlange (profile+chain), Jog (offset+fixProjLen) và SketchedBend (fixedFace+lines)",
+          "source": "TubeCAD.Model::SheetBendFeatures",
+          "units": "mm / deg",
+          "direction": "read/write",
+          "validity": "non-self-intersecting geometry"
+        }
+      ],
+      "navigation": [
+        {
+          "id": "N01",
+          "label": "Viewport Edge Click -> On-Canvas Pull Mini-Bar -> Edge Flange",
+          "rule": "Click cạnh mép tấm bật Mini-Bar; click \"↗ Pull Flange\" kéo ngay cánh mới và mở FloatingCommandCard đồng bộ.",
+          "destination": "EdgeFlangeCard + Instant3D",
+          "return_context": "Sheet Metal Tab",
+          "cancel": "Esc / Click outside"
+        }
+      ],
+      "children": [],
+      "acceptance": [
+        {
+          "id": "AC01",
+          "rule": "Edge Flange đa cạnh tạo chính xác góc vát Auto-Miter 0.50 mm, phân biệt đúng 3 Length Datums và 5 Flange Positions, và cắt biên dạng khớp Up-to-STL + 1.0 mm Weld Gap.",
+          "expected": "Sai số kích thước phủ bì 3D & phôi 2D <= 0.01 mm."
+        },
+        {
+          "id": "AC02",
+          "rule": "Kéo tay nắm Instant3D Length & Angle trên cánh chấn cập nhật mượt 3D, Card và 2D Flat Pattern kèm Ctrl+Z hoàn tác nguyên tử.",
+          "expected": "0 lệch đồng bộ giữa tay kéo 3D và số trên Card."
+        },
+        {
+          "id": "AC03",
+          "rule": "Miter Flange, đủ 4 kiểu Hem (Closed/Open/Tear Drop/Rolled), Jog (Fix Projected Length) và Sketched Bend đều trải phẳng hợp lệ sang 2D.",
+          "expected": "BRepCheck PASS và 0 tự giao phôi phẳng."
+        }
+      ],
+      "open_items": [
+        "DECISION GATE Q2: Xác nhận kích hoạt mặc định On-Canvas \"Pull Edge -> Flange\" Mini-Bar khi chọn cạnh mép tấm tôn ở chế độ rảnh (tắt được trong Settings nếu kỹ sư chỉ muốn dùng Ribbon)."
+      ]
+    }
+  ]
+}

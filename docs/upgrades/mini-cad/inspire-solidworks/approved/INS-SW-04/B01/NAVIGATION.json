@@ -1,0 +1,34 @@
+[
+  {
+    "id": "N01",
+    "label": "Double-Click / RMB Nút Trên Tree Hoặc Timeline -> Mở Thẻ Edit Feature -> Update & Rebuild (Hoặc Cancel)",
+    "rule": "Từ bất kỳ tab nào trong DESIGN, nháy đúp vào một Feature trên Feature Tree, Scene Browser, ParametricTimelineBar hoặc Selection Breadcrumb đều chuyển sang thẻ Edit của đúng Feature đó với đầy đủ thông số cũ; bấm Update chạy lại lịch sử và đóng thẻ.",
+    "destination": "Phiên Edit Feature ngay trên Viewport hiện hành",
+    "return_context": "Trở lại trạng thái chọn bình thường sau khi Update hoặc Cancel.",
+    "cancellation": "Esc hoặc Cancel khôi phục nguyên trạng mô hình trước khi mở Edit."
+  },
+  {
+    "id": "N02",
+    "label": "RMB Sketch -> Edit Sketch Plane -> Chọn Mặt Phẳng Mới -> Re-attach & Rebuild",
+    "rule": "Mở Edit Sketch Plane giữ nguyên toàn bộ nét vẽ 2D và ràng buộc bên trong Sketch, chỉ cho chọn mặt phẳng đích hợp lệ đứng trước Sketch đó rồi tự cập nhật toàn bộ khối 3D con.",
+    "destination": "Cập nhật mặt phẳng chủ của Sketch mà không vào chế độ vẽ 2D",
+    "return_context": "Giữ nguyên cây lịch sử phía sau.",
+    "cancellation": "Esc hoặc Cancel."
+  },
+  {
+    "id": "N03",
+    "label": "Kéo Rollback Bar Lên Giữa Lịch Sử -> Tạo Feature Mới Chèn Giữa -> Kéo Rollback Về Cuối (Roll to End)",
+    "rule": "Khi kéo thanh Rollback về trước Fillet1, các bước từ Fillet1 trở đi tạm ẩn; mọi lệnh Sketch/Extrude/Cut/Hole thực hiện lúc này được chèn ngay trước Fillet1; kéo thanh Rollback về cuối tự động chạy lại Fillet1 trên hình học mới.",
+    "destination": "Trạng thái Rollback tạm thời trên cùng PartDocument",
+    "return_context": "Roll to End khôi phục đầy đủ chuỗi lịch sử.",
+    "cancellation": "Ctrl+Z hoàn tác thao tác kéo hoặc chèn."
+  },
+  {
+    "id": "N04",
+    "label": "Cảnh Báo Đỏ/Vàng Trên Tree/Timeline -> Mở What's Wrong -> Click 'Re-pick Missing Edge…'",
+    "rule": "Từ hộp thoại What's Wrong, bấm 'Re-pick Missing Edge…' nhảy thẳng vào thẻ Edit Feature của bước bị lỗi với các cạnh cũ còn sống được giữ nguyên để người dùng chỉ việc click bù cạnh mới.",
+    "destination": "Thẻ Edit Feature của bước đang cần sửa tham chiếu",
+    "return_context": "Sau khi Update thành công, cờ lỗi tự xóa xanh sạch trên cả Tree và Timeline.",
+    "cancellation": "Có thể chọn 'Suppress' để tạm bỏ qua bước lỗi nếu chưa muốn sửa ngay."
+  }
+]

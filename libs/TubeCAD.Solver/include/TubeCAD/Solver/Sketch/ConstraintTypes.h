@@ -2,6 +2,7 @@
 #pragma once
 
 #include <string>
+#include <vector>
 
 namespace TubeCAD::Solver {
 
@@ -28,10 +29,17 @@ enum class ConstraintType {
     Tangent,         // Two curves are tangent
 
     // Dimensional constraints
-    Distance,        // Distance between two points
-    Angle,           // Angle between two lines
-    Radius,          // Radius of circle/arc
-    Diameter         // Diameter of circle/arc
+    Distance,           // Distance between two points, point-line, parallel lines, or circle/arc rim
+    Angle,              // Angle between two lines
+    Radius,             // Radius of circle/arc
+    Diameter,           // Diameter of circle/arc
+    HorizontalDistance, // Signed ΔX projection along workplane U axis
+    VerticalDistance,   // Signed ΔY projection along workplane V axis
+
+    // Extended geometric relations (Stage B-1)
+    Symmetric,          // Two points symmetric across an axis line (entity1=ptA, entity2=ptB, entity3=axisLine)
+    Collinear,          // Two lines are parallel and collinear
+    Concentric          // Two circles/arcs (or point + circle/arc) share the same center
 };
 
 /**
@@ -50,6 +58,8 @@ struct ConstraintResult {
         SolverError
     };
     Status status = Status::OK;
+    bool usedSecondStageDiagnosis = false;
+    std::vector<int> conflictingConstraintIds; // Deduplicated sorted solver constraint IDs
 };
 
 /**

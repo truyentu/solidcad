@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "source_id": "R60",
+  "pdf_name": "R60_SW2026_SheetMetal_Toolbar_Rules_BaseFlange.pdf",
+  "pdf_sha256": "b181fa458396478a62ce06bd15fa931bd6c628d96f88f59af6be2732c1982bfe",
+  "physical_pages": 12,
+  "dpi": 144,
+  "visually_reviewed": false,
+  "pages": [
+    {
+      "pdf_page": 1,
+      "printed_label": null,
+      "image": "pdf-001.png",
+      "sha256": "3aa7855e72c2570f17b09d36be20ef17807ea8b39d4352da8aeb4dc58d760b10",
+      "width": 1190,
+      "height": 1684
+    },
+    {
+      "pdf_page": 2,
+      "printed_label": null,
+      "image": "pdf-002.png",
+      "sha256": "a340d154cf2b638d8561c65311732a895a0c84b8b8a36eed77a253b6f9e18470",
+      "width": 1190,
+      "height": 1684
+    },
+    {
+      "pdf_page": 3,
+      "printed_label": null,
+      "image": "pdf-003.png",
+      "sha256": "e2d46550734c4d14a588d6021ead57a71c9d26910dbe3b9ba210b77ba28f5d5a",
+      "width": 1190,
+      "height": 1684
+    },
+    {
+      "pdf_page": 5,
+      "printed_label": null,
+      "image": "pdf-005.png",
+      "sha256": "cb018e51c78cf78dc841344509750b613d5ce3d020ce0355b3512c4538d6a7a6",
+      "width": 1190,
+      "height": 1684
+    },
+    {
+      "pdf_page": 7,
+      "printed_label": null,
+      "image": "pdf-007.png",
+      "sha256": "6a756f1c3f122e47c4a45f6ffb989da1d988a2b453181699c30bc81662d4c2da",
+      "width": 1190,
+      "height": 1684
+    },
+    {
+      "pdf_page": 12,
+      "printed_label": null,
+      "image": "pdf-012.png",
+      "sha256": "8536fcc77b0c1d0f23f600f5890eb8232e73793f9cdd0d232457dd571123c14e",
+      "width": 1190,
+      "height": 1684
+    }
+  ]
+}

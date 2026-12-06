@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "source_id": "R63",
+  "pdf_name": "R63_SW2026_FlatPattern_DXF_Forming_Advanced_Audit.pdf",
+  "pdf_sha256": "978323e9e075d9dd65f0e2026f3ea8abf238f2d4c5a837264ec42f5936338ddc",
+  "physical_pages": 26,
+  "dpi": 144,
+  "visually_reviewed": false,
+  "pages": [
+    {
+      "pdf_page": 1,
+      "printed_label": null,
+      "image": "pdf-001.png",
+      "sha256": "7d30066fa6750fa1c6007e84f9cf29909bb26fc88e60c75221146ebe406b5ef0",
+      "width": 1190,
+      "height": 1684
+    },
+    {
+      "pdf_page": 4,
+      "printed_label": null,
+      "image": "pdf-004.png",
+      "sha256": "8ee856ff14d0b51f6252f275eb40e31a34618a70fb2011f94bf7be4202e935a2",
+      "width": 1190,
+      "height": 1684
+    },
+    {
+      "pdf_page": 10,
+      "printed_label": null,
+      "image": "pdf-010.png",
+      "sha256": "1388865d5ca87c7de3dc54be5f058ea2a0b041ae258f83766c4ed2633e78506f",
+      "width": 1190,
+      "height": 1684
+    },
+    {
+      "pdf_page": 16,
+      "printed_label": null,
+      "image": "pdf-016.png",
+      "sha256": "93c6a30618cbc865f5741fa1a9d7e368d7caa9280a76cb682035b41534f41646",
+      "width": 1190,
+      "height": 1684
+    },
+    {
+      "pdf_page": 18,
+      "printed_label": null,
+      "image": "pdf-018.png",
+      "sha256": "8e59a5755401ca56c3037f45886e71d2c8de9326e9652f7c6409be508a8e6f3b",
+      "width": 1190,
+      "height": 1684
+    },
+    {
+      "pdf_page": 19,
+      "printed_label": null,
+      "image": "pdf-019.png",
+      "sha256": "2f17196e8b154c6196bf33e2e73cf844fa38e29d518c35fb9327b71cdd5775ac",
+      "width": 1190,
+      "height": 1684
+    }
+  ]
+}

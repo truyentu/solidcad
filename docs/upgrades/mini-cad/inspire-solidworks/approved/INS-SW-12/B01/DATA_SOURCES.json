@@ -1,0 +1,29 @@
+[
+  {
+    "id": "D01",
+    "label": "SimultaneousTriViewState",
+    "meaning": "Trạng thái đồng bộ 2 chiều giữa 3D Folded, 2D Flat Pattern (5 layers, bounding box, grain dir) và Interactive Bend Table",
+    "source": "TubeCAD.SheetMetalCore + SheetMetalTriViewDrawer",
+    "units": "mm / deg",
+    "direction": "read/write",
+    "validity": "latency < 40 ms typical"
+  },
+  {
+    "id": "D02",
+    "label": "PressBrakeDfmReport",
+    "meaning": "Báo cáo sống 4 luật Press-Brake DFM (selfIntersections[], minFlangeViolations[], holeToBendViolations[], reliefViolations[], punchClearanceMm)",
+    "source": "TubeCAD.SheetMetalCore::PressBrakeDfmEngine",
+    "units": "mm",
+    "direction": "read",
+    "validity": "0 false negatives on golden negative vectors"
+  },
+  {
+    "id": "D03",
+    "label": "SheetDxf5LayerExportPack",
+    "meaning": "Gói dữ liệu xuất DXF R12 5 layer + Bend_Tables.csv tích hợp Unified Shop Pack (.zip) & WASM TCEX_ZIP",
+    "source": "TubeCAD.SheetMetalCore::SheetMetalDxfExporter",
+    "units": "mm ($INSUNITS=4)",
+    "direction": "write",
+    "validity": "0 duplicate entities, closed CCW outer wire"
+  }
+]

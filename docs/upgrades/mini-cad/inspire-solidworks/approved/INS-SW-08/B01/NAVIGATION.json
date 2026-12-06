@@ -1,0 +1,10 @@
+[
+  {
+    "id": "N01",
+    "label": "Tree/Timeline RMB -> Edit Sketch Plane & HUD/Tab 5 -> Section 3D / Mass Props",
+    "rule": "Truy cập 1-click từ HUD và Tab 5. Inspect & Export hoặc chuột phải trên Sketch.",
+    "destination": "FloatingCommandCard + Viewport Overlay",
+    "return_context": "Current Tab",
+    "cancel": "Esc / Close"
+  }
+]

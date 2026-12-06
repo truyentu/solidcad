@@ -1,0 +1,22 @@
+[
+  {
+    "id": "AC01",
+    "rule": "Extrude / Cut cho phép click chọn tập con miền kín (Selected Contours) từ Master Sketch, bật/tắt Merge Result (gộp khối vs tạo New Body riêng), hỗ trợ From Offset, kéo mũi tên chiều sâu 3D trực tiếp và đùn Up to Surface/Body chạm khít khối 3D hoặc thân ống Roll Cage."
+  },
+  {
+    "id": "AC02",
+    "rule": "Fillet và Chamfer cho phép click chọn trực tiếp từng cạnh 3D riêng lẻ trên Viewport (không ép bo toàn bộ mọi cạnh khối), hỗ trợ Tangent Propagation, hiển thị Full Shaded Preview trước khi bấm OK và lưu/mở lại đúng cạnh qua .tcproj v2."
+  },
+  {
+    "id": "AC03",
+    "rule": "Hole Wizard cho phép chọn mặt phẳng 3D bất kỳ và chấm nhiều tâm lỗ trong 1 lệnh (có bắt đồng tâm cung tròn Concentric), hiển thị đồng thời preview lỗ + kiểm tra vướng khẩu cờ-lê DIN 3124."
+  },
+  {
+    "id": "AC04",
+    "rule": "Mirror và Pattern 3D nhận trực tiếp mọi Reference Plane tự tạo (Symmetry Plane ICP, 3-Point Plane, Offset/Angle Plane), mặt phẳng khối 3D và Datum Axis kèm Live 3D Preview chuẩn xác."
+  },
+  {
+    "id": "AC05",
+    "rule": "100% CTest hiện hữu + bài test hình học mới cho INS-SW-03 PASS, 0 vi phạm check_guardrails.ps1, và kiểm thử trực tiếp bằng Windows Computer Use trên TubeCAD.exe PASS."
+  }
+]

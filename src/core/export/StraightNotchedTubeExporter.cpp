@@ -6,6 +6,7 @@
 #include "EndCopeCutNormalizer.h"
 #include "NotchBoundaryClassifier.h"
 #include "NotchLoopExtractor.h"
+#include "OdFootprintCandidateResolver.h"
 #include "OuterSurfaceAnalyticCylinderPreviewBuilder.h"
 #include "OuterSurfaceCamSafeCylinderBuilder.h"
 #include "OuterSurfaceCutTopology.h"
@@ -49,6 +50,8 @@ namespace {
 
 constexpr double kBadLoopMappingFailureRatio = 0.10;
 constexpr double kPoisonLoopSegmentLengthMm = 25.0;
+constexpr int kSparseSketchFallbackSegmentLimit = 8;
+constexpr int kDenseGeometryLoopPointThreshold = 32;
 
 QString normalizedBasePath(const QString& outputBasePath) {
     QFileInfo info(outputBasePath);
@@ -170,6 +173,26 @@ bool isSingleCircleCutterIntent(const TubeCutExtrudeIntent& intent) {
     return true;
 }
 
+int countCutterSegments(const TubeCutExtrudeIntent& intent) {
+    int count = 0;
+    for (const TubeCutterContour& contour : intent.contours) {
+        count += static_cast<int>(contour.segments.size());
+    }
+    return count;
+}
+
+bool intentCameFromSketchFallback(const TubeCutExtrudeIntent& intent) {
+    return intent.warning.contains(QStringLiteral("sketch fallback"), Qt::CaseInsensitive);
+}
+
+bool isSparseSketchFallbackIntent(const TubeCutExtrudeIntent& intent) {
+    if (!intentCameFromSketchFallback(intent)) {
+        return false;
+    }
+    const int segmentCount = countCutterSegments(intent);
+    return segmentCount > 0 && segmentCount <= kSparseSketchFallbackSegmentLimit;
+}
+
 bool hasBoundaryLoopFallbackForFeature(const std::vector<NotchLoop>& loops, const QString& featureKey) {
     if (featureKey.isEmpty()) {
         return false;
@@ -187,6 +210,21 @@ bool loopIdMatchesFeature(const NotchLoop& loop, const QString& featureKey) {
     return !featureKey.isEmpty() &&
         (loop.id.compare(featureKey, Qt::CaseInsensitive) == 0 ||
          loop.id.startsWith(featureKey + QStringLiteral("_"), Qt::CaseInsensitive));
+}
+
+bool hasDenseLegacyBoundaryLoopForFeature(const std::vector<NotchLoop>& loops,
+                                          const QString& featureKey) {
+    if (featureKey.isEmpty()) {
+        return false;
+    }
+    for (const NotchLoop& loop : loops) {
+        if (loopIdMatchesFeature(loop, featureKey) &&
+            isLegacyFallbackLoopId(loop.id) &&
+            static_cast<int>(loop.bentPoints.size()) >= kDenseGeometryLoopPointThreshold) {
+            return true;
+        }
+    }
+    return false;
 }
 
 bool hasLargeBentPointJump(const NotchLoop& loop) {
@@ -405,7 +443,6 @@ StraightExportResult StraightNotchedTubeExporter::exportTube(
     ParametricEndCopeBuilder parametricEndCopeBuilder;
     OuterSurfaceLaserPathBuilder outerSurfaceLaserPathBuilder;
     OuterSurfaceCutClassifier outerSurfaceCutClassifier;
-    CutterContourSectionBuilder cutterContourSectionBuilder;
     OuterSurfaceTrimmedTubeInput outerSurfaceTrimInput;
     outerSurfaceTrimInput.developedLengthMm = centerline.totalLengthMm();
     outerSurfaceTrimInput.outerRadiusMm = outerRadiusMm;
@@ -428,6 +465,7 @@ StraightExportResult StraightNotchedTubeExporter::exportTube(
 
     if (options.extractNotches &&
         options.notchReconstructionMode == StraightNotchReconstructionMode::OuterSurfaceLaserPath) {
+        OdFootprintCandidateResolver odFootprintResolver;
         for (const TubeCutExtrudeIntent& intent : tube->explicitCutExtrudes) {
             const QString featureKey = intent.sourceFeature.isEmpty() ? intent.notchId : intent.sourceFeature;
             if (featureKey.isEmpty()) {
@@ -444,53 +482,36 @@ StraightExportResult StraightNotchedTubeExporter::exportTube(
                 continue;
             }
 
-            CutterContourSectionInput sectionInput;
-            sectionInput.sourceFeature = featureKey;
-            sectionInput.intent = intent;
-            sectionInput.centerline = centerline;
-            sectionInput.outerRadiusMm = outerRadiusMm;
-            sectionInput.developedLengthMm = centerline.totalLengthMm();
-            sectionInput.sampleCount = 384;
-            const CutterContourSectionResult sectionResult = cutterContourSectionBuilder.build(sectionInput);
+            OdFootprintResolverInput resolverInput;
+            resolverInput.featureKey = featureKey;
+            resolverInput.notchId = intent.notchId.isEmpty() ? featureKey : intent.notchId;
+            resolverInput.cutExtrude = intent;
+            resolverInput.loops = loops;
+            resolverInput.centerline = centerline;
+            resolverInput.outerRadiusMm = outerRadiusMm;
+            resolverInput.innerRadiusMm = innerRadiusMm;
+            resolverInput.developedLengthMm = centerline.totalLengthMm();
+            resolverInput.sampleCount = 384;
 
-            MappedNotchLoop mapped;
-            mapped.id = intent.notchId.isEmpty() ? featureKey : intent.notchId;
-            mapped.sourceFeature = featureKey;
-            mapped.tubeId = tube->id;
-            mapped.reconstructionMode = QStringLiteral("cutExtrudeOdSection");
-            mapped.outerMaterialLoop = sectionResult.outerLoop;
-            mapped.materialPoints = sectionResult.outerLoop.materialPoints;
-            mapped.straightPreviewPoints = sectionResult.outerLoop.straightPreviewPoints;
-            mapped.mappingFailureCount = sectionResult.mappingFailureCount;
-            mapped.warnings = sectionResult.warnings;
-            appendWarnings(result.warnings, sectionResult.warnings);
-
-            if (!sectionResult.success || sectionResult.outerLoop.materialPoints.size() < 3) {
-                appendNotchWarning(mapped,
-                                   result,
-                                   QStringLiteral("Skipping cut-extrude notch %1: OD section reconstruction failed.").arg(featureKey));
-                report.notches.push_back(mapped);
+            const OdFootprintResolverResult resolved = odFootprintResolver.resolve(resolverInput);
+            appendWarnings(result.warnings, resolved.warnings);
+            if (!resolved.success) {
+                droppedPrimaryFeatures.insert(featureKey);
+                result.warnings << QStringLiteral("Skipping cut-extrude notch %1: OD footprint resolver did not find a valid candidate.")
+                    .arg(featureKey);
                 continue;
             }
 
-            const OuterSurfaceCutResult cutTopology = outerSurfaceCutClassifier.classify({
-                featureKey,
-                sectionResult.outerLoop,
-                centerline.totalLengthMm(),
-                outerRadiusMm,
-                innerRadiusMm
-            });
-            mapped.outerSurfaceCut = cutTopology.stats;
-            mapped.warnings += cutTopology.stats.warnings;
-            appendWarnings(result.warnings, cutTopology.stats.warnings);
+            const OdFootprintCandidate& selected = resolved.selected;
             const bool usedStraightCylinderFallback = std::any_of(
-                sectionResult.warnings.begin(),
-                sectionResult.warnings.end(),
+                selected.warnings.begin(),
+                selected.warnings.end(),
                 [](const QString& warning) {
                     return warning.contains(QStringLiteral("straight-cylinder cutter projection fallback"),
                                             Qt::CaseInsensitive);
                 });
-            if (cutTopology.stats.kind == OuterSurfaceCutKind::ClosedSideHole &&
+            if (selected.source == OdFootprintCandidateSource::CutExtrudeOdSection &&
+                selected.cutTopology.stats.kind == OuterSurfaceCutKind::ClosedSideHole &&
                 usedStraightCylinderFallback &&
                 hasEndTouchingBoundaryLoopForFeature(loops, featureKey, centerline)) {
                 boundaryPreferredFeatures.insert(featureKey);
@@ -500,25 +521,33 @@ StraightExportResult StraightNotchedTubeExporter::exportTube(
                     .arg(featureKey);
                 continue;
             }
-            if (cutTopology.stats.kind == OuterSurfaceCutKind::Unknown ||
-                cutTopology.outerChain.materialPoints.size() < 3) {
-                appendNotchWarning(mapped,
-                                   result,
-                                   QStringLiteral("Skipping cut-extrude notch %1: OD section classifier did not produce a usable cut.").arg(featureKey));
-                report.notches.push_back(mapped);
-                continue;
-            }
 
-            mapped.outerMaterialLoop = cutTopology.outerChain;
+            MappedNotchLoop mapped;
+            mapped.id = selected.source == OdFootprintCandidateSource::CutExtrudeOdSection
+                ? (intent.notchId.isEmpty() ? featureKey : intent.notchId)
+                : selected.materialLoop.id;
+            mapped.sourceFeature = featureKey;
+            mapped.tubeId = tube->id;
+            mapped.reconstructionMode = selected.source == OdFootprintCandidateSource::CutExtrudeOdSection
+                ? QStringLiteral("cutExtrudeOdSection")
+                : QStringLiteral("outerSurfaceLaserPath");
+            mapped.outerMaterialLoop = selected.cutTopology.outerChain;
+            mapped.bentPoints = selected.materialLoop.bentPoints;
+            mapped.materialPoints = selected.materialLoop.materialPoints;
+            mapped.straightPreviewPoints = selected.materialLoop.straightPreviewPoints;
+            mapped.mappingFailureCount = selected.mappingFailureCount;
+            mapped.outerSurfaceCut = selected.cutTopology.stats;
+            mapped.warnings = resolved.warnings + selected.warnings;
+
             OuterSurfaceLaserPathInput laserInput;
             laserInput.id = featureKey;
-            laserInput.outerLoop = cutTopology.outerChain;
+            laserInput.outerLoop = selected.cutTopology.outerChain;
             laserInput.outerRadiusMm = outerRadiusMm;
             laserInput.developedLengthMm = centerline.totalLengthMm();
             laserInput.sampleCount = 384;
-            laserInput.closed = cutTopology.stats.kind != OuterSurfaceCutKind::StartOpenSlot &&
-                                cutTopology.stats.kind != OuterSurfaceCutKind::EndOpenSlot &&
-                                cutTopology.stats.kind != OuterSurfaceCutKind::ThroughSlot;
+            laserInput.closed = selected.cutTopology.stats.kind != OuterSurfaceCutKind::StartOpenSlot &&
+                                selected.cutTopology.stats.kind != OuterSurfaceCutKind::EndOpenSlot &&
+                                selected.cutTopology.stats.kind != OuterSurfaceCutKind::ThroughSlot;
             const OuterSurfaceLaserPathResult laserResult = outerSurfaceLaserPathBuilder.build(laserInput);
             mapped.laserPath = laserResult.path;
             mapped.laserPath.ignoredInnerLoop = true;
@@ -528,16 +557,37 @@ StraightExportResult StraightNotchedTubeExporter::exportTube(
             mapped.booleanCutSucceeded = laserResult.warnings.isEmpty();
             mapped.shapeAfterStats = shapeStats(straightShape);
 
-            if (cutTopology.stats.kind == OuterSurfaceCutKind::StartOpenSlot) {
+            if (selected.cutTopology.stats.kind == OuterSurfaceCutKind::StartOpenSlot) {
+                mapped.reconstructionMode = selected.source == OdFootprintCandidateSource::CutExtrudeOdSection
+                    ? mapped.reconstructionMode
+                    : QStringLiteral("outerSurfaceOpenBoundarySlot");
                 outerSurfaceTrimInput.startOpenSlots.push_back(mapped.laserPath);
-            } else if (cutTopology.stats.kind == OuterSurfaceCutKind::EndOpenSlot) {
+            } else if (selected.cutTopology.stats.kind == OuterSurfaceCutKind::EndOpenSlot) {
+                mapped.reconstructionMode = selected.source == OdFootprintCandidateSource::CutExtrudeOdSection
+                    ? mapped.reconstructionMode
+                    : QStringLiteral("outerSurfaceOpenBoundarySlot");
                 outerSurfaceTrimInput.endOpenSlots.push_back(mapped.laserPath);
-            } else if (cutTopology.stats.kind == OuterSurfaceCutKind::ThroughSlot) {
+            } else if (selected.cutTopology.stats.kind == OuterSurfaceCutKind::ThroughSlot) {
+                mapped.reconstructionMode = selected.source == OdFootprintCandidateSource::CutExtrudeOdSection
+                    ? mapped.reconstructionMode
+                    : QStringLiteral("outerSurfaceOpenBoundarySlot");
                 outerSurfaceTrimInput.throughSlots.push_back(mapped.laserPath);
-            } else if (cutTopology.stats.kind == OuterSurfaceCutKind::FullWrapStartCope) {
-                outerSurfaceTrimInput.startCope = mapped.laserPath;
-            } else if (cutTopology.stats.kind == OuterSurfaceCutKind::FullWrapEndCope) {
-                outerSurfaceTrimInput.endCope = mapped.laserPath;
+            } else if (selected.cutTopology.stats.kind == OuterSurfaceCutKind::FullWrapStartCope) {
+                if (outerSurfaceTrimInput.startCope) {
+                    mapped.warnings << QStringLiteral("Routing full-wrap notch %1 as side notch because the start end cope is already assigned.")
+                        .arg(mapped.id);
+                    outerSurfaceTrimInput.sideNotches.push_back(mapped.laserPath);
+                } else {
+                    outerSurfaceTrimInput.startCope = mapped.laserPath;
+                }
+            } else if (selected.cutTopology.stats.kind == OuterSurfaceCutKind::FullWrapEndCope) {
+                if (outerSurfaceTrimInput.endCope) {
+                    mapped.warnings << QStringLiteral("Routing full-wrap notch %1 as side notch because the end end cope is already assigned.")
+                        .arg(mapped.id);
+                    outerSurfaceTrimInput.sideNotches.push_back(mapped.laserPath);
+                } else {
+                    outerSurfaceTrimInput.endCope = mapped.laserPath;
+                }
             } else {
                 outerSurfaceTrimInput.sideNotches.push_back(mapped.laserPath);
             }
@@ -706,7 +756,26 @@ StraightExportResult StraightNotchedTubeExporter::exportTube(
             mapped,
             centerline.totalLengthMm(),
             tube->outerDiameter);
-        if (parametricEndCopeSide && mapped.outerMaterialLoop && mapped.innerMaterialLoop) {
+        bool routeAsParametricEndCope = parametricEndCopeSide.has_value();
+        if (routeAsParametricEndCope &&
+            options.notchReconstructionMode == StraightNotchReconstructionMode::OuterSurfaceLaserPath) {
+            const bool targetEndAlreadyOccupied =
+                (*parametricEndCopeSide == EndCopeSide::Start)
+                    ? outerSurfaceTrimInput.startCope.has_value()
+                    : outerSurfaceTrimInput.endCope.has_value();
+            if (targetEndAlreadyOccupied) {
+                routeAsParametricEndCope = false;
+                const QString warning = QStringLiteral(
+                    "Routing full-wrap notch %1 as side notch because the %2 end cope is already assigned.")
+                    .arg(mapped.id,
+                         *parametricEndCopeSide == EndCopeSide::Start
+                             ? QStringLiteral("start")
+                             : QStringLiteral("end"));
+                mapped.warnings << warning;
+                result.warnings << warning;
+            }
+        }
+        if (routeAsParametricEndCope && mapped.outerMaterialLoop && mapped.innerMaterialLoop) {
             if (options.notchReconstructionMode == StraightNotchReconstructionMode::OuterSurfaceLaserPath) {
                 OuterSurfaceLaserPathInput input;
                 input.id = mapped.sourceFeature.isEmpty() ? mapped.id : mapped.sourceFeature;
@@ -777,7 +846,7 @@ StraightExportResult StraightNotchedTubeExporter::exportTube(
             continue;
         }
 
-        if (mapped.outerMaterialLoop && !parametricEndCopeSide) {
+        if (mapped.outerMaterialLoop && !routeAsParametricEndCope) {
             if (options.notchReconstructionMode == StraightNotchReconstructionMode::OuterSurfaceLaserPath) {
                 OuterSurfaceLaserPathInput input;
                 input.id = mapped.sourceFeature.isEmpty() ? mapped.id : mapped.sourceFeature;

@@ -1,0 +1,227 @@
+{
+  "schemaVersion": "1.0.0",
+  "contractId": "EMOTO_URBAN_STEPTHROUGH_14IN_V1",
+  "status": "APPROVED_FOR_PHASE_P0",
+  "approvedAt": "2026-11-29",
+  "hardwareRelease": false,
+  "hardwareReleasePolicy": "UNCONDITIONAL_FALSE_UNTIL_PHYSICAL_PROTOTYPE_AND_LAB_QUALIFICATION",
+  "failClosedPolicy": "ANY_NULL_OR_UNMEASURED_TIER_A_GATE_MUST_FAIL",
+  "vehicleProfile": {
+    "category": "L3e-A1_Urban_Electric_Motorcycle",
+    "frameTopologyFamily": "StepThrough_TwinDowntube_Underfloor_Tubular",
+    "batteryConfiguration": "1x_Removable_Swappable_Pack",
+    "drivetrainConfiguration": "FrameMounted_MidDrive_ChainOrBelt",
+    "wheelSizeInch": 14,
+    "seatingCapacity": 2,
+    "targetPayloadKg": 150.0,
+    "estimatedCurbMassKg": 105.0,
+    "gvwrKg": 255.0,
+    "targetTopSpeedKmh": [60.0, 80.0],
+    "nominalMotorPowerKw": 4.5,
+    "peakMotorPowerKw": 8.5
+  },
+  "coordinateFrame": {
+    "standard": "ISO_8855_RightHanded_Mm",
+    "unitsLength": "mm",
+    "unitsAngle": "deg",
+    "unitsForce": "N",
+    "unitsStress": "MPa",
+    "originDefinition": "Ground contact point vertically below rear axle at static 1-rider design sag",
+    "axes": {
+      "X": "Longitudinal forward (+X toward front axle)",
+      "Y": "Lateral left (Y=0 vehicle symmetry plane, +Y rider left)",
+      "Z": "Vertical upward (+Z up from static ground plane)"
+    }
+  },
+  "regulatoryReferences": [
+    {
+      "id": "QCVN_14_2015_BGTVT",
+      "title": "Quy chuẩn kỹ thuật quốc gia về chất lượng an toàn kỹ thuật và bảo vệ môi trường đối với xe mô tô, xe gắn máy",
+      "provenanceStatus": "PARTIAL_WEB_VERIFIED_AWAITING_OFFICIAL_PDF_SHA256",
+      "supersessionNote": "Updated by QCVN 14:2024/BGTVT for new Vietnam type-approval; lock official PDF in Job 0 Standards Vault before compliance claim.",
+      "sha256": null
+    },
+    {
+      "id": "QCVN_91_2019_BGTVT",
+      "title": "Quy chuẩn kỹ thuật quốc gia về ắc quy sử dụng cho xe mô tô điện, xe gắn máy điện",
+      "provenanceStatus": "PARTIAL_WEB_VERIFIED_AWAITING_OFFICIAL_PDF_SHA256",
+      "supersessionNote": "Updated by QCVN 91:2024/BGTVT; mechanical shock/vibration/impact/crush & IP protection thresholds must be extracted verbatim from locked PDF in Job 0.",
+      "sha256": null
+    }
+  ],
+  "oemReferenceCatalog": {
+    "frontTire": {
+      "size": "90/90-14",
+      "outerDiameterMm": 518.0,
+      "sectionWidthMm": 90.0,
+      "staticLoadedRadiusMm": 248.0
+    },
+    "rearTire": {
+      "size": "110/80-14",
+      "outerDiameterMm": 532.0,
+      "sectionWidthMm": 110.0,
+      "staticLoadedRadiusMm": 254.0
+    },
+    "swappableBatteryPack": {
+      "id": "OEM_BATTERY_1P",
+      "count": 1,
+      "nominalVoltageV": 72.0,
+      "nominalEnergyKwh": 2.4,
+      "massKg": 11.5,
+      "envelopeMm": { "lengthX": 180.0, "widthY": 150.0, "heightZ": 330.0 },
+      "extractionAxis": [0.0, 0.0, 1.0],
+      "extractionTravelMm": 380.0,
+      "sideInsertionClearanceMm": 8.0,
+      "bottomSkidCrushBufferMm": 12.0,
+      "provenance": "PROVISIONAL_COMMERCIAL_SWAP_PACK_TEMPLATE"
+    },
+    "midDriveMotor": {
+      "id": "OEM_MIDDRIVE_1",
+      "housingDiameterMm": 165.0,
+      "housingLengthYMm": 155.0,
+      "massKg": 9.5,
+      "driveType": "Chain_428_or_HTD_Belt",
+      "sprocketOffsetYMm": 78.0,
+      "chainSagEnvelopeMm": 18.0,
+      "maxWheelTorqueNm": 180.0,
+      "provenance": "PROVISIONAL_4p5KW_MIDDRIVE_TEMPLATE"
+    },
+    "frontFork": {
+      "strokeMm": 110.0,
+      "stanchionDiaMm": 33.0,
+      "tripleClampOffsetMm": 32.0,
+      "steeringBearingSpec": "TaperedRoller_30x48x14_ISO286_H7k6"
+    },
+    "rearSuspension": {
+      "type": "TwinShock_or_Monoshock_Swingarm",
+      "rearWheelTravelMm": 100.0,
+      "swingarmPivotBoreDiaMm": 14.0
+    }
+  },
+  "tierA_HardGates": {
+    "envelopeAndRegulatory": {
+      "overallLengthMaxMm": { "value": 3000.0, "source": "QCVN_14_2015_BGTVT", "status": "WEB_VERIFIED" },
+      "overallWidthMaxMm": { "value": 1300.0, "source": "QCVN_14_2015_BGTVT", "status": "WEB_VERIFIED" },
+      "overallHeightMaxMm": { "value": 2000.0, "source": "QCVN_14_2015_BGTVT", "status": "WEB_VERIFIED" },
+      "wheelbaseMinMm": { "value": 1016.0, "source": "QCVN_14_2015_BGTVT", "status": "WEB_VERIFIED" },
+      "wheelbaseTargetRangeMm": [1280.0, 1400.0],
+      "steeringRakeDegRange": [23.5, 27.0],
+      "steeringTrailMmRange": [82.0, 108.0],
+      "steeringLockMinDeg": 32.0,
+      "steeringLockSymmetryMaxDiffPct": { "value": 10.0, "source": "QCVN_14_2015_BGTVT", "status": "WEB_VERIFIED" },
+      "mechanicalSteeringStopRequired": { "value": true, "source": "QCVN_14_2015_BGTVT", "status": "WEB_VERIFIED" },
+      "staticGroundClearanceMinMm": { "value": 145.0, "source": "ENGINEERING_URBAN_CURB_SPEC", "status": "PROVISIONAL" },
+      "leanAngleMinDeg": { "value": 42.0, "source": "ENGINEERING_CORNERING_SPEC", "status": "PROVISIONAL" },
+      "stepThroughFloorboardHeightRangeMm": [260.0, 305.0],
+      "stepThroughKneePassageMinMm": 260.0
+    },
+    "hardpoints": {
+      "positionToleranceMm": 0.50,
+      "axisAngleToleranceDeg": 0.25,
+      "anchors": [
+        {
+          "name": "HEADTUBE",
+          "required": true,
+          "expectedOriginMm": [1175.0, 0.0, 740.0],
+          "expectedAxis": [-0.422618, 0.0, 0.906308],
+          "boreDiameterMm": 48.0,
+          "coaxialToleranceMm": 0.15,
+          "structuralClass": "ClassA"
+        },
+        {
+          "name": "SWINGARM_PIVOT",
+          "required": true,
+          "expectedOriginMm": [470.0, 0.0, 315.0],
+          "expectedAxis": [0.0, 1.0, 0.0],
+          "boreDiameterMm": 14.0,
+          "coaxialToleranceMm": 0.20,
+          "structuralClass": "ClassA"
+        },
+        {
+          "name": "MIDDRIVE_MOTOR_MOUNT",
+          "required": true,
+          "expectedOriginMm": [595.0, 0.0, 315.0],
+          "expectedAxis": [0.0, 1.0, 0.0],
+          "chainLineLateralToleranceMm": 1.0,
+          "structuralClass": "ClassA"
+        },
+        {
+          "name": "BATTERY_TRAY_BASE",
+          "required": true,
+          "expectedOriginMm": [720.0, 0.0, 295.0],
+          "expectedAxis": [0.0, 0.0, 1.0],
+          "structuralClass": "ClassA"
+        },
+        {
+          "name": "REAR_SHOCK_UPPER_MOUNT",
+          "required": true,
+          "expectedOriginMm": [175.0, 0.0, 625.0],
+          "expectedAxis": [0.0, 1.0, 0.0],
+          "structuralClass": "ClassA"
+        }
+      ]
+    },
+    "assemblyIntegrity": {
+      "forbidMonolithicCollapse": true,
+      "minDistinctTubeMembers": 6,
+      "minDistinctSolidComponents": 3,
+      "requiredNamedRoles": [
+        "Headtube",
+        "DowntubeLeft",
+        "DowntubeRight",
+        "FloorCrossBrace",
+        "RearSubframe",
+        "BatteryTray",
+        "SwingarmPivotBracket",
+        "MotorMountBracket"
+      ]
+    },
+    "spatialAndKinematicClearance": {
+      "minStaticClearanceToOemMm": 5.0,
+      "minKinematicSweptClearanceMm": 8.0,
+      "minBatteryExtractionCorridorClearanceMm": 5.0,
+      "minChainSagClearanceMm": 10.0,
+      "adaptiveStlSampleStepMm": 2.0,
+      "allowIntentionalPressFitBoresViaReversedNormal": true
+    },
+    "shopFloorFabricationDfm": {
+      "requireValidBRep": true,
+      "maxDanglingEdgeLengthMm": 0.0001,
+      "maxSelfIntersectionRatioPct": 0.0,
+      "maxSolveSpaceConflicts": 0,
+      "maxBentTubeViolations": 0,
+      "maxUnnotchedIntersections": 0,
+      "maxLaserInnerPenetrationMm": 0.02,
+      "maxWrenchCollisionsAllCylindricalHoles": 0,
+      "maxTigBlockedPointsClassA": 0,
+      "maxTigBlockedPointsClassB": 4,
+      "requireFlatPlateDxfValid": true,
+      "requireVentAndDrainHolesOnClosedTubes": true,
+      "tubeMaterialBaseline": {
+        "name": "STKM13A_or_AISI4130",
+        "yieldStrengthMpa": 380.0,
+        "weldHazDeratingFactor": 0.85
+      }
+    },
+    "topologicalPersistence": {
+      "requireTubeTier1Or2Provenance": true,
+      "minTopoRefSurvivalAfterCoEditPct": 100.0
+    },
+    "downstreamPhaseGatesFailClosed": {
+      "mbdLoadSanityPassed": null,
+      "feaStaticBrake1p1gMinSf": null,
+      "feaStaticBump3p5gMinSf": null,
+      "feaChainTensionPeakMinSf": null,
+      "feaTorsionalStiffnessNmPerDeg": null,
+      "feaIiwHotSpotFatiguePassed": null,
+      "feaTwoLevelMeshConverged": null,
+      "dualPhaseSha256VisualSealed": null
+    }
+  },
+  "tierB_Objectives": {
+    "minimizeFrameMassKg": { "target": 11.5, "weight": 0.35 },
+    "maximizeTorsionalStiffnessNmPerDeg": { "target": 1800.0, "weight": 0.30 },
+    "minimizeFabricationComplexityScore": { "metric": "bends + 1.5*notches + 2.0*weld_junctions", "weight": 0.20 },
+    "maximizeReferenceSilhouetteSimilarity": { "metric": "2d_side_profile_iou", "weight": 0.15, "optional": true }
+  }
+}

@@ -111,6 +111,11 @@ signals:
     // Request to rebuild tube
     void rebuildTubeRequested(int tubeId);
 
+    // Export requests
+    void exportTubeSTEPRequested(int tubeId);
+    void exportTubeSTLRequested(int tubeId);
+    void exportTubeIGESRequested(int tubeId);
+
 public slots:
     // Refresh the list from project
     void refreshList();

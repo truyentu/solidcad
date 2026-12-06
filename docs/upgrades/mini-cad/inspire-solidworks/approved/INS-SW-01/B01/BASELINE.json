@@ -1,0 +1,351 @@
+{
+  "schema_version": "inspire-1",
+  "screen_id": "INS-SW-01",
+  "baseline_id": "B01",
+  "created_utc": "2026-11-25T11:17:02.651944+00:00",
+  "review_sha256": "760d41f16f7d2f6d879a33d0cd5e4e68c884f7fbdb109634b484f0f5c7c3a982",
+  "dimensions": {
+    "layout": [
+      "v1-viewcube-hud",
+      "v2-spacebar-selector",
+      "v3-s-key-shortcut-bar",
+      "v4-d-key-pointer-confirm"
+    ],
+    "functions": [
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F05",
+      "F06",
+      "F07",
+      "F08",
+      "F09",
+      "F10-EXCLUDED"
+    ],
+    "data": [
+      "D01",
+      "D02",
+      "D03",
+      "D04",
+      "D05",
+      "D06"
+    ],
+    "navigation": [
+      "N01",
+      "N02",
+      "N03",
+      "N04"
+    ],
+    "children": [
+      "INS-SW-02",
+      "INS-SW-03",
+      "INS-SW-04"
+    ],
+    "acceptance": [
+      "AC01",
+      "AC02",
+      "AC03",
+      "AC04",
+      "AC05",
+      "AC06",
+      "AC07",
+      "AC08"
+    ]
+  },
+  "inventory": {
+    "layout": [
+      "v1-viewcube-hud",
+      "v2-spacebar-selector",
+      "v3-s-key-shortcut-bar",
+      "v4-d-key-pointer-confirm"
+    ],
+    "functions": [
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F05",
+      "F06",
+      "F07",
+      "F08",
+      "F09",
+      "F10-EXCLUDED"
+    ],
+    "data": [
+      "D01",
+      "D02",
+      "D03",
+      "D04",
+      "D05",
+      "D06"
+    ],
+    "navigation": [
+      "N01",
+      "N02",
+      "N03",
+      "N04"
+    ],
+    "children": [
+      "INS-SW-02",
+      "INS-SW-03",
+      "INS-SW-04"
+    ],
+    "acceptance": [
+      "AC01",
+      "AC02",
+      "AC03",
+      "AC04",
+      "AC05",
+      "AC06",
+      "AC07",
+      "AC08"
+    ]
+  },
+  "fingerprints": {
+    "layout": {
+      "v1-viewcube-hud": "d23e029a644fcf9a58fe608c011c5d73380a48cddf33263fe25804fa4d828c11",
+      "v2-spacebar-selector": "b7fccb1a630e83c7aeaeb05e49e3853dc8d354514d91a0c17bf9f46827bf4922",
+      "v3-s-key-shortcut-bar": "dadde09379162798264c37477c1511ed559b64bf1f4077a5d3979fb067f4a552",
+      "v4-d-key-pointer-confirm": "d5a0449e45ccec0289bee27d3be780883dbab9657421f9ecdae5323ccd5587e1"
+    },
+    "functions": {
+      "F01": "bb7ca26abd6b6a7e05678e244d60cf2b710bf9e15b8cf7ca1966a124d0c2d3bb",
+      "F02": "2a75ec6b03fd338064e1c21b1692dd8860dcb05dae43579cb03cdd9326eb41a2",
+      "F03": "e7abeeb355384e8306cd9128f15fd09ffeba11f1c33e44b972910350b7ea4472",
+      "F04": "2753bf6387218095dc55d60c595a619955bbbb25b083c61883b553452bfc797e",
+      "F05": "7df4cc57dec9c9c99fe22dd3f0166f850c876748d2a4d1939a1cf0abeb85c20e",
+      "F06": "133bf5d997782773441a51953abfa7278db78969f2fd7292133324e8d20100d8",
+      "F07": "a86f538f5839116489e0fc320fab800f1d29e1ad6ae4812c937c7e8b03e6d3d9",
+      "F08": "ec686b52228807a21ea5f33a44a1624cedad66a710681465c6aaebd1b8398562",
+      "F09": "d653aa653d4aa0e2bbf9cd1e2fa80ef89cc7615940c0c66740ba5d534117393e",
+      "F10-EXCLUDED": "e74718b4b47d8dc56a76c584e330a545af415a7488c81f6ddf1af0e39bd68e75"
+    },
+    "data": {
+      "D01": "56a3fa92da263071b2e6c94046ad5f3845b35e05b9682589df7aa320d4c966b4",
+      "D02": "8e20551799e5b9838af2fbaef3cbd8edf6bd693ad7fa44ebe60eecd279ae4946",
+      "D03": "1d3373497760c0603daaf29f4566065d876802a2f1e3a1a9dacae202e56b3ce4",
+      "D04": "dd1391d2cc5727345816fb88f008819d5b9af37bbff1b6865ca0265c807df58e",
+      "D05": "32319f6ed36581d41433a18995cc207712f1302384ece9da638775b514b8ddcf",
+      "D06": "00782dadf44da7da4b9cc0e0002dafe5222aaabfb18d20148a1d4f3ec8bb42df"
+    },
+    "navigation": {
+      "N01": "821fa93038f5e64c12e8c378addf016248060fbc62eea8143fb91ea988be2f52",
+      "N02": "2e33f1ce8bb5f2a3466613ecbc7021690acb88616a4a414208d19818a0ec237c",
+      "N03": "eb7c6a57a5f6ab5add7d6d1b8b50340dcbfe51c9a24bc416299d030d1441830a",
+      "N04": "89385ba78f444f3c60389c0c6a463a1c3e397583dc26f2cd02ce2b065d4ccebc"
+    },
+    "children": {
+      "INS-SW-02": "3bb12c2a60b5d8387bcc0e4fd5c68b4c8265ebcbef2777820656ed32d0125cc4",
+      "INS-SW-03": "695b20a9d42453c870863b75c786ac5f2e6c6b6b75ca09978e5a6cafddb9322d",
+      "INS-SW-04": "37557d5a6aeeb230bd99a630deaeb1eb15d0b39465ff12dcc76fc413c7bdfc2d"
+    },
+    "acceptance": {
+      "AC01": "0e8cbd4154f690151e89ec35ba162e404cbb8740e35a8bdd039fbe0e8a5e4edc",
+      "AC02": "93e72161abf71d1001c026a3cc1a9c0d6dbd67580a8efaea5e57509ce9ca8fdf",
+      "AC03": "93d94c69dc878c05c552e2c81c4cb4d49e3bcf7fcf6d99741d36f18a0003d70e",
+      "AC04": "80730a3b73d5017dadb9e80a2d54c1db84aa8c5c4957474f65be02cb76461f64",
+      "AC05": "302008d2dc4e681f433adf0072ef50b8d7f9338ab3b6a13584a2c9ba33d4312e",
+      "AC06": "5b820bc1ea9e0381c199866d3bece8717ea7ed94aaa22ee126930b0ae994e8cf",
+      "AC07": "f37cf4ac8bf62d27329428a04d4bd662ca0f738c2b2041fd1edc1997304b3834",
+      "AC08": "a36a544e24545e47588c97de41932e79f49df8629ba02f710ec66d3f432f8da9"
+    }
+  },
+  "statuses": {
+    "layout": "APPROVED",
+    "functions": "APPROVED",
+    "data": "APPROVED",
+    "navigation": "APPROVED",
+    "children": "APPROVED",
+    "acceptance": "APPROVED"
+  },
+  "implementation_verified": false,
+  "destination_layouts_approved": false,
+  "supersedes": null,
+  "sources": [
+    {
+      "id": "R01",
+      "path": "sources/R01_SW2025_2026_View_And_InContext_Compendium.pdf",
+      "sha256": "ea43c018ef454ac689094a1804f9b8ec67aca6194f4fc11467c8e5595cab697f",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2025 / 2026 (English)",
+      "role": "supplementary-behavior-compendium-pdf (verbatim vendor text + unmodified vendor figures; primary visual shell remains TubeCAD Fusion 360 5-Zone UI per DEC-SC-019)",
+      "url": "https://help.solidworks.com/2025/english/SolidWorks/sldworks/c_view_selector.htm"
+    },
+    {
+      "id": "R02",
+      "path": "sources/raw/sw2025_view_selector.html",
+      "sha256": "59b50e3fbc4ec2878aa34f01f28da878de56b5ef9236d7c14763ca2aae568608",
+      "model": "SOLIDWORKS 2025 Design Help",
+      "revision": "2025",
+      "role": "unchanged-vendor-html (sldworks/c_view_selector.htm)",
+      "url": "https://help.solidworks.com/2025/english/SolidWorks/sldworks/c_view_selector.htm"
+    },
+    {
+      "id": "R03",
+      "path": "sources/raw/sw2025_orientation_dialog_exact.html",
+      "sha256": "12f808be698f9ed0ea528876609be585f61341855d5b033a70b744df4c4a5c01",
+      "model": "SOLIDWORKS 2026 Design Help",
+      "revision": "2026",
+      "role": "unchanged-vendor-html (sldworks/c_orientation_dialog_box.htm)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_orientation_dialog_box.htm"
+    },
+    {
+      "id": "R04",
+      "path": "sources/raw/sw2025_normal_to_exact.html",
+      "sha256": "d4baa94abe4ddac321950be41d7c2cdf5f238ab8f7f3836d23fa332027d9db1c",
+      "model": "SOLIDWORKS 2025 Design Help",
+      "revision": "2025",
+      "role": "unchanged-vendor-html (sldworks/t_viewing_models_normal_to.htm)",
+      "url": "https://help.solidworks.com/2025/english/SolidWorks/sldworks/t_viewing_models_normal_to.htm"
+    },
+    {
+      "id": "R05",
+      "path": "sources/raw/sw2025_shortcut_bars.html",
+      "sha256": "25a7bf65b0ba58597dc2480bb904539cd757be0346efdb87f25b7a2110ca78ef",
+      "model": "SOLIDWORKS 2025 Design Help",
+      "revision": "2025",
+      "role": "unchanged-vendor-html (sldworks/c_shortcut_bars.htm)",
+      "url": "https://help.solidworks.com/2025/english/SolidWorks/sldworks/c_shortcut_bars.htm"
+    },
+    {
+      "id": "R06",
+      "path": "sources/raw/sw2025_confirm_corner_exact.html",
+      "sha256": "2c6f0f9bd112c9d6cd2e324670d69789b8f0f90765ea2c6a212dc1128d94ce23",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2023/2025",
+      "role": "unchanged-vendor-html (sldworks/c_accepting_features.htm)",
+      "url": "https://help.solidworks.com/2023/english/SolidWorks/sldworks/c_accepting_features.htm"
+    },
+    {
+      "id": "R07",
+      "path": "sources/raw/cand1_headsup.html",
+      "sha256": "0e0c9934c6e1996d7ac8e496676382cbdf5edddccebd874c8724a9f8900f1bd8",
+      "model": "SOLIDWORKS 2026 Design Help",
+      "revision": "2026",
+      "role": "unchanged-vendor-html (sldworks/c_heads_up_view_toolbar_commands.htm)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/Sldworks/c_heads_up_view_toolbar_commands.htm"
+    }
+  ],
+  "approval_records": [
+    {
+      "schema_version": 1,
+      "decision_id": "DEC-INS-SW-01-B01",
+      "screen_id": "INS-SW-01",
+      "baseline_id": "B01",
+      "review_sha256": "760d41f16f7d2f6d879a33d0cd5e4e68c884f7fbdb109634b484f0f5c7c3a982",
+      "user_statement": "duyệt gói,sau đó Phương án B: Chuẩn bị tiếp hồ sơ REVIEW.html cho cả 3 gói còn lại (INS-SW-02..04) để duyệt thiết kế một lượt rồi mới code",
+      "dimensions": {
+        "layout": [
+          "v1-viewcube-hud",
+          "v2-spacebar-selector",
+          "v3-s-key-shortcut-bar",
+          "v4-d-key-pointer-confirm"
+        ],
+        "functions": [
+          "F01",
+          "F02",
+          "F03",
+          "F04",
+          "F05",
+          "F06",
+          "F07",
+          "F08",
+          "F09",
+          "F10-EXCLUDED"
+        ],
+        "data": [
+          "D01",
+          "D02",
+          "D03",
+          "D04",
+          "D05",
+          "D06"
+        ],
+        "navigation": [
+          "N01",
+          "N02",
+          "N03",
+          "N04"
+        ],
+        "children": [
+          "INS-SW-02",
+          "INS-SW-03",
+          "INS-SW-04"
+        ],
+        "acceptance": [
+          "AC01",
+          "AC02",
+          "AC03",
+          "AC04",
+          "AC05",
+          "AC06",
+          "AC07",
+          "AC08"
+        ]
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "ACCEPTANCE.json",
+      "sha256": "83bcf0529c1ec3b19e4adae5c138ce3dfd65df207a907fac801738e1cdca6bb5"
+    },
+    {
+      "path": "CHILDREN.json",
+      "sha256": "eec232469c69a9a6de67cfe8bf2bcae04a122e868bf404406d1dc8c39bcf7172"
+    },
+    {
+      "path": "DATA_SOURCES.json",
+      "sha256": "e3be2f376bbde388d806ceafce13dd25c2277f0e2769b96472a7209a7556f436"
+    },
+    {
+      "path": "FUNCTIONS.json",
+      "sha256": "c6f1fa6d1eefef5a39fc89c80d97cecc3bc5112a8d0a89b065863e2a323e48b0"
+    },
+    {
+      "path": "NAVIGATION.json",
+      "sha256": "438c8984feb421571de904885e1b4141cfc1074380c68cb4da137f0f7a68888f"
+    },
+    {
+      "path": "REVIEW.json",
+      "sha256": "a4455a9fabd3078b12313af9324cfe9496b43073d24f5c81b181c09556749882"
+    },
+    {
+      "path": "sources/v1-viewcube-hud.png",
+      "sha256": "c42a7b74dab20fdbc5034ff0013b7840a2cbbaa0ccbd1b7b51d13b91dcbe2b84"
+    },
+    {
+      "path": "sources/v2-spacebar-selector.png",
+      "sha256": "c7f401bd483c6423a5e8e61344c929d959d68ba37146211c73c57f8ca3697727"
+    },
+    {
+      "path": "sources/v3-s-key-shortcut-bar.png",
+      "sha256": "66d6182077a7187c0fc4b6a49fd56d06d2b8fa246654c77f51bf0e1557d32f9c"
+    },
+    {
+      "path": "sources/v4-d-key-pointer-confirm.png",
+      "sha256": "d44b4e18fed1edf96d553c126d8f4d19515811efee88170d973e36d73c0e0332"
+    },
+    {
+      "path": "SPEC.md",
+      "sha256": "f66759135a8b722439fe28bbb8a17cb6c5ac4a0abafdd161bc6445ba60bc28e8"
+    },
+    {
+      "path": "ui/v1-viewcube-hud.png",
+      "sha256": "9cdf45b08eafe1c9e5571efec2b5300b12ebdd236dfdc8b2f67b7ec8842da0f6"
+    },
+    {
+      "path": "ui/v2-spacebar-selector.png",
+      "sha256": "02f9b52ace5a9380366b636a8ec5bfe44858c753ab9629b26211107974851238"
+    },
+    {
+      "path": "ui/v3-s-key-shortcut-bar.png",
+      "sha256": "d87c40950b4f0bba7c47d7fee3a8bbe3c58aa11efb7069dafd0ea621afc3c76f"
+    },
+    {
+      "path": "ui/v4-d-key-pointer-confirm.png",
+      "sha256": "ad6df62c4c0b43aef3667d98dbce6f2cfccb9f39479658ab9d4cf41f07eca2cf"
+    }
+  ]
+}

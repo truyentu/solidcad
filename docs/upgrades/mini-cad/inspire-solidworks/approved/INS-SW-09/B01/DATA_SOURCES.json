@@ -1,0 +1,29 @@
+[
+  {
+    "id": "D01",
+    "label": "ShopSheetMetalRule",
+    "meaning": "Bộ quy chuẩn chấn tôn xưởng hợp nhất (Material, T, R_in, V-Die, AllowanceMode, K-Factor/BA/BD, ReliefType, ReliefRatio, DefaultCornerGap)",
+    "source": "TubeCAD.SheetMetalCore::ShopRuleCatalog",
+    "units": "mm / ratio / deg",
+    "direction": "read/write",
+    "validity": "T > 0.1, R >= 0.05, 0 < K < 1, V > 0"
+  },
+  {
+    "id": "D02",
+    "label": "BaseFlangeSpec",
+    "meaning": "Tham số Base Flange / Tab / Open Contour Flange (sketchId, hostPlaneRef, isOpenContour, dir1/2, depthMm, upToStlGapMm, reverseThickness, localOverride)",
+    "source": "TubeCAD.Model::BaseFlangeFeature",
+    "units": "mm",
+    "direction": "read/write",
+    "validity": "valid non-self-intersecting sketch"
+  },
+  {
+    "id": "D03",
+    "label": "BendCalculationReadout",
+    "meaning": "Kết quả toán học triển khai live (neutralOffsetMm, bendAllowanceMm, ossbMm, bendDeductionMm, blankWidthMm, blankLengthMm)",
+    "source": "TubeCAD.SheetMetalCore::BendMath",
+    "units": "mm",
+    "direction": "read",
+    "validity": "finite, error <= 0.01 mm"
+  }
+]

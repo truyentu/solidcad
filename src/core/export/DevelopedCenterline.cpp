@@ -219,7 +219,7 @@ bool DevelopedCenterline::buildFromSegments(const std::vector<CenterlineSegment>
 }
 
 std::optional<gp_Pnt> DevelopedCenterline::pointAt(double sMm) const {
-    if (m_segments.empty() || sMm < -kDistanceToleranceMm ||
+    if (m_segments.empty() || !std::isfinite(sMm) || sMm < -kDistanceToleranceMm ||
         sMm > m_totalLengthMm + kDistanceToleranceMm) {
         return std::nullopt;
     }
@@ -235,7 +235,7 @@ std::optional<gp_Pnt> DevelopedCenterline::pointAt(double sMm) const {
 }
 
 std::optional<TubeFrame> DevelopedCenterline::frameAt(double sMm) const {
-    if (m_segments.empty() || sMm < -kDistanceToleranceMm ||
+    if (m_segments.empty() || !std::isfinite(sMm) || sMm < -kDistanceToleranceMm ||
         sMm > m_totalLengthMm + kDistanceToleranceMm) {
         return std::nullopt;
     }
@@ -265,6 +265,38 @@ std::optional<TubeFrame> DevelopedCenterline::frameAt(double sMm) const {
     }
 
     return std::nullopt;
+}
+
+std::optional<gp_Pnt> DevelopedCenterline::pointAt(double sMm, double allowedOverhangMm) const {
+    const auto frame = frameAt(sMm, allowedOverhangMm);
+    if (!frame) {
+        return std::nullopt;
+    }
+    return frame->origin;
+}
+
+std::optional<TubeFrame> DevelopedCenterline::frameAt(double sMm, double allowedOverhangMm) const {
+    if (m_segments.empty() || !std::isfinite(sMm) ||
+        !std::isfinite(allowedOverhangMm) || allowedOverhangMm < 0.0) {
+        return std::nullopt;
+    }
+
+    // Giữ quy tắc snap của API cũ bên trong miền, kể cả sai số ở endpoint.
+    if (sMm >= -kDistanceToleranceMm && sMm <= m_totalLengthMm + kDistanceToleranceMm) {
+        return frameAt(sMm);
+    }
+
+    const bool beforeStart = sMm < 0.0;
+    const double offset = beforeStart ? sMm : sMm - m_totalLengthMm;
+    const DevelopedSegment& segment = beforeStart ? m_segments.front() : m_segments.back();
+    if (std::abs(offset) - allowedOverhangMm > kDistanceToleranceMm ||
+        segment.type != DevelopedSegmentType::Line) {
+        return std::nullopt;
+    }
+
+    TubeFrame frame = beforeStart ? segment.startFrame : segment.endFrame;
+    frame.origin.Translate(gp_Vec(frame.tangent) * offset);
+    return frame;
 }
 
 std::optional<double> DevelopedCenterline::projectPointToS(const gp_Pnt& point) const {

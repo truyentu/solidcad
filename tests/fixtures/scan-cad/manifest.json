@@ -1,0 +1,159 @@
+{
+    "schemaVersion":  1,
+    "fixtureSet":  "scan-cad-foundation-v1",
+    "fixtures":  [
+                     {
+                         "id":  "plane-grid",
+                         "file":  "plane-grid.xyz",
+                         "kind":  "plane-points",
+                         "coverage":  "3x3 grid on finite 60x60 mm oblique plane patch, zero noise",
+                         "purpose":  "Plane/frame/reference ground truth",
+                         "expected":  {
+                                          "pointCount":  9,
+                                          "normal":  [
+                                                         0.33333333333333331,
+                                                         0.66666666666666663,
+                                                         0.66666666666666663
+                                                     ],
+                                          "planeOffsetMm":  10,
+                                          "centroidMm":  [
+                                                             10,
+                                                             4,
+                                                             6
+                                                         ],
+                                          "boundsMm":  [
+                                                           -30,
+                                                           -26,
+                                                           -24,
+                                                           50,
+                                                           34,
+                                                           36
+                                                       ]
+                                      },
+                         "sha256":  "f0a664eafc51bff979e83d6d36052702cfeaa46e7edce9f96ce2b9767cd34e5e",
+                         "units":  "mm",
+                         "frame":  "RH_WORLD_XYZ",
+                         "sourceKind":  "synthetic",
+                         "provenance":  {
+                                            "origin":  "Synthetic analytic fixture authored for SC-G0-01; see README.md",
+                                            "revision":  "sc-g0-01-v1",
+                                            "authored":  "2026-11-09",
+                                            "expectedBasis":  "Independent analytic coordinates/formulas; not product output"
+                                        },
+                         "lengthToleranceMm":  1E-06
+                     },
+                     {
+                         "id":  "hole-perimeter",
+                         "file":  "hole-perimeter.xyz",
+                         "kind":  "circle-points",
+                         "coverage":  "Closed 360-degree perimeter,12 samples; no depth/wall coverage",
+                         "purpose":  "Hole/section ground truth",
+                         "expected":  {
+                                          "pointCount":  12,
+                                          "centerMm":  [
+                                                           10,
+                                                           -5,
+                                                           6
+                                                       ],
+                                          "axis":  [
+                                                       0,
+                                                       0,
+                                                       1
+                                                   ],
+                                          "radiusMm":  5,
+                                          "centroidMm":  [
+                                                             10,
+                                                             -5,
+                                                             6
+                                                         ],
+                                          "boundsMm":  [
+                                                           5,
+                                                           -10,
+                                                           6,
+                                                           15,
+                                                           0,
+                                                           6
+                                                       ]
+                                      },
+                         "sha256":  "98574ded644c6ce7c70edb557d36eea7981888bd835494d15319b92f04036698",
+                         "units":  "mm",
+                         "frame":  "RH_WORLD_XYZ",
+                         "sourceKind":  "synthetic",
+                         "provenance":  {
+                                            "origin":  "Synthetic analytic fixture authored for SC-G0-01; see README.md",
+                                            "revision":  "sc-g0-01-v1",
+                                            "authored":  "2026-11-09",
+                                            "expectedBasis":  "Independent analytic coordinates/formulas; not product output"
+                                        },
+                         "lengthToleranceMm":  1E-06
+                     },
+                     {
+                         "id":  "bracket-hole",
+                         "file":  "bracket-hole.json",
+                         "kind":  "bracket-through-hole",
+                         "coverage":  "Complete ideal box bracket with one through-Z hole",
+                         "purpose":  "CAD body/volume/bounds ground truth",
+                         "expected":  {
+                                          "volumeMm3":  24971.681469282041,
+                                          "volumeFormula":  "80*40*8 - pi*5^2*8",
+                                          "solidCount":  1,
+                                          "boundsMm":  [
+                                                           0,
+                                                           0,
+                                                           0,
+                                                           80,
+                                                           40,
+                                                           8
+                                                       ]
+                                      },
+                         "sha256":  "4ea954eda562abf2a216674f34eacf2167356cf04de97b548e01d1bc57520dea",
+                         "units":  "mm",
+                         "frame":  "RH_WORLD_XYZ",
+                         "sourceKind":  "synthetic",
+                         "provenance":  {
+                                            "origin":  "Synthetic analytic fixture authored for SC-G0-01; see README.md",
+                                            "revision":  "sc-g0-01-v1",
+                                            "authored":  "2026-11-09",
+                                            "expectedBasis":  "Independent analytic coordinates/formulas; not product output"
+                                        },
+                         "lengthToleranceMm":  1E-06,
+                         "volumeToleranceMm3":  0.001
+                     },
+                     {
+                         "id":  "straight-tube",
+                         "file":  "straight-tube.json",
+                         "kind":  "straight-annular-tube",
+                         "coverage":  "Complete ideal straight annulus, no bends/notches",
+                         "purpose":  "Tube units/frame/volume ground truth",
+                         "expected":  {
+                                          "volumeMm3":  13571.680263507906,
+                                          "volumeFormula":  "pi*(10^2-8^2)*120",
+                                          "solidCount":  1,
+                                          "boundsMm":  [
+                                                           0,
+                                                           -10,
+                                                           -10,
+                                                           120,
+                                                           10,
+                                                           10
+                                                       ]
+                                      },
+                         "sha256":  "2effc9f4e0e08edb0c76d31506c07a4a54af7183326e4a75edb285955f6e1b13",
+                         "units":  "mm",
+                         "frame":  "RH_WORLD_XYZ",
+                         "sourceKind":  "synthetic",
+                         "provenance":  {
+                                            "origin":  "Synthetic analytic fixture authored for SC-G0-01; see README.md",
+                                            "revision":  "sc-g0-01-v1",
+                                            "authored":  "2026-11-09",
+                                            "expectedBasis":  "Independent analytic coordinates/formulas; not product output"
+                                        },
+                         "lengthToleranceMm":  1E-06,
+                         "volumeToleranceMm3":  0.001
+                     }
+                 ],
+    "realScan":  {
+                     "status":  "pending-user-input",
+                     "reason":  "Await actual scan path, confirmed units,coverage/ROI and measurement purpose; not counted as a fixture"
+                 }
+}

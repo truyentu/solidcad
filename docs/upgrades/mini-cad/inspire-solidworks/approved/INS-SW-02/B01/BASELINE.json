@@ -1,0 +1,320 @@
+{
+  "schema_version": "inspire-1",
+  "screen_id": "INS-SW-02",
+  "baseline_id": "B01",
+  "created_utc": "2026-11-25T11:41:38.872929+00:00",
+  "review_sha256": "915a11e40f6fe6864b523978c4afd05f32c1bc579894a50105951c428ed70f8c",
+  "dimensions": {
+    "layout": [
+      "v1-auto-relations-numeric",
+      "v2-center-rect-power-trim",
+      "v3-convert-intersection-curve"
+    ],
+    "functions": [
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F05",
+      "F06",
+      "F07",
+      "F08",
+      "F09",
+      "F10",
+      "F11-EXCLUDED"
+    ],
+    "data": [
+      "D01",
+      "D02",
+      "D03",
+      "D04"
+    ],
+    "navigation": [
+      "N01",
+      "N02",
+      "N03"
+    ],
+    "children": [],
+    "acceptance": [
+      "AC01",
+      "AC02",
+      "AC03",
+      "AC04",
+      "AC05",
+      "AC06"
+    ]
+  },
+  "inventory": {
+    "layout": [
+      "v1-auto-relations-numeric",
+      "v2-center-rect-power-trim",
+      "v3-convert-intersection-curve"
+    ],
+    "functions": [
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F05",
+      "F06",
+      "F07",
+      "F08",
+      "F09",
+      "F10",
+      "F11-EXCLUDED"
+    ],
+    "data": [
+      "D01",
+      "D02",
+      "D03",
+      "D04"
+    ],
+    "navigation": [
+      "N01",
+      "N02",
+      "N03"
+    ],
+    "children": [],
+    "acceptance": [
+      "AC01",
+      "AC02",
+      "AC03",
+      "AC04",
+      "AC05",
+      "AC06"
+    ]
+  },
+  "fingerprints": {
+    "layout": {
+      "v1-auto-relations-numeric": "5c0bcf07a45c72df481db046cb230cc9c807ddd47f945e4401aed4c9e9c88de7",
+      "v2-center-rect-power-trim": "ab0f4bee565dcfa17b1d3d22158160ca29a5b6dc06fb8fbe8e5b15e7dc8792c0",
+      "v3-convert-intersection-curve": "e7bdd622325ca682b0306a7f36ab113b2e724af80c59304a31882e27c01b0fac"
+    },
+    "functions": {
+      "F01": "0e2874447a5f646927d259304e4b9762dc58cff24d462dbe64b650f416c35267",
+      "F02": "07bc25183919bb7a1fb8345fb67885c9ffe14e37b1edfa30728cc77e81a0d2c0",
+      "F03": "4aff3d2a6f68ae1d320ce3fb6aabdb2558e9fe567e88c2ea9625a237c2937184",
+      "F04": "2bcde15dfe69bbed86882562c5f792e2c76f7313043c0c0853436995da437cc2",
+      "F05": "8a4d5aa63e187be74416af1578145e343885ec6d66b6b7b229cf6b3d66ea5d02",
+      "F06": "5c38252b6560c3d5653585068f3a4065fe3f41fbf42a937d6adda8af70a96f71",
+      "F07": "28b45c3036adf73cea8655895a0d9221beccb26776076acff8c4317ddfc88d4e",
+      "F08": "50b0b9f3e5b3a61eab2e91fc832f15f044de5f5dee223280804a6e72567f3a1b",
+      "F09": "ce3835082487f0b8283650e60cfdb582d310bd1acc938d8ee26b89a065148de7",
+      "F10": "d4c9974796e17a7e27408aaec90aca2551a48c5e8c79a4090af1de73397feced",
+      "F11-EXCLUDED": "0af116851b7943a7f0773028f85ef292b1292ab699f752f0a96cf9eebfa957e8"
+    },
+    "data": {
+      "D01": "d4e1d8379c0be23a3b94f7ab8f70004ad9c395c3f7b70b41e26c7812805d0edb",
+      "D02": "4d55f13a8b506866c299929b6821b981a997a619144cc32efdab0507fdf8f2f7",
+      "D03": "f208eb0b998108f6a3c4636809331d7240cd057f4f353e7c92fa1aa94e70303a",
+      "D04": "e1ba9293df48a2ab24c7388092e8de344b7080699fd82df223739e956865bbca"
+    },
+    "navigation": {
+      "N01": "c4ef8ba4515c89d241309694789375570879c684c44a1fc066b6b44c5f4beb43",
+      "N02": "4c249cc949e4007f7704a19999422691caf14644a71ee55e6b42558c4f4a96b6",
+      "N03": "6c93ca9eab48519b9a8a1b5223f85b6c845a9f22bff74d55eb0deeb4bb17e70f"
+    },
+    "children": {},
+    "acceptance": {
+      "AC01": "dd768ea62bf3bdbe85ffe31408b8544356c6a6755de2314c903061b21f9649f7",
+      "AC02": "43287300a6585e4e2be107534b02b8ac30b4dbffd164de503eac33fac3ba9178",
+      "AC03": "5b825d58083d6b21bdfa7cd666331dfe317c026e882ea50bd8f83c9948df1562",
+      "AC04": "6ad63a6e1abc073687ca29d8d5621c85b1adf025e9c7405a2dee9a89eb198ea6",
+      "AC05": "bfc67306f038064a1d75bad26e21bfaa5faf7e6c6a8ecd2dfe002349b09794f0",
+      "AC06": "75c266009056808e18dea84adc0fb6e340c7e7d2150eaba617cf127b3aee57ee"
+    }
+  },
+  "statuses": {
+    "layout": "APPROVED",
+    "functions": "APPROVED",
+    "data": "APPROVED",
+    "navigation": "APPROVED",
+    "children": "NOT_REVIEWED",
+    "acceptance": "APPROVED"
+  },
+  "implementation_verified": false,
+  "destination_layouts_approved": false,
+  "supersedes": null,
+  "sources": [
+    {
+      "id": "R08",
+      "path": "sources/R08_SW2025_Fast_Sketcher_Compendium.pdf",
+      "sha256": "d35429d38639a7c8e96a6152ca1e51576d3bf877f6cf6b01d586feaf9944eb32",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2025 / 2026 (English)",
+      "role": "supplementary-behavior-compendium-pdf (verbatim vendor text + unmodified vendor figures; primary visual shell remains TubeCAD Fusion 360 5-Zone UI per DEC-SC-019)",
+      "url": "https://help.solidworks.com/2025/english/SolidWorks/sldworks/c_sketch_relations_overview.htm"
+    },
+    {
+      "id": "R11",
+      "path": "sources/raw/sw_pkg2_relations_overview.html",
+      "sha256": "d4007aab9ae5b06eb10d14c863db37106249d14dd4b72efba1cebf220783ac27",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2025",
+      "role": "unchanged-vendor-html (sldworks/c_sketch_relations_overview.htm — Sketch Relations Overview)",
+      "url": "https://help.solidworks.com/2025/english/SolidWorks/sldworks/c_sketch_relations_overview.htm"
+    },
+    {
+      "id": "R12",
+      "path": "sources/raw/sw_pkg2_sketch_snaps.html",
+      "sha256": "d9f9c9c7a9b41cdfd68e811a918d827ac4bbb5cbe0078268da1a3d034da2748a",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2019/2025",
+      "role": "unchanged-vendor-html (sldworks/c_sketch_snaps.htm — Sketch Snaps)",
+      "url": "https://help.solidworks.com/2019/english/SolidWorks/sldworks/c_sketch_snaps.htm"
+    },
+    {
+      "id": "R13",
+      "path": "sources/raw/sw_pkg2_dims_while_sketching.html",
+      "sha256": "36fc273a664802dcf76854edee8087fbb5076b39c1b74a5f0f105cfa08977d02",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2017/2025",
+      "role": "unchanged-vendor-html (sldworks/t_numeric_sketch_input.htm — Numeric Sketch Input)",
+      "url": "https://help.solidworks.com/2017/english/SolidWorks/sldworks/t_numeric_sketch_input.htm"
+    },
+    {
+      "id": "R14",
+      "path": "sources/raw/sw_pkg2_sketch_options_numeric.html",
+      "sha256": "6cbaca7b4e243a6bc6e869596ae972630ea2aa3f459e4b5ec1b49893fa375a73",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2023/2025",
+      "role": "unchanged-vendor-html (sldworks/HIDD_OPTIONS_SKETCH.htm — Sketch Options)",
+      "url": "https://help.solidworks.com/2023/English/solidworks/sldworks/HIDD_OPTIONS_SKETCH.htm"
+    },
+    {
+      "id": "R15",
+      "path": "sources/raw/sw_pkg2_center_rectangles.html",
+      "sha256": "10bac87627de9d0c2c9ac728e6334de19503adc4069ba7e5c90a618753960242",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2025",
+      "role": "unchanged-vendor-html (sldworks/t_sketching_center_rectangles.htm — Sketching Center Rectangles and Squares)",
+      "url": "https://help.solidworks.com/2025/english/SolidWorks/sldworks/t_sketching_center_rectangles.htm"
+    },
+    {
+      "id": "R16",
+      "path": "sources/raw/sw_pkg2_power_trim_exact.html",
+      "sha256": "1cc6a1ec643c2472fd98ff3d81508422e15329993b0967448aec01063c20cd0f",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2025",
+      "role": "unchanged-vendor-html (sldworks/t_Trimming_with_Power_Trim.htm — Trimming with Power Trim)",
+      "url": "https://help.solidworks.com/2025/english/solidworks/sldworks/t_Trimming_with_Power_Trim.htm"
+    },
+    {
+      "id": "R17",
+      "path": "sources/raw/sw_pkg2_convert_entities.html",
+      "sha256": "4bef65923455a7e278fc1e841bc1c1128ad44c4195e0170a12ca9c987809549b",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2022/2025",
+      "role": "unchanged-vendor-html (sldworks/c_Convert_Entities.htm — Convert Entities)",
+      "url": "https://help.solidworks.com/2022/english/solidworks/sldworks/c_Convert_Entities.htm"
+    },
+    {
+      "id": "R18",
+      "path": "sources/raw/sw_pkg2_intersection_curves.html",
+      "sha256": "cfca86c1376410212c405d0109e3b0ef69ff99b23d6d1c9fcdb541e117fa6ed6",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2018/2025",
+      "role": "unchanged-vendor-html (sldworks/c_Intersection_Curves.htm — Intersection Curves)",
+      "url": "https://help.solidworks.com/2018/english/Solidworks/sldworks/c_Intersection_Curves.htm"
+    }
+  ],
+  "approval_records": [
+    {
+      "schema_version": 1,
+      "decision_id": "DEC-INS-SW-02-B01",
+      "screen_id": "INS-SW-02",
+      "baseline_id": "B01",
+      "review_sha256": "915a11e40f6fe6864b523978c4afd05f32c1bc579894a50105951c428ed70f8c",
+      "user_statement": "đồng ý thiết kế",
+      "dimensions": {
+        "layout": [
+          "v1-auto-relations-numeric",
+          "v2-center-rect-power-trim",
+          "v3-convert-intersection-curve"
+        ],
+        "functions": [
+          "F01",
+          "F02",
+          "F03",
+          "F04",
+          "F05",
+          "F06",
+          "F07",
+          "F08",
+          "F09",
+          "F10",
+          "F11-EXCLUDED"
+        ],
+        "data": [
+          "D01",
+          "D02",
+          "D03",
+          "D04"
+        ],
+        "navigation": [
+          "N01",
+          "N02",
+          "N03"
+        ],
+        "acceptance": [
+          "AC01",
+          "AC02",
+          "AC03",
+          "AC04",
+          "AC05",
+          "AC06"
+        ]
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "ACCEPTANCE.json",
+      "sha256": "c54c3f1a02a361af334211dcbb1c37917d6cf30424995039b9cc6ca5f23be3e2"
+    },
+    {
+      "path": "DATA_SOURCES.json",
+      "sha256": "5fcb873941b2bb65ca1a58a72e9d9a207519a7e5baa3aa1bcdf80f9d4811892d"
+    },
+    {
+      "path": "FUNCTIONS.json",
+      "sha256": "742a3cde1eec37b7360b3261dbd4f3bad263662426655924a987163e977fdff9"
+    },
+    {
+      "path": "NAVIGATION.json",
+      "sha256": "5efcbc7806f265841499e5b9611644135203729517f9c20733aab81cf072791e"
+    },
+    {
+      "path": "REVIEW.json",
+      "sha256": "d041aac3264c1f14a1569b6442c11e9171ac3c7e0ddefaf96b7e81aff1cb7ddd"
+    },
+    {
+      "path": "sources/v1-auto-relations-numeric.png",
+      "sha256": "11c44b4d22f660b158606ede73b27471784da9c4c66511fcf276f72793f02abd"
+    },
+    {
+      "path": "sources/v2-center-rect-power-trim.png",
+      "sha256": "c9b8a98b64cc5f52d25aa4b587fde5c429e58b38e42ed79e7fc2cae8fd2ed517"
+    },
+    {
+      "path": "sources/v3-convert-intersection-curve.png",
+      "sha256": "a20c74352ceee8f5f5dcef12f65ede7f10453680162c1640b66c02ab69be86e9"
+    },
+    {
+      "path": "SPEC.md",
+      "sha256": "3ca22ec3ca816a75dee8e1a4cd4851765eaec250240f6f90e8c8aa7ab44dd561"
+    },
+    {
+      "path": "ui/v1-auto-relations-numeric.png",
+      "sha256": "14e87b680743a59d0000dd2c6628b046f5d6b23f21f4396d92d130c8004631fc"
+    },
+    {
+      "path": "ui/v2-center-rect-power-trim.png",
+      "sha256": "31e8d03632ef15d03e0e39d78e8f7ed653999512d33fae26f32bbea3aaaf161f"
+    },
+    {
+      "path": "ui/v3-convert-intersection-curve.png",
+      "sha256": "7cfaf5bda8ea8f726e93ffa9d94d8ad3277453edbcf84c83bc311416dcb01c3c"
+    }
+  ]
+}

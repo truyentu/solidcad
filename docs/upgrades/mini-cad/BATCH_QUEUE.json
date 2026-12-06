@@ -1,0 +1,367 @@
+{
+  "schemaVersion": 1,
+  "updatedDate": "2026-11-25",
+  "authorizationDecision": "DEC-SC-027",
+  "authorizedRange": ["batch-01", "batch-02", "batch-03", "batch-04", "batch-05", "batch-06", "batch-07", "batch-08", "batch-09", "batch-10", "batch-11"],
+  "executionPolicy": {
+    "model": "inherit (Gemini 4 Neon XHigh)",
+    "subagentDriven": true,
+    "twoStageReview": true,
+    "computerUseEnabled": true,
+    "maxTaskRetries": 3,
+    "maxGuiRetries": 2
+  },
+  "activeBatchId": "phase-4-gate-g3-complete-awaiting-p5-approval",
+  "activeTaskId": "NONE",
+  "batches": [
+    {
+      "id": "batch-01",
+      "phase": "P0",
+      "milestones": [
+        "M0-01",
+        "M0-02"
+      ],
+      "title": "LegacyCore CMake Consolidation & Layer 3-4 Command/Selection Rails",
+      "planPath": "docs/upgrades/mini-cad/plans/batch-01-m0-01-m0-02.md",
+      "guiGate": false,
+      "status": "DONE",
+      "evidence": "debug_output/batch-01/final/ctest-batch01-release.xml (37/37 PASS, VTK allowlist 7->6, Dual Spec+Code Approved)",
+      "tasks": [
+        {
+          "id": "B1-T1",
+          "milestone": "M0-01",
+          "title": "Replace vtkIdType with MeshCellId in CenterlinePoint & TubeCenterline",
+          "status": "DONE",
+          "retries": 0
+        },
+        {
+          "id": "B1-T2",
+          "milestone": "M0-01",
+          "title": "Consolidate TubeCAD.LegacyCore static library in CMake & lower VTK allowlist 7->6",
+          "status": "DONE",
+          "retries": 0
+        },
+        {
+          "id": "B1-T3",
+          "milestone": "M0-02",
+          "title": "Build PropertySchema, NumericExprParser & CommandDescriptor/IInteractiveTool contracts",
+          "status": "DONE",
+          "retries": 1
+        },
+        {
+          "id": "B1-T4",
+          "milestone": "M0-02",
+          "title": "Build CommandRegistry & InteractionCoordinator state machine (replacing legacy ICommand/CommandManager)",
+          "status": "DONE",
+          "retries": 1
+        },
+        {
+          "id": "B1-T5",
+          "milestone": "M0-02",
+          "title": "Build 5-tier SelectionArbitrator in TubeCAD.Viewer & FloatingCommandCard/OnCanvasMiniBar in TubeCAD.UI",
+          "status": "DONE",
+          "retries": 1
+        },
+        {
+          "id": "B1-T6",
+          "milestone": "M0-02",
+          "title": "Write & pass test_command_registry_and_fsm + full CTest 37/37 + Guardrails",
+          "status": "DONE",
+          "retries": 1
+        }
+      ]
+    },
+    {
+      "id": "batch-02",
+      "phase": "P0",
+      "milestones": [
+        "M0-03"
+      ],
+      "title": "Autodesk Fusion 360 5-Zone Shell, QSS Themes, SVG HIG Icons & MainWindow Extraction #1",
+      "planPath": "docs/upgrades/mini-cad/plans/batch-02-m0-03.md",
+      "guiGate": true,
+      "guiGateName": "Computer Use #1 (Fusion 360 5-Zone Photo Booth / Dark Sky)",
+      "status": "DONE",
+      "evidence": "debug_output/batch-02/final/ctest-batch02-release.xml (38/38 PASS, MainWindow.cpp 3866->1365, Dual Spec+Code Approved, Computer Use #1 Pass 2 visually verified: gui-04..06)",
+      "tasks": [
+        {
+          "id": "B2-T1",
+          "milestone": "M0-03",
+          "title": "Create Fusion 360 QSS themes (Photo Booth + Dark Sky), SVG HIG icons & QRC",
+          "status": "DONE",
+          "retries": 0
+        },
+        {
+          "id": "B2-T2",
+          "milestone": "M0-03",
+          "title": "Build 5-Zone Shell widgets (ThemeManager, WorkflowRibbonBar, SceneBrowserPanel, ViewportHudOverlay, ParametricTimelineBar) & FusionShellWidgetsTest",
+          "status": "DONE",
+          "retries": 0
+        },
+        {
+          "id": "B2-T3",
+          "milestone": "M0-03",
+          "title": "Extract legacy BentStep/SolidWorks & SketchConstraint controllers out of MainWindow.cpp",
+          "status": "DONE",
+          "retries": 0
+        },
+        {
+          "id": "B2-T4",
+          "milestone": "M0-03",
+          "title": "Wire Fusion 360 5-Zone Shell into MainWindow, link TubeCAD.UI/AppCore/SelectionCore & lower MainWindow.cpp ratchet (< 2200)",
+          "status": "DONE",
+          "retries": 0
+        },
+        {
+          "id": "B2-T5",
+          "milestone": "M0-03",
+          "title": "Run 2-Stage Review + Windows Computer Use Closed Loop #1 on TubeCAD.exe",
+          "status": "DONE",
+          "retries": 1
+        }
+      ]
+    },
+    {
+      "id": "batch-03",
+      "phase": "P0",
+      "milestones": [
+        "M0-04",
+        "M0-05"
+      ],
+      "title": "P0 Geometry Fixes (Plane::project, 3D Sketch Frame, TubeCAD.Scan Raw/LOD, BodyRegistry, Symmetric/TwoSides, TopoRef & 4 Real Solid Tools)",
+      "planPath": "docs/upgrades/mini-cad/plans/batch-03-m0-04-m0-05.md",
+      "guiGate": true,
+      "guiGateName": "Computer Use #2 (PG1_aligned.stl LOD + HUD + 4 Solid Floating Dialogs)",
+      "status": "DONE",
+      "evidence": "debug_output/batch-03/final/ctest-batch03-release.xml (41/41 PASS, PG1_aligned.stl LOD 2.07s warm, Dual Spec+Code Approved, Computer Use #2 Pass 2 PASS)",
+      "tasks": [
+        {
+          "id": "B3-T1",
+          "milestone": "M0-04",
+          "title": "Fix Plane::project signed distance & general 3D Sketch plane frame (Sketch.cpp, SketchVisualizer, SketchInteractorStyle) + test_sketch_3d_plane_frame",
+          "status": "DONE",
+          "retries": 0
+        },
+        {
+          "id": "B3-T2",
+          "milestone": "M0-04",
+          "title": "Build Layer-1 TubeCAD.Scan (ImmutableRawMesh + GridLodBuilder), wire into StlLoader/HUD Lock STL & test_scan_raw_vs_lod_isolation",
+          "status": "DONE",
+          "retries": 0
+        },
+        {
+          "id": "B3-T3",
+          "milestone": "M0-05",
+          "title": "Build BodyRegistry, TopoRef, Symmetric/TwoSides Extrude, 3D Revolve axis, real PartDocument::exportSTEP & test_body_ownership_and_symmetric",
+          "status": "DONE",
+          "retries": 0
+        },
+        {
+          "id": "B3-T4",
+          "milestone": "M0-05",
+          "title": "Build ExtrudeCutTool, RevolveTool, FilletChamferTool via CommandRegistry/FloatingCommandCard, wire SolidToolController & delete 4 MainWindow stubs",
+          "status": "DONE",
+          "retries": 0
+        },
+        {
+          "id": "B3-T5",
+          "milestone": "M0-05",
+          "title": "Run 2-Stage Review + Windows Computer Use Closed Loop #2 (PG1_aligned.stl LOD + HUD + Solid Floating Cards)",
+          "status": "DONE",
+          "retries": 1
+        }
+      ]
+    },
+    {
+      "id": "batch-04",
+      "phase": "P0",
+      "milestones": [
+        "M0-06"
+      ],
+      "title": "ProjectSerializerV2 (.tcproj), Unified QUndoStack, Single-Body STEP Export & Gate G0 Exit",
+      "planPath": "docs/upgrades/mini-cad/plans/batch-04-m0-06.md",
+      "guiGate": true,
+      "guiGateName": "Computer Use #3 (Gate G0 Exit: Draw -> Extrude/Cut -> Save/Reopen -> Export STEP)",
+      "status": "DONE",
+      "evidence": "debug_output/batch-04/final/ctest-batch04-release.xml (42/42 PASS, Gate G0 CLOSED, Dual Spec+Code Approved, Computer Use #3 PASS)",
+      "tasks": []
+    },
+    {
+      "id": "batch-05",
+      "phase": "P1",
+      "milestones": [
+        "M1-01",
+        "M1-02",
+        "M1-03"
+      ],
+      "title": "BVH, Smart STL Import BBox, 2-Pt Caliper, Crop Box, Clean Islands, Measure, 3-2-1 & Symmetry",
+      "planPath": "docs/upgrades/mini-cad/plans/batch-05-m1-01-m1-03.md",
+      "guiGate": true,
+      "guiGateName": "Computer Use #4 (PG1_aligned.stl BVH + Crop Box + Clean Islands + Caliper + 3-2-1)",
+      "status": "DONE",
+      "evidence": "debug_output/batch-05/final/ctest-batch05-release.xml (45/45 PASS, BVH 3.45s / 0.0049ms ray, Dual Spec+Code Approved, Computer Use #4 Pass 2 PASS)",
+      "tasks": [
+        {
+          "id": "B5-T1",
+          "milestone": "M1-01",
+          "title": "Build Layer-1 Binned SAH ScanBvh, ScanTransform & SmartStlInspector in libs/TubeCAD.Scan",
+          "status": "DONE",
+          "retries": 0
+        },
+        {
+          "id": "B5-T2",
+          "milestone": "M1-02",
+          "title": "Build Layer-1 ScanPrepOps (2-Pt Caliper, Crop Box LOD, Clean Islands, 3D Measure) & ScanBvhAndPrepTest",
+          "status": "DONE",
+          "retries": 0
+        },
+        {
+          "id": "B5-T3",
+          "milestone": "M1-03",
+          "title": "Build Layer-1 ScanAlignment (3-2-1 Vehicle Align & Symmetry Plane + ICP) & ScanAlignment321Test",
+          "status": "DONE",
+          "retries": 0
+        },
+        {
+          "id": "B5-T4",
+          "milestone": "M1-01..03",
+          "title": "Build TubeCAD.ScanTools, ScanPrepController, extract FusionRibbonSpecs & wire Tab 1 + HUD Crop/Measure",
+          "status": "DONE",
+          "retries": 0
+        },
+        {
+          "id": "B5-T5",
+          "milestone": "M1-01..03",
+          "title": "Run 2-Stage Review + Windows Computer Use Closed Loop #4 on PG1_aligned.stl",
+          "status": "DONE",
+          "retries": 1
+        }
+      ]
+    },
+    {
+      "id": "batch-06",
+      "phase": "P1",
+      "milestones": [
+        "M1-04",
+        "M1-05",
+        "M1-06"
+      ],
+      "title": "Anti-Bleed Brush/Wand, Fit Plane/Cylinder/Stud/Sphere, Live Section + Auto-Clip & Zero VTK in src/core",
+      "planPath": "docs/upgrades/mini-cad/plans/batch-06-m1-04-m1-06.md",
+      "guiGate": true,
+      "guiGateName": "Computer Use #5 (Gate G1 Exit: Fit Plane/Cylinder/Stud/Sphere + Live Section + Zero VTK in src/core)",
+      "status": "DONE",
+      "evidence": "debug_output/batch-06/final/ctest-batch06-release.xml (48/48 PASS, legacyCoreVtkAllowlist 6->0, Gate G1 CLOSED, Dual Spec+Code Approved, Computer Use #5 Pass 2 PASS)",
+      "tasks": []
+    },
+    {
+      "id": "batch-07",
+      "phase": "P2",
+      "milestones": [
+        "M2-01",
+        "M2-02",
+        "M2-03"
+      ],
+      "title": "Full 2D Sketch, SolveSpace, Half-Edge ClosedProfile, Mouse Hole, Smart Fit STL & Project 3D",
+      "planPath": "docs/upgrades/mini-cad/plans/batch-07-m2-01-m2-03.md",
+      "guiGate": true,
+      "guiGateName": "Computer Use #6 (Phase 2 Gate G2A: Contextual SKETCH 2D, ClosedProfile Shading, Mouse Hole & Smart Fit STL)",
+      "status": "DONE",
+      "evidence": "debug_output/batch-07/final/ctest-batch07-release.xml (51/51 PASS, Sketch.cpp removed from ratchet, Dual Spec+Code Approved, Computer Use #6 PASS)",
+      "tasks": [
+        {
+          "id": "B7-T1",
+          "milestone": "M2-01",
+          "title": "Build Planar Half-Edge ClosedProfileFinder, SketchWireBuilder, shrink Sketch.cpp < 500 & SketchClosedProfileTest",
+          "status": "DONE",
+          "retries": 0
+        },
+        {
+          "id": "B7-T2",
+          "milestone": "M2-02..03",
+          "title": "Build SketchFabOps (Slot/Polygon/Trim/Offset/MouseHole/Mirror/Pattern) & SketchProjectionAndFit (Smart Fit STL + Project 3D) + TDD",
+          "status": "DONE",
+          "retries": 0
+        },
+        {
+          "id": "B7-T3",
+          "milestone": "M2-01..03",
+          "title": "Build TubeCAD.SketchTools, SketchProfileOverlay, SketchFabController, wire SKETCH 2D tab & SketchFabToolsTest",
+          "status": "DONE",
+          "retries": 0
+        },
+        {
+          "id": "B7-T4",
+          "milestone": "M2-01..03",
+          "title": "Run 2-Stage Review + Windows Computer Use Closed Loop #6 (Gate G2A)",
+          "status": "DONE",
+          "retries": 1
+        }
+      ]
+    },
+    {
+      "id": "batch-08",
+      "phase": "P3",
+      "milestones": [
+        "M3-01",
+        "M3-02",
+        "M3-03"
+      ],
+      "title": "Unified Extrude Up-to-STL IDW, Revolve/Sweep/Loft, Hole Wizard + Wrench Clearance & Fillet/Chamfer",
+      "planPath": "docs/upgrades/mini-cad/plans/batch-08-m3-01-m3-03.md",
+      "guiGate": true,
+      "status": "DONE",
+      "evidence": "debug_output/batch-08/final/ctest-batch08-release.xml (54/54 PASS, Dual Spec+Code Approved, Computer Use #7 Pass 2 PASS)",
+      "tasks": []
+    },
+    {
+      "id": "batch-09",
+      "phase": "P3",
+      "milestones": [
+        "M3-04",
+        "M3-05"
+      ],
+      "title": "Push-Pull/Shell, Split Body, 3D Pattern/Mirror, Import STEP & W1 Shop STEP/DXF Export (Gate G2 Exit)",
+      "planPath": "docs/upgrades/mini-cad/plans/batch-09-m3-04-m3-05.md",
+      "guiGate": true,
+      "status": "DONE",
+      "evidence": "debug_output/batch-09/final/ctest-batch09-release.xml (57/57 PASS, W1GateG2BracketTest PASS, Gate G2 CLOSED, Dual Spec+Code Approved, Computer Use #8 Pass 2 PASS)",
+      "tasks": []
+    },
+    {
+      "id": "batch-10",
+      "phase": "P4",
+      "milestones": ["M4-01", "M4-02", "M4-03"],
+      "title": "BentTube vs CutWeldMember, CLR/Min Clamp, 2-Click Notch ID/OD & Auto-Notch All",
+      "planPath": "docs/upgrades/mini-cad/plans/batch-10-m4-01-m4-03.md",
+      "guiGate": true,
+      "guiGateName": "Computer Use #9 (Phase 4 Part 1: Tab 4 Tube Frame — BentTube/CLR/MinClamp + 2-Click Notch ID/OD + Auto-Notch All)",
+      "status": "DONE",
+      "evidence": "debug_output/batch-10/final/ctest-batch10-release.xml (61/61 PASS 39.21s, 461 files 0 violations, TubeCAD.TubeCore 0% VTK/QtWidgets/QtGui, 4-axis Laser ID pen=0.000mm & fitErr<=0.032mm across 45/60/90 deg + edge cases, Dual Spec+Code Approved, Computer Use #9 Pass 2 PASS: live red Min Clamp + BentTube solid)",
+      "tasks": [
+        { "id": "B10-T1", "milestone": "M4-01", "title": "Build Layer-2 TubeCAD.TubeCore (TubeDieCatalog, TubeFrameModel, BentTubeValidator, TubeSolidBuilder) & TubeBentVsCutWeldAndClrTest", "status": "DONE", "retries": 0 },
+        { "id": "B10-T2", "milestone": "M4-02..03", "title": "Build Layer-2 TubeNotchEngine (4-Axis Laser ID/OD + Miter + Extended Cutter) & AutoNotchSolver (3-tier) + TubeNotchIdOdAndAutoTest", "status": "DONE", "retries": 0 },
+        { "id": "B10-T3", "milestone": "M4-01..03", "title": "Build TubeCAD.TubeTools, TubeFrameOverlay, TubeFrameController, wire Tab 4 & TubeFrameToolsTest", "status": "DONE", "retries": 0 },
+        { "id": "B10-T4", "milestone": "M4-01..03", "title": "Run 2-Stage Review + Windows Computer Use Closed Loop #9", "status": "DONE", "retries": 1 }
+      ]
+    },
+    {
+      "id": "batch-11",
+      "phase": "P4",
+      "milestones": ["M4-04", "M4-05"],
+      "title": "Corner Gusset, Tab&Slot, Welding Jig STL, STL Collision/TIG Clearance & MainWindow < 400 (Gate G3 Exit)",
+      "planPath": "docs/upgrades/mini-cad/plans/batch-11-m4-04-m4-05.md",
+      "guiGate": true,
+      "guiGateName": "Computer Use #10 (Phase 4 / Gate G3 Exit: Gusset, Welding Jig, STL/TIG DFM & MainWindow < 400)",
+      "status": "DONE",
+      "evidence": "debug_output/batch-11/final/ctest-batch11-release.xml (64/64 PASS 54.89s, 481 files 0 violations, MainWindow.cpp 3866->380 < 400 removed from ratchet 34->33, legacyCoreVtkAllowlist=0, exact edge-crossing STL Collision + 24-pt TIG + CornerGusset DXF/inlineBrepZ + Tab&Slot 0.100mm + WeldingJig +0.300mm/8.00mm wall, W2GateG3RollCageTest PASS, SPEC_APPROVED + Pass-3 CODE_APPROVED, Computer Use #10 Pass 1 & Pass 2 PASS on PG1_aligned.stl)",
+      "tasks": [
+        { "id": "B11-T1", "milestone": "M4-04", "title": "Build Layer-2 CornerGussetBuilder, TabAndSlotBuilder, MirrorTubeOp, WeldingJigStlBuilder & TubeGussetTabSlotAndJigTest", "status": "DONE", "retries": 0 },
+        { "id": "B11-T2", "milestone": "M4-05", "title": "Build Layer-2 StlCollisionClearanceMap, TigTorchClearanceChecker & W2GateG3RollCageTest", "status": "DONE", "retries": 0 },
+        { "id": "B11-T3", "milestone": "M4-04..05", "title": "Build TubeFabDfmTools, TubeDfmOverlay, Tab 4 wiring, Strangler MainWindow.cpp < 400 & TubeFabDfmToolsTest", "status": "DONE", "retries": 0 },
+        { "id": "B11-T4", "milestone": "M4-04..05", "title": "Run 2-Stage Review + Windows Computer Use Closed Loop #10 (Gate G3 Exit)", "status": "DONE", "retries": 2 }
+      ]
+    },
+    { "id": "batch-12", "phase": "P5", "milestones": ["M5-01", "M5-02", "M5-03", "M5-04"], "title": "External ITubeUnfoldAdapter Integration, FABRICATE Split-View, 6m Nesting, TKXCAF Assembly & .tcjob/.tccalib", "guiGate": true, "status": "BLOCKED_EXTERNAL_UNFOLDER" }
+  ]
+}

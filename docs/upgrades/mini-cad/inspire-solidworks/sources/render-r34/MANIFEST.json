@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "source_id": "R34",
+  "pdf_name": "R34_SW2025_Supplement_Shell_Chamfer_CircPat_MoveFace_Mass.pdf",
+  "pdf_sha256": "aa9ce36297a29b9fd164af10d9a6e9097e0d10aaa6ac70a3ff33ccfed3d697a0",
+  "physical_pages": 4,
+  "dpi": 150,
+  "visually_reviewed": false,
+  "pages": [
+    {
+      "pdf_page": 1,
+      "printed_label": null,
+      "image": "pdf-001.png",
+      "sha256": "12c5207734ab5537456b18471e7cd94c80fbd28fd724a061063233393babfebe",
+      "width": 1650,
+      "height": 2125
+    },
+    {
+      "pdf_page": 2,
+      "printed_label": null,
+      "image": "pdf-002.png",
+      "sha256": "6ae18f94bbf5dadae98c9d5646593ceb2f95ffdda06dbdfb4529e06f5914deed",
+      "width": 1650,
+      "height": 2125
+    },
+    {
+      "pdf_page": 3,
+      "printed_label": null,
+      "image": "pdf-003.png",
+      "sha256": "b2f2e93e37993704e52742a9b9cc2d90119d86bf12125b72a8dc3e3e5eb9baa0",
+      "width": 1650,
+      "height": 2125
+    },
+    {
+      "pdf_page": 4,
+      "printed_label": null,
+      "image": "pdf-004.png",
+      "sha256": "a21fc0660ccd6255d4dcff46745a0a39645646190ee08ec1dc699cee369d9358",
+      "width": 1650,
+      "height": 2125
+    }
+  ]
+}

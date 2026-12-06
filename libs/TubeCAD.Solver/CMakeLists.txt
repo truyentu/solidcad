@@ -7,7 +7,10 @@ project(TubeCAD.Solver LANGUAGES CXX)
 option(TUBECAD_USE_SOLVESPACE "Use SolveSpace constraint solver" OFF)
 
 set(SOLVER_SOURCES
+    src/Sketch/SketchSolverRimHelpers.cpp
+    src/Sketch/SketchSolverSystemBuilder.cpp
     src/Sketch/SketchSolver.cpp
+    src/Sketch/SketchSolverImpl.h
 )
 
 set(SOLVER_HEADERS

@@ -1,0 +1,275 @@
+{
+  "schema_version": "inspire-1",
+  "screen_id": "INS-SW-07",
+  "baseline_id": "B01",
+  "created_utc": "2026-11-25T15:50:23.032535+00:00",
+  "review_sha256": "dfbdf63b918100bdf295cf4b19f4e1584c85013737cda59866b388766765cf2e",
+  "dimensions": {
+    "layout": [
+      "v1-revolve-arbitrary-axis",
+      "v2-shell-offset-direct-face",
+      "v3-rib-stiffener-open-sketch",
+      "v4-weldments-end-cap"
+    ],
+    "functions": [
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F05-EXCLUDED"
+    ],
+    "data": [
+      "D01",
+      "D02",
+      "D03"
+    ],
+    "navigation": [
+      "N01"
+    ],
+    "children": [],
+    "acceptance": [
+      "AC01",
+      "AC02",
+      "AC03"
+    ]
+  },
+  "inventory": {
+    "layout": [
+      "v1-revolve-arbitrary-axis",
+      "v2-shell-offset-direct-face",
+      "v3-rib-stiffener-open-sketch",
+      "v4-weldments-end-cap"
+    ],
+    "functions": [
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F05-EXCLUDED"
+    ],
+    "data": [
+      "D01",
+      "D02",
+      "D03"
+    ],
+    "navigation": [
+      "N01"
+    ],
+    "children": [],
+    "acceptance": [
+      "AC01",
+      "AC02",
+      "AC03"
+    ]
+  },
+  "fingerprints": {
+    "layout": {
+      "v1-revolve-arbitrary-axis": "95d4989c52c4e1080ce97869e0a3bc2111f11cbfd31ce0d3c290cf7ea4eca9cc",
+      "v2-shell-offset-direct-face": "74a636305504e1a5b676f4ae67dde4761c4761817ab1b3d9cb66f3fc356b0ddf",
+      "v3-rib-stiffener-open-sketch": "1b0b1e31d7afc592ebb4034076e1e2bb316c6c07187de061fffee642ea2307a4",
+      "v4-weldments-end-cap": "e8d9641e37fadd620a90c8becccb0d04ca8404cbc4749718168d8994b681b743"
+    },
+    "functions": {
+      "F01": "60f825d0b1fb07bb5513481b87c1a37ff5f39d4e82bce53a46cb9d38449f88f0",
+      "F02": "8ff58dfc19047e03cb9ad364b95f654b7ee42a8c32c86ef63d2a3fa972c17d66",
+      "F03": "cf434a6494038c28296717816bfe34a085b304dff6f6b6da5a76881684910bde",
+      "F04": "5a91311d4d2e625ec373c9af25f71f0fea0e94e696cdf940969f84d7c56ce94b",
+      "F05-EXCLUDED": "e15d54fbca60fab529fccb23013b82165bc2c5759fe2d3ed3556c1b5c07f77f5"
+    },
+    "data": {
+      "D01": "10b7d3ffb752bab3bfbd7a661a4e6eed78ed1871b71aadd2a2ee5a5414d515fa",
+      "D02": "e490525231a9602ba8e8b7d1118eaf1063996e70b080dcdbf13d792a8e3c0405",
+      "D03": "2cd062ff0b0dbb0c3acf6c741a1943c0b6369a389007c600065708b41d375dce"
+    },
+    "navigation": {
+      "N01": "6e5ca45bf633de1d255b0d8e08983b43145f927a9bd81f053910c90b8e34fd78"
+    },
+    "children": {},
+    "acceptance": {
+      "AC01": "5f6d5bc79786c6faef5b1b77c3c72f2b59f49f709939a5a25b251b7434341b81",
+      "AC02": "0fe400ed319db44cbe52df7eb0abf64917772afa0e67e5c08c541369a888e53e",
+      "AC03": "112be21fe0138674262c249d200b39b09c4ca19eeac9f9b53de18d1a8c1db9ab"
+    }
+  },
+  "statuses": {
+    "layout": "APPROVED",
+    "functions": "APPROVED",
+    "data": "APPROVED",
+    "navigation": "APPROVED",
+    "children": "NOT_REVIEWED",
+    "acceptance": "APPROVED"
+  },
+  "implementation_verified": false,
+  "destination_layouts_approved": false,
+  "supersedes": null,
+  "sources": [
+    {
+      "id": "R32",
+      "path": "sources/R32_SW2025_Revolve_Shell_MoveFace_Rib_EndCap.pdf",
+      "sha256": "8bd052b4b7703c857b123b8811ec8a00d3034bc678eb4469a4e8870d3d21cc1b",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2023–2026 (English)",
+      "role": "supplementary-behavior-compendium-pdf (verbatim vendor text + unmodified vendor figures; primary UI shell remains TubeCAD Fusion 360 5-Zone UI per DEC-SC-019)",
+      "url": "https://help.solidworks.com/2021/english/SolidWorks/sldworks/hidd_dve_feat_rev.htm"
+    },
+    {
+      "id": "R34",
+      "path": "sources/R34_SW2025_Supplement_Shell_Chamfer_CircPat_MoveFace_Mass.pdf",
+      "sha256": "aa9ce36297a29b9fd164af10d9a6e9097e0d10aaa6ac70a3ff33ccfed3d697a0",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2023–2026 (English)",
+      "role": "supplementary-behavior-compendium-pdf (verbatim vendor text + unmodified vendor figures; primary UI shell remains TubeCAD Fusion 360 5-Zone UI per DEC-SC-019)",
+      "url": "https://help.solidworks.com/2023/English/SolidWorks/sldworks/HIDD_DVE_FEAT_SHELL.htm"
+    },
+    {
+      "id": "R49",
+      "path": "sources/raw/sw_w2_revolve_pm.html",
+      "sha256": "aa5a3587674ee8c5057a398f7729511e2db491c7dde0901bf527a0bf50faaa19",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2021/2025",
+      "role": "unchanged-vendor-html (hidd_dve_feat_rev.htm — Revolve PropertyManager)",
+      "url": "https://help.solidworks.com/2021/english/SolidWorks/sldworks/hidd_dve_feat_rev.htm"
+    },
+    {
+      "id": "R50",
+      "path": "sources/raw/sw_w2_revolve_task.html",
+      "sha256": "3c8d02e3476de22a97dc72e4d93b84f366b79b6d3d533990087a73412865a2ed",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2021/2025",
+      "role": "unchanged-vendor-html (t_creating_revolve_features.htm — Creating Revolve Features)",
+      "url": "https://help.solidworks.com/2021/english/SolidWorks/sldworks/t_creating_revolve_features.htm"
+    },
+    {
+      "id": "R51",
+      "path": "sources/raw/sw_w2_shell_hidd.html",
+      "sha256": "4d73166593dd355a8bbca8bb09ac700c78eea96f4652f0fd09de92a1e7eb04ed",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2023/2025",
+      "role": "unchanged-vendor-html (HIDD_DVE_FEAT_SHELL.htm — Shell with Uniform Thickness)",
+      "url": "https://help.solidworks.com/2023/English/SolidWorks/sldworks/HIDD_DVE_FEAT_SHELL.htm"
+    },
+    {
+      "id": "R52",
+      "path": "sources/raw/sw_w2_rib_task.html",
+      "sha256": "7b0803e3d677550ca0009cefab6e23679f0ef83488e5bd7667b62cf64a2032e5",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2014/2025",
+      "role": "unchanged-vendor-html (hidd_feat_rib.htm — Rib PropertyManager)",
+      "url": "https://help.solidworks.com/2014/english/solidworks/sldworks/hidd_feat_rib.htm"
+    },
+    {
+      "id": "R53",
+      "path": "sources/raw/sw_w2_end_cap_task.html",
+      "sha256": "bbb6293e47f089176f40078e470c78efc398bb274a259f6fee8d1a28b059828f",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2025/2027",
+      "role": "unchanged-vendor-html (t_adding_an_end_cap.htm — Adding End Caps)",
+      "url": "https://help.solidworks.com/2027/english/SolidWorks/sldworks/t_adding_an_end_cap.htm"
+    },
+    {
+      "id": "R54",
+      "path": "sources/raw/sw_w2_end_cap_pm.html",
+      "sha256": "e1d9268966b4472fe2b5653de2290b35520288d34e643c991205c88b1c20cd37",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2016/2025",
+      "role": "unchanged-vendor-html (HIDD_DVE_FEAT_END_CAP.htm — End Cap PropertyManager)",
+      "url": "https://help.solidworks.com/2016/english/SolidWorks/sldworks/HIDD_DVE_FEAT_END_CAP.htm"
+    }
+  ],
+  "approval_records": [
+    {
+      "schema_version": 1,
+      "decision_id": "DEC-INS-SW-07-B01",
+      "screen_id": "INS-SW-07",
+      "baseline_id": "B01",
+      "review_sha256": "dfbdf63b918100bdf295cf4b19f4e1584c85013737cda59866b388766765cf2e",
+      "user_statement": "đồng ý",
+      "dimensions": {
+        "layout": [
+          "v1-revolve-arbitrary-axis",
+          "v2-shell-offset-direct-face",
+          "v3-rib-stiffener-open-sketch",
+          "v4-weldments-end-cap"
+        ],
+        "functions": [
+          "F01",
+          "F02",
+          "F03",
+          "F04",
+          "F05-EXCLUDED"
+        ],
+        "data": [
+          "D01",
+          "D02",
+          "D03"
+        ],
+        "navigation": [
+          "N01"
+        ],
+        "acceptance": [
+          "AC01",
+          "AC02",
+          "AC03"
+        ]
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "ACCEPTANCE.json",
+      "sha256": "9942621f9a26fd338e9e9ea30f455196322a4549e7d6523520b9de80377f3533"
+    },
+    {
+      "path": "DATA_SOURCES.json",
+      "sha256": "f55c9e85c7f850c228802c7581357006dd17ceea189301843365c7f04daec178"
+    },
+    {
+      "path": "FUNCTIONS.json",
+      "sha256": "845940ebb854551f178d81adbea22550eeda7ef68eb92cd83e127f398ebb988c"
+    },
+    {
+      "path": "NAVIGATION.json",
+      "sha256": "12799db54fa1fc9f13d2a8d52338bdd0a8a900963b09a3b0c7d15a962f07f079"
+    },
+    {
+      "path": "REVIEW.json",
+      "sha256": "90ca3e593e8a1dcdd07e3d74e48d2470bb813a1eb3299316e0c344fd0a384ee6"
+    },
+    {
+      "path": "sources/v1-revolve-arbitrary-axis.png",
+      "sha256": "89f465f3110b589d1897610dc5dcbe48e95cea93fe5f13ab8f5d58d0fd449ec5"
+    },
+    {
+      "path": "sources/v2-shell-offset-direct-face.png",
+      "sha256": "6ae18f94bbf5dadae98c9d5646593ceb2f95ffdda06dbdfb4529e06f5914deed"
+    },
+    {
+      "path": "sources/v3-rib-stiffener-open-sketch.png",
+      "sha256": "fbaf2b38665ede8ea9e14202674019aab2950bfe43a55d50250871329a74c6b8"
+    },
+    {
+      "path": "sources/v4-weldments-end-cap.png",
+      "sha256": "fbaf2b38665ede8ea9e14202674019aab2950bfe43a55d50250871329a74c6b8"
+    },
+    {
+      "path": "SPEC.md",
+      "sha256": "64f9736a377d4db5488e021c4c90291137a0b953049ad52af3e4b5cf08ad3405"
+    },
+    {
+      "path": "ui/v1-revolve-arbitrary-axis.png",
+      "sha256": "43c1fdf1c83a3031d4849c495828e4c89cb84c0c4f520571ed20b5f24d879d2b"
+    },
+    {
+      "path": "ui/v2-shell-offset-direct-face.png",
+      "sha256": "5bf0c9f6e5b8022633c9d0c452b3ba435721b4af7e3c3514898856cf5dc0bed7"
+    },
+    {
+      "path": "ui/v3-rib-stiffener-open-sketch.png",
+      "sha256": "3e8c28ec6a3133ed79668d082d35769dd0bde3ddd6383bd3957a73935865bf2f"
+    },
+    {
+      "path": "ui/v4-weldments-end-cap.png",
+      "sha256": "4c422f917a31aed22bcdb7fc5e743fa95ae1adac6ed8c6127c669fa5b436ee84"
+    }
+  ]
+}

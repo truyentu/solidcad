@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "source_id": "R01",
+  "pdf_name": "R01_SW2025_2026_View_And_InContext_Compendium.pdf",
+  "pdf_sha256": "ea43c018ef454ac689094a1804f9b8ec67aca6194f4fc11467c8e5595cab697f",
+  "physical_pages": 4,
+  "dpi": 150,
+  "visually_reviewed": false,
+  "pages": [
+    {
+      "pdf_page": 1,
+      "printed_label": null,
+      "image": "pdf-001.png",
+      "sha256": "c7f401bd483c6423a5e8e61344c929d959d68ba37146211c73c57f8ca3697727",
+      "width": 1240,
+      "height": 1755
+    },
+    {
+      "pdf_page": 2,
+      "printed_label": null,
+      "image": "pdf-002.png",
+      "sha256": "c42a7b74dab20fdbc5034ff0013b7840a2cbbaa0ccbd1b7b51d13b91dcbe2b84",
+      "width": 1240,
+      "height": 1755
+    },
+    {
+      "pdf_page": 3,
+      "printed_label": null,
+      "image": "pdf-003.png",
+      "sha256": "66d6182077a7187c0fc4b6a49fd56d06d2b8fa246654c77f51bf0e1557d32f9c",
+      "width": 1240,
+      "height": 1755
+    },
+    {
+      "pdf_page": 4,
+      "printed_label": null,
+      "image": "pdf-004.png",
+      "sha256": "d44b4e18fed1edf96d553c126d8f4d19515811efee88170d973e36d73c0e0332",
+      "width": 1240,
+      "height": 1755
+    }
+  ]
+}

@@ -1,0 +1,250 @@
+{
+  "schema_version": "inspire-1",
+  "screen_id": "INS-SW-08",
+  "baseline_id": "B01",
+  "created_utc": "2026-11-25T15:50:24.641666+00:00",
+  "review_sha256": "08109cdae8ba4b4f7b4ea7ab34ac6bd14aa6fbaff928cd2a761ca1bda861276b",
+  "dimensions": {
+    "layout": [
+      "v1-edit-sketch-plane",
+      "v2-section-view-3d-cap",
+      "v3-mass-properties-com"
+    ],
+    "functions": [
+      "F01",
+      "F02",
+      "F03",
+      "F04-EXCLUDED"
+    ],
+    "data": [
+      "D01",
+      "D02",
+      "D03"
+    ],
+    "navigation": [
+      "N01"
+    ],
+    "children": [],
+    "acceptance": [
+      "AC01",
+      "AC02",
+      "AC03"
+    ]
+  },
+  "inventory": {
+    "layout": [
+      "v1-edit-sketch-plane",
+      "v2-section-view-3d-cap",
+      "v3-mass-properties-com"
+    ],
+    "functions": [
+      "F01",
+      "F02",
+      "F03",
+      "F04-EXCLUDED"
+    ],
+    "data": [
+      "D01",
+      "D02",
+      "D03"
+    ],
+    "navigation": [
+      "N01"
+    ],
+    "children": [],
+    "acceptance": [
+      "AC01",
+      "AC02",
+      "AC03"
+    ]
+  },
+  "fingerprints": {
+    "layout": {
+      "v1-edit-sketch-plane": "be7ce380890124810781e047298588bde8e4ad1725b264cba7282c3a8ba7e019",
+      "v2-section-view-3d-cap": "f4029f4e3ecb43586ca4c4b2202238cc023f1a834c2250080a93ed7fe7ab64ae",
+      "v3-mass-properties-com": "f73adcc5abf25eb1ec25078b678865e6b707e84260a83ebf42de53dd64f211f4"
+    },
+    "functions": {
+      "F01": "cf5db1fd8615e76369117436289df38734caa64f12b1b364fffeccf139ca881c",
+      "F02": "8eb0c673789df63952477185f7e4b824847ea7b11b4831664ae4e83909370d45",
+      "F03": "b366e90cfe0266c7560a7941fc90f111f8fe3e168a4bb607ee284caf234028d2",
+      "F04-EXCLUDED": "7e5a627ac3e89d3aa85e8f702a4a2c9d18daa1c0d8a0a8a92a5d167fb1240399"
+    },
+    "data": {
+      "D01": "af87ac70aeadabacdfa0e06a883d88f0e7f6cec4bfdc583aae96dc5ecc4b91a1",
+      "D02": "66e0af1ab6a5d8facee14d798b3708748e29aac70f4f23f96fb2072071a66f47",
+      "D03": "9ce8362ada4ab4ca16e2b665220b536cde40864969dbbce2391f5fec621f2ab4"
+    },
+    "navigation": {
+      "N01": "93dd42f10b3e8958cb9bf102b164c2ca6eae06403498b2dd722f914e1e166dc4"
+    },
+    "children": {},
+    "acceptance": {
+      "AC01": "ccb054b02a4a044593ae19182e9f41d5f32baee20c63a6c3b23eb57188e1a665",
+      "AC02": "dd57d13ba60b73ea0116fa9e75b0c52df5587f87415202a3eaa6d44e84cab453",
+      "AC03": "e307744a0ad616accd65fa771c1bc6d610260290fd910778bfd9af69a5762263"
+    }
+  },
+  "statuses": {
+    "layout": "APPROVED",
+    "functions": "APPROVED",
+    "data": "APPROVED",
+    "navigation": "APPROVED",
+    "children": "NOT_REVIEWED",
+    "acceptance": "APPROVED"
+  },
+  "implementation_verified": false,
+  "destination_layouts_approved": false,
+  "supersedes": null,
+  "sources": [
+    {
+      "id": "R33",
+      "path": "sources/R33_SW2025_EditPlane_SectionView_MassProps.pdf",
+      "sha256": "04d04b1de0643ce9adc676649e937d0c2db340d336ad1ad506589a8614d6d922",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2023–2026 (English)",
+      "role": "supplementary-behavior-compendium-pdf (verbatim vendor text + unmodified vendor figures; primary UI shell remains TubeCAD Fusion 360 5-Zone UI per DEC-SC-019)",
+      "url": "https://help.solidworks.com/2025/english/SolidWorks/sldworks/HIDD_DVE_DYNAMIC_SECTION.htm"
+    },
+    {
+      "id": "R34",
+      "path": "sources/R34_SW2025_Supplement_Shell_Chamfer_CircPat_MoveFace_Mass.pdf",
+      "sha256": "aa9ce36297a29b9fd164af10d9a6e9097e0d10aaa6ac70a3ff33ccfed3d697a0",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2023–2026 (English)",
+      "role": "supplementary-behavior-compendium-pdf (verbatim vendor text + unmodified vendor figures; primary UI shell remains TubeCAD Fusion 360 5-Zone UI per DEC-SC-019)",
+      "url": "https://help.solidworks.com/2023/English/SolidWorks/sldworks/HIDD_MASSPROPERTY_TEXT_DLG.htm"
+    },
+    {
+      "id": "R55",
+      "path": "sources/raw/sw_pkg4_changing_sketch_plane.html",
+      "sha256": "8de6060126911b436e1ac0d77b1161efb6a6b9dedc6ecf63923b4d0536e08c43",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2025",
+      "role": "unchanged-vendor-html (help.solidworks.com — Sketch Plane PropertyManager)",
+      "url": "https://help.solidworks.com"
+    },
+    {
+      "id": "R56",
+      "path": "sources/raw/sw_w2_edit_sketch_plane.html",
+      "sha256": "c8e1480a12954a92566a0e8088f6ac6a0141c5a2f6015249cdb15b0675f8518e",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2025",
+      "role": "unchanged-vendor-html (t_Sketch_Planes_in_Configurations.htm — Sketch Planes in Configurations)",
+      "url": "https://help.solidworks.com/2025/english/Solidworks/sldworks/t_Sketch_Planes_in_Configurations.htm"
+    },
+    {
+      "id": "R57",
+      "path": "sources/raw/sw_w2_section_view_pm.html",
+      "sha256": "aa933c76474699290924e8e67eeeeb8928fa2e48736525efe8d8c65307222e3c",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2025",
+      "role": "unchanged-vendor-html (HIDD_DVE_DYNAMIC_SECTION.htm — Section View PropertyManager (Models))",
+      "url": "https://help.solidworks.com/2025/english/SolidWorks/sldworks/HIDD_DVE_DYNAMIC_SECTION.htm"
+    },
+    {
+      "id": "R58",
+      "path": "sources/raw/sw_w2_mass_props_hidd.html",
+      "sha256": "2b95e8eab17d79818971d02465798ec627a66b8decaa33444d154c21c32ae49c",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2023/2025",
+      "role": "unchanged-vendor-html (HIDD_MASSPROPERTY_TEXT_DLG.htm — Mass Properties Dialog Box)",
+      "url": "https://help.solidworks.com/2023/English/SolidWorks/sldworks/HIDD_MASSPROPERTY_TEXT_DLG.htm"
+    },
+    {
+      "id": "R59",
+      "path": "sources/raw/sw_w2_mass_props_2.html",
+      "sha256": "5b81e8837b973d84832e167673b914328b865a03b23733d0f8801c3cd51c7fac",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026",
+      "role": "unchanged-vendor-html (HIDD_MEASURE_OPTIONS.htm?ref=solidsworks.com — Mass/Section Property Options Dialog Box)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_MEASURE_OPTIONS.htm?ref=solidsworks.com"
+    }
+  ],
+  "approval_records": [
+    {
+      "schema_version": 1,
+      "decision_id": "DEC-INS-SW-08-B01",
+      "screen_id": "INS-SW-08",
+      "baseline_id": "B01",
+      "review_sha256": "08109cdae8ba4b4f7b4ea7ab34ac6bd14aa6fbaff928cd2a761ca1bda861276b",
+      "user_statement": "đồng ý",
+      "dimensions": {
+        "layout": [
+          "v1-edit-sketch-plane",
+          "v2-section-view-3d-cap",
+          "v3-mass-properties-com"
+        ],
+        "functions": [
+          "F01",
+          "F02",
+          "F03",
+          "F04-EXCLUDED"
+        ],
+        "data": [
+          "D01",
+          "D02",
+          "D03"
+        ],
+        "navigation": [
+          "N01"
+        ],
+        "acceptance": [
+          "AC01",
+          "AC02",
+          "AC03"
+        ]
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "ACCEPTANCE.json",
+      "sha256": "adab59b6e356e19c5ced0b7b13d92cefe004e65dbd74f1a3014e4367aa9b6721"
+    },
+    {
+      "path": "DATA_SOURCES.json",
+      "sha256": "5af1e9566c539c8c17f982dcda50ed7f79b356e5e21d615775488e060f089717"
+    },
+    {
+      "path": "FUNCTIONS.json",
+      "sha256": "4622333455a6c0d3afc019f9a4d7a2192babfc1623266c60764e03203c494fe8"
+    },
+    {
+      "path": "NAVIGATION.json",
+      "sha256": "fc025de3f7687851460fed014c74fedf8b5f71418f0d8493c46c18bdd4717d71"
+    },
+    {
+      "path": "REVIEW.json",
+      "sha256": "2b386af1b6eb10083aacf9beb855262b861aac32b324b1b594b53dc4f6bfd2d7"
+    },
+    {
+      "path": "sources/v1-edit-sketch-plane.png",
+      "sha256": "b2f2e93e37993704e52742a9b9cc2d90119d86bf12125b72a8dc3e3e5eb9baa0"
+    },
+    {
+      "path": "sources/v2-section-view-3d-cap.png",
+      "sha256": "a21fc0660ccd6255d4dcff46745a0a39645646190ee08ec1dc699cee369d9358"
+    },
+    {
+      "path": "sources/v3-mass-properties-com.png",
+      "sha256": "8628336e64505580c24baf4de380de73d243dcbe82f6a3cd66ef5ed7db5713f4"
+    },
+    {
+      "path": "SPEC.md",
+      "sha256": "94bc444d9362d7f7b38bf3c75823d440e2868e43b2f828af0021f2c791024b71"
+    },
+    {
+      "path": "ui/v1-edit-sketch-plane.png",
+      "sha256": "9508fd49f25db6652db08c10be623f98967a9e51366c88a3c53a437a29428a2f"
+    },
+    {
+      "path": "ui/v2-section-view-3d-cap.png",
+      "sha256": "97132525350f4bfbd49b9353881cf8a99199c81c11adf3cae09710b6b9cc2f79"
+    },
+    {
+      "path": "ui/v3-mass-properties-com.png",
+      "sha256": "ed8f7dc3ceb253d98359b3b1ecf46a70e60b20e9baa94deb601d3d4367c2426d"
+    }
+  ]
+}

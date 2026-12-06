@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "screen_id": "INS-SW-09",
+  "baseline_id": "B01",
+  "review_sha256": "1a6a6f840777ce30b76aa8f9253a62ae7237d092f64c978ea5d4745acd914bf1",
+  "decision_id": "DEC-INS-SW-09-B01",
+  "user_statement": "duyệt",
+  "dimensions": {
+    "layout": [
+      "v1-sm-ribbon-base-flange-light",
+      "v2-shop-rules-kfactor-dark"
+    ],
+    "functions": [
+      "F01",
+      "F02",
+      "F03",
+      "F04"
+    ],
+    "data": [
+      "D01",
+      "D02",
+      "D03"
+    ],
+    "navigation": [
+      "N01",
+      "N02"
+    ],
+    "acceptance": [
+      "AC01",
+      "AC02",
+      "AC03"
+    ]
+  }
+}

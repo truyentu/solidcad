@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "decision_id": "DEC-INS-SW-07-B01",
+  "screen_id": "INS-SW-07",
+  "baseline_id": "B01",
+  "review_sha256": "dfbdf63b918100bdf295cf4b19f4e1584c85013737cda59866b388766765cf2e",
+  "user_statement": "đồng ý",
+  "dimensions": {
+    "layout": [
+      "v1-revolve-arbitrary-axis",
+      "v2-shell-offset-direct-face",
+      "v3-rib-stiffener-open-sketch",
+      "v4-weldments-end-cap"
+    ],
+    "functions": [
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F05-EXCLUDED"
+    ],
+    "data": [
+      "D01",
+      "D02",
+      "D03"
+    ],
+    "navigation": [
+      "N01"
+    ],
+    "acceptance": [
+      "AC01",
+      "AC02",
+      "AC03"
+    ]
+  }
+}

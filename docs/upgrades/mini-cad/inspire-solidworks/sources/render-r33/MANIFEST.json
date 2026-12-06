@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "source_id": "R33",
+  "pdf_name": "R33_SW2025_EditPlane_SectionView_MassProps.pdf",
+  "pdf_sha256": "04d04b1de0643ce9adc676649e937d0c2db340d336ad1ad506589a8614d6d922",
+  "physical_pages": 3,
+  "dpi": 150,
+  "visually_reviewed": false,
+  "pages": [
+    {
+      "pdf_page": 1,
+      "printed_label": null,
+      "image": "pdf-001.png",
+      "sha256": "83c0c82fae42d5e65d029d51a8b5bf1863a3bdd017d5b588c0e28537621ead5a",
+      "width": 1650,
+      "height": 2125
+    },
+    {
+      "pdf_page": 2,
+      "printed_label": null,
+      "image": "pdf-002.png",
+      "sha256": "195f4f2bbbb456f1b5c175f823ddb10d593aa55b4c8c402576822dd23e595293",
+      "width": 1650,
+      "height": 2125
+    },
+    {
+      "pdf_page": 3,
+      "printed_label": null,
+      "image": "pdf-003.png",
+      "sha256": "8628336e64505580c24baf4de380de73d243dcbe82f6a3cd66ef5ed7db5713f4",
+      "width": 1650,
+      "height": 2125
+    }
+  ]
+}

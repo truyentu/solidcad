@@ -13,7 +13,7 @@ SnapPicker::SnapPicker(QObject* parent)
 
 SnapPicker::~SnapPicker() = default;
 
-void SnapPicker::setPclBridge(PclBridge* bridge)
+void SnapPicker::setPclBridge(IPointCloudRegionProvider* bridge)
 {
     m_bridge = bridge;
 }

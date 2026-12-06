@@ -1,0 +1,29 @@
+[
+  {
+    "id": "D01",
+    "label": "reattachedSketchPlane",
+    "meaning": "Hệ trục mặt phẳng đích mới của Sketch (Origin, Normal, XAxis)",
+    "source": "EditSketchPlaneCommand -> Sketch",
+    "units": "mm, unitless",
+    "direction": "read/write",
+    "validity": "Orthonormal right-handed Plane"
+  },
+  {
+    "id": "D02",
+    "label": "cadSectionPlaneState",
+    "meaning": "Mặt phẳng cắt đồ họa 3D (normal, origin, offsetMm, tiltX/Y, reverse)",
+    "source": "CadSectionViewController",
+    "units": "mm, deg",
+    "direction": "read/write",
+    "validity": "Display-only, zero B-Rep mutation"
+  },
+  {
+    "id": "D03",
+    "label": "massPropertiesReport",
+    "meaning": "Khối lượng, thể tích, diện tích, COM (X,Y,Z) và quán tính chính Ixx..Izz",
+    "source": "MassPropertiesCalculator (OCCT BRepGProp)",
+    "units": "kg, cm³, m², mm, g·cm²",
+    "direction": "read",
+    "validity": "density > 0, volume >= 0"
+  }
+]

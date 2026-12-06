@@ -5,11 +5,13 @@
 
 #include "FeatureTreeWidget.h"
 
+#include <QContextMenuEvent>
 #include <QHeaderView>
 #include <QMenu>
-#include <QContextMenuEvent>
+#include <QSignalBlocker>
 
 #ifdef TUBECAD_NEW_MODEL
+#include <TubeCAD/Model/Documents/PartDocument.h>
 #include <TubeCAD/Model/Features/IFeature.h>
 #include <TubeCAD/Model/Sketch/Sketch.h>
 #endif
@@ -73,21 +75,53 @@ void FeatureTreeWidget::addOriginItem()
     m_originItem = new QTreeWidgetItem(this);
     m_originItem->setText(0, tr("Origin"));
 
-    // Add reference planes
-    QTreeWidgetItem* xyPlane = new QTreeWidgetItem(m_originItem);
-    xyPlane->setText(0, tr("XY Plane (Front)"));
+    // Add reference planes with plane IDs as data
+    // Default plane IDs: -1 = Front, -2 = Top, -3 = Right
+    QTreeWidgetItem* frontPlane = new QTreeWidgetItem(m_originItem);
+    frontPlane->setText(0, tr("Front Plane"));
+    frontPlane->setData(0, Qt::UserRole, -1);  // Plane ID
+    frontPlane->setData(0, Qt::UserRole + 1, QString("Plane"));
 
-    QTreeWidgetItem* xzPlane = new QTreeWidgetItem(m_originItem);
-    xzPlane->setText(0, tr("XZ Plane (Top)"));
+    QTreeWidgetItem* topPlane = new QTreeWidgetItem(m_originItem);
+    topPlane->setText(0, tr("Top Plane"));
+    topPlane->setData(0, Qt::UserRole, -2);  // Plane ID
+    topPlane->setData(0, Qt::UserRole + 1, QString("Plane"));
 
-    QTreeWidgetItem* yzPlane = new QTreeWidgetItem(m_originItem);
-    yzPlane->setText(0, tr("YZ Plane (Right)"));
+    QTreeWidgetItem* rightPlane = new QTreeWidgetItem(m_originItem);
+    rightPlane->setText(0, tr("Right Plane"));
+    rightPlane->setData(0, Qt::UserRole, -3);  // Plane ID
+    rightPlane->setData(0, Qt::UserRole + 1, QString("Plane"));
 
     // Add origin point
     QTreeWidgetItem* originPt = new QTreeWidgetItem(m_originItem);
     originPt->setText(0, tr("Origin Point"));
 
     m_originItem->setExpanded(true);
+}
+
+void FeatureTreeWidget::syncReferencePlanes(const std::vector<TubeCAD::Model::ReferencePlane>& planes)
+{
+#ifdef TUBECAD_NEW_MODEL
+    if (!m_originItem) return;
+    // Remove previously appended custom planes (UserRole > 0) while preserving Front/Top/Right/Origin Point
+    for (int i = m_originItem->childCount() - 1; i >= 0; --i) {
+        QTreeWidgetItem* child = m_originItem->child(i);
+        if (child && child->data(0, Qt::UserRole + 1).toString() == QLatin1String("Plane") &&
+            child->data(0, Qt::UserRole).toInt() > 0) {
+            delete m_originItem->takeChild(i);
+        }
+    }
+    for (const auto& rp : planes) {
+        if (rp.isDefault) continue;
+        auto* planeItem = new QTreeWidgetItem(m_originItem);
+        planeItem->setText(0, rp.name);
+        planeItem->setData(0, Qt::UserRole, rp.id);
+        planeItem->setData(0, Qt::UserRole + 1, QStringLiteral("Plane"));
+    }
+    m_originItem->setExpanded(true);
+#else
+    Q_UNUSED(planes);
+#endif
 }
 
 void FeatureTreeWidget::addSketch(TubeCAD::Model::Sketch* sketch)
@@ -171,7 +205,7 @@ void FeatureTreeWidget::updateFeature(int featureId)
         item->setForeground(0, Qt::red);
         item->setToolTip(0, feature->errorMessage());
     } else {
-        item->setForeground(0, palette().text().color());
+        item->setData(0, Qt::ForegroundRole, QVariant());
         item->setToolTip(0, QString());
     }
 #else
@@ -208,6 +242,9 @@ void FeatureTreeWidget::onItemDoubleClicked(QTreeWidgetItem* item, int column)
         if (sketch) {
             emit sketchDoubleClicked(sketch);
         }
+    } else if (type == "Plane") {
+        int planeId = item->data(0, Qt::UserRole).toInt();
+        emit planeDoubleClicked(planeId);
     } else if (!type.isEmpty()) {
         TubeCAD::Model::IFeature* feature =
             static_cast<TubeCAD::Model::IFeature*>(item->data(0, Qt::UserRole + 2).value<void*>());
@@ -227,7 +264,13 @@ void FeatureTreeWidget::onItemSelectionChanged()
     QTreeWidgetItem* item = items.first();
     QString type = item->data(0, Qt::UserRole + 1).toString();
 
-    if (!type.isEmpty() && type != "Sketch") {
+    if (type == QLatin1String("Plane")) {
+        emit planeSelected(item->data(0, Qt::UserRole).toInt());
+    } else if (type == QLatin1String("Sketch")) {
+        TubeCAD::Model::Sketch* sketch =
+            static_cast<TubeCAD::Model::Sketch*>(item->data(0, Qt::UserRole).value<void*>());
+        if (sketch) emit sketchSelected(sketch);
+    } else if (!type.isEmpty()) {
         TubeCAD::Model::IFeature* feature =
             static_cast<TubeCAD::Model::IFeature*>(item->data(0, Qt::UserRole + 2).value<void*>());
         if (feature) {
@@ -239,7 +282,8 @@ void FeatureTreeWidget::onItemSelectionChanged()
 
 void FeatureTreeWidget::contextMenuEvent(QContextMenuEvent* event)
 {
-    QTreeWidgetItem* item = itemAt(event->pos());
+    QTreeWidgetItem* item = viewport() ? itemAt(viewport()->mapFromParent(event->pos())) : nullptr;
+    if (!item) item = itemAt(event->pos());
     if (!item) return;
 
     QString type = item->data(0, Qt::UserRole + 1).toString();
@@ -248,7 +292,19 @@ void FeatureTreeWidget::contextMenuEvent(QContextMenuEvent* event)
     QMenu menu(this);
 
 #ifdef TUBECAD_NEW_MODEL
-    if (type == "Sketch") {
+    if (type == QLatin1String("Plane")) {
+        const int planeId = item->data(0, Qt::UserRole).toInt();
+        const QString planeName = item->text(0);
+        menu.addAction(tr("New Sketch on %1").arg(planeName), this, [this, planeId]() {
+            emit planeDoubleClicked(planeId);
+        });
+        menu.addAction(tr("Normal To %1").arg(planeName), this, [this, planeId]() {
+            emit planeNormalToRequested(planeId);
+        });
+        menu.addAction(tr("Hide / Show %1").arg(planeName), this, [this, planeId]() {
+            emit planeToggleVisibilityRequested(planeId);
+        });
+    } else if (type == "Sketch") {
         TubeCAD::Model::Sketch* sketch =
             static_cast<TubeCAD::Model::Sketch*>(item->data(0, Qt::UserRole).value<void*>());
 
@@ -256,6 +312,19 @@ void FeatureTreeWidget::contextMenuEvent(QContextMenuEvent* event)
             if (sketch) {
                 emit sketchDoubleClicked(sketch);
             }
+        });
+        menu.addAction(tr("Edit Sketch Plane…"), this, [this, sketch]() {
+            if (sketch) {
+                emit editSketchPlaneRequested(sketch);
+            }
+        });
+        if (sketch && (!sketch->conflictingConstraintIds().empty() || !sketch->isValid())) {
+            menu.addAction(tr("What's Wrong…"), this, [this, sketch]() {
+                if (sketch) emit whatsWrongRequested(sketch->id());
+            });
+        }
+        menu.addAction(tr("Hide / Show Sketch"), this, [this, sketch]() {
+            if (sketch) emit sketchToggleVisibilityRequested(sketch);
         });
 
         menu.addSeparator();
@@ -265,17 +334,30 @@ void FeatureTreeWidget::contextMenuEvent(QContextMenuEvent* event)
                 emit deleteSketchRequested(sketch);
             }
         });
-    } else {
+    } else if (type != QLatin1String("Plane")) {
         int featureId = item->data(0, Qt::UserRole).toInt();
 
-        menu.addAction(tr("Edit Feature"), this, [this, featureId]() {
+        menu.addAction(tr("Edit Feature…"), this, [this, featureId]() {
             emit editFeatureRequested(featureId);
         });
 
-        menu.addSeparator();
-
         TubeCAD::Model::IFeature* feature =
             static_cast<TubeCAD::Model::IFeature*>(item->data(0, Qt::UserRole + 2).value<void*>());
+
+        if (feature && (!feature->isValid() || !feature->errorMessage().isEmpty())) {
+            menu.addAction(tr("What's Wrong…"), this, [this, featureId]() {
+                emit whatsWrongRequested(featureId);
+            });
+        }
+
+        menu.addSeparator();
+        menu.addAction(tr("Rollback to Here"), this, [this, featureId]() {
+            emit rollbackToFeatureRequested(featureId);
+        });
+        menu.addAction(tr("Roll to End"), this, [this]() {
+            emit rollToEndRequested();
+        });
+        menu.addSeparator();
 
         if (feature) {
             bool suppressed = feature->isSuppressed();
@@ -287,13 +369,128 @@ void FeatureTreeWidget::contextMenuEvent(QContextMenuEvent* event)
 
         menu.addSeparator();
 
-        menu.addAction(tr("Delete"), this, [this, featureId]() {
+        menu.addAction(tr("Delete…"), this, [this, featureId]() {
             emit deleteFeatureRequested(featureId);
         });
     }
 #endif
 
     menu.exec(event->globalPos());
+}
+
+void FeatureTreeWidget::setRollbackVisualState(const TubeCAD::Model::PartDocument* doc)
+{
+#ifdef TUBECAD_NEW_MODEL
+    if (!doc) return;
+    const auto& feats = doc->features();
+    if (m_featuresItem) {
+        for (size_t idx = 0; idx < feats.size(); ++idx) {
+            if (!feats[idx]) continue;
+            QTreeWidgetItem* item = findFeatureItem(feats[idx]->id());
+            if (!item) continue;
+            const int curIdx = m_featuresItem->indexOfChild(item);
+            if (curIdx >= 0 && curIdx != static_cast<int>(idx)) {
+                const bool wasSel = item->isSelected();
+                m_featuresItem->takeChild(curIdx);
+                m_featuresItem->insertChild(std::min(static_cast<int>(idx), m_featuresItem->childCount()), item);
+                if (wasSel) item->setSelected(true);
+            }
+        }
+    }
+    for (auto it = m_sketchItems.begin(); it != m_sketchItems.end(); ++it) {
+        TubeCAD::Model::Sketch* sk = it.key();
+        QTreeWidgetItem* item = it.value();
+        if (!sk || !item) continue;
+        if (!sk->conflictingConstraintIds().empty() || !sk->isValid()) {
+            item->setForeground(0, Qt::red);
+            item->setToolTip(0, sk->errorMessage());
+        } else {
+            item->setData(0, Qt::ForegroundRole, QVariant());
+            item->setToolTip(0, QString());
+        }
+    }
+    for (auto* f : feats) {
+        if (!f) continue;
+        QTreeWidgetItem* item = findFeatureItem(f->id());
+        if (!item) continue;
+        const bool rolled = doc->isFeatureRolledBack(f->id());
+        if (rolled) {
+            item->setText(0, QStringLiteral("[Rolled Back] %1 (%2)").arg(f->name(), f->typeName()));
+            item->setForeground(0, QColor("#94a3b8"));
+        } else {
+            updateFeature(f->id());
+        }
+    }
+#else
+    Q_UNUSED(doc);
+#endif
+}
+
+void FeatureTreeWidget::highlightDependencyChain(
+    const std::vector<int>& parentIds, const std::vector<int>& childIds)
+{
+    for (auto it = m_featureItems.begin(); it != m_featureItems.end(); ++it) {
+        if (QTreeWidgetItem* item = it.value()) item->setBackground(0, Qt::NoBrush);
+    }
+    for (int pid : parentIds) {
+        if (QTreeWidgetItem* item = findFeatureItem(pid)) item->setBackground(0, QColor(56, 189, 248, 45));
+    }
+    for (int cid : childIds) {
+        if (QTreeWidgetItem* item = findFeatureItem(cid)) item->setBackground(0, QColor(168, 85, 247, 45));
+    }
+}
+
+void FeatureTreeWidget::selectPlaneItem(int planeId)
+{
+    if (!m_originItem) return;
+    const QSignalBlocker blocker(this);
+    clearSelection();
+    if (planeId == 0) return;
+    for (int i = 0; i < m_originItem->childCount(); ++i) {
+        QTreeWidgetItem* child = m_originItem->child(i);
+        if (child && child->data(0, Qt::UserRole + 1).toString() == QLatin1String("Plane") &&
+            child->data(0, Qt::UserRole).toInt() == planeId) {
+            child->setSelected(true);
+            setCurrentItem(child);
+            scrollToItem(child);
+            break;
+        }
+    }
+}
+
+void FeatureTreeWidget::selectSketchItem(int sketchId)
+{
+#ifdef TUBECAD_NEW_MODEL
+    const QSignalBlocker blocker(this);
+    clearSelection();
+    for (auto it = m_sketchItems.begin(); it != m_sketchItems.end(); ++it) {
+        if (it.key() && it.key()->id() == sketchId && it.value()) {
+            it.value()->setSelected(true);
+            setCurrentItem(it.value());
+            scrollToItem(it.value());
+            break;
+        }
+    }
+#else
+    Q_UNUSED(sketchId);
+#endif
+}
+
+void FeatureTreeWidget::selectFeatureItem(int featureId)
+{
+    const QSignalBlocker blocker(this);
+    clearSelection();
+    if (QTreeWidgetItem* item = findFeatureItem(featureId)) {
+        item->setSelected(true);
+        setCurrentItem(item);
+        scrollToItem(item);
+    }
+}
+
+void FeatureTreeWidget::clearTreeSelection()
+{
+    const QSignalBlocker blocker(this);
+    clearSelection();
 }
 
 QString FeatureTreeWidget::getFeatureIcon(const QString& typeName)

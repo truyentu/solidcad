@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1366,initial-scale=1">
+<title>TubeCAD Desktop UI v2.1 × Surface / Sub-D — INS-SF-01</title>
+<style>
+* { box-sizing: border-box; user-select: none; }
+html, body { margin: 0; padding: 0; background: #0b1120; font-family: "Segoe UI", "Inter", system-ui, sans-serif; }
+:root {
+  --bg-app: #E5E7EB;
+  --bg-header: #F5F6F8;
+  --bg-ribbon: #FFFFFF;
+  --bg-tabs: #F1F3F6;
+  --bg-sidebar: #FFFFFF;
+  --bg-sidebar-head: #F3F4F6;
+  --bg-viewport: radial-gradient(circle at 54% 46%, #E8EEF5 0%, #D3DCE6 100%);
+  --bg-card: rgba(255, 255, 255, 0.97);
+  --bg-input: #FFFFFF;
+  --bg-pill: rgba(255, 255, 255, 0.94);
+  --bg-status: #F3F4F6;
+  --border: #CBD5E1;
+  --border-soft: #E2E8F0;
+  --text: #1E293B;
+  --text-muted: #64748B;
+  --accent: #0696D7;
+  --accent-strong: #0369A1;
+  --accent-bg: rgba(6, 150, 215, 0.13);
+  --teal: #0D9488;
+  --teal-bg: #CCFBF1;
+  --teal-text: #0F766E;
+  --amber: #D97706;
+  --danger: #DC2626;
+  --purple: #9333EA;
+  --green: #059669;
+}
+#app.dark {
+  --bg-app: #141921;
+  --bg-header: #1B212B;
+  --bg-ribbon: #222934;
+  --bg-tabs: #191F28;
+  --bg-sidebar: #1D232D;
+  --bg-sidebar-head: #171C24;
+  --bg-viewport: radial-gradient(circle at 52% 45%, #232C3A 0%, #141922 100%);
+  --bg-card: rgba(28, 34, 44, 0.96);
+  --bg-input: #151A22;
+  --bg-pill: rgba(26, 32, 42, 0.94);
+  --bg-status: #191F28;
+  --border: #334155;
+  --border-soft: #293241;
+  --text: #E2E8F0;
+  --text-muted: #94A3B8;
+  --accent: #38BDF8;
+  --accent-strong: #7DD3FC;
+  --accent-bg: rgba(56, 189, 248, 0.16);
+  --teal: #2DD4BF;
+  --teal-bg: #134E4A;
+  --teal-text: #5EEAD4;
+  --amber: #FBBF24;
+  --danger: #F87171;
+  --purple: #C084FC;
+  --green: #34D399;
+}
+#app { position: relative; width: 1366px; height: 768px; overflow: hidden; background: var(--bg-app); color: var(--text); font-size: 11.5px; }
+
+/* Zone 1A: ModernHeaderBar (34px) */
+.header-bar { position: absolute; left: 0; top: 0; width: 1366px; height: 34px; background: var(--bg-header); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 10px; gap: 7px; z-index: 40; }
+.app-menu { display: flex; align-items: center; gap: 5px; font-weight: 700; font-size: 12px; padding: 3px 9px 3px 6px; border-right: 1px solid var(--border); white-space: nowrap; }
+.app-menu svg { width: 14px; height: 14px; }
+.qa-bar { display: flex; align-items: center; gap: 3px; }
+.qa-btn { width: 23px; height: 23px; border-radius: 4px; display: flex; align-items: center; justify-content: center; }
+.qa-btn svg { width: 14px; height: 14px; }
+.doc-title { margin: 0 auto; display: flex; align-items: center; gap: 7px; font-weight: 600; font-size: 11.6px; white-space: nowrap; }
+.subd-ctx-pill { font-size: 10px; font-weight: 700; padding: 2px 9px; border-radius: 10px; background: var(--teal-bg); color: var(--teal-text); border: 1px solid var(--teal); display: inline-flex; align-items: center; gap: 5px; }
+.proto-pill { font-size: 9.2px; font-weight: 700; padding: 2px 7px; border-radius: 10px; background: rgba(245,158,11,0.16); color: var(--amber); border: 1px solid rgba(245,158,11,0.45); letter-spacing: 0.2px; }
+.cmd-finder { width: 196px; height: 24px; border-radius: 5px; background: var(--bg-input); border: 1px solid var(--border); display: flex; align-items: center; padding: 0 8px; gap: 6px; color: var(--text-muted); font-size: 10.8px; white-space: nowrap; }
+.cmd-finder svg { width: 12px; height: 12px; flex-shrink: 0; }
+.copilot-btn { height: 24px; padding: 0 9px; border-radius: 5px; background: #0D9488; color: #FFFFFF; font-weight: 700; font-size: 10.8px; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.copilot-btn svg { width: 12px; height: 12px; }
+.theme-btn { height: 24px; padding: 0 9px; border-radius: 5px; border: 1px solid var(--border); background: var(--bg-input); display: flex; align-items: center; gap: 5px; font-size: 10.8px; font-weight: 600; white-space: nowrap; }
+.theme-btn svg { width: 13px; height: 13px; }
+
+/* Zone 1B: CommandManagerBarV2 (74px tools + 28px bottom tabs = 102px) */
+.ribbon-tools { position: absolute; left: 0; top: 34px; width: 1366px; height: 74px; background: var(--bg-ribbon); border-bottom: 1px solid var(--border-soft); display: flex; align-items: stretch; padding: 3px 8px 2px; gap: 0; z-index: 35; }
+.r-group { display: flex; flex-direction: column; justify-content: space-between; padding: 0 6px; border-right: 1px solid var(--border-soft); flex-shrink: 0; }
+.r-group:first-child { padding-left: 2px; }
+.r-group:last-child { border-right: none; }
+.r-row { display: flex; align-items: center; gap: 3px; height: 57px; }
+.r-hero { min-width: 56px; height: 56px; padding: 3px 5px; border-radius: 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 2px; font-size: 9.8px; line-height: 1.12; font-weight: 500; border: 1px solid transparent; white-space: nowrap; }
+.r-hero svg { width: 22px; height: 22px; flex-shrink: 0; }
+.r-hero.active { background: var(--accent-bg); border-color: var(--accent); color: var(--accent-strong); font-weight: 700; }
+.r-hero.dim, .r-mini.dim, .r-split.dim { opacity: 0.54; }
+.r-split { display: flex; flex-direction: column; height: 56px; min-width: 62px; border-radius: 5px; border: 1px solid transparent; overflow: hidden; }
+.r-split-main { height: 34px; display: flex; align-items: center; justify-content: center; padding-top: 2px; }
+.r-split-main svg { width: 22px; height: 22px; }
+.r-split-arrow { height: 20px; display: flex; align-items: center; justify-content: center; font-size: 9.6px; font-weight: 600; padding: 0 4px; border-top: 1px solid transparent; white-space: nowrap; }
+.r-split.active { background: var(--accent-bg); border-color: var(--accent); color: var(--accent-strong); }
+.r-split.active .r-split-arrow { border-top-color: rgba(6,150,215,0.28); }
+.r-split.teal-finish { background: #0D9488; border-color: #0F766E; color: #FFFFFF; }
+.r-split.teal-finish .r-split-arrow { background: #0F766E; color: #FFFFFF; border-top-color: rgba(255,255,255,0.22); font-weight: 700; }
+#app.dark .r-split.teal-finish { background: #2DD4BF; border-color: #14B8A6; color: #042F2E; }
+#app.dark .r-split.teal-finish .r-split-arrow { background: #14B8A6; color: #042F2E; border-top-color: rgba(4,47,46,0.2); }
+.r-stack { display: flex; flex-direction: column; justify-content: center; height: 56px; gap: 1px; }
+.r-mini { height: 18px; padding: 0 5px; border-radius: 4px; display: flex; align-items: center; gap: 4px; font-size: 9.9px; white-space: nowrap; border: 1px solid transparent; }
+.r-mini svg { width: 14px; height: 14px; flex-shrink: 0; }
+.r-mini.active { background: var(--accent-bg); color: var(--accent-strong); font-weight: 700; border-color: var(--accent); }
+.r-glabel { font-size: 8.3px; font-weight: 700; letter-spacing: 0.45px; text-transform: uppercase; color: var(--text-muted); text-align: center; line-height: 1; }
+.ribbon-audit-pill { margin-left: auto; align-self: center; font-size: 9.4px; font-weight: 600; color: var(--text-muted); background: var(--bg-sidebar-head); border: 1px dashed var(--border); border-radius: 6px; padding: 4px 8px; line-height: 1.35; text-align: right; }
+
+.domain-tabs { position: absolute; left: 0; top: 108px; width: 1366px; height: 28px; background: var(--bg-tabs); border-bottom: 1px solid var(--border); display: flex; align-items: flex-end; padding: 0 10px; gap: 2px; z-index: 34; }
+.d-tab { height: 24px; padding: 0 11px; display: flex; align-items: center; font-size: 10.9px; color: var(--text-muted); border-radius: 4px 4px 0 0; font-weight: 500; white-space: nowrap; }
+.d-tab.active { background: var(--bg-ribbon); color: var(--accent-strong); font-weight: 700; border: 1px solid var(--border); border-bottom: 2.5px solid var(--accent); margin-bottom: -1px; }
+
+/* Zone 2: DualZoneSidebarPanel (248px, 5 Folders + Col #3 Keep-Out Shield) */
+.sidebar { position: absolute; left: 0; top: 136px; width: 248px; height: 606px; background: var(--bg-sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; z-index: 30; }
+.sb-filter { padding: 5px 7px; border-bottom: 1px solid var(--border-soft); }
+.sb-filter-box { height: 23px; border-radius: 4px; background: var(--bg-input); border: 1px solid var(--border); display: flex; align-items: center; padding: 0 7px; gap: 5px; color: var(--text-muted); font-size: 10.2px; white-space: nowrap; overflow: hidden; }
+.sb-filter-box svg { width: 11px; height: 11px; flex-shrink: 0; }
+.sb-head { height: 23px; padding: 0 8px; background: var(--bg-sidebar-head); border-bottom: 1px solid var(--border-soft); display: flex; align-items: center; justify-content: space-between; font-size: 9.5px; font-weight: 700; letter-spacing: 0.35px; color: var(--text-muted); }
+.sb-tree { flex: 1; padding: 4px 6px; overflow: hidden; display: flex; flex-direction: column; gap: 2px; }
+.t-item { height: 21px; padding: 0 6px; border-radius: 4px; display: flex; align-items: center; justify-content: space-between; font-size: 10.5px; white-space: nowrap; gap: 4px; }
+.t-item.indent { padding-left: 18px; color: var(--text-muted); font-size: 10px; }
+.t-item.sel { background: var(--accent-bg); color: var(--accent-strong); font-weight: 700; border-left: 2.5px solid var(--accent); }
+.t-item.subd-root { background: rgba(13,148,136,0.11); border: 1px solid rgba(13,148,136,0.34); font-weight: 700; color: var(--teal-text); }
+.t-badge { font-size: 9px; padding: 1px 5px; border-radius: 8px; background: var(--bg-sidebar-head); color: var(--text-muted); font-weight: 600; flex-shrink: 0; }
+.t-badge.ok { background: rgba(16,185,129,0.16); color: var(--green); }
+.t-badge.teal { background: var(--teal-bg); color: var(--teal-text); }
+.t-badge.warn { background: rgba(245,158,11,0.18); color: var(--amber); }
+.rollback-bar { height: 19px; background: linear-gradient(90deg, #F59E0B 0%, #FBBF24 100%); color: #451A03; font-size: 9.8px; font-weight: 700; display: flex; align-items: center; justify-content: center; border-top: 1px solid #D97706; border-bottom: 1px solid #D97706; }
+.sb-lower { height: 224px; border-top: 1px solid var(--border); display: flex; flex-direction: column; }
+.dfm-pill { padding: 1px 6px; border-radius: 9px; font-size: 8.9px; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+.dfm-pill.ok { background: rgba(16,185,129,0.16); color: var(--green); border: 1px solid rgba(16,185,129,0.4); }
+.dfm-pill.warn { background: rgba(245,158,11,0.18); color: var(--amber); border: 1px solid rgba(245,158,11,0.45); }
+.sb-entities { padding: 4px 5px; display: flex; flex-direction: column; gap: 2px; }
+.e-hdr { display: grid; grid-template-columns: 1fr 16px 16px 18px; align-items: center; padding: 0 5px 2px; font-size: 8.5px; font-weight: 700; color: var(--text-muted); border-bottom: 1px solid var(--border-soft); text-transform: uppercase; }
+.e-row { height: 20px; padding: 0 5px; border-radius: 4px; display: grid; grid-template-columns: 1fr 16px 16px 18px; align-items: center; font-size: 10.2px; white-space: nowrap; gap: 2px; }
+.e-row.folder { font-weight: 600; }
+.e-row.child { padding-left: 14px; font-size: 9.8px; color: var(--text-muted); }
+.e-row.sel { background: var(--accent-bg); color: var(--accent-strong); font-weight: 700; }
+.e-row.surf-folder { background: rgba(13,148,136,0.10); color: var(--teal-text); font-weight: 700; border: 1px solid rgba(13,148,136,0.28); }
+.e-name { overflow: hidden; text-overflow: ellipsis; }
+.e-ico { width: 13px; height: 13px; display: flex; align-items: center; justify-content: center; }
+.e-ico svg { width: 12px; height: 12px; }
+
+/* Zone 3: Viewport 3D (1118x606) */
+.viewport { position: absolute; left: 248px; top: 136px; width: 1118px; height: 606px; background: var(--bg-viewport); overflow: hidden; }
+.hud-pill { position: absolute; left: 430px; top: 10px; height: 31px; background: var(--bg-pill); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 3px 10px rgba(0,0,0,0.12); display: flex; align-items: center; padding: 0 7px; gap: 5px; z-index: 20; }
+.hud-btn { width: 23px; height: 23px; border-radius: 5px; display: flex; align-items: center; justify-content: center; color: var(--text); }
+.hud-btn svg { width: 14px; height: 14px; }
+.hud-btn.on { background: var(--accent-bg); color: var(--accent-strong); border: 1px solid var(--accent); width: auto; padding: 0 6px; gap: 4px; font-size: 10px; font-weight: 700; }
+.hud-sep { width: 1px; height: 15px; background: var(--border); }
+
+/* Floating Command Card */
+.cmd-card { position: absolute; left: 12px; top: 12px; width: 262px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 24px rgba(15,23,42,0.18); padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; z-index: 25; }
+.cc-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 5px; border-bottom: 1px solid var(--border-soft); }
+.cc-title { font-weight: 700; font-size: 11.8px; display: flex; align-items: center; gap: 5px; }
+.cc-grip { color: var(--text-muted); font-size: 11px; letter-spacing: -1px; }
+.cc-head-btns { display: flex; gap: 4px; }
+.cc-hbtn { width: 21px; height: 21px; border-radius: 4px; border: 1px solid var(--border); background: var(--bg-input); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 11px; }
+.cc-hbtn.ok { background: #0284C7; color: #FFFFFF; border-color: #0284C7; }
+.cc-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 10.5px; }
+.cc-lbl { color: var(--text-muted); white-space: nowrap; }
+.cc-val { width: 122px; height: 21px; border-radius: 4px; border: 1px solid var(--border); background: var(--bg-input); color: var(--text); padding: 0 6px; display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-size: 10.2px; }
+.cc-val.focus { border-color: var(--accent); box-shadow: 0 0 0 1.5px var(--accent-bg); }
+.cc-chips { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 5px; border-radius: 5px; border: 1.2px solid var(--accent); background: var(--accent-bg); }
+.chip { font-size: 9.8px; font-weight: 600; padding: 2px 6px; border-radius: 4px; background: var(--bg-input); border: 1px solid var(--border); display: inline-flex; align-items: center; gap: 4px; }
+.chip.orange { border-color: #EA580C; color: #C2410C; background: rgba(234,88,12,0.1); }
+#app.dark .chip.orange { color: #FDBA74; border-color: #FB923C; }
+.cc-seg { display: flex; border: 1px solid var(--border); border-radius: 5px; overflow: hidden; }
+.cc-seg span { flex: 1; text-align: center; padding: 3px 3px; font-size: 9.6px; background: var(--bg-input); border-right: 1px solid var(--border-soft); font-weight: 600; white-space: nowrap; }
+.cc-seg span:last-child { border-right: none; }
+.cc-seg span.on { background: #0284C7; color: #FFFFFF; font-weight: 700; }
+.cc-chk { display: flex; align-items: center; gap: 6px; font-size: 10.2px; }
+.chk-box { width: 13px; height: 13px; border-radius: 3px; border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 800; background: var(--bg-input); flex-shrink: 0; }
+.chk-box.on { background: #0284C7; border-color: #0284C7; color: #FFFFFF; }
+.cc-slider-row { display: flex; flex-direction: column; gap: 3px; }
+.cc-slider { height: 5px; border-radius: 3px; background: var(--border); position: relative; }
+.cc-slider-fill { position: absolute; left: 0; top: 0; height: 5px; border-radius: 3px; background: var(--accent); }
+.cc-slider-knob { position: absolute; top: -4px; width: 13px; height: 13px; margin-left: -6px; border-radius: 50%; background: #FFFFFF; border: 2px solid var(--accent); box-shadow: 0 1px 4px rgba(0,0,0,0.3); }
+.cc-banner { padding: 5px 7px; border-radius: 5px; font-size: 9.8px; line-height: 1.35; border: 1px solid rgba(6,150,215,0.4); background: rgba(6,150,215,0.09); color: var(--accent-strong); }
+.cc-banner.ok { border-color: rgba(16,185,129,0.45); background: rgba(16,185,129,0.11); color: var(--green); }
+.cc-banner.info { border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.11); color: var(--amber); }
+.cc-cta { height: 25px; border-radius: 5px; background: #0D9488; color: #FFFFFF; font-weight: 700; font-size: 10.4px; display: flex; align-items: center; justify-content: center; gap: 5px; }
+
+/* Flyout Popover */
+.flyout-menu { position: absolute; background: var(--bg-card); border: 1.2px solid var(--accent); border-radius: 7px; box-shadow: 0 10px 26px rgba(15,23,42,0.28); padding: 6px; z-index: 45; display: flex; flex-direction: column; gap: 3px; }
+.fm-head { font-size: 9.2px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-muted); padding: 2px 6px 4px; border-bottom: 1px solid var(--border-soft); display: flex; justify-content: space-between; }
+.fm-item { height: 24px; padding: 0 7px; border-radius: 4px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 10.5px; white-space: nowrap; }
+.fm-item.hl { background: var(--accent-bg); color: var(--accent-strong); font-weight: 700; border: 1px solid var(--accent); }
+.fm-item.danger { color: var(--danger); font-weight: 600; border-top: 1px solid var(--border-soft); margin-top: 2px; padding-top: 2px; }
+.fm-tag { font-size: 8.8px; font-weight: 700; padding: 1px 5px; border-radius: 6px; background: rgba(13,148,136,0.16); color: var(--teal-text); }
+
+/* Triad */
+.triad { position: absolute; left: 12px; bottom: 12px; width: 60px; height: 60px; background: var(--bg-pill); border: 1px solid var(--border); border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 15; }
+
+/* SurfaceInspectionStrip (Bottom-Center) */
+.inspect-strip { position: absolute; left: 326px; bottom: 12px; height: 30px; background: var(--bg-pill); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.18); display: flex; align-items: center; padding: 0 6px; gap: 4px; z-index: 22; }
+.is-btn { height: 22px; padding: 0 7px; border-radius: 5px; display: flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 600; color: var(--text); white-space: nowrap; }
+.is-btn.on { background: var(--accent-bg); color: var(--accent-strong); border: 1px solid var(--accent); font-weight: 700; }
+.is-hud { padding: 2px 7px; border-radius: 5px; background: rgba(13,148,136,0.15); color: var(--teal-text); font-size: 9.8px; font-weight: 700; margin-left: 3px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Zone 5: EngineeringStatusBarV2 (26px) */
+.statusbar { position: absolute; left: 0; top: 742px; width: 1366px; height: 26px; background: var(--bg-status); border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 10px; font-size: 10.3px; z-index: 30; }
+.sb-right { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.sb-filter-pills { display: flex; gap: 2px; }
+.sb-fp { padding: 1px 6px; border-radius: 3px; font-size: 9.8px; color: var(--text-muted); }
+.sb-fp.on { background: var(--accent-bg); color: var(--accent-strong); font-weight: 700; border: 1px solid var(--accent); }
+.sb-measure { color: var(--accent-strong); font-weight: 600; font-variant-numeric: tabular-nums; font-size: 10.1px; }
+
+#review-bar { width: 1366px; padding: 10px 16px; background: #0F172A; color: #E2E8F0; border-top: 2px solid #0696D7; display: flex; gap: 10px; align-items: center; font-size: 12px; }
+#review-bar button { padding: 5px 12px; border-radius: 5px; border: 1px solid #475569; background: #1E293B; color: #F8FAFC; cursor: pointer; font-size: 11.5px; }
+#review-bar button.on { background: #0284C7; border-color: #7DD3FC; font-weight: 700; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- ZONE 1A: ModernHeaderBar -->
+  <div class="header-bar">
+    <div class="app-menu"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 5h14M3 10h14M3 15h14"/></svg><span>TubeCAD ▾</span></div>
+    <div class="qa-bar">
+      <div class="qa-btn"><svg viewBox="0 0 20 20" fill="none" stroke="#d97706" stroke-width="1.6"><path d="M3 6h5l2 2h7v8H3V6z"/></svg></div>
+      <div class="qa-btn"><svg viewBox="0 0 20 20" fill="none" stroke="#0284c7" stroke-width="1.6"><path d="M4 3h10l3 3v11H4V3z"/><path d="M7 3v5h6V3M7 13h6"/></svg></div>
+      <div class="qa-btn"><svg viewBox="0 0 20 20" fill="none" stroke="#0284c7" stroke-width="1.7"><path d="M7 6L3 10l4 4"/><path d="M3 10h9a4 4 0 010 8H9"/></svg></div>
+      <div class="qa-btn"><svg viewBox="0 0 20 20" fill="none" stroke="#0284c7" stroke-width="1.7"><path d="M13 6l4 4-4 4"/><path d="M17 10H8a4 4 0 000 8h3"/></svg></div>
+      <div class="qa-btn"><svg viewBox="0 0 20 20" fill="none" stroke="#16a34a" stroke-width="1.7"><path d="M16 10a6 6 0 11-1.8-4.3"/><path d="M16 4v3h-3"/></svg></div>
+    </div>
+    <div class="doc-title">
+      <span>PG1_Fairing_RE.tcproj *</span>
+      <span class="subd-ctx-pill hidden" id="hdr-subd-pill">Editing SubD1 · 506 Quads</span>
+      <span class="proto-pill">DRAFT PROTOTYPE · INS-SF-01 · SIMULATED DATA</span>
+    </div>
+    <div class="cmd-finder"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="9" r="5.5"/><path d="M13.5 13.5L17 17"/></svg><span>Search commands... [S]</span></div>
+    <div class="copilot-btn"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 2l1.8 5.2L17 9l-5.2 1.8L10 16l-1.8-5.2L3 9l5.2-1.8L10 2z"/></svg><span>Co-Pilot L3 ▾</span></div>
+    <div class="theme-btn"><svg viewBox="0 0 20 20" fill="none" stroke="#0ea5e9" stroke-width="1.7"><circle cx="10" cy="10" r="6"/><path d="M10 4a6 6 0 000 12V4z" fill="#0ea5e9"/></svg><span id="theme-name">Photo Booth</span></div>
+  </div>
+
+  <!-- ZONE 1B: CommandManagerBarV2 — Tab #7 Surface / Sub-D (EXACTLY 17 BUTTONS) -->
+  <div class="ribbon-tools" id="sf-ribbon">
+    <!-- Group 1: Start & Scan (4 buttons: #1 SplitHero, #2 SplitHero, #3-#4 CompactStack) -->
+    <div class="r-group">
+      <div class="r-row">
+        <div class="r-split" id="btn-subd-toggle" data-cmd="surf.new_or_finish">
+          <div class="r-split-main" id="subd-icon-slot">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="1.8"><path d="M4 8l8-4 8 4v8l-8 4-8-4V8z" fill="rgba(13,148,136,0.16)"/><path d="M4 8l8 4 8-4M12 12v8"/><circle cx="12" cy="12" r="2" fill="#0d9488"/></svg>
+          </div>
+          <div class="r-split-arrow" id="subd-arrow-label">Sub-D ▾</div>
+        </div>
+        <div class="r-split" data-cmd="surf.create_prim">
+          <div class="r-split-main">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="1.8"><path d="M4 15c3-5 11-7 16-4v6c-5-3-13-1-16 4v-6z" fill="rgba(6,150,215,0.18)"/><path d="M16 4v6M13 7h6" stroke="#0d9488" stroke-width="2"/></svg>
+          </div>
+          <div class="r-split-arrow">Create ▾</div>
+        </div>
+        <div class="r-stack">
+          <div class="r-mini" data-cmd="surf.smart_roi"><svg viewBox="0 0 18 18" fill="none" stroke="#0d9488" stroke-width="1.6"><path d="M3 10c0-4 3.5-6.5 7.5-6s5.5 3.5 4.5 6.5-4.5 4.5-8 3.5" stroke-dasharray="2.5 1.8"/><circle cx="9.5" cy="9" r="2.2" fill="rgba(234,88,12,0.25)" stroke="#ea580c"/></svg><span>Smart Scan ROI</span></div>
+          <div class="r-mini" data-cmd="surf.auto_quad_wrap"><svg viewBox="0 0 18 18" fill="none" stroke="#0284c7" stroke-width="1.5"><rect x="2.5" y="3.5" width="13" height="11" rx="2" fill="rgba(6,150,215,0.14)"/><path d="M7 3.5v11M11 3.5v11M2.5 7.5h13M2.5 11h13"/></svg><span>Auto-Quad Wrap</span></div>
+        </div>
+      </div>
+      <div class="r-glabel">START &amp; SCAN</div>
+    </div>
+
+    <!-- Group 2: Sub-D Model (5 buttons: #5 Hero, #6 Hero, #7-#9 CompactStack) -->
+    <div class="r-group">
+      <div class="r-row">
+        <div class="r-hero" data-cmd="surf.edit_cage"><svg viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="1.7"><path d="M4 16l6-9h10l-6 9H4z" fill="rgba(6,150,215,0.15)"/><path d="M12 11V4M12 11l6 3M12 11l-5 4" stroke="#dc2626" stroke-width="1.8"/><circle cx="12" cy="11" r="2" fill="#f59e0b" stroke="none"/></svg><span>Edit<br>Cage</span></div>
+        <div class="r-hero" data-cmd="surf.quad_draw"><svg viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="1.7"><polygon points="5,7 14,5 18,14 8,17" fill="rgba(16,185,129,0.18)" stroke="#059669"/><circle cx="5" cy="7" r="1.8" fill="#16a34a" stroke="none"/><circle cx="14" cy="5" r="1.8" fill="#16a34a" stroke="none"/><circle cx="18" cy="14" r="1.8" fill="#16a34a" stroke="none"/><circle cx="8" cy="17" r="1.8" fill="#16a34a" stroke="none"/><path d="M15 17l5-5" stroke="#f59e0b" stroke-width="2"/></svg><span>Quad<br>Draw</span></div>
+        <div class="r-stack">
+          <div class="r-mini" data-cmd="surf.loop_knife"><svg viewBox="0 0 18 18" fill="none" stroke="#d97706" stroke-width="1.6"><rect x="2.5" y="4" width="13" height="10" rx="1.5" stroke="#64748b"/><path d="M9 3v12" stroke="#d97706" stroke-dasharray="2.5 1.5"/><circle cx="9" cy="9" r="1.8" fill="#16a34a" stroke="none"/></svg><span>Loop / Knife</span></div>
+          <div class="r-mini" data-cmd="surf.bridge_fill"><svg viewBox="0 0 18 18" fill="none" stroke="#0284c7" stroke-width="1.6"><path d="M2 13V6h4v7M12 13V6h4v7" stroke="#64748b"/><path d="M6 8c2-2.5 4-2.5 6 0v4c-2-2-4-2-6 0V8z" fill="rgba(6,150,215,0.28)"/></svg><span>Bridge / Fill</span></div>
+          <div class="r-mini" data-cmd="surf.return_flange"><svg viewBox="0 0 18 18" fill="none" stroke="#ea580c" stroke-width="1.7"><path d="M3 5h9v8" stroke="#0284c7"/><path d="M12 13l4-2M12 13v3" stroke="#ea580c"/><path d="M9 5h3v8H9" fill="rgba(245,158,11,0.22)" stroke="none"/></svg><span>Return Flange</span></div>
+        </div>
+      </div>
+      <div class="r-glabel">SUB-D MODEL</div>
+    </div>
+
+    <!-- Group 3: Shape & Guide (4 buttons: #10 Hero, #11-#13 CompactStack) -->
+    <div class="r-group">
+      <div class="r-row">
+        <div class="r-hero" data-cmd="surf.crease_brush"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M4 17C8 8 14 7 20 6" stroke="#dc2626" stroke-width="2.4"/><path d="M4 17c4-3 10-3 16-3" stroke="#f59e0b" stroke-dasharray="2.5 2"/><path d="M14 14l5 5" stroke="#0284c7" stroke-width="2"/><circle cx="19" cy="6" r="2.2" fill="#16a34a"/></svg><span>Crease<br>Brush</span></div>
+        <div class="r-stack">
+          <div class="r-mini" data-cmd="surf.live_symmetry"><svg viewBox="0 0 18 18" fill="none" stroke-width="1.6"><path d="M9 2v14" stroke="#16a34a" stroke-dasharray="2.5 1.5"/><path d="M3 6l4-2v10l-4-2V6z" fill="rgba(6,150,215,0.22)" stroke="#0284c7"/><path d="M15 6l-4-2v10l4-2V6z" fill="rgba(16,185,129,0.2)" stroke="#10b981"/></svg><span>Live Symmetry</span></div>
+          <div class="r-mini" data-cmd="surf.flatten_pin"><svg viewBox="0 0 18 18" fill="none" stroke-width="1.6"><rect x="2.5" y="10.5" width="13" height="3.5" rx="1" fill="rgba(6,150,215,0.22)" stroke="#0284c7"/><circle cx="9" cy="5.5" r="2.3" fill="#9333ea"/><path d="M9 7.8v2.7" stroke="#9333ea"/></svg><span>Flatten / Pin</span></div>
+          <div class="r-mini" data-cmd="surf.keep_out"><svg viewBox="0 0 18 18" fill="none" stroke="#ea580c" stroke-width="1.6"><path d="M9 2.5L3.5 5v4.5c0 3.3 2.3 5.5 5.5 6.5 3.2-1 5.5-3.2 5.5-6.5V5L9 2.5z" fill="rgba(234,88,12,0.18)"/><path d="M9 6.5v3M9 11.8v.6" stroke="#dc2626" stroke-width="1.8"/></svg><span>Keep-Out Guard</span></div>
+        </div>
+      </div>
+      <div class="r-glabel">SHAPE &amp; GUIDE</div>
+    </div>
+
+    <!-- Group 4: Fit & Thicken (2 buttons: #14 Hero, #15 Hero) -->
+    <div class="r-group">
+      <div class="r-row">
+        <div class="r-hero" data-cmd="surf.shrink_wrap"><svg viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="1.8"><path d="M4 16c4-6 12-6 16 0" stroke="#64748b" stroke-width="2"/><path d="M5 10c4-4 10-4 14 0" stroke="#0284c7" stroke-dasharray="2.5 2"/><path d="M8 7v5m0 0l-2-2m2 2l2-2M16 7v5m0 0l-2-2m2 2l2-2" stroke="#0d9488"/></svg><span>Shrink<br>Wrap</span></div>
+        <div class="r-hero" data-cmd="surf.thicken"><svg viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="1.8"><path d="M4 10c4-4 12-4 16 0v5c-4-4-12-4-16 0v-5z" fill="rgba(6,150,215,0.22)"/><path d="M12 6v12" stroke="#f59e0b" stroke-width="1.8"/><path d="M9.5 15.5L12 18l2.5-2.5" stroke="#f59e0b"/></svg><span>Thicken<br>Shell</span></div>
+      </div>
+      <div class="r-glabel">FIT &amp; THICKEN</div>
+    </div>
+
+    <!-- Group 5: Solid & Panels (2 buttons: #16 SplitHero, #17 Hero) -->
+    <div class="r-group">
+      <div class="r-row">
+        <div class="r-split" data-cmd="surf.trim_split">
+          <div class="r-split-main">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="1.8"><path d="M3 7h7v10H3V7z" fill="rgba(6,150,215,0.2)"/><path d="M14 7h7v10h-7V7z" fill="rgba(16,185,129,0.2)" stroke="#059669"/><path d="M12 4v16" stroke="#ea580c" stroke-width="2" stroke-dasharray="3 2"/></svg>
+          </div>
+          <div class="r-split-arrow">Trim / Split ▾</div>
+        </div>
+        <div class="r-hero" data-cmd="surf.fairing_boss"><svg viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="1.8"><path d="M3 9c5-3 13-3 18 0" stroke="#0d9488" stroke-width="2.2"/><rect x="8.5" y="10.5" width="7" height="9.5" rx="1.2" fill="rgba(6,150,215,0.24)"/><ellipse cx="12" cy="10.5" rx="3.5" ry="1.4" fill="#38bdf8"/><circle cx="18" cy="17" r="3" fill="#16a34a" stroke="none"/><path d="M16.8 17l.9.9 1.7-1.8" stroke="#fff" stroke-width="1.4"/></svg><span>Fairing<br>Boss</span></div>
+      </div>
+      <div class="r-glabel">SOLID &amp; PANELS</div>
+    </div>
+
+    <div class="ribbon-audit-pill">
+      <div><strong>17 Buttons</strong> (Q1 · 6H+3SH+8CS)</div>
+      <div>Width <strong>1,026 px</strong> ≤ 1,366 px (Free 340 px)</div>
+    </div>
+  </div>
+
+  <!-- 7 Domain Tabs (Surface / Sub-D at index 3, right after Sheet Metal index 2) -->
+  <div class="domain-tabs">
+    <div class="d-tab">Features</div>
+    <div class="d-tab">Sketch</div>
+    <div class="d-tab">Sheet Metal</div>
+    <div class="d-tab active">Surface / Sub-D</div>
+    <div class="d-tab">Tube &amp; Weldments</div>
+    <div class="d-tab">3D Scan</div>
+    <div class="d-tab">Evaluate &amp; Export</div>
+  </div>
+
+  <!-- ZONE 2: DualZoneSidebarPanel (5 Folders + Keep-Out Shield Col #3) -->
+  <div class="sidebar">
+    <div class="sb-filter">
+      <div class="sb-filter-box"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="9" r="5.5"/><path d="M13.5 13.5L17 17"/></svg><span>Filter (:surf, :keepout, :clamped...)</span></div>
+    </div>
+    <div class="sb-head"><span>FEATURE HISTORY</span><span>PART STUDIO</span></div>
+    <div class="sb-tree">
+      <div class="t-item"><span>▸ Origin &amp; Base Planes (4)</span></div>
+      <div class="t-item"><span>◆ ICP_SymPlane (YZ Align)</span><span class="t-badge ok">0.08°</span></div>
+      <div class="t-item sel" data-tree-id="roi_node"><span>▾ SmartScanROI1 (PG1_A)</span><span class="t-badge warn">3 Holes</span></div>
+      <div class="t-item indent"><span>└─ KeepHoles (Ø14.2 · Ø10.5 · Ø8.2)</span></div>
+      <div class="t-item subd-root" data-tree-id="subd1_node"><span>▾ SubDSurface1 (Auto-Quad)</span><span class="t-badge teal">506q</span></div>
+      <div class="t-item indent"><span>└─ QuadRecipe (35° · ±1.8mm)</span><span class="t-badge ok">100%Q</span></div>
+    </div>
+    <div class="rollback-bar">Rollback Bar (End)</div>
+    <div class="sb-lower">
+      <div class="sb-head"><span>ENTITIES &amp; CUT-LIST (5)</span><span class="dfm-pill ok">Keep-Out: 2</span></div>
+      <div class="sb-entities">
+        <div class="e-hdr"><span>Entity Folder</span><span title="Visible">V</span><span title="Lock">L</span><span title="Keep-Out Shield">KO</span></div>
+        <div class="e-row folder">
+          <span class="e-name">▾ Scans (1) · PG1_aligned</span>
+          <span class="e-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1.5 8s2.5-4 6.5-4 6.5 4 6.5 4-2.5 4-6.5 4-6.5-4-6.5-4z"/><circle cx="8" cy="8" r="1.8"/></svg></span>
+          <span class="e-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span>
+          <span class="e-ico"><svg viewBox="0 0 16 16" fill="rgba(234,88,12,0.28)" stroke="#ea580c" stroke-width="1.5"><path d="M8 2L3 4.2v3.6c0 3 2.1 5 5 6 2.9-1 5-3 5-6V4.2L8 2z"/></svg></span>
+        </div>
+        <div class="e-row child"><span class="e-name">└ ROI_1 · 64,162 tris</span><span></span><span></span><span></span></div>
+        <div class="e-row folder">
+          <span class="e-name">▸ Solid Bodies (1) · Engine</span>
+          <span class="e-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1.5 8s2.5-4 6.5-4 6.5 4 6.5 4-2.5 4-6.5 4-6.5-4-6.5-4z"/><circle cx="8" cy="8" r="1.8"/></svg></span>
+          <span class="e-ico"></span>
+          <span class="e-ico"><svg viewBox="0 0 16 16" fill="rgba(234,88,12,0.28)" stroke="#ea580c" stroke-width="1.5"><path d="M8 2L3 4.2v3.6c0 3 2.1 5 5 6 2.9-1 5-3 5-6V4.2L8 2z"/></svg></span>
+        </div>
+        <div class="e-row folder">
+          <span class="e-name">▸ Sheet-Metal Bodies (0)</span>
+          <span class="e-ico"></span><span class="e-ico"></span><span class="e-ico"></span>
+        </div>
+        <div class="e-row folder">
+          <span class="e-name">▸ Tube Cut-List (4) · Ø32</span>
+          <span class="e-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1.5 8s2.5-4 6.5-4 6.5 4 6.5 4-2.5 4-6.5 4-6.5-4-6.5-4z"/><circle cx="8" cy="8" r="1.8"/></svg></span>
+          <span class="e-ico"></span>
+          <span class="e-ico"><svg viewBox="0 0 16 16" fill="none" stroke="#94a3b8" stroke-width="1.4"><path d="M8 2L3 4.2v3.6c0 3 2.1 5 5 6 2.9-1 5-3 5-6V4.2L8 2z"/></svg></span>
+        </div>
+        <div class="e-row surf-folder">
+          <span class="e-name">▾ Surface Bodies (1) · Shell</span>
+          <span class="e-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1.5 8s2.5-4 6.5-4 6.5 4 6.5 4-2.5 4-6.5 4-6.5-4-6.5-4z"/><circle cx="8" cy="8" r="1.8"/></svg></span>
+          <span class="e-ico"></span>
+          <span class="e-ico"></span>
+        </div>
+        <div class="e-row child"><span class="e-name">└ SubD1_OpenShell · 506q</span><span></span><span></span><span></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ZONE 3: Viewport 3D -->
+  <div class="viewport">
+    <div class="hud-pill" id="hud-pill">
+      <div class="hud-btn"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 6V3h3M12 3h3v3M15 12v3h-3M6 15H3v-3"/><circle cx="9" cy="9" r="1.5" fill="currentColor"/></svg></div>
+      <div class="hud-btn"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5l5-2 5 2v8l-5 2-5-2V5z"/><path d="M9 2v14" stroke="#ef4444"/></svg></div>
+      <div class="hud-sep"></div>
+      <div class="hud-btn on"><svg viewBox="0 0 18 18" fill="none" stroke="#0ea5e9" stroke-width="1.6"><rect x="3" y="3" width="12" height="12" rx="2"/><path d="M3 9h12M9 3v12" stroke-dasharray="2 1.5"/></svg><span>Scan 65% ▾</span></div>
+      <div class="hud-sep"></div>
+      <div class="hud-btn"><svg viewBox="0 0 18 18" fill="none" stroke="#0284c7" stroke-width="1.5"><path d="M9 2l6 3.5v7L9 16l-6-3.5v-7L9 2z"/><path d="M9 9l6-3.5M9 9L3 5.5M9 9v7"/></svg></div>
+      <div class="hud-btn"><svg viewBox="0 0 18 18" fill="none" stroke="#0284c7" stroke-width="1.6"><rect x="4" y="4" width="10" height="10" rx="1.5" fill="rgba(6,150,215,0.22)"/><circle cx="9" cy="9" r="1.6" fill="#0284c7"/></svg></div>
+      <div class="hud-btn"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 2l5.5 3.2v6.4L9 14.8l-5.5-3.2V5.2L9 2z" fill="rgba(14,165,233,0.18)"/></svg></div>
+    </div>
+
+    <!-- VARIANT 1: Photo Booth — Smart Scan ROI + Create Flyout + 17-Button Ribbon -->
+    <div data-variant="v1-ribbon-17btn-smart-roi-light" data-active-cmd="surf.smart_roi" data-active-tree="roi_node" data-subd-active="false"
+         data-status-left="Smart Scan ROI (UP-SF-01): Lasso / Curved Wand (planarityTol = ∞) trên PG1_aligned.stl (Zero-Copy ScanBvh)"
+         data-status-measure="ROI: 64,162 tris | Pinholes Filled: 14 (≤30e) | Kept Holes: 3 | INFO_SCAN_LOD_ACTIVE">
+      <!-- Floating Card: Smart Scan ROI -->
+      <div class="cmd-card" data-hs="F05">
+        <div class="cc-head">
+          <div class="cc-title"><span class="cc-grip">⋮⋮</span><span>Smart Scan ROI</span></div>
+          <div class="cc-head-btns"><div class="cc-hbtn">–</div><div class="cc-hbtn ok">✓</div><div class="cc-hbtn">✕</div></div>
+        </div>
+        <div class="cc-row"><span class="cc-lbl">Target Scan</span><div class="cc-val focus"><span>PG1_aligned.stl</span><span>▾</span></div></div>
+        <div class="cc-seg"><span>Box</span><span class="on">Lasso</span><span>Plane</span><span>Curved Wand</span></div>
+        <div class="cc-row"><span class="cc-lbl">Curved Step Angle</span><div class="cc-val"><span>18.0° (Tol ∞)</span></div></div>
+        <div class="cc-chk"><span class="chk-box on">✓</span><span>Anti-Bleed Front-Only Camera</span></div>
+        <div class="cc-chk"><span class="chk-box on">✓</span><span>Fill Pinholes (≤ 30 boundary edges)</span></div>
+        <div class="cc-row"><span class="cc-lbl">Kept Mounting Holes</span><span style="font-size:9.6px;font-weight:700;color:#ea580c">Click rim to toggle</span></div>
+        <div class="cc-chips">
+          <span class="chip orange">Hole #1 Ø14.2 <b>Keep</b></span>
+          <span class="chip orange">Hole #2 Ø10.5 <b>Keep</b></span>
+          <span class="chip orange">Hole #3 Ø8.2 <b>Keep</b></span>
+        </div>
+        <div class="cc-banner ok">✓ 64,162 tris clean · 0 Non-Manifold · 0 Pinch · 14 Pinholes filled · INFO_HOLES_PRESERVED</div>
+        <div class="cc-cta"><span>Apply &amp; Auto-Quad Wrap →</span></div>
+      </div>
+
+      <!-- Create ▾ Flyout Demonstration (INS-SF-01 / F04) cleanly positioned right of HUD -->
+      <div class="flyout-menu" style="right: 14px; top: 12px; width: 268px;" data-hs="F04">
+        <div class="fm-head"><span>Create ▾ Flyout (INS-SF-01/F04)</span><span>UP-SF-09</span></div>
+        <div class="fm-item"><span>Plane Sheet (200×120 · 6×4)</span><span style="color:var(--text-muted);font-size:9.2px">Main</span></div>
+        <div class="fm-item"><span>Box Primitive (100³ · 2×2×2)</span><span style="color:var(--text-muted);font-size:9.2px">Sub</span></div>
+        <div class="fm-item"><span>Cylinder (R50×120 · 8×4)</span><span style="color:var(--text-muted);font-size:9.2px">Sub</span></div>
+        <div class="fm-item"><span>Sub-D Loft (≥2 Sketches)</span><span style="color:var(--text-muted);font-size:9.2px">UC2/3</span></div>
+        <div class="fm-item hl"><span>Offset Wrap +12 mm (Keep-Out)</span><span class="fm-tag">UP-SF-09</span></div>
+      </div>
+
+      <!-- 3D Viewport Illustration: PG1_aligned.stl Fairing + Smart ROI Teal Selection + Orange Kept Holes -->
+      <svg viewBox="0 0 1118 606" style="position:absolute;inset:0;width:1118px;height:606px">
+        <defs>
+          <linearGradient id="pg1Raw" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#94a3b8" stop-opacity="0.34"/><stop offset="100%" stop-color="#64748b" stop-opacity="0.18"/></linearGradient>
+          <linearGradient id="pg1Roi" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#14b8a6" stop-opacity="0.52"/><stop offset="55%" stop-color="#0d9488" stop-opacity="0.38"/><stop offset="100%" stop-color="#0284c7" stop-opacity="0.44"/></linearGradient>
+        </defs>
+        <!-- Subtle CAD floor grid -->
+        <g stroke="rgba(100,116,139,0.16)" stroke-width="1">
+          <line x1="290" y1="470" x2="1060" y2="355"/><line x1="330" y1="515" x2="1085" y2="400"/><line x1="380" y1="560" x2="1095" y2="450"/>
+          <line x1="390" y1="310" x2="570" y2="570"/><line x1="560" y1="285" x2="740" y2="545"/><line x1="730" y1="260" x2="910" y2="520"/>
+        </g>
+        <!-- Raw STL Full Fairing Silhouette (ImmutableRawMesh 7.33M tris) -->
+        <path d="M340,395 C380,255 510,165 695,155 C830,148 945,205 1010,295 C1038,335 1005,405 935,445 C825,505 640,518 475,495 C380,482 325,445 340,395 Z"
+              fill="url(#pg1Raw)" stroke="#64748b" stroke-width="1.3" stroke-dasharray="4 3"/>
+        <!-- Fine triangulation hints on outer uncropped scan -->
+        <g stroke="rgba(100,116,139,0.22)" stroke-width="0.8" fill="none">
+          <path d="M365,375 L430,275 L490,220 M925,215 L985,310 L920,425 M420,475 L550,498 L720,495 L880,460"/>
+          <path d="M348,415 L440,465 M965,245 L1005,335"/>
+        </g>
+        <!-- Smart Scan ROI Selected Curved Region (Teal Overlay) -->
+        <path d="M402,378 C432,262 542,190 698,184 C812,180 905,228 948,308 C966,342 930,395 868,425 C772,470 618,478 498,452 C425,436 392,414 402,378 Z"
+              fill="url(#pg1Roi)" stroke="#0f766e" stroke-width="2.2"/>
+        <!-- Feature crease contour lines on PG1 fairing -->
+        <path d="M448,358 C535,288 675,252 872,266" fill="none" stroke="#0f766e" stroke-width="1.8" stroke-dasharray="6 3"/>
+        <path d="M482,415 C592,378 730,360 895,352" fill="none" stroke="#0369a1" stroke-width="1.3" opacity="0.7"/>
+        <!-- Lasso Active Boundary Dashed Curve -->
+        <path d="M394,380 C422,254 536,180 700,174 C818,170 916,222 958,308 C978,348 938,404 872,434 C770,480 612,488 492,460 C418,442 382,418 394,380 Z"
+              fill="none" stroke="#0ea5e9" stroke-width="2" stroke-dasharray="7 4"/>
+
+        <!-- 3 Orange Kept Mounting Holes (Keep Selected Holes — RT-03) -->
+        <g>
+          <ellipse cx="528" cy="318" rx="18" ry="13" fill="#E8EEF5" stroke="#ea580c" stroke-width="2.8"/>
+          <ellipse cx="528" cy="318" rx="23" ry="18" fill="none" stroke="#ea580c" stroke-width="1.2" stroke-dasharray="3 2"/>
+          <line x1="510" y1="304" x2="466" y2="262" stroke="#ea580c" stroke-width="1.4"/>
+          <rect x="336" y="242" width="136" height="22" rx="4" fill="rgba(15,23,42,0.9)" stroke="#fb923c"/>
+          <text x="344" y="257" fill="#fdba74" font-size="10.2" font-weight="700">Hole #1 · Ø14.2 (Keep)</text>
+
+          <ellipse cx="702" cy="346" rx="14" ry="10" fill="#E8EEF5" stroke="#ea580c" stroke-width="2.8"/>
+          <line x1="702" y1="358" x2="702" y2="404" stroke="#ea580c" stroke-width="1.4"/>
+          <rect x="634" y="404" width="138" height="22" rx="4" fill="rgba(15,23,42,0.9)" stroke="#fb923c"/>
+          <text x="642" y="419" fill="#fdba74" font-size="10.2" font-weight="700">Hole #2 · Ø10.5 (Keep)</text>
+
+          <ellipse cx="838" cy="292" rx="11" ry="8.5" fill="#E8EEF5" stroke="#ea580c" stroke-width="2.8"/>
+          <line x1="849" y1="286" x2="904" y2="258" stroke="#ea580c" stroke-width="1.4"/>
+          <rect x="904" y="244" width="130" height="22" rx="4" fill="rgba(15,23,42,0.9)" stroke="#fb923c"/>
+          <text x="912" y="259" fill="#fdba74" font-size="10.2" font-weight="700">Hole #3 · Ø8.2 (Keep)</text>
+        </g>
+
+        <!-- Auto-Filled Pinholes (Green Dots <= 30 edges) -->
+        <g>
+          <circle cx="614" cy="264" r="5" fill="#16a34a" stroke="#ffffff" stroke-width="1.5"/>
+          <circle cx="776" cy="238" r="4.5" fill="#16a34a" stroke="#ffffff" stroke-width="1.5"/>
+          <circle cx="792" cy="384" r="4.5" fill="#16a34a" stroke="#ffffff" stroke-width="1.5"/>
+          <rect x="572" y="196" width="176" height="21" rx="4" fill="rgba(5,150,105,0.92)"/>
+          <text x="580" y="210" fill="#ffffff" font-size="10" font-weight="700">● 14 Pinholes Auto-Filled (≤30e)</text>
+        </g>
+
+        <!-- Scan LOD Badge -->
+        <g>
+          <rect x="774" y="512" width="322" height="44" rx="7" fill="rgba(15,23,42,0.9)" stroke="#38bdf8"/>
+          <text x="786" y="529" fill="#38bdf8" font-size="10.5" font-weight="700">ImmutableRawMesh · PG1_aligned.stl (7.33M tris)</text>
+          <text x="786" y="545" fill="#cbd5e1" font-size="9.8">INFO_SCAN_LOD_ACTIVE · Zero-Copy ScanBvh 0.005 ms/ray</text>
+        </g>
+      </svg>
+    </div>
+
+    <!-- VARIANT 2: Dark Sky — Auto-Quad Wrap Preview + Header Pill + Convert Settings Popover -->
+    <div data-variant="v2-auto-quad-wrap-convert-dark" class="hidden" data-active-cmd="surf.auto_quad_wrap" data-active-tree="subd1_node" data-subd-active="true"
+         data-status-left="Auto-Quad Wrap (UP-SF-02): 506 Quads · 100% Pure Quad · Multi-Scale Crease Filter ±1.8 mm · Reference Mesh Push Back ON"
+         data-status-measure="506 Quads | 100% Quad | 7 Creases | 0 Non-Manifold | 0.93 s | Direct C² (-70%)">
+      <!-- Floating Card: Auto-Quad Wrap -->
+      <div class="cmd-card" data-hs="F06">
+        <div class="cc-head">
+          <div class="cc-title"><span class="cc-grip">⋮⋮</span><span>Auto-Quad Wrap</span></div>
+          <div class="cc-head-btns"><div class="cc-hbtn">–</div><div class="cc-hbtn ok">✓</div><div class="cc-hbtn">✕</div></div>
+        </div>
+        <div class="cc-chips"><span class="chip">ROI: PG1_ROI_A (64,162 tris)</span></div>
+        <div class="cc-slider-row">
+          <div class="cc-row"><span class="cc-lbl">Target Quads</span><strong style="color:var(--accent)">500 (Actual: 506)</strong></div>
+          <div class="cc-slider"><div class="cc-slider-fill" style="width:42%"></div><div class="cc-slider-knob" style="left:42%"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:8.8px;color:var(--text-muted)"><span>100</span><span>500 (WASM Cap)</span><span>1,200</span></div>
+        </div>
+        <div class="cc-row"><span class="cc-lbl">Crease Sensitivity</span><div class="cc-val focus"><span>35.0°</span></div></div>
+        <div class="cc-chk"><span class="chk-box on">✓</span><span>Multi-Scale Scan Filter (±1.8 mm)</span></div>
+        <div class="cc-chk"><span class="chk-box on">✓</span><span>Link ICP Symmetry Plane (YZ)</span></div>
+        <div class="cc-chk"><span class="chk-box on">✓</span><span>Auto-Run L0 Shrink Wrap After Apply</span></div>
+        <div class="cc-chk"><span class="chk-box on">✓</span><span>Reference Mesh Push Back (No Z-Fight)</span></div>
+        <div class="cc-banner ok">✓ 506 Quads · 100% Pure Quad · 7 Creases (88→7) · 0 Non-Manifold · 0.93 s</div>
+      </div>
+
+      <!-- Convert Settings Popover under Finish ▾ (INS-SF-01 / F03) -->
+      <div class="flyout-menu" style="right: 16px; top: 12px; width: 266px;" data-hs="F03">
+        <div class="fm-head"><span>Finish ▾ · Convert Settings (F03)</span><span>Direct C²</span></div>
+        <div style="display:flex;flex-direction:column;gap:5px;padding:3px 4px">
+          <div class="cc-row"><span class="cc-lbl">Packing Mode</span><div class="cc-val focus" style="width:140px"><span>Normal Direct C²</span><span>▾</span></div></div>
+          <div class="cc-row"><span class="cc-lbl">Isolation Level</span><div class="cc-val" style="width:140px"><span>iso = 2 (Default)</span><span>▾</span></div></div>
+          <div class="cc-chk"><span class="chk-box on">✓</span><span>Bfr G¹ EV Refine (target ≤ 0.5°)</span></div>
+          <div class="cc-chk"><span class="chk-box on">✓</span><span>4-Pole Bézier RemoveKnot (0 6-pole)</span></div>
+          <div class="cc-chk"><span class="chk-box"></span><span>Keep Open Shell (BodyKind::SurfaceShell)</span></div>
+          <div class="cc-chk"><span class="chk-box on">✓</span><span>Show Ref. Scan After Convert</span></div>
+        </div>
+        <div class="fm-item danger"><span>✕ Cancel Sub-D Session (Discard Local)</span><span>Esc-Safe</span></div>
+      </div>
+
+      <!-- 3D Viewport Illustration: Dark Sky Auto-Quad Wrap Grid over PG1 Fairing -->
+      <svg viewBox="0 0 1118 606" style="position:absolute;inset:0;width:1118px;height:606px">
+        <defs>
+          <linearGradient id="quadShellDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.34"/><stop offset="55%" stop-color="#0284c7" stop-opacity="0.28"/><stop offset="100%" stop-color="#0d9488" stop-opacity="0.32"/></linearGradient>
+        </defs>
+        <g stroke="rgba(148,163,184,0.12)" stroke-width="1">
+          <line x1="290" y1="470" x2="1060" y2="355"/><line x1="330" y1="515" x2="1085" y2="400"/>
+          <line x1="390" y1="310" x2="570" y2="570"/><line x1="560" y1="285" x2="740" y2="545"/><line x1="730" y1="260" x2="910" y2="520"/>
+        </g>
+        <!-- Reference Scan pushed back slightly -->
+        <path d="M350,395 C388,255 516,165 698,155 C830,148 942,205 1004,295 C1030,335 998,405 930,445 C822,505 640,518 478,495 C386,482 336,445 350,395 Z"
+              fill="rgba(148,163,184,0.08)" stroke="rgba(148,163,184,0.28)" stroke-width="1" stroke-dasharray="3 3"/>
+        <!-- Quad-Wrapped Fairing Shell -->
+        <path d="M402,378 C432,262 542,190 698,184 C812,180 905,228 948,308 C966,342 930,395 868,425 C772,470 618,478 498,452 C425,436 392,414 402,378 Z"
+              fill="url(#quadShellDark)" stroke="#38bdf8" stroke-width="2"/>
+        <!-- Clean Flow-Aligned Quad Topology Grid (U-curves & V-curves) -->
+        <g stroke="#7dd3fc" stroke-width="1.15" fill="none" opacity="0.82">
+          <!-- U longitudinal flow loops -->
+          <path d="M412,345 C468,266 575,212 718,208 C815,205 888,242 932,302"/>
+          <path d="M406,382 C482,310 600,262 742,258 C832,256 898,282 945,332"/>
+          <path d="M425,416 C515,358 632,318 766,314 C848,312 902,334 934,368"/>
+          <path d="M465,442 C565,402 680,376 798,372 C858,370 896,386 910,404"/>
+          <path d="M530,458 C625,436 732,420 842,416"/>
+          <!-- V transverse flow loops -->
+          <path d="M475,260 C460,322 462,386 488,448"/>
+          <path d="M542,216 C526,288 526,374 552,462"/>
+          <path d="M612,192 C598,274 600,372 624,468"/>
+          <path d="M688,184 C678,270 680,372 702,466"/>
+          <path d="M764,190 C758,274 762,368 782,452"/>
+          <path d="M836,210 C836,286 840,362 854,428"/>
+          <path d="M896,248 C902,306 906,358 912,398"/>
+        </g>
+        <!-- Real Detected Sharp Crease Chain (Red — Multi-Scale ±1.8 mm Filter: 88 -> 7 creases) -->
+        <path d="M468,342 C558,278 688,244 868,260" fill="none" stroke="#f87171" stroke-width="3.2" stroke-linecap="round"/>
+        <rect x="462" y="198" width="212" height="23" rx="5" fill="rgba(127,29,29,0.9)" stroke="#f87171"/>
+        <text x="472" y="213" fill="#fecaca" font-size="10" font-weight="700">7 Real Creases Kept (±1.8 mm · 88→7)</text>
+        <line x1="566" y1="221" x2="594" y2="274" stroke="#f87171" stroke-width="1.4"/>
+
+        <!-- Preserved Mounting Hole Loops (Orange Rings) -->
+        <ellipse cx="528" cy="318" rx="17" ry="12" fill="#18202c" stroke="#fb923c" stroke-width="2.4"/>
+        <ellipse cx="702" cy="346" rx="13" ry="9.5" fill="#18202c" stroke="#fb923c" stroke-width="2.4"/>
+        <ellipse cx="838" cy="292" rx="10.5" ry="8" fill="#18202c" stroke="#fb923c" stroke-width="2.4"/>
+
+        <!-- Direct C2 Metric Callout -->
+        <g>
+          <rect x="814" y="454" width="286" height="58" rx="7" fill="rgba(15,23,42,0.92)" stroke="#2dd4bf"/>
+          <text x="826" y="472" fill="#5eead4" font-size="10.5" font-weight="700">Auto-Quad Calibration · Direct C² Ready</text>
+          <text x="826" y="488" fill="#e2e8f0" font-size="9.8">506/500 Quads (1-Step Scale) · 0 Pinch · 0 Doublet</text>
+          <text x="826" y="502" fill="#94a3b8" font-size="9.4">Direct C² Packing: −70% faces · mean EV G¹ ≤ 0.14°</text>
+        </g>
+      </svg>
+
+      <!-- SurfaceInspectionStrip (5 buttons Bottom-Center, visible in SubDEditMode) -->
+      <div class="inspect-strip">
+        <div class="is-btn on">Smooth [Tab]</div>
+        <div class="is-btn">Heatmap [H]</div>
+        <div class="is-btn">Zebra [Z]</div>
+        <div class="is-btn">Topo [T]</div>
+        <div class="is-btn">Draft</div>
+        <div class="is-hud">506q · 0 Non-Manif</div>
+      </div>
+    </div>
+
+    <!-- Compact 3D Triad -->
+    <div class="triad">
+      <svg viewBox="0 0 48 42" width="46" height="40">
+        <line x1="22" y1="24" x2="22" y2="6" stroke="#16a34a" stroke-width="2"/><text x="20" y="5" fill="#16a34a" font-size="8" font-weight="700">Y</text>
+        <line x1="22" y1="24" x2="39" y2="31" stroke="#dc2626" stroke-width="2"/><text x="39" y="34" fill="#dc2626" font-size="8" font-weight="700">X</text>
+        <line x1="22" y1="24" x2="7" y2="32" stroke="#2563eb" stroke-width="2"/><text x="2" y="36" fill="#2563eb" font-size="8" font-weight="700">Z</text>
+        <circle cx="22" cy="24" r="2.2" fill="#64748b"/>
+      </svg>
+      <span style="font-size:8.5px;color:var(--text-muted);margin-top:-4px">*Iso</span>
+    </div>
+  </div>
+
+  <!-- ZONE 5: EngineeringStatusBarV2 -->
+  <div class="statusbar">
+    <span id="status-left">Smart Scan ROI (UP-SF-01): Lasso / Curved Wand (planarityTol = ∞) trên PG1_aligned.stl</span>
+    <div class="sb-right">
+      <span class="sb-measure" id="status-measure">ROI: 64,162 tris | Pinholes Filled: 14 | Kept Holes: 3</span>
+      <span>|</span>
+      <div class="sb-filter-pills">
+        <span class="sb-fp on">All</span><span class="sb-fp">V</span><span class="sb-fp">E</span><span class="sb-fp">F</span>
+      </div>
+      <span>| X 184.2 Y 92.5 Z 41.0 | MMGS</span>
+    </div>
+  </div>
+</div>
+
+<div id="review-bar">
+  <strong>INS-SF-01 — Surface / Sub-D 17-Button Shell, Sidebar 5-Folder, Smart Scan ROI &amp; Auto-Quad Wrap:</strong>
+  <button id="btn-v1-ribbon-17btn-smart-roi-light" onclick="setVariant('v1-ribbon-17btn-smart-roi-light')">v1 · Photo Booth (17-Btn Ribbon + Smart Scan ROI + Create ▾)</button>
+  <button id="btn-v2-auto-quad-wrap-convert-dark" onclick="setVariant('v2-auto-quad-wrap-convert-dark')">v2 · Dark Sky (Auto-Quad Wrap + Finish ▾ Convert Settings)</button>
+  <span style="margin-left:auto;color:#94a3b8">Offline Prototype · 1366×768 Native Viewport · Desktop UI Shell v2.1</span>
+</div>
+<script>
+const VARIANTS = {
+  'v1-ribbon-17btn-smart-roi-light': { dark: false, themeLabel: 'Photo Booth' },
+  'v2-auto-quad-wrap-convert-dark': { dark: true, themeLabel: 'Dark Sky' }
+};
+const SUBD_ICON_START = '<svg viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="1.8"><path d="M4 8l8-4 8 4v8l-8 4-8-4V8z" fill="rgba(13,148,136,0.16)"/><path d="M4 8l8 4 8-4M12 12v8"/><circle cx="12" cy="12" r="2" fill="#0d9488"/></svg>';
+const SUBD_ICON_FINISH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.4l2.6 2.6 5.2-5.4"/></svg>';
+function setVariant(vid) {
+  const cfg = VARIANTS[vid] || VARIANTS['v1-ribbon-17btn-smart-roi-light'];
+  document.getElementById('app').classList.toggle('dark', cfg.dark);
+  document.getElementById('theme-name').textContent = cfg.themeLabel;
+  document.querySelectorAll('[data-variant]').forEach(el => el.classList.toggle('hidden', el.getAttribute('data-variant') !== vid));
+  document.querySelectorAll('#review-bar button').forEach(b => b.classList.remove('on'));
+  const btn = document.getElementById('btn-' + vid);
+  if (btn) btn.classList.add('on');
+  const activeEl = document.querySelector(`[data-variant="${vid}"]`);
+  if (activeEl) {
+    const cmd = activeEl.getAttribute('data-active-cmd');
+    const subdActive = activeEl.getAttribute('data-subd-active') === 'true';
+    document.querySelectorAll('.r-hero, .r-mini, .r-split').forEach(r => {
+      const c = r.getAttribute('data-cmd');
+      r.classList.toggle('active', c === cmd);
+      r.classList.toggle('dim', subdActive && (c === 'surf.trim_split' || c === 'surf.fairing_boss'));
+    });
+    const toggle = document.getElementById('btn-subd-toggle');
+    toggle.classList.toggle('teal-finish', subdActive);
+    document.getElementById('subd-icon-slot').innerHTML = subdActive ? SUBD_ICON_FINISH : SUBD_ICON_START;
+    document.getElementById('subd-arrow-label').textContent = subdActive ? 'Finish ▾' : 'Sub-D ▾';
+    document.getElementById('hdr-subd-pill').classList.toggle('hidden', !subdActive);
+    const treeSel = activeEl.getAttribute('data-active-tree');
+    document.querySelectorAll('.sb-tree .t-item').forEach(t => t.classList.toggle('sel', t.getAttribute('data-tree-id') === treeSel));
+    document.getElementById('status-left').textContent = activeEl.getAttribute('data-status-left') || '';
+    document.getElementById('status-measure').textContent = activeEl.getAttribute('data-status-measure') || '';
+  }
+}
+const q = new URLSearchParams(location.search).get('variant');
+setVariant(q && VARIANTS[q] ? q : 'v1-ribbon-17btn-smart-roi-light');
+</script>
+</body>
+</html>

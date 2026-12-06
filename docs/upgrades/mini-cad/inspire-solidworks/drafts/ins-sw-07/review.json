@@ -1,0 +1,319 @@
+{
+  "schema_version": 1,
+  "project": "TubeCAD × SOLIDWORKS Selective Inspire — INS-SW-07 (Revolve Trục Bất Kỳ (Boss/Cut), Direct-Face Shell & Offset, Gân Rib & Nắp Bịt Đầu Ống End Cap)",
+  "sources": [
+    {
+      "id": "R32",
+      "path": "sources/R32_SW2025_Revolve_Shell_MoveFace_Rib_EndCap.pdf",
+      "sha256": "8bd052b4b7703c857b123b8811ec8a00d3034bc678eb4469a4e8870d3d21cc1b",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2023–2026 (English)",
+      "role": "supplementary-behavior-compendium-pdf (verbatim vendor text + unmodified vendor figures; primary UI shell remains TubeCAD Fusion 360 5-Zone UI per DEC-SC-019)",
+      "url": "https://help.solidworks.com/2021/english/SolidWorks/sldworks/hidd_dve_feat_rev.htm"
+    },
+    {
+      "id": "R34",
+      "path": "sources/R34_SW2025_Supplement_Shell_Chamfer_CircPat_MoveFace_Mass.pdf",
+      "sha256": "aa9ce36297a29b9fd164af10d9a6e9097e0d10aaa6ac70a3ff33ccfed3d697a0",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2023–2026 (English)",
+      "role": "supplementary-behavior-compendium-pdf (verbatim vendor text + unmodified vendor figures; primary UI shell remains TubeCAD Fusion 360 5-Zone UI per DEC-SC-019)",
+      "url": "https://help.solidworks.com/2023/English/SolidWorks/sldworks/HIDD_DVE_FEAT_SHELL.htm"
+    },
+    {
+      "id": "R49",
+      "path": "sources/raw/sw_w2_revolve_pm.html",
+      "sha256": "aa5a3587674ee8c5057a398f7729511e2db491c7dde0901bf527a0bf50faaa19",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2021/2025",
+      "role": "unchanged-vendor-html (hidd_dve_feat_rev.htm — Revolve PropertyManager)",
+      "url": "https://help.solidworks.com/2021/english/SolidWorks/sldworks/hidd_dve_feat_rev.htm"
+    },
+    {
+      "id": "R50",
+      "path": "sources/raw/sw_w2_revolve_task.html",
+      "sha256": "3c8d02e3476de22a97dc72e4d93b84f366b79b6d3d533990087a73412865a2ed",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2021/2025",
+      "role": "unchanged-vendor-html (t_creating_revolve_features.htm — Creating Revolve Features)",
+      "url": "https://help.solidworks.com/2021/english/SolidWorks/sldworks/t_creating_revolve_features.htm"
+    },
+    {
+      "id": "R51",
+      "path": "sources/raw/sw_w2_shell_hidd.html",
+      "sha256": "4d73166593dd355a8bbca8bb09ac700c78eea96f4652f0fd09de92a1e7eb04ed",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2023/2025",
+      "role": "unchanged-vendor-html (HIDD_DVE_FEAT_SHELL.htm — Shell with Uniform Thickness)",
+      "url": "https://help.solidworks.com/2023/English/SolidWorks/sldworks/HIDD_DVE_FEAT_SHELL.htm"
+    },
+    {
+      "id": "R52",
+      "path": "sources/raw/sw_w2_rib_task.html",
+      "sha256": "7b0803e3d677550ca0009cefab6e23679f0ef83488e5bd7667b62cf64a2032e5",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2014/2025",
+      "role": "unchanged-vendor-html (hidd_feat_rib.htm — Rib PropertyManager)",
+      "url": "https://help.solidworks.com/2014/english/solidworks/sldworks/hidd_feat_rib.htm"
+    },
+    {
+      "id": "R53",
+      "path": "sources/raw/sw_w2_end_cap_task.html",
+      "sha256": "bbb6293e47f089176f40078e470c78efc398bb274a259f6fee8d1a28b059828f",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2025/2027",
+      "role": "unchanged-vendor-html (t_adding_an_end_cap.htm — Adding End Caps)",
+      "url": "https://help.solidworks.com/2027/english/SolidWorks/sldworks/t_adding_an_end_cap.htm"
+    },
+    {
+      "id": "R54",
+      "path": "sources/raw/sw_w2_end_cap_pm.html",
+      "sha256": "e1d9268966b4472fe2b5653de2290b35520288d34e643c991205c88b1c20cd37",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2016/2025",
+      "role": "unchanged-vendor-html (HIDD_DVE_FEAT_END_CAP.htm — End Cap PropertyManager)",
+      "url": "https://help.solidworks.com/2016/english/SolidWorks/sldworks/HIDD_DVE_FEAT_END_CAP.htm"
+    }
+  ],
+  "screens": [
+    {
+      "id": "INS-SW-07",
+      "title": "Revolve Trục Bất Kỳ (Boss/Cut), Direct-Face Shell & Offset, Gân Rib & Nắp Bịt Đầu Ống End Cap",
+      "viewport": [
+        1366,
+        768
+      ],
+      "prototype": "drafts/ins-sw-07/prototype.html",
+      "variants": [
+        {
+          "id": "v1-revolve-arbitrary-axis",
+          "label": "v1 · Revolve Boss / Cut: Tự Bắt Centerline Hoặc Chọn Trục Cylinder STL / Cạnh 3D Bất Kỳ (Photo Booth)",
+          "preview": "drafts/ins-sw-07/captures/v1-revolve-arbitrary-axis.png",
+          "preview_sha256": "43c1fdf1c83a3031d4849c495828e4c89cb84c0c4f520571ed20b5f24d879d2b",
+          "source_image": "sources/render-r32/pdf-001.png",
+          "source_image_sha256": "89f465f3110b589d1897610dc5dcbe48e95cea93fe5f13ab8f5d58d0fd449ec5",
+          "source_id": "R32",
+          "pdf_page": 1,
+          "printed_label": null,
+          "language": "en/vi",
+          "profile": "Photo Booth",
+          "state": "revolve-arbitrary-axis-preview",
+          "crop": [
+            36,
+            28,
+            1578,
+            1340
+          ],
+          "source_limit": "ADOPT + ADAPT: Hỗ trợ cả Boss & Cut Revolve, tự nhận Centerline đơn trong Sketch VÀ cho chọn trực tiếp Fit Cylinder Axis / Datum Line trích từ STL; chủ động EXCLUDE Thin Feature Revolve."
+        },
+        {
+          "id": "v2-shell-offset-direct-face",
+          "label": "v2 · Shell & Offset Face: Click Chọn Đa Mặt 3D Trực Tiếp Trên Viewport + Live Preview (Dark Sky)",
+          "preview": "drafts/ins-sw-07/captures/v2-shell-offset-direct-face.png",
+          "preview_sha256": "5bf0c9f6e5b8022633c9d0c452b3ba435721b4af7e3c3514898856cf5dc0bed7",
+          "source_image": "sources/render-r34/pdf-002.png",
+          "source_image_sha256": "6ae18f94bbf5dadae98c9d5646593ceb2f95ffdda06dbdfb4529e06f5914deed",
+          "source_id": "R34",
+          "pdf_page": 2,
+          "printed_label": null,
+          "language": "en/vi",
+          "profile": "Dark Sky",
+          "state": "shell-multi-face-direct-pick",
+          "crop": [
+            36,
+            28,
+            1578,
+            1180
+          ],
+          "source_limit": "ADOPT: Click 1+ mặt 3D trên Viewport để bóc mở (0 mặt = khoang rỗng kín bên trong), Shell Outward & Live Preview; chủ động EXCLUDE Multi-thickness phức tạp."
+        },
+        {
+          "id": "v3-rib-stiffener-open-sketch",
+          "label": "v3 · Rib Stiffener: Tạo Gân Tăng Cứng Chữ L Từ 1 Nét Vẽ Hở (Open Sketch Line) (Photo Booth)",
+          "preview": "drafts/ins-sw-07/captures/v3-rib-stiffener-open-sketch.png",
+          "preview_sha256": "3e8c28ec6a3133ed79668d082d35769dd0bde3ddd6383bd3957a73935865bf2f",
+          "source_image": "sources/render-r32/pdf-002.png",
+          "source_image_sha256": "fbaf2b38665ede8ea9e14202674019aab2950bfe43a55d50250871329a74c6b8",
+          "source_id": "R32",
+          "pdf_page": 2,
+          "printed_label": null,
+          "language": "en/vi",
+          "profile": "Photo Booth",
+          "state": "rib-stiffener-parallel-preview",
+          "crop": [
+            36,
+            28,
+            1578,
+            1120
+          ],
+          "source_limit": "ADOPT + EXCLUDE: Đùn nét hở Parallel/Normal to Sketch tự kéo dài chạm vách khối 3D (Both/First/Second Side + Flip Material Side); EXCLUDE Draft Angle khuôn đúc."
+        },
+        {
+          "id": "v4-weldments-end-cap",
+          "label": "v4 · Weldments End Cap: Nắp Bịt Đầu Ống Outward/Inward/Internal Chừa Rãnh Hàn TIG (Dark Sky)",
+          "preview": "drafts/ins-sw-07/captures/v4-weldments-end-cap.png",
+          "preview_sha256": "4c422f917a31aed22bcdb7fc5e743fa95ae1adac6ed8c6127c669fa5b436ee84",
+          "source_image": "sources/render-r32/pdf-002.png",
+          "source_image_sha256": "fbaf2b38665ede8ea9e14202674019aab2950bfe43a55d50250871329a74c6b8",
+          "source_id": "R32",
+          "pdf_page": 2,
+          "printed_label": null,
+          "language": "en/vi",
+          "profile": "Dark Sky",
+          "state": "weldments-end-cap-preview",
+          "crop": [
+            36,
+            28,
+            1578,
+            1120
+          ],
+          "source_limit": "ADOPT + ADAPT: Đóng nắp đầu ống rỗng (Outward/Inward/Internal + Thickness Ratio / Offset chừa mép hàn TIG + Fillet/Chamfer góc) và cho xuất thẳng sang Flat DXF 1:1."
+        }
+      ],
+      "functions": [
+        {
+          "id": "F01",
+          "label": "Revolve Boss / Cut quanh Centerline, Line, Cạnh 3D hoặc Datum/Cylinder Axis",
+          "rule": "ADOPT + ADAPT (R49 hidd_dve_feat_rev.htm): Tự động chọn đường Centerline duy nhất trong Sketch làm trục xoay; cho phép đổi sang bất kỳ đoạn Line 2D, cạnh thẳng 3D hoặc Datum Axis / Fit Cylinder Axis từ STL; hỗ trợ cả Boss & Cut Revolve, Blind Angle / Mid-Plane, Selected Contours và Live Shaded Preview.",
+          "source": "R32 PDF1 (R49, R50)",
+          "trigger": "Click nút Revolve trên Tab 3. 3D Part hoặc SKETCH 2D -> Revolve.",
+          "preconditions": "Sketch có biên dạng kín không tự cắt qua trục xoay.",
+          "data_effect": "Tạo RevolveFeature hoặc CutRevolveFeature với gp_Ax1 bất kỳ.",
+          "cancel_or_failure": "Báo rõ nếu biên dạng cắt ngang qua trục xoay gây tự giao B-Rep.",
+          "gate": "ADOPT_APPROVED_CANDIDATE",
+          "bbox": [
+            515,
+            295,
+            430,
+            250
+          ],
+          "variant_ids": [
+            "v1-revolve-arbitrary-axis"
+          ]
+        },
+        {
+          "id": "F02",
+          "label": "Click chọn đa mặt 3D trực tiếp trên Viewport cho Shell & Offset Face kèm Live Preview",
+          "rule": "ADOPT (R51 HIDD_DVE_FEAT_SHELL.htm): Cho phép click trực tiếp lên các mặt của khối 3D trên Viewport để thêm/bớt vào danh sách Faces to Remove của Shell (0 mặt = tạo khoang rỗng kín) hoặc mặt cần đẩy của Offset Face, hiển thị highlight mặt và khối Preview trước khi nhấn OK.",
+          "source": "R34 PDF2 (R51 HIDD_DVE_FEAT_SHELL.htm)",
+          "trigger": "Mở Shell hoặc Offset Face -> LMB click trực tiếp mặt khối 3D.",
+          "preconditions": "Có ít nhất 1 Active Solid Body.",
+          "data_effect": "Cập nhật openFaceIndices / faceIndex + TopoRef ổn định và dựng preview B-Rep.",
+          "cancel_or_failure": "Nếu chiều dày vách vượt bán kính cong nhỏ nhất của khối, báo chẩn đoán OCCT rõ ràng không crash.",
+          "gate": "ADOPT_APPROVED_CANDIDATE",
+          "bbox": [
+            535,
+            295,
+            360,
+            275
+          ],
+          "variant_ids": [
+            "v2-shell-offset-direct-face"
+          ]
+        },
+        {
+          "id": "F03",
+          "label": "Công cụ Rib tạo gân tăng cứng từ nét Sketch hở (Open Sketch Contour)",
+          "rule": "ADOPT (R52 hidd_feat_rib.htm): Nhận 1 chuỗi nét thẳng/cung hở trong Sketch, tạo tấm gân có độ dày Thickness (Both / First / Second Side) đùn Parallel to Sketch hoặc Normal to Sketch mở rộng tự động tới vách khối 3D mục tiêu rồi Fuse hợp nhất.",
+          "source": "R32 PDF2 (R52 hidd_feat_rib.htm)",
+          "trigger": "Click nút Rib trên Tab 3. 3D Part.",
+          "preconditions": "Có 1 Active Solid Body và 1 Sketch chứa nét vẽ gân.",
+          "data_effect": "Sinh RibFeature hợp nhất sạch vào khối cơ sở (`BRepAlgoAPI_Fuse` + `BRepCheck`).",
+          "cancel_or_failure": "Nếu hướng Flip Material Side phóng ra ngoài không chạm khối, báo nhắc đảo chiều Flip.",
+          "gate": "ADOPT_APPROVED_CANDIDATE",
+          "bbox": [
+            540,
+            290,
+            320,
+            280
+          ],
+          "variant_ids": [
+            "v3-rib-stiffener-open-sketch"
+          ]
+        },
+        {
+          "id": "F04",
+          "label": "Công cụ Weldments End Cap đóng nắp bịt đầu ống rỗng (Outward / Inward / Internal)",
+          "rule": "ADOPT + ADAPT (R53/R54 HIDD_DVE_FEAT_END_CAP.htm): Trên Tab 4. Tube Frame, chọn thanh ống và đầu ống (Start / End / Both) -> tạo tấm nắp phẳng dày Thickness theo hướng Outward, Inward hoặc Internal (thụt sâu Inset mm vào lòng ID), bù lùi mép hàn theo Thickness Ratio hoặc Offset mm, tùy chọn Chamfer/Fillet góc và đăng ký thành Active Plate Body xuất thẳng được Flat DXF 1:1.",
+          "source": "R32 PDF2 (R53, R54)",
+          "trigger": "Click nút End Cap trên Tab 4. Tube Frame -> click đầu ống.",
+          "preconditions": "Có ít nhất 1 thanh ống trong TubeFrameAssembly.",
+          "data_effect": "Sinh tấm End Cap B-Rep phẳng chuẩn xác trong PartDocument BodyRegistry.",
+          "cancel_or_failure": "Nếu Offset thu nhỏ lớn hơn bán kính ống, chặn xác thực rõ ràng.",
+          "gate": "ADAPT_APPROVED_CANDIDATE",
+          "bbox": [
+            1060,
+            224,
+            292,
+            275
+          ]
+        },
+        {
+          "id": "F05-EXCLUDED",
+          "label": "Danh mục Chủ động Loại bỏ (EXCLUDE) khỏi Gói INS-SW-07",
+          "rule": "EXCLUDE (intentional-difference): Loại bỏ Thin Feature Revolve, Multi-thickness Shell phức tạp và góc thoát khuôn nhựa Draft trên Rib.",
+          "source": "R32 + R34 (selective Inspire scope)",
+          "gate": "EXPLICIT_EXCLUDE"
+        }
+      ],
+      "data": [
+        {
+          "id": "D01",
+          "label": "revolveAxis3D",
+          "meaning": "Trục xoay 3D tổng quát (điểm gốc + vector đơn vị)",
+          "source": "Sketch Centerline / Line / BRepEdge / DatumAxis",
+          "units": "mm, unitless",
+          "direction": "read/write",
+          "validity": "|dir| == 1"
+        },
+        {
+          "id": "D02",
+          "label": "shellOpenFaceIndices",
+          "meaning": "Danh sách mặt 3D được click chọn trực tiếp để bóc mở",
+          "source": "SolidDirectPickCoordinator -> ShellTool",
+          "units": "face indices",
+          "direction": "read/write",
+          "validity": "0..N faces (0 = hollow cavity)"
+        },
+        {
+          "id": "D03",
+          "label": "endCapParams",
+          "meaning": "Thông số nắp bịt đầu ống (Direction, Thickness, Inset, Weld Offset)",
+          "source": "TubeEndCapBuilder / EndCapTool",
+          "units": "mm, ratio 0..1",
+          "direction": "read/write",
+          "validity": "thickness > 0, capRadius > 1.0 mm"
+        }
+      ],
+      "navigation": [
+        {
+          "id": "N01",
+          "label": "Tab 3 (Revolve / Rib / Shell / Offset) & Tab 4 (End Cap)",
+          "rule": "Mở thẻ lệnh bên phải kèm chọn trực tiếp trục/mặt/đầu ống trên Viewport và khối Preview mờ.",
+          "destination": "FloatingCommandCard + Live 3D Preview",
+          "return_context": "Tab 3 / Tab 4",
+          "cancel": "Esc / Cancel"
+        }
+      ],
+      "children": [],
+      "acceptance": [
+        {
+          "id": "AC01",
+          "rule": "Vẽ biên dạng bạc lót + 1 đường Centerline -> bấm Revolve tự bắt ngay Centerline đó (hoặc đổi sang trục Cylinder STL) và tạo đúng Boss/Cut Revolve.",
+          "expected": "Thể tích khớp giải tích, BRepCheck hợp lệ."
+        },
+        {
+          "id": "AC02",
+          "rule": "Click trực tiếp 2 mặt trên khối hộp trong lệnh Shell tạo vỏ mỏng mở đúng 2 mặt đó; không chọn mặt nào tạo khối rỗng kín.",
+          "expected": "Highlight mặt trực quan + Live Preview mượt."
+        },
+        {
+          "id": "AC03",
+          "rule": "Rib tạo gân chữ L từ 1 đoạn thẳng hở và End Cap tạo nắp đầu ống xuất sạch sang FlatPlateDxfExporter 1:1.",
+          "expected": "DXF R12 1:1 hợp lệ cho cắt Laser."
+        }
+      ],
+      "open_items": []
+    }
+  ]
+}

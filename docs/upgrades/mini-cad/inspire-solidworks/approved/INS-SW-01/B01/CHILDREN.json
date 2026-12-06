@@ -1,0 +1,17 @@
+[
+  {
+    "id": "INS-SW-02",
+    "rule": "Gói kế tiếp (Ưu tiên #2 đã chốt): 2D Fast Sketcher — Auto-Inference Relations, On-Screen Numeric Input khi đang vẽ, Center Rectangle, Centerline & Power Trim.",
+    "reference": "docs/upgrades/mini-cad/research-solidworks-pareto-and-manuals-2026-11-25.md"
+  },
+  {
+    "id": "INS-SW-03",
+    "rule": "Gói kế tiếp (Ưu tiên #3 đã chốt): Direct 3D Edge/Face Picking & Live Preview cho Fillet/Chamfer, Mirror qua mặt phẳng nghiêng bất kỳ, Extrude Selected Contours + Merge Result + Up-to-Body.",
+    "reference": "docs/upgrades/mini-cad/research-solidworks-pareto-and-manuals-2026-11-25.md"
+  },
+  {
+    "id": "INS-SW-04",
+    "rule": "Gói kế tiếp (Ưu tiên #4 đã chốt): Vòng lặp Chỉnh sửa Lịch sử Tham số — Edit Feature / Edit Sketch / Edit Sketch Plane / Suppress / Delete từ Scene Browser & Timeline.",
+    "reference": "docs/upgrades/mini-cad/research-solidworks-pareto-and-manuals-2026-11-25.md"
+  }
+]

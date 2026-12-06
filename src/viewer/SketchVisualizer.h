@@ -17,6 +17,7 @@
 #include <vtkSmartPointer.h>
 #include <vtkActor.h>
 #include <vtkRenderer.h>
+#include <vtkTextActor.h>
 
 // Forward declarations
 namespace TubeCAD::Model {
@@ -26,6 +27,7 @@ class SketchLine;
 class SketchCircle;
 class SketchArc;
 class ISketchEntity;
+struct DimensionInfo;
 }
 
 /**
@@ -267,6 +269,39 @@ public:
      */
     void clearConstraintVisuals();
 
+    // === Dimension Visualization ===
+
+    /**
+     * @brief Update dimension display from sketch
+     */
+    void updateDimensions();
+
+    /**
+     * @brief Find dimension at screen position
+     * @return Dimension ID or -1 if not found
+     */
+    int findDimensionAtScreenPos(int screenX, int screenY, double tolerance = 15.0) const;
+
+    /**
+     * @brief Set dimension selection state
+     */
+    void setDimensionSelected(int dimId, bool selected);
+
+    /**
+     * @brief Set dimension hover state (show/hide on hover)
+     */
+    void setDimensionHovered(int dimId, bool hovered);
+
+    /**
+     * @brief Get currently hovered dimension ID
+     */
+    int hoveredDimensionId() const { return m_hoveredDimensionId; }
+
+    /**
+     * @brief Get currently selected dimension ID
+     */
+    int selectedDimensionId() const { return m_selectedDimensionId; }
+
 private:
     /**
      * @brief Create actor for a point
@@ -294,6 +329,16 @@ private:
     void applyEntityStyle(int entityId, bool highlighted, bool hovered);
 
     /**
+     * @brief Create dimension visualization actors
+     */
+    void createDimensionActors(const TubeCAD::Model::DimensionInfo& dim);
+
+    /**
+     * @brief Update dimension actor position/text
+     */
+    void updateDimensionActor(int dimId);
+
+    /**
      * @brief Render the scene
      */
     void render();
@@ -319,10 +364,10 @@ private:
     // Visual settings
     double m_pointRadius = 3.0;      // mm
     double m_lineWidth = 2.0;        // pixels
-    double m_normalColor[3] = {0.2, 0.6, 1.0};        // Blue
-    double m_constructionColor[3] = {0.6, 0.6, 0.6};  // Gray
-    double m_selectedColor[3] = {0.0, 1.0, 0.0};      // Green
-    double m_hoverColor[3] = {1.0, 0.8, 0.0};         // Yellow/Orange
+    double m_normalColor[3] = {0.01, 0.52, 0.78};        // SOLIDWORKS Under-defined Blue
+    double m_constructionColor[3] = {0.96, 0.62, 0.04};  // SOLIDWORKS Virtual Sharp / Construction Amber
+    double m_selectedColor[3] = {0.0, 0.72, 1.0};     // SolidWorks Selection Cyan-Blue
+    double m_hoverColor[3] = {1.0, 0.55, 0.0};        // SolidWorks Pre-Selection Orange
 
     // State
     bool m_visible = true;
@@ -333,6 +378,14 @@ private:
 
     // Constraint visualization actors
     std::vector<vtkSmartPointer<vtkActor>> m_constraintActors;
+
+    // Dimension visualization
+    QMap<int, vtkSmartPointer<vtkActor>> m_dimensionLineActors;
+    QMap<int, vtkSmartPointer<vtkTextActor>> m_dimensionTextActors;
+    int m_selectedDimensionId = -1;
+    int m_hoveredDimensionId = -1;
+    double m_dimensionColor[3] = {0.8, 0.4, 0.0};        // Orange
+    double m_dimensionSelectedColor[3] = {0.0, 1.0, 0.0}; // Green
 };
 
 #endif // TUBECAD_NEW_MODEL

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "screen_id": "INS-SW-12",
+  "baseline_id": "B01",
+  "review_sha256": "95daa2ce87dd5e300a3c9e65b30b056445bfb3b2e9b54176f7b549a982db829f",
+  "decision_id": "DEC-INS-SW-12-B01",
+  "user_statement": "duyệt",
+  "dimensions": {
+    "layout": [
+      "v1-triview-flat-bendtable-dfm-light",
+      "v2-fold-sim-dxf-copilot-dark"
+    ],
+    "functions": [
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F05",
+      "F06-DEFER-PHASE2"
+    ],
+    "data": [
+      "D01",
+      "D02",
+      "D03"
+    ],
+    "navigation": [
+      "N01",
+      "N02"
+    ],
+    "acceptance": [
+      "AC01",
+      "AC02",
+      "AC03"
+    ]
+  }
+}

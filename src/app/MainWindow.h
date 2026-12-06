@@ -1,58 +1,53 @@
 /**
  * @file MainWindow.h
- * @brief Main application window
+ * @brief Main application window hosting the Autodesk Fusion 360 5-Zone UI Shell
  */
 
 #pragma once
 
 #include <QMainWindow>
-#include <QPointer>
 #include <QUndoStack>
 #include <vtkSmartPointer.h>
-#include <vtkPolyData.h>
+
 #include "AppMode.h"
 
-// Forward declarations
-class VTKViewerWidget;
+class BentStepWorkflowController;
+class CenterlineExtractor;
+class FeaturePropertyPanel;
+class FeatureTreeWidget;
+class FusionShellController;
+class ProjectPersistenceController;
+class QAction;
+class QDockWidget;
+class QLabel;
+class QMenu;
+class QProgressBar;
+class ReferencePlaneVisualizer;
+class RollCageDock;
+class RollCageProject;
+class ScanDatumController;
+class ScanPrepController;
+class SegmentManager;
+class SegmentWorkflowController;
+class SketchConstraintController;
+class SketchFabController;
+class SketchInteractorStyle;
+class SketchSessionController;
+class SketchToolbar;
+class SketchVisualizer;
+class SolidToolController;
+class SolidWorksPayloadController;
+class StlImportController;
 class StlLoader;
 class TubeBuilder;
-class CenterlineExtractor;
-class SegmentManager;
-class ProjectManager;
-class RollCageProject;
-class RollCageDock;
-struct ExtractionResult;
-class QLabel;
-class QProgressBar;
-class QDockWidget;
-class QListWidget;
-class QDoubleSpinBox;
-class QPushButton;
-class QComboBox;
-class QCheckBox;
-class QAction;
-class QUndoView;
-class QToolButton;
-class ViewTogglePopup;
-class OriginVisualizer;
-class SketchToolbar;
-class SketchInteractorStyle;
-class SketchVisualizer;
-class FeatureTreeWidget;
-class FeaturePropertyPanel;
+class TubeFeatureListPanel;
+class TubeFrameController;
+class TubePanelController;
+class VTKViewerWidget;
 
-// NEW: TubeCAD Model
-namespace TubeCAD::Model {
-    class PartDocument;
-    class Sketch;
-}
+namespace TubeCAD::Model { class PartDocument; }
+namespace TubeCAD::AppShell { struct MainWindowWorkbenchRefs; }
 
-/**
- * @class MainWindow
- * @brief Cửa sổ chính của ứng dụng TubeCAD
- *
- * Chứa VTK viewer, menu bar, toolbar và status bar
- */
 class MainWindow : public QMainWindow
 {
     Q_OBJECT
@@ -61,11 +56,20 @@ public:
     explicit MainWindow(QWidget* parent = nullptr);
     ~MainWindow() override;
 
+    QUndoStack* undoStack() const { return m_undoStack; }
+    HybridAppMode currentMode() const { return m_currentMode; }
+    bool hasActiveWorkbenchTool() const;
+    void loadSTLFile(const QString& filePath);
+    void loadStlFile(const QString& filePath) { loadSTLFile(filePath); }
+    void openProjectFile(const QString& filePath);
+
 public slots:
-    // File operations
     void onImportSTL();
+    void onImportHardwareSTEP();
     void onSaveProject();
     void onOpenProject();
+    void onExportPartSTEP();
+    void onExportFlatPlateDXF();
     void onExportSTEP();
     void onExportLRA();
 
@@ -100,57 +104,13 @@ public slots:
 
     // Tube operations
     void onAddPIPoint(double x, double y, double z);
-    void onAddCenterlinePoint(double x, double y, double z,
-                              double axisX, double axisY, double axisZ,
-                              double radius);
+    void onAddCenterlinePoint(double x, double y, double z, double axisX, double axisY, double axisZ, double radius);
     void onRemovePIPoint();
     void onClearPIPoints();
     void onBuildTube();
 
-private slots:
-    // STL Loader callbacks
-    void onStlLoadStarted(const QString& filePath);
-    void onStlLoadComplete(vtkPolyData* data);
-    void onStlLoadProgress(int percent, const QString& stage);
-    void onStlLoadError(const QString& error);
-
-    // Centerline extraction callbacks
-    void onExtractionProgress(int percent, const QString& stage);
-    void onExtractionComplete(const ExtractionResult& result);
-
-#ifdef TUBECAD_NEW_MODEL
-    // Feature menu slots
-    void onNewSketch();
-    void onExtrude();
-    void onCutExtrude();
-    void onRevolve();
-    void onFillet();
-    void onChamfer();
-    void onCloseSketch();
-    void onEditSketch(TubeCAD::Model::Sketch* sketch);
-    void onDeleteSketchRequested(TubeCAD::Model::Sketch* sketch);
-    void onSketchLineTool();
-    void onSketchCircleTool();
-    void onSketchRectangleTool();
-    void onSketchArcTool();
-    void onSketchTrimTool();
-    void onSketchOffsetTool();
-
-    // Constraint slots
-    void onCoincidentConstraint();
-    void onHorizontalConstraint();
-    void onVerticalConstraint();
-    void onParallelConstraint();
-    void onPerpendicularConstraint();
-    void onEqualConstraint();
-    void onDistanceConstraint();
-    void onAngleConstraint();
-    void onRadiusConstraint();
-    void onFixConstraint();
-
-    // Feature visualization
-    void updateFeatureVisualization();
-#endif
+signals:
+    void appModeChanged(HybridAppMode mode);
 
 protected:
     void closeEvent(QCloseEvent* event) override;
@@ -160,110 +120,75 @@ protected:
 private:
     void setupUI();
     void setupMenuBar();
-    void setupToolBar();
     void setupStatusBar();
-    void setupDockWidgets();
-    void setupTubePanel();
-    void setupUndoRedo();
-    void setupViewToggle();
-    void createConnections();
-
-    void loadSTLFile(const QString& filePath);
+    TubeCAD::AppShell::MainWindowWorkbenchRefs makeWorkbenchRefs();
     void updateStatusBar(const QString& message);
     void updatePolygonCount(qint64 display, qint64 original = 0, bool decimated = false);
-    void updatePIPointList();
-    void updateSegmentButtons();
 
-    // UI Components
-    VTKViewerWidget* m_vtkWidget;
-    StlLoader* m_stlLoader;
-    TubeBuilder* m_tubeBuilder;
-    CenterlineExtractor* m_centerlineExtractor;
-    SegmentManager* m_segmentManager;
-    ProjectManager* m_projectManager;
+    // Core viewer & services
+    VTKViewerWidget* m_vtkWidget = nullptr;
+    StlLoader* m_stlLoader = nullptr;
+    TubeBuilder* m_tubeBuilder = nullptr;
+    CenterlineExtractor* m_centerlineExtractor = nullptr;
+    SegmentManager* m_segmentManager = nullptr;
+    RollCageProject* m_rollCageProject = nullptr;
 
-    // Status bar widgets
-    QLabel* m_statusLabel;
-    QLabel* m_polygonLabel;
-    QProgressBar* m_progressBar;
+    // Extracted workflow controllers
+    FusionShellController* m_fusionShell = nullptr;
+    ProjectPersistenceController* m_persistenceController = nullptr;
+    StlImportController* m_stlImportController = nullptr;
+    SolidWorksPayloadController* m_solidWorksController = nullptr;
+    BentStepWorkflowController* m_bentStepController = nullptr;
+    SketchConstraintController* m_sketchConstraintController = nullptr;
+    SketchFabController* m_sketchFabController = nullptr;
+    SketchSessionController* m_sketchSessionController = nullptr;
+    SolidToolController* m_solidToolController = nullptr;
+    ScanPrepController* m_scanPrepController = nullptr;
+    ScanDatumController* m_scanDatumController = nullptr;
+    TubeFrameController* m_tubeFrameController = nullptr;
+    TubePanelController* m_tubePanelController = nullptr;
+    SegmentWorkflowController* m_segmentController = nullptr;
+
+    // Status bar widgets (hidden when idle; mirrored into Zone 5 ParametricTimelineBar)
+    QLabel* m_statusLabel = nullptr;
+    QLabel* m_polygonLabel = nullptr;
+    QProgressBar* m_progressBar = nullptr;
 
     // Dock widgets
-    QDockWidget* m_propertiesDock;
-    QDockWidget* m_sceneTreeDock;
-    QDockWidget* m_tubePanelDock;
-    RollCageDock* m_rollCageDock;
+    QDockWidget* m_sceneBrowserDock = nullptr;
+    QDockWidget* m_propertiesDock = nullptr;
+    QDockWidget* m_tubeFeatureListDock = nullptr;
+    TubeFeatureListPanel* m_tubeFeatureListPanel = nullptr;
+    RollCageDock* m_rollCageDock = nullptr;
+    SketchToolbar* m_sketchToolbar = nullptr;
 
-    // Roll Cage Project
-    RollCageProject* m_rollCageProject;
+    // Menu actions kept synchronized with Ribbon / Controllers
+    QMenu* m_panelsMenu = nullptr;
+    QAction* m_themeToggleAction = nullptr;
+    QAction* m_xrayAction = nullptr;
+    QAction* m_pickAction = nullptr;
+    QAction* m_snapAction = nullptr;
+    QAction* m_exportBentStraightAction = nullptr;
+    QAction* m_exportBentYbcAction = nullptr;
+    QAction* m_exportBentReportAction = nullptr;
 
-    // Tube panel widgets
-    QListWidget* m_piPointList;
-    QDoubleSpinBox* m_diameterSpin;
-    QDoubleSpinBox* m_bendRadiusSpin;
-    QPushButton* m_autoExtractBtn;
-    QPushButton* m_buildButton;
-    QPushButton* m_exportStepBtn;
-    QPushButton* m_exportLraBtn;
-
-    // Segment mode widgets
-    QComboBox* m_segmentModeCombo;
-    QPushButton* m_createLineBtn;
-    QPushButton* m_createArcBtn;
-    QPushButton* m_createTangentArcBtn;
-    QPushButton* m_deletePointBtn;
-    QPushButton* m_clearSegmentsBtn;
-    QPushButton* m_exportSegmentsBtn;
-    QCheckBox* m_transparentMeshCheck;
-    QCheckBox* m_dragModeCheck;
-
-    // State
-    QString m_currentFilePath;
-    QString m_currentProjectPath;
-    bool m_xrayEnabled;
-    bool m_pickingEnabled;
-    bool m_snapEnabled;
+    // State & Undo/Redo
+    bool m_xrayEnabled = false;
+    bool m_pickingEnabled = false;
+    bool m_snapEnabled = false;
     HybridAppMode m_currentMode = HybridAppMode::Normal;
+    QUndoStack* m_undoStack = nullptr;
+    QAction* m_undoAction = nullptr;
+    QAction* m_redoAction = nullptr;
 
-    // Undo/Redo
-    QUndoStack* m_undoStack;
-    QAction* m_undoAction;
-    QAction* m_redoAction;
-
-    // View Toggle
-    QToolButton* m_viewToggleBtn;
-    ViewTogglePopup* m_viewTogglePopup;
-    OriginVisualizer* m_originVisualizer;
-
-    // Sketch Toolbar
-    SketchToolbar* m_sketchToolbar;
-
-    // NEW: Parametric Model (feature flags)
 #ifdef TUBECAD_NEW_MODEL
-    TubeCAD::Model::PartDocument* m_partDocument;
-    TubeCAD::Model::Sketch* m_currentSketch;
-    QDockWidget* m_featureTreeDock;
-    FeatureTreeWidget* m_featureTreeWidget;
-    QDockWidget* m_featurePropertyDock;
-    FeaturePropertyPanel* m_featurePropertyPanel;
-
-    // Feature actions
-    QAction* m_newSketchAction;
-    QAction* m_extrudeAction;
-    QAction* m_cutExtrudeAction;
-    QAction* m_revolveAction;
-    QAction* m_filletAction;
-    QAction* m_chamferAction;
-
-    // Sketch drawing
+    TubeCAD::Model::PartDocument* m_partDocument = nullptr;
+    QDockWidget* m_featureTreeDock = nullptr;
+    FeatureTreeWidget* m_featureTreeWidget = nullptr;
+    QDockWidget* m_featurePropertyDock = nullptr;
+    FeaturePropertyPanel* m_featurePropertyPanel = nullptr;
     vtkSmartPointer<SketchInteractorStyle> m_sketchInteractorStyle;
-    SketchVisualizer* m_sketchVisualizer;
+    SketchVisualizer* m_sketchVisualizer = nullptr;
+    ReferencePlaneVisualizer* m_referencePlaneVisualizer = nullptr;
 #endif
-
-    // Accessor for undo stack (for commands)
-public:
-    QUndoStack* undoStack() const { return m_undoStack; }
-    HybridAppMode currentMode() const { return m_currentMode; }
-
-signals:
-    void appModeChanged(HybridAppMode mode);
 };

@@ -1,0 +1,433 @@
+{
+  "schema_version": 1,
+  "project": "TubeCAD × SOLIDWORKS Selective Inspire — INS-SW-03 (Direct 3D Picking & Live Shaded Preview)",
+  "sources": [
+    {
+      "id": "R09",
+      "path": "sources/R09_SW2025_Direct_3D_Features_Compendium.pdf",
+      "sha256": "5ed124f74cf8d4e4515a11d09b1fac0f6656865df74718d56e3bcac853ff6279",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2025 / 2026 (English)",
+      "role": "supplementary-behavior-compendium-pdf (verbatim vendor text + unmodified vendor figures; primary visual shell remains TubeCAD Fusion 360 5-Zone UI per DEC-SC-019)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/Sldworks/r_extrude_propertymanager.htm"
+    },
+    {
+      "id": "R19",
+      "path": "sources/raw/sw_pkg3_extrude_pm.html",
+      "sha256": "827397f72b0b9ef85c382eba5838a539db1421e27ce2eb22c5981fe07fd87afa",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026",
+      "role": "unchanged-vendor-html (sldworks/r_extrude_propertymanager.htm — Extrude PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/Sldworks/r_extrude_propertymanager.htm"
+    },
+    {
+      "id": "R20",
+      "path": "sources/raw/sw_pkg3_fillet_pm.html",
+      "sha256": "ab206ede585fd01265bbabe52cf4320425ddea616453ad6e2d1c640771b9c6b1",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2019/2025",
+      "role": "unchanged-vendor-html (sldworks/c_fillet_propertymanager.htm — Fillet PropertyManager)",
+      "url": "https://help.solidworks.com/2019/english/SolidWorks/sldworks/c_fillet_propertymanager.htm"
+    },
+    {
+      "id": "R21",
+      "path": "sources/raw/sw_pkg3_hole_wizard_positions.html",
+      "sha256": "017523d5d1aae28dd6cdca7edc66b577f0027af71a08a683f63958b3c3baec46",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2023/2025",
+      "role": "unchanged-vendor-html (sldworks/c_Hole_Wizard_Overview.htm — Hole Wizard Overview)",
+      "url": "https://help.solidworks.com/2023/English/solidworks/sldworks/c_Hole_Wizard_Overview.htm"
+    },
+    {
+      "id": "R22",
+      "path": "sources/raw/sw_pkg3_hole_wizard_overview.html",
+      "sha256": "0588d4f6842f2f504415902a01569c5f63c108a9104dd50fd2a3efa560b174e4",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2024/2025",
+      "role": "unchanged-vendor-html (sldworks/r_HIDD_DVE_HW_HOLE_SPEC.htm — Hole Wizard Type PropertyManager)",
+      "url": "https://help.solidworks.com/2024/english/SWConnected/swdotworks/r_HIDD_DVE_HW_HOLE_SPEC.htm"
+    },
+    {
+      "id": "R23",
+      "path": "sources/raw/sw_pkg3_mirror_pm.html",
+      "sha256": "44ae6bb6c7ee174a758eff2faba60920b8acd62707a1add23901e0f517848e87",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2020/2025",
+      "role": "unchanged-vendor-html (sldworks/t_mirroring_features_general.htm — Mirroring Features)",
+      "url": "https://help.solidworks.com/2020/English/solidworks/sldworks/t_mirroring_features_general.htm"
+    }
+  ],
+  "screens": [
+    {
+      "id": "INS-SW-03",
+      "title": "Direct 3D Picking & Live Shaded Preview: Extrude Contours/Merge/Up-to-Body, Fillet Edge Pick, Hole Wizard & Mirror",
+      "viewport": [
+        1366,
+        768
+      ],
+      "prototype": "drafts/ins-sw-03/prototype.html",
+      "variants": [
+        {
+          "id": "v1-extrude-contours-merge-uptobody",
+          "label": "v1 · Extrude / Cut: Chọn Từng Miền Selected Contours + Up to Surface/Body + Merge Result + Kéo Mũi Tên 3D",
+          "preview": "drafts/ins-sw-03/captures/v1-extrude-contours-merge-uptobody.png",
+          "preview_sha256": "56b8c13af67292b90c68eae8a475af615e8c2639f5db8e277ced417c9de7cdb3",
+          "source_image": "sources/render-r09/pdf-001.png",
+          "source_image_sha256": "45d1692e8c4b59cd936e71ec5a493a3bd6fb8a5ed1679aea05c4eb068f0750d2",
+          "source_id": "R09",
+          "pdf_page": 1,
+          "printed_label": null,
+          "language": "en/vi",
+          "profile": "Photo Booth",
+          "state": "extrude-selected-contours-up-to-body",
+          "crop": [
+            36,
+            28,
+            1578,
+            1170
+          ],
+          "source_limit": "ADAPTATION: Kết hợp Selected Contours + Merge Result + Up to Body của SolidWorks với đặc sản 'Up to STL + Weld Gap' đã có của TubeCAD trong cùng một FloatingCommandCard gọn gàng."
+        },
+        {
+          "id": "v2-fillet-3d-edge-tangent",
+          "label": "v2 · Fillet & Chamfer: Click Chọn Trực Tiếp Từng Cạnh 3D + Tangent Propagation + Full Shaded Preview (Dark Sky)",
+          "preview": "drafts/ins-sw-03/captures/v2-fillet-3d-edge-tangent.png",
+          "preview_sha256": "4fe1370e01240d27937ed2153b7859215287154aeead72fbae6ee871b5b427eb",
+          "source_image": "sources/render-r09/pdf-002.png",
+          "source_image_sha256": "175150eb15aa26169d372f3496834f09f199526854efd7b4392840f3db59e7d8",
+          "source_id": "R09",
+          "pdf_page": 2,
+          "printed_label": null,
+          "language": "en/vi",
+          "profile": "Dark Sky",
+          "state": "fillet-selective-3d-edge-picking",
+          "crop": [
+            36,
+            28,
+            1578,
+            730
+          ],
+          "source_limit": "ADOPT: Khắc phục triệt để hạn chế 'All Solid Edges = true' hiện tại — cho phép click chọn đích danh từng cạnh ngoài của pát để bo tròn trong khi giữ nguyên cạnh chân hàn sắc."
+        },
+        {
+          "id": "v3-hole-wizard-multi-face",
+          "label": "v3 · Hole Wizard 2 Tab (Type + Positions): Đặt Nhiều Tâm Lỗ Trên Mặt 3D + Vòng Kiểm Tra Cờ-Lê DIN 3124",
+          "preview": "drafts/ins-sw-03/captures/v3-hole-wizard-multi-face.png",
+          "preview_sha256": "d5fff2e1f8b888c97f0f85ebbe0ae42444804f1b739f22ce97aa50a4256ec34a",
+          "source_image": "sources/render-r09/pdf-003.png",
+          "source_image_sha256": "c7acd8faad6558ef16e87469363aa8c59163e5ec23828ca8a2858b121ffad32e",
+          "source_id": "R09",
+          "pdf_page": 3,
+          "printed_label": null,
+          "language": "en/vi",
+          "profile": "Photo Booth",
+          "state": "hole-wizard-multi-point-planar-face",
+          "crop": [
+            36,
+            28,
+            1578,
+            1085
+          ],
+          "source_limit": "ADOPT + ADAPT: Học đúng bố cục 2 tab '1. Type | 2. Positions' của SolidWorks Hole Wizard để chấm nhiều lỗ M5..M20 trong 1 lệnh (bắt đồng tâm cung tròn), đồng thời giữ vòng kiểm tra vướng đầu khẩu DIN 3124 đặc trưng của TubeCAD."
+        },
+        {
+          "id": "v4-mirror-arbitrary-plane",
+          "label": "v4 · Mirror / Pattern 3D: Chọn Mặt Phẳng Đối Xứng Nghiêng Bất Kỳ (ICP Symmetry / 3-Point Plane / Mặt Khối)",
+          "preview": "drafts/ins-sw-03/captures/v4-mirror-arbitrary-plane.png",
+          "preview_sha256": "c708b4b09308f9e9d7f8324c1629098b0662ac9cdbb8f7a62a0e58ed9ea2929d",
+          "source_image": "sources/render-r09/pdf-004.png",
+          "source_image_sha256": "19d2684488ad48dda3d9fce81c4a0a847338e4fd48efcc3cca13590054680220",
+          "source_id": "R09",
+          "pdf_page": 4,
+          "printed_label": null,
+          "language": "en/vi",
+          "profile": "Dark Sky",
+          "state": "mirror-across-arbitrary-symmetry-plane",
+          "crop": [
+            36,
+            28,
+            1578,
+            1210
+          ],
+          "source_limit": "ADOPT: Gỡ bỏ giới hạn chỉ chọn được 3 mặt gốc XY/XZ/YZ — cho phép click trực tiếp lên Symmetry Plane (ICP), 3-Point Plane hoặc mặt phẳng bất kỳ của khối 3D làm mặt gương."
+        }
+      ],
+      "functions": [
+        {
+          "id": "F01",
+          "label": "Click Chọn Từng Miền Kín Selected Contours + Kéo Mũi Tên 3D Instant3D + Đùn Tới Thân Ống/Khối (Up to Body)",
+          "rule": "ADOPT + ADAPT (manual-text R19): Cho phép click chọn 1 hoặc nhiều miền kín con (Selected Contours) từ một Master Sketch nhiều ô thay vì bắt buộc đùn hết mọi miền; hiển thị mũi tên kéo chiều sâu trực tiếp trong không gian 3D (Instant3D) và bổ sung điều kiện kết thúc 'Up to Surface / Body' để pát đùn ra tự động ôm khít mặt ngoài thân ống Roll Cage hoặc khối 3D đích (có tùy chọn khe hở hàn Weld Clearance).",
+          "source": "R09 PDF1 (R19 r_extrude_propertymanager.htm)",
+          "trigger": "Mở Extrude / Cut -> click miền kín trên mặt Sketch hoặc kéo mũi tên vàng trên Viewport.",
+          "preconditions": "Có Sketch chứa ít nhất 1 miền kín hợp lệ.",
+          "data_effect": "Cập nhật danh sách contourIndices, chiều sâu hoặc targetBodyId/targetFaceRef và dựng lại khối Preview 3D mờ ngay lập tức.",
+          "cancel_or_failure": "Nếu miền đùn không giao với mặt/khối đích trong chế độ Up to Body, báo rõ lỗi và giữ khối gốc nguyên vẹn.",
+          "gate": "ADAPT_APPROVED_CANDIDATE",
+          "bbox": [
+            500,
+            240,
+            360,
+            260
+          ],
+          "variant_ids": [
+            "v1-extrude-contours-merge-uptobody"
+          ]
+        },
+        {
+          "id": "F02",
+          "label": "Thẻ Extrude / Cut Hoàn Chỉnh (From Offset + End Condition + Merge Result Toggle)",
+          "rule": "ADOPT (manual-text R19): Nâng cấp FloatingCommandCard của Extrude: bổ sung 'From: Sketch Plane | Offset', 'End Condition: Blind | Symmetric | Two Sides | Through All | Up to Surface/Body | Up to STL', ô hiển thị 'Selected Contours', và checkbox 'Merge Result' (bật = gộp Boolean Fuse vào khối chạm nhau; tắt = tạo New Body độc lập trong BodyRegistry để tách chi tiết hàn riêng).",
+          "source": "R09 PDF1 (R19 r_extrude_propertymanager.htm)",
+          "trigger": "Mở lệnh Extrude / Cut.",
+          "preconditions": "Có Sketch khả dụng.",
+          "data_effect": "Truyền đủ cờ mergeResult, fromOffsetMm, contourIds và upToTarget vào ExtrudeFeature.",
+          "cancel_or_failure": "Cancel hoặc Esc xóa sạch preview 3D.",
+          "gate": "ADOPT_APPROVED_CANDIDATE",
+          "bbox": [
+            1060,
+            224,
+            292,
+            420
+          ],
+          "variant_ids": [
+            "v1-extrude-contours-merge-uptobody"
+          ]
+        },
+        {
+          "id": "F03",
+          "label": "Interactive 3D Edge Picking + Tangent Propagation + Full Shaded Preview Cho Fillet & Chamfer",
+          "rule": "ADOPT (manual-text R20): Cho phép rê chuột (hover cam) và click chọn trực tiếp từng cạnh B-Rep (TopoDS_Edge) trên khối 3D để thêm/bớt vào danh sách bo tròn/vát mép; khi bật 'Tangent Propagation' sẽ tự động gom chuỗi cạnh nối tiếp tuyến G1; hiển thị khối Preview bo/vát thực tế (Full Preview) trước khi bấm OK.",
+          "source": "R09 PDF2 (R20 c_fillet_propertymanager.htm)",
+          "trigger": "Mở Fillet hoặc Chamfer -> click từng cạnh 3D trên khối Solid.",
+          "preconditions": "Có ít nhất 1 Active Solid Body trong cảnh.",
+          "data_effect": "Lưu danh sách ổn định std::vector<TopoRef> của các cạnh đã chọn vào FilletFeature / ChamferFeature (allEdges = false).",
+          "cancel_or_failure": "Nếu bán kính R quá lớn gây lỗi BRepFilletAPI, hiện cảnh báo 'Radius too large for selected edge' trên thẻ và giữ nguyên các cạnh đã chọn để giảm R ngay tại chỗ.",
+          "gate": "ADOPT_APPROVED_CANDIDATE",
+          "bbox": [
+            496,
+            240,
+            368,
+            260
+          ],
+          "variant_ids": [
+            "v2-fillet-3d-edge-tangent"
+          ]
+        },
+        {
+          "id": "F04",
+          "label": "Thẻ Fillet / Chamfer Quản Lý Danh Sách Cạnh Đã Chọn (Items to Fillet)",
+          "rule": "ADOPT (manual-text R20): Hiển thị danh sách cạnh đang chọn (click lại cạnh hoặc bấm Clear để bỏ chọn), ô nhập Radius / Distance-Angle, checkbox 'Tangent Propagation', 'Full Shaded Preview' và giữ 'All Solid Edges' làm tùy chọn phụ không bật mặc định.",
+          "source": "R09 PDF2 (R20 c_fillet_propertymanager.htm)",
+          "trigger": "Mở lệnh Fillet hoặc Chamfer từ Tab 3 / bảng phím S.",
+          "preconditions": "Có Solid Body.",
+          "data_effect": "Cập nhật thông số bo/vát và dựng lại SolidFeaturePreviewOverlay tức thì.",
+          "cancel_or_failure": "Esc hủy preview không sửa khối gốc.",
+          "gate": "ADOPT_APPROVED_CANDIDATE",
+          "bbox": [
+            1060,
+            224,
+            292,
+            396
+          ],
+          "variant_ids": [
+            "v2-fillet-3d-edge-tangent"
+          ]
+        },
+        {
+          "id": "F05",
+          "label": "Đặt Đa Điểm Lỗ Trên Mặt Phẳng 3D (Multi-Point Hole Wizard) + Bắt Tâm Cung Tròn + Kiểm Tra Khẩu DIN 3124",
+          "rule": "ADOPT + ADAPT (manual-text R21, R22): Click lên bất kỳ mặt phẳng 3D nào của pát để khóa mặt đặt lỗ (tự lấy pháp tuyến đi vào trong khối), sau đó mỗi cú click tiếp theo đặt thêm 1 tâm lỗ (hỗ trợ bắt đồng tâm Concentric khi rê qua mép tai bo tròn và bắt lưới/điểm Sketch), dựng đồng thời toàn bộ khối preview lỗ kèm vòng kiểm tra đầu khẩu cờ-lê DIN 3124 xanh/đỏ.",
+          "source": "R09 PDF3 (R21 c_Hole_Wizard_Overview.htm, R22 r_HIDD_DVE_HW_HOLE_SPEC.htm)",
+          "trigger": "Tab Positions trong Hole Wizard -> click mặt phẳng 3D -> click chấm N tâm lỗ.",
+          "preconditions": "Có mặt phẳng hợp lệ trên Solid Body.",
+          "data_effect": "Lưu mảng holeCenters vào một HoleWizardFeature duy nhất thay vì phải lặp lại lệnh N lần.",
+          "cancel_or_failure": "Chuột phải vào 1 tâm nháp hoặc bấm Undo-Last-Point để bỏ điểm chấm nhầm mà không mất các tâm khác.",
+          "gate": "ADAPT_APPROVED_CANDIDATE",
+          "bbox": [
+            496,
+            238,
+            368,
+            264
+          ],
+          "variant_ids": [
+            "v3-hole-wizard-multi-face"
+          ]
+        },
+        {
+          "id": "F06",
+          "label": "Thẻ Hole Wizard 2 Tab Chuẩn SolidWorks (1. Type | 2. Positions)",
+          "rule": "ADOPT (manual-text R21, R22): Chia rõ 2 bước trên thẻ: Tab '1. Type' chọn kiểu lỗ (Simple, Counterbore, Countersink, Tapped ISO M5..M20) & điều kiện chiều sâu (Blind / Through All); Tab '2. Positions' quản lý mặt phẳng 3D và danh sách N tọa độ tâm lỗ + trạng thái DIN 3124 Wrench Clearance.",
+          "source": "R09 PDF3 (R21 c_Hole_Wizard_Overview.htm, R22 r_HIDD_DVE_HW_HOLE_SPEC.htm)",
+          "trigger": "Mở lệnh Hole Wizard.",
+          "preconditions": "Có Solid Body.",
+          "data_effect": "Tạo/cập nhật HoleWizardFeature đa lỗ và xuất đúng đường tròn thông suốt khi sang FlatPlateDxfExporter 1:1.",
+          "cancel_or_failure": "Cancel đóng thẻ và ẩn vòng kiểm tra cờ-lê tạm thời.",
+          "gate": "ADOPT_APPROVED_CANDIDATE",
+          "bbox": [
+            1060,
+            224,
+            292,
+            408
+          ],
+          "variant_ids": [
+            "v3-hole-wizard-multi-face"
+          ]
+        },
+        {
+          "id": "F07",
+          "label": "Mirror & Pattern 3D Qua Mặt Phẳng Nghiêng / Mặt Khối / Trục Datum Bất Kỳ Có Live Preview",
+          "rule": "ADOPT (manual-text R23): Cho phép click chọn trực tiếp bất kỳ Reference Plane nào (Symmetry Plane ICP, 3-Point Plane, Offset/Angle Plane) hoặc mặt phẳng của khối 3D làm mặt gương Mirror (và bất kỳ Datum Axis / cạnh thẳng nào làm trục Linear/Circular Pattern), hiển thị ngay khối đối xứng Preview mờ ở phía bên kia khung xe STL.",
+          "source": "R09 PDF4 (R23 t_mirroring_features_general.htm)",
+          "trigger": "Mở Mirror / Pattern 3D -> click mặt phẳng Datum/Solid trên Viewport hoặc trên Scene Browser.",
+          "preconditions": "Có ít nhất 1 Solid Body và 1 Plane / Planar Face / Axis.",
+          "data_effect": "Lưu planeId hoặc TopoRef mặt phẳng/trục vào Pattern3DFeature và sinh khối đối xứng/mảng chuẩn xác (bỏ khóa cứng 0=YZ, 1=XZ, 2=XY).",
+          "cancel_or_failure": "Nếu bật Merge Solids mà 2 nửa tách rời không chạm nhau, tự tạo thành 2 Active Bodies độc lập (ví dụ Bracket_LH & Bracket_RH) kèm thông báo rõ.",
+          "gate": "ADOPT_APPROVED_CANDIDATE",
+          "bbox": [
+            480,
+            232,
+            396,
+            278
+          ],
+          "variant_ids": [
+            "v4-mirror-arbitrary-plane"
+          ]
+        },
+        {
+          "id": "F08",
+          "label": "Thẻ Mirror / Pattern 3D Với Ô Chọn Mặt/Trục Trực Tiếp & Tùy Chọn Merge Solids",
+          "rule": "ADOPT (manual-text R23): Thay combobox 3 mặt cố định bằng ô Pick 'Mirror Plane / Planar Face' (hoặc 'Pattern Direction Axis'), bộ chọn 'Bodies to Mirror' và checkbox 'Merge Solids' (tắt mặc định khi đối xứng qua mặt giữa xe máy để tạo cặp pát Trái/Phải rời nhau).",
+          "source": "R09 PDF4 (R23 t_mirroring_features_general.htm)",
+          "trigger": "Mở lệnh Mirror / Pattern 3D.",
+          "preconditions": "Có Solid Body.",
+          "data_effect": "Ghi đầy đủ tham chiếu mặt/trục vào Pattern3DFeature và tuần tự hóa sạch vào .tcproj v2.",
+          "cancel_or_failure": "Cancel xóa khối đối xứng preview.",
+          "gate": "ADOPT_APPROVED_CANDIDATE",
+          "bbox": [
+            1060,
+            224,
+            292,
+            392
+          ],
+          "variant_ids": [
+            "v4-mirror-arbitrary-plane"
+          ]
+        },
+        {
+          "id": "F09-EXCLUDED",
+          "label": "Danh Mục Chủ Động Loại Bỏ (EXCLUDE) Khỏi Gói INS-SW-03",
+          "rule": "EXCLUDE (intentional-difference): Chủ động KHÔNG đưa vào TubeCAD các tùy chọn khuôn đúc/hàng tiêu dùng phức tạp trong các PropertyManager trên: (1) Draft / Draft Outward trong Extrude, (2) Variable Size / Face Fillet / Full Round / Setback Fillet, (3) Cosmetic Thread textures & Pipe Tap standards ngách trong Hole Wizard, (4) Vary Sketch / Geometry Pattern / Table-Driven & Fill Pattern.",
+          "source": "R09 PDF1..PDF4 (explicit scope exclusion per selective Inspire strategy)",
+          "gate": "EXPLICIT_EXCLUDE"
+        }
+      ],
+      "data": [
+        {
+          "id": "D01",
+          "label": "SelectedContourIndices",
+          "meaning": "Danh sách chỉ số các miền kín (ClosedProfile) người dùng click chọn trong Sketch để Extrude/Cut (rỗng = mặc định chọn toàn bộ miền kín ngoài cùng như hiện tại để giữ tương thích ngược).",
+          "source": "ClosedProfileFinder + ExtrudeFeature",
+          "units": "list<int> / profile wire signatures",
+          "direction": "read/write (lưu trong .tcproj v2)",
+          "validity": "Mỗi miền phải là wire phẳng khép kín không tự cắt."
+        },
+        {
+          "id": "D02",
+          "label": "ExtrudeUpToBodyTarget & MergeFlag",
+          "meaning": "Tham chiếu khối Solid hoặc thân ống đích (bodyId / tubeId + weldClearanceMm) cho chế độ Up to Surface/Body, cùng cờ boolean mergeResult quyết định Boolean Fuse hay sinh New Body độc lập.",
+          "source": "BodyRegistry + TubeFrameController + ExtrudeFeature",
+          "units": "ID + mm + bool",
+          "direction": "read/write",
+          "validity": "weldClearanceMm >= 0.0 mm; khối đích tồn tại và giao với hình lăng trụ quét thử."
+        },
+        {
+          "id": "D03",
+          "label": "SelectedEdgeTopoRefs & TangentPropagation",
+          "meaning": "Tập các tham chiếu cạnh hình học ổn định (TopoRef: tạo bởi feature gốc + tâm/hướng/chiều dài đặc trưng cạnh) được chọn cho Fillet/Chamfer kèm cờ tự lan tiếp tuyến G1.",
+          "source": "SolidEdgePicker (VTK/OCCT ray/frustum edge pick) -> FilletFeature / ChamferFeature",
+          "units": "vector<TopoRef> + bool",
+          "direction": "read/write (lưu trong .tcproj v2)",
+          "validity": "Tối thiểu 1 cạnh hợp lệ khi allEdges == false; bán kính R > 0.05 mm."
+        },
+        {
+          "id": "D04",
+          "label": "MultiHolePlacementSet",
+          "meaning": "Mặt phẳng cơ sở TopoRef cộng danh sách N điểm tâm lỗ 2D/3D đặt trong một lệnh Hole Wizard duy nhất và kết quả kiểm tra va chạm đầu khẩu DIN 3124 cho từng lỗ.",
+          "source": "SolidRaycastHelper + HoleWizardFeature + VirtualWrenchClearanceChecker",
+          "units": "TopoRef + vector<gp_Pnt> (mm)",
+          "direction": "read/write",
+          "validity": "N >= 1, khoảng cách giữa 2 tâm lỗ >= đường kính lỗ ngoài (tránh giao nhau suy biến)."
+        },
+        {
+          "id": "D05",
+          "label": "ArbitraryMirrorFrameOrAxis",
+          "meaning": "Tham chiếu mặt phẳng đối xứng tổng quát (ReferencePlane ID hoặc Planar Face TopoRef -> gp_Ax2) hay trục mảng (DatumAxis ID / Linear Edge TopoRef -> gp_Ax1) thay thế chỉ số 0/1/2 cứng.",
+          "source": "PartDocument Datums + BodyRegistry + Pattern3DFeature",
+          "units": "Origin (mm) + unit direction vector",
+          "direction": "read/write (tương thích ngược với axisIndex 0/1/2 cũ trong .tcproj)",
+          "validity": "|Normal| = 1."
+        }
+      ],
+      "navigation": [
+        {
+          "id": "N01",
+          "label": "Master Sketch -> Click Từng Miền Selected Contours -> Kéo Mũi Tên 3D / Chọn Khối Đích -> Nhấn D Chốt Lệnh",
+          "rule": "Khi mở Extrude trên một Sketch có nhiều miền kín, click vào miền nào tô sáng miền đó và dựng ngay khối Preview; có thể tái sử dụng cùng một Master Sketch cho nhiều lệnh Extrude/Cut kế tiếp nhau giống hệt SolidWorks.",
+          "destination": "Tạo Boss/Cut Feature mới và giữ Master Sketch có thể bật lại trong cây",
+          "return_context": "Thoát về Tab 3. 3D Part với khối mới được chọn.",
+          "cancellation": "Esc hoặc Cancel hủy preview."
+        },
+        {
+          "id": "N02",
+          "label": "Fillet / Chamfer -> Hover Cam & Click Từng Cạnh 3D Trên Khối -> Full Preview -> OK",
+          "rule": "Mở Fillet/Chamfer tự động bật bộ lọc bắt cạnh 3D (ưu tiên Edge trên Solid hơn mặt và lưới STL); click lần 1 chọn cạnh, click lại cạnh đã sáng xanh để bỏ chọn; khối Preview cập nhật ngay sau mỗi cú click.",
+          "destination": "Ghi FilletFeature / ChamferFeature chọn lọc cạnh vào PartDocument",
+          "return_context": "Trả bộ lọc chọn của Viewport về chế độ mặc định.",
+          "cancellation": "Esc hoặc Cancel khôi phục hiển thị khối sắc cạnh ban đầu."
+        },
+        {
+          "id": "N03",
+          "label": "Hole Wizard Tab 1 (Type) <-> Tab 2 (Positions: Click Mặt 3D Rồi Chấm Nhiều Tâm Lỗ)",
+          "rule": "Chọn thông số lỗ ở Tab 1 (hoặc đổi bất kỳ lúc nào), sang Tab 2 click mặt phẳng đặt lỗ lần đầu rồi chấm liên tiếp N vị trí tâm lỗ (rê gần cung tròn tự bắt tâm Concentric); bấm OK khoan toàn bộ N lỗ trong 1 lần.",
+          "destination": "Sinh 1 HoleWizardFeature chứa N lỗ",
+          "return_context": "Cập nhật hiển thị vòng kiểm tra cờ-lê nếu người dùng ghim DFM.",
+          "cancellation": "Esc hủy toàn bộ lỗ nháp chưa chốt."
+        },
+        {
+          "id": "N04",
+          "label": "Mirror / Pattern 3D -> Click Chọn Symmetry Plane / 3-Point Plane Trên Viewport Hoặc Cây -> Xem Preview -> OK",
+          "rule": "Khi ô 'Mirror Plane / Face' đang active, click vào bất kỳ Reference Plane nghiêng nào trên màn hình hoặc trong Scene Browser đều nhận ngay làm mặt đối xứng và bật khối Preview bên đối diện.",
+          "destination": "Sinh khối đối xứng mới (Bracket_RH) hoặc gộp khối",
+          "return_context": "Quay về chế độ 3D Part.",
+          "cancellation": "Esc hoặc Cancel."
+        }
+      ],
+      "children": [],
+      "acceptance": [
+        {
+          "id": "AC01",
+          "rule": "Extrude / Cut cho phép click chọn tập con miền kín (Selected Contours) từ Master Sketch, bật/tắt Merge Result (gộp khối vs tạo New Body riêng), hỗ trợ From Offset, kéo mũi tên chiều sâu 3D trực tiếp và đùn Up to Surface/Body chạm khít khối 3D hoặc thân ống Roll Cage."
+        },
+        {
+          "id": "AC02",
+          "rule": "Fillet và Chamfer cho phép click chọn trực tiếp từng cạnh 3D riêng lẻ trên Viewport (không ép bo toàn bộ mọi cạnh khối), hỗ trợ Tangent Propagation, hiển thị Full Shaded Preview trước khi bấm OK và lưu/mở lại đúng cạnh qua .tcproj v2."
+        },
+        {
+          "id": "AC03",
+          "rule": "Hole Wizard cho phép chọn mặt phẳng 3D bất kỳ và chấm nhiều tâm lỗ trong 1 lệnh (có bắt đồng tâm cung tròn Concentric), hiển thị đồng thời preview lỗ + kiểm tra vướng khẩu cờ-lê DIN 3124."
+        },
+        {
+          "id": "AC04",
+          "rule": "Mirror và Pattern 3D nhận trực tiếp mọi Reference Plane tự tạo (Symmetry Plane ICP, 3-Point Plane, Offset/Angle Plane), mặt phẳng khối 3D và Datum Axis kèm Live 3D Preview chuẩn xác."
+        },
+        {
+          "id": "AC05",
+          "rule": "100% CTest hiện hữu + bài test hình học mới cho INS-SW-03 PASS, 0 vi phạm check_guardrails.ps1, và kiểm thử trực tiếp bằng Windows Computer Use trên TubeCAD.exe PASS."
+        }
+      ],
+      "open_items": [
+        "Shell và Offset Face cũng sẽ dùng chung bộ chọn mặt phẳng/mặt cong trực tiếp (SolidFacePicker + Live Shaded Preview) của gói INS-SW-03 để loại bỏ hoàn toàn việc phải đoán chỉ số faceIndex thủ công."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+[
+  {
+    "id": "D01",
+    "label": "DiagnosticThickenSpec",
+    "meaning": "Tham số tạo độ dày phi phá hủy (thicknessMm, inward, rimProfile=SoftBevel mặc định scan dày P5, moldClearanceOffsetMm, clampedVertexIndices)",
+    "source": "TubeCAD.SubDCore::SubDCageThickener",
+    "units": "mm / index",
+    "direction": "read/write",
+    "validity": "t > 0, 0 self-intersect, clamped < 0.7*t flagged"
+  },
+  {
+    "id": "D02",
+    "label": "TrimSplitP5Result",
+    "meaning": "Kết quả cắt/chia tấm tầng L2 (panels[] động — 3 hoặc 4+ Solids/Shells, seamGapMm=4.0000, panelUid Hungary NaN-safe, analyticCurves 2.1×, Worker L4 Solid>50f/Shell>200f)",
+    "source": "TubeCAD.SurfaceBRep::OcctSurfaceTrimSplitOps",
+    "units": "mm / uid / faces",
+    "direction": "read/write",
+    "validity": "BRepCheck Valid, slivers==0, gap 4.00±0.05 mm"
+  },
+  {
+    "id": "D03",
+    "label": "FairingBossAndPersistenceSpec",
+    "meaning": "upToBodyEmbedMm (+0.4<=0.4*t) + OuterSkinUntouched; .tcproj v3 cachedBrepZ (Q2 SHA-256 <=64 MiB); StepExportOptions allowSurfaceShells (Q3)",
+    "source": "TubeCAD.Model::ExtrudeFeature & StepPartExporter",
+    "units": "mm / bytes / sha256",
+    "direction": "read/write",
+    "validity": "0% SubDOuterSkin touched, relVolErr < 1e-6, 0 6-pole"
+  }
+]

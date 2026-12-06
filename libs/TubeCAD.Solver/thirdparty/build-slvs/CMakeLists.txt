@@ -19,14 +19,24 @@ if(NOT Eigen3_FOUND)
     set(EIGEN3_INCLUDE_DIRS "${SS_EXTLIB}/eigen")
 endif()
 
-# Build mimalloc as static library (required by SolveSpace)
-set(MI_OVERRIDE OFF CACHE BOOL "" FORCE)
-set(MI_BUILD_SHARED OFF CACHE BOOL "" FORCE)
-set(MI_BUILD_OBJECT OFF CACHE BOOL "" FORCE)
-set(MI_BUILD_TESTS OFF CACHE BOOL "" FORCE)
-add_subdirectory("${SS_EXTLIB}/mimalloc" mimalloc EXCLUDE_FROM_ALL)
+option(TUBECAD_SLVS_LINEAR_ARENA "Use SlvsLinearArena instead of mimalloc for libslvs" OFF)
 
-# libslvs sources
+if(EMSCRIPTEN OR TUBECAD_SLVS_LINEAR_ARENA)
+    set(SLVS_USE_LINEAR_ARENA ON)
+else()
+    set(SLVS_USE_LINEAR_ARENA OFF)
+endif()
+
+if(NOT SLVS_USE_LINEAR_ARENA)
+    # Build mimalloc as static library (required by SolveSpace desktop default)
+    set(MI_OVERRIDE OFF CACHE BOOL "" FORCE)
+    set(MI_BUILD_SHARED OFF CACHE BOOL "" FORCE)
+    set(MI_BUILD_OBJECT OFF CACHE BOOL "" FORCE)
+    set(MI_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+    add_subdirectory("${SS_EXTLIB}/mimalloc" mimalloc EXCLUDE_FROM_ALL)
+endif()
+
+# libslvs core sources
 set(SLVS_SOURCES
     "${SS_SRC}/slvs/lib.cpp"
     "${SS_SRC}/constrainteq.cpp"
@@ -34,8 +44,13 @@ set(SLVS_SOURCES
     "${SS_SRC}/expr.cpp"
     "${SS_SRC}/system.cpp"
     "${SS_SRC}/util.cpp"
-    "${SS_SRC}/platform/platformbase.cpp"
 )
+
+if(SLVS_USE_LINEAR_ARENA)
+    list(APPEND SLVS_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/../../src/Sketch/SlvsLinearArena.cpp")
+else()
+    list(APPEND SLVS_SOURCES "${SS_SRC}/platform/platformbase.cpp")
+endif()
 
 # Create libslvs static library
 add_library(slvs STATIC ${SLVS_SOURCES})
@@ -53,13 +68,16 @@ target_include_directories(slvs
         "${SS_INCLUDE}"
     PRIVATE
         "${SS_SRC}"
+        "${SS_SRC}/platform"
         "${EIGEN3_INCLUDE_DIRS}"
 )
 
-target_link_libraries(slvs
-    PRIVATE
-        mimalloc-static
-)
+if(NOT SLVS_USE_LINEAR_ARENA)
+    target_link_libraries(slvs
+        PRIVATE
+            mimalloc-static
+    )
+endif()
 
 # Disable some warnings for third-party code
 if(MSVC)

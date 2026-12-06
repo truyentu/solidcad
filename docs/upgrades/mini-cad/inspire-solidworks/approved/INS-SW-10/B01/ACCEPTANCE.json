@@ -1,0 +1,17 @@
+[
+  {
+    "id": "AC01",
+    "rule": "Edge Flange đa cạnh tạo chính xác góc vát Auto-Miter 0.50 mm, phân biệt đúng 3 Length Datums và 5 Flange Positions, và cắt biên dạng khớp Up-to-STL + 1.0 mm Weld Gap.",
+    "expected": "Sai số kích thước phủ bì 3D & phôi 2D <= 0.01 mm."
+  },
+  {
+    "id": "AC02",
+    "rule": "Kéo tay nắm Instant3D Length & Angle trên cánh chấn cập nhật mượt 3D, Card và 2D Flat Pattern kèm Ctrl+Z hoàn tác nguyên tử.",
+    "expected": "0 lệch đồng bộ giữa tay kéo 3D và số trên Card."
+  },
+  {
+    "id": "AC03",
+    "rule": "Miter Flange, đủ 4 kiểu Hem (Closed/Open/Tear Drop/Rolled), Jog (Fix Projected Length) và Sketched Bend đều trải phẳng hợp lệ sang 2D.",
+    "expected": "BRepCheck PASS và 0 tự giao phôi phẳng."
+  }
+]

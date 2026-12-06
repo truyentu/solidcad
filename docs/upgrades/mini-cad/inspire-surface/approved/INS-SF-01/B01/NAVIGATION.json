@@ -1,0 +1,18 @@
+[
+  {
+    "id": "N01",
+    "label": "Tab #7 Surface / Sub-D -> Smart Scan ROI -> Auto-Quad -> SubDEditMode",
+    "rule": "Chuyển chuỗi UC1 liên hoàn 1-click: Smart Scan ROI (\"Apply & Auto-Quad ->\") -> Auto-Quad Wrap (Enter) -> SubDEditIdle (Edit Cage).",
+    "destination": "SubDEditMode (Edit Cage)",
+    "return_context": "Idle3D / Surface Tab",
+    "cancel": "Esc backs up 1 step cleanly"
+  },
+  {
+    "id": "N02",
+    "label": "Sidebar Double-Click SubDSurfaceFeature -> Rollback k-1 -> SubDEditMode",
+    "rule": "Double-Click node SubDSurfaceFeature trên Zone A Rollback trực quan về k-1 và mở SubDEditMode với nút #1 teal Finish ▾.",
+    "destination": "SubDEditMode (Edit Existing)",
+    "return_context": "Idle3D + Recompute k+1..N",
+    "cancel": "Cancel Sub-D with Discard confirm"
+  }
+]

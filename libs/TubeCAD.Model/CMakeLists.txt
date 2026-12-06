@@ -4,49 +4,186 @@ cmake_minimum_required(VERSION 3.20)
 project(TubeCAD.Model LANGUAGES CXX)
 
 set(MODEL_SOURCES
+    src/Core/TopoRef.cpp
+    src/Core/FeatureShapeHistory.cpp
+    src/Core/ViewOrientationMath.cpp
+    src/Core/SolidEdgeSelector.cpp
+    src/Core/SolidEdgeTopoRefResolver.cpp
+    src/Core/MassPropertiesCalculator.cpp
+    src/Analysis/UniversalMeasureEngine.cpp
     src/Sketch/SketchPoint.cpp
     src/Sketch/SketchLine.cpp
     src/Sketch/SketchCircle.cpp
     src/Sketch/SketchArc.cpp
+    src/Sketch/ClosedProfileMath.h
+    src/Sketch/ClosedProfileMath.cpp
+    src/Sketch/ClosedProfileFinder.cpp
+    src/Sketch/SketchWireBuilder.cpp
+    src/Sketch/SketchHostSupport.cpp
+    src/Sketch/SketchFabOps.cpp
+    src/Sketch/SketchCornerAndOffsetOps.cpp
+    src/Sketch/SketchPatternOps.cpp
+    src/Sketch/SketchSmartFit.cpp
+    src/Sketch/SketchProjectionAndFit.cpp
+    src/Sketch/SketchFastOps.cpp
+    src/Sketch/SketchWave2Ops.cpp
+    src/Sketch/SketchWave2PatternOps.cpp
+    src/Sketch/SketchDimensions.cpp
+    src/Sketch/SketchSmartDimensionOps.cpp
+    src/Sketch/SketchRelationOps.cpp
+    src/Sketch/SketchChainOffsetOps.cpp
+    src/Sketch/SketchGapDiagnostics.cpp
+    src/Sketch/SketchDrawAndSplitOps.cpp
     src/Sketch/Sketch.cpp
+    src/Core/StepStaticMutex.h
+    src/Parametric/ParamTypes.cpp
+    src/Parametric/FeatureDefsInternal.h
+    src/Parametric/FeatureRegistry.cpp
+    src/Parametric/FeatureDefsSketchBased.cpp
+    src/Parametric/FeatureDefsSweepLoftRib.cpp
+    src/Parametric/FeatureDefsEdgeAndHole.cpp
+    src/Parametric/FeatureDefsModifyAndBody.cpp
+    src/Parametric/FeatureDefsDatum.cpp
+    src/Parametric/FeatureDefsSurface.cpp
+    src/Transactions/CadTransactionCodec.cpp
+    src/Transactions/CadTransactionHelpers.h
+    src/Transactions/CadTransactionHelpers.cpp
+    src/Transactions/CadTransactionExecutor.cpp
     src/Features/TubeFeature.cpp
     src/Features/SketchBasedFeature.cpp
+    src/Features/ExtrudeUpToStl.cpp
     src/Features/ExtrudeFeature.cpp
+    src/Features/ExtrudeFairingBossOps.h
+    src/Features/ExtrudeFairingBossOps.cpp
+    src/Features/ExtrudeDraftAndThinOps.cpp
     src/Features/CutExtrudeFeature.cpp
     src/Features/RevolveFeature.cpp
+    src/Features/SweepFeature.cpp
+    src/Features/LoftFeature.cpp
+    src/Features/LoftGuideAndConnectorOps.cpp
+    src/Features/HoleWizardHostOps.cpp
+    src/Features/HoleWizardFeature.cpp
+    src/Features/VirtualWrenchClearance.cpp
     src/Features/FilletFeature.cpp
     src/Features/BooleanFeature.cpp
     src/Features/ChamferFeature.cpp
     src/Features/CutRevolveFeature.cpp
+    src/Features/OffsetFaceFeature.cpp
+    src/Features/OffsetFaceCylinderOps.cpp
+    src/Features/ShellFeature.cpp
+    src/Features/SplitBodyFeature.cpp
+    src/Features/Pattern3DFeature.cpp
+    src/Features/FeaturePatternOps.cpp
+    src/Features/ImportedBodyFeature.cpp
+    src/Features/TransformBodyFeature.cpp
+    src/Features/RibFeature.cpp
+    src/Features/ReferenceDatumSolver.cpp
+    src/Features/ReferenceDatumAxisPointSolver.cpp
+    src/Features/ReferenceDatumFeatures.cpp
+    src/Features/SubDSurfaceFeature.cpp
+    src/Features/SurfaceTrimFeature.cpp
+    src/Features/SplitPanelsFeature.cpp
+    src/Documents/BodyRegistry.cpp
     src/Documents/PartDocument.cpp
+    src/Documents/PartDocumentDatumOps.cpp
+    src/Documents/PartDocumentBodies.cpp
+    src/Documents/PartDocumentSurfaceOps.h
+    src/Documents/PartDocumentSurfaceOps.cpp
+    src/Documents/PartHistoryOps.cpp
     src/Documents/AssemblyDocument.cpp
     src/Documents/DrawingDocument.cpp
+    src/Persistence/StepPartExporter.cpp
+    src/Persistence/FlatPlateDxfBounds.h
+    src/Persistence/FlatPlateDxfBounds.cpp
+    src/Persistence/FlatPlateDxfExporter.cpp
+    src/Persistence/ProjectSerializerV2.cpp
+    src/Persistence/ProjectSerializerV2Codec.cpp
+    src/Persistence/ProjectSerializerV2SketchCodec.cpp
+    src/Persistence/ProjectSerializerV2ScanCodec.cpp
+    src/Persistence/ProjectSerializerV2FeatureCodec.cpp
+    src/Persistence/ProjectSerializerV2AdvancedCodec.cpp
+    src/Persistence/ProjectSerializerV2ModifyCodec.cpp
+    src/Persistence/ProjectSerializerV2DatumAndSolidExtCodec.cpp
+    src/Persistence/ProjectSerializerV2B3ExtCodec.cpp
+    src/Persistence/ProjectSerializerV2B3ExtCodec.h
+    src/Persistence/ProjectSerializerV2SurfaceCodec.h
+    src/Persistence/ProjectSerializerV2SurfaceCodec.cpp
+    src/Persistence/ProjectSerializerV2SurfaceCageCodec.h
+    src/Persistence/ProjectSerializerV2SurfaceCageCodec.cpp
+    src/Persistence/ProjectSerializerV2SurfaceRecipesCodec.h
+    src/Persistence/ProjectSerializerV2SurfaceRecipesCodec.cpp
+    src/Persistence/ProjectSerializerV2Codec.h
     src/Assembly/AssemblyConstraint.cpp
     src/Drawing/DrawingView.cpp
     src/Drawing/BOM.cpp
 )
 
 set(MODEL_HEADERS
+    include/TubeCAD/Model/Core/TopoRef.h
+    include/TubeCAD/Model/Core/FeatureShapeHistory.h
+    include/TubeCAD/Model/Core/ViewOrientationMath.h
+    include/TubeCAD/Model/Core/SolidEdgeSelector.h
+    include/TubeCAD/Model/Core/MassPropertiesCalculator.h
+    include/TubeCAD/Model/Analysis/UniversalMeasureEngine.h
     include/TubeCAD/Model/Sketch/ISketchEntity.h
     include/TubeCAD/Model/Sketch/SketchPoint.h
     include/TubeCAD/Model/Sketch/SketchLine.h
     include/TubeCAD/Model/Sketch/SketchCircle.h
     include/TubeCAD/Model/Sketch/SketchArc.h
+    include/TubeCAD/Model/Sketch/ClosedProfileFinder.h
+    include/TubeCAD/Model/Sketch/SketchWireBuilder.h
+    include/TubeCAD/Model/Sketch/SketchHostSupport.h
+    include/TubeCAD/Model/Sketch/SketchFabOps.h
+    include/TubeCAD/Model/Sketch/SketchProjectionAndFit.h
+    include/TubeCAD/Model/Sketch/SketchFastOps.h
+    include/TubeCAD/Model/Sketch/SketchWave2Ops.h
+    include/TubeCAD/Model/Sketch/SketchSmartDimensionOps.h
+    include/TubeCAD/Model/Sketch/SketchRelationOps.h
+    include/TubeCAD/Model/Sketch/SketchChainOffsetOps.h
+    include/TubeCAD/Model/Sketch/SketchGapDiagnostics.h
+    include/TubeCAD/Model/Sketch/SketchDrawAndSplitOps.h
     include/TubeCAD/Model/Sketch/Sketch.h
+    include/TubeCAD/Model/Parametric/ParamTypes.h
+    include/TubeCAD/Model/Parametric/IFeatureDefinition.h
+    include/TubeCAD/Model/Transactions/CadTransaction.h
     include/TubeCAD/Model/Features/IFeature.h
     include/TubeCAD/Model/Features/SketchBasedFeature.h
+    include/TubeCAD/Model/Features/ExtrudeUpToStl.h
     include/TubeCAD/Model/Features/ExtrudeFeature.h
     include/TubeCAD/Model/Features/CutExtrudeFeature.h
     include/TubeCAD/Model/Features/RevolveFeature.h
+    include/TubeCAD/Model/Features/SweepFeature.h
+    include/TubeCAD/Model/Features/LoftFeature.h
+    include/TubeCAD/Model/Features/HoleWizardHostOps.h
+    include/TubeCAD/Model/Features/HoleWizardFeature.h
     include/TubeCAD/Model/Features/FilletFeature.h
     include/TubeCAD/Model/Features/BooleanFeature.h
     include/TubeCAD/Model/Features/ChamferFeature.h
     include/TubeCAD/Model/Features/CutRevolveFeature.h
+    include/TubeCAD/Model/Features/OffsetFaceFeature.h
+    include/TubeCAD/Model/Features/OffsetFaceCylinderOps.h
+    include/TubeCAD/Model/Features/ShellFeature.h
+    include/TubeCAD/Model/Features/SplitBodyFeature.h
+    include/TubeCAD/Model/Features/Pattern3DFeature.h
+    include/TubeCAD/Model/Features/FeaturePatternOps.h
+    include/TubeCAD/Model/Features/ImportedBodyFeature.h
+    include/TubeCAD/Model/Features/TransformBodyFeature.h
+    include/TubeCAD/Model/Features/RibFeature.h
+    include/TubeCAD/Model/Features/ReferenceDatumSolver.h
+    include/TubeCAD/Model/Features/ReferenceDatumFeatures.h
+    include/TubeCAD/Model/Features/SubDSurfaceFeature.h
+    include/TubeCAD/Model/Features/SurfaceTrimFeature.h
+    include/TubeCAD/Model/Features/SplitPanelsFeature.h
     include/TubeCAD/Model/Features/Tube/TubeFeature.h
+    include/TubeCAD/Model/Documents/BodyRegistry.h
     include/TubeCAD/Model/Documents/IDocument.h
     include/TubeCAD/Model/Documents/PartDocument.h
+    include/TubeCAD/Model/Documents/PartHistoryOps.h
     include/TubeCAD/Model/Documents/AssemblyDocument.h
     include/TubeCAD/Model/Documents/DrawingDocument.h
+    include/TubeCAD/Model/Persistence/StepPartExporter.h
+    include/TubeCAD/Model/Persistence/FlatPlateDxfExporter.h
+    include/TubeCAD/Model/Persistence/ProjectSerializerV2.h
     include/TubeCAD/Model/Assembly/AssemblyConstraint.h
     include/TubeCAD/Model/Drawing/DrawingView.h
     include/TubeCAD/Model/Drawing/Annotation.h
@@ -72,18 +209,25 @@ target_include_directories(TubeCAD.Model
 target_link_libraries(TubeCAD.Model
     PUBLIC
         TubeCAD.Geometry
+        TubeCAD.Scan
         TubeCAD.Solver
         TubeCAD.Parametric
+        TubeCAD.SurfaceBRep
         Qt6::Core
+        Eigen3::Eigen
         # OCCT for TopoDS_Shape
         TKernel
         TKMath
+        TKG2d
+        TKG3d
         TKBRep
         TKTopAlgo
         TKPrim
+        TKShHealing
         TKGeomBase
         TKGeomAlgo
         TKFillet
+        TKOffset
         TKBO
         # STEP/STL export
         TKDESTEP
@@ -97,3 +241,7 @@ set_target_properties(TubeCAD.Model PROPERTIES
     CXX_STANDARD_REQUIRED ON
     AUTOMOC ON
 )
+
+if(EMSCRIPTEN)
+    target_compile_options(TubeCAD.Model PRIVATE -Oz)
+endif()

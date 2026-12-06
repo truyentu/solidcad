@@ -1,0 +1,191 @@
+{
+  "schema_version": "inspire-1",
+  "screen_id": "INS-SF-03",
+  "baseline_id": "B01",
+  "created_utc": "2026-12-05T07:24:09.587054+00:00",
+  "review_sha256": "0e246f0596a80fbe6c7da71410cd156ae4f26a236198c7a0cb3eaacad1bf565a",
+  "dimensions": {
+    "layout": [
+      "v1-keepout-wheelarch-pushout-light",
+      "v2-shrinkwrap-heatmap-zebra-draft-dark"
+    ],
+    "functions": [
+      "F01",
+      "F02",
+      "F03",
+      "F04"
+    ],
+    "data": [
+      "D01",
+      "D02",
+      "D03"
+    ],
+    "navigation": [
+      "N01"
+    ],
+    "children": [],
+    "acceptance": [
+      "AC01",
+      "AC02",
+      "AC03"
+    ]
+  },
+  "inventory": {
+    "layout": [
+      "v1-keepout-wheelarch-pushout-light",
+      "v2-shrinkwrap-heatmap-zebra-draft-dark"
+    ],
+    "functions": [
+      "F01",
+      "F02",
+      "F03",
+      "F04"
+    ],
+    "data": [
+      "D01",
+      "D02",
+      "D03"
+    ],
+    "navigation": [
+      "N01"
+    ],
+    "children": [],
+    "acceptance": [
+      "AC01",
+      "AC02",
+      "AC03"
+    ]
+  },
+  "fingerprints": {
+    "layout": {
+      "v1-keepout-wheelarch-pushout-light": "ed5cb2a6d13d1f5603debaf101064223c0d47f53e18d0c5c059dd2b1b63f8da0",
+      "v2-shrinkwrap-heatmap-zebra-draft-dark": "4d545dca70a35c343a48e093c9e1af6439c4a9a30464237016c4554275a98d1d"
+    },
+    "functions": {
+      "F01": "462d3b19cd30e898aa4531492a656fbb6d9044d83fd94e325a78c0b95a48227d",
+      "F02": "6afa5668af272a510d72ed9e6164e889817a1a56e4d546268d2eda206d84bf7f",
+      "F03": "58835047697aa07c70c20f4a6ba0e087a6183657952f02aafcfbeccb84930fd5",
+      "F04": "ae0252364492699182786e9a6bba526bd350af21811b3b8e73b43fe0716b59c4"
+    },
+    "data": {
+      "D01": "e594d8d028ea94257831ed2d5d9b0a91561a2a34104a1cf3232d787bac958416",
+      "D02": "9f129fb0bf02edc90919d9243e395e3f3b19110420b497d10d6f7855da550721",
+      "D03": "22d8009cbb81aed345a2d055727050a912c504ce09e02a2fc7c7b2000bf4e804"
+    },
+    "navigation": {
+      "N01": "4ac091d64086030403b0d2553d54b202bf0cf1a7aba2137aef85727cae6ee923"
+    },
+    "children": {},
+    "acceptance": {
+      "AC01": "cfbbcf80a3b07f10c5689bc8f1d63bc479795b4ef00da750c283338f8716a8fd",
+      "AC02": "a3c90e233c27da0a93f653572f0d52727956d7dc01073183f923cb8eaefb73c0",
+      "AC03": "dc7a8ec95ca897b9ab25165c2ef3614c8d146569536734d0f1235f059d84db57"
+    }
+  },
+  "statuses": {
+    "layout": "APPROVED",
+    "functions": "APPROVED",
+    "data": "APPROVED",
+    "navigation": "APPROVED",
+    "children": "NOT_REVIEWED",
+    "acceptance": "APPROVED"
+  },
+  "implementation_verified": false,
+  "destination_layouts_approved": false,
+  "supersedes": null,
+  "sources": [
+    {
+      "id": "R100",
+      "path": "sources/R100_PowerSurfacingHelp4.pdf",
+      "sha256": "0e6a9536eed0130c886560f08961e2c3ba59c12098cdece5f5e41178fb53ba7c",
+      "model": "Power Surfacing v4 & Power Surfacing RE (nPower / IntegrityWare)",
+      "revision": "v4.0 (2017, 118 pages, English)",
+      "role": "primary-behavior-manual-pdf (verbatim IntegrityWare Power Surfacing Help 4; primary UI shell remains TubeCAD Desktop UI Shell v2.1 Photo Booth / Dark Sky)"
+    },
+    {
+      "id": "R103",
+      "path": "sources/R103_PS4_ShrinkWrap_Checker_Zebra_Distance.pdf",
+      "sha256": "658f5128c4b97a65ad727aaa3bccfb7c31aa8d5d3ae4c5973d9036b20e99f90e",
+      "model": "Power Surfacing v4 & RE — Excerpt R103 (15 pages)",
+      "revision": "Verbatim pages 11, 23, 34, 79, 82, 87-90, 98-99, 115-118 from R100",
+      "role": "verbatim-excerpt-pdf (Viewing, SubD Checker, Zebra & Curvature, PushBack, Shrink Wrap L0/L1, Distance Heatmap)"
+    }
+  ],
+  "approval_records": [
+    {
+      "schema_version": 1,
+      "screen_id": "INS-SF-03",
+      "baseline_id": "B01",
+      "review_sha256": "0e246f0596a80fbe6c7da71410cd156ae4f26a236198c7a0cb3eaacad1bf565a",
+      "decision_id": "DEC-INS-SF-03-B01",
+      "user_statement": "duyệt",
+      "dimensions": {
+        "layout": [
+          "v1-keepout-wheelarch-pushout-light",
+          "v2-shrinkwrap-heatmap-zebra-draft-dark"
+        ],
+        "functions": [
+          "F01",
+          "F02",
+          "F03",
+          "F04"
+        ],
+        "data": [
+          "D01",
+          "D02",
+          "D03"
+        ],
+        "navigation": [
+          "N01"
+        ],
+        "acceptance": [
+          "AC01",
+          "AC02",
+          "AC03"
+        ]
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "ACCEPTANCE.json",
+      "sha256": "6d9d48e4d6a958f3d80b74ca28786ad724c6e28a81ca32109970aeaad4d73928"
+    },
+    {
+      "path": "DATA_SOURCES.json",
+      "sha256": "918d60878a40c323fee8848ab21fe1ae7d6cb1d65081b378a7ffbb8ad81adc7e"
+    },
+    {
+      "path": "FUNCTIONS.json",
+      "sha256": "715934632ffce11ee8132dacdd0b5696a5444c1e55d44b4ee40f654bb318446a"
+    },
+    {
+      "path": "NAVIGATION.json",
+      "sha256": "91e2719c99cf7b551696b28c050025cd432fd346cbcab3b337dbc3dc044120cc"
+    },
+    {
+      "path": "REVIEW.json",
+      "sha256": "16b405f3d5807f6182f8ab5c4675a167a3f3b2850e4f0a69038c93efc989001c"
+    },
+    {
+      "path": "sources/v1-keepout-wheelarch-pushout-light.png",
+      "sha256": "66e496b1da7cef3b8e62239cb860b7609e2fa28db5d622c6b8d80878c9f56de5"
+    },
+    {
+      "path": "sources/v2-shrinkwrap-heatmap-zebra-draft-dark.png",
+      "sha256": "1a35f3dca6e6e60bfb8a9473809c0cb79bf532a90c0f30d4e5a4229dd458dd6f"
+    },
+    {
+      "path": "SPEC.md",
+      "sha256": "fdba7396ef7a5baf64741cef67eb35aa1b347e8bd20e23782226fb004b5c90c8"
+    },
+    {
+      "path": "ui/v1-keepout-wheelarch-pushout-light.png",
+      "sha256": "d16db77d14fdb23df66e6f4f6a33a2dd2d0b9c584bb1fb61759ae03d81047a5b"
+    },
+    {
+      "path": "ui/v2-shrinkwrap-heatmap-zebra-draft-dark.png",
+      "sha256": "5174ed5555b7f2387be27d2f041fbd9dfd5b14966d31c7e4b71c9f96e2ebc176"
+    }
+  ]
+}

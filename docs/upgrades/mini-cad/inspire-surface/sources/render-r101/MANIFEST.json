@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "source_id": "R101",
+  "pdf_name": "R101_PS4_Primitives_Convert_View_RE_Prep.pdf",
+  "pdf_sha256": "2429dc631e0bf6433e334c7064ca4ed276f96df8b72a8a9603db0a29efa8957f",
+  "physical_pages": 29,
+  "dpi": 144,
+  "visually_reviewed": false,
+  "pages": [
+    {
+      "pdf_page": 1,
+      "printed_label": null,
+      "image": "pdf-001.png",
+      "sha256": "f16573cff760030bf103c4e92eba2b59d016a03a3373501ce4930aaf64687776",
+      "width": 1224,
+      "height": 1584
+    },
+    {
+      "pdf_page": 10,
+      "printed_label": null,
+      "image": "pdf-010.png",
+      "sha256": "b02c2b0887a4deddfb670312450e0fa70060653564d9832593ed648d78ef06ad",
+      "width": 1224,
+      "height": 1584
+    },
+    {
+      "pdf_page": 24,
+      "printed_label": null,
+      "image": "pdf-024.png",
+      "sha256": "008ef85b2057fc4bdfc6148498ffd07b2b840a291bee8a9bbb7785dd1a1b39bd",
+      "width": 1224,
+      "height": 1584
+    },
+    {
+      "pdf_page": 29,
+      "printed_label": null,
+      "image": "pdf-029.png",
+      "sha256": "4aa63ae977bc4966633f4fe161e783b3ed77fda7f003749a37d5526697ad59ec",
+      "width": 1224,
+      "height": 1584
+    }
+  ]
+}

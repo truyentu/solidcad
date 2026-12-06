@@ -1,0 +1,251 @@
+{
+  "schema_version": "inspire-1",
+  "screen_id": "INS-SW-10",
+  "baseline_id": "B01",
+  "created_utc": "2026-12-04T02:10:16.828437+00:00",
+  "review_sha256": "b27b3c2121d0896b70f00b1d1e9cf95bdd4abfabd08115a2ac3a5122039c7d7f",
+  "dimensions": {
+    "layout": [
+      "v1-edge-flange-uptostl-pull-light",
+      "v2-miter-hem-jog-sketched-dark"
+    ],
+    "functions": [
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F05",
+      "F06"
+    ],
+    "data": [
+      "D01",
+      "D02"
+    ],
+    "navigation": [
+      "N01"
+    ],
+    "children": [],
+    "acceptance": [
+      "AC01",
+      "AC02",
+      "AC03"
+    ]
+  },
+  "inventory": {
+    "layout": [
+      "v1-edge-flange-uptostl-pull-light",
+      "v2-miter-hem-jog-sketched-dark"
+    ],
+    "functions": [
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F05",
+      "F06"
+    ],
+    "data": [
+      "D01",
+      "D02"
+    ],
+    "navigation": [
+      "N01"
+    ],
+    "children": [],
+    "acceptance": [
+      "AC01",
+      "AC02",
+      "AC03"
+    ]
+  },
+  "fingerprints": {
+    "layout": {
+      "v1-edge-flange-uptostl-pull-light": "e59f5ba0e2279cd4325289fd8d4e84702abdf347c7758e1d2e933362ce901369",
+      "v2-miter-hem-jog-sketched-dark": "d064532428bb9bfc774da8168f43c85c193af9262455d324375cb54d63a6cf6d"
+    },
+    "functions": {
+      "F01": "01a0da6102acf522b9e1bd44b676483242f66e45af842da93ebc1741f6a9bbe7",
+      "F02": "56efb30ae73533347d823f6fd55971474b4a48c65f870b6fbaaa6d52554dbf1a",
+      "F03": "86d0449fbe408f138411eae44fd342cf17c9c7bd0ee62ac867fb00e7f8be0a3d",
+      "F04": "863a14e8c2b8be67abd6c08aeb85e750413335dcae9ec8e4702a46d5451a79d8",
+      "F05": "cc806b99dab5d12baba39fb2d593273a9db38dc105d8ba52ed68b234c954d49b",
+      "F06": "c0a05d2e2a7a91e02c96684241132b211b7d25e92f5e23d8010d061ec2a333ae"
+    },
+    "data": {
+      "D01": "3912abc85ea076fbe48eb9fc46919e215d8228cbf8f9a52389bcf672b76b6e79",
+      "D02": "6fd8b3fa0a131afd37e32ea539730a66ba09ff9ab0b7ab1a68a6e197eec70b3b"
+    },
+    "navigation": {
+      "N01": "152003d53375bcd838b60c23ca4af5b0c0837a96148a509f7c21e912ec5bb689"
+    },
+    "children": {},
+    "acceptance": {
+      "AC01": "a0259e5618b63da6fbac1b719e082936b763d001fd036459632628701fcd605c",
+      "AC02": "7e0cc8b7ce79f9ee4438bcb0efac1131a6489e6024a1a5012f3d045fbbce7f6d",
+      "AC03": "9e0119749e51bb9036094b036051276fd09be0eff589f149837e811e0dd55a03"
+    }
+  },
+  "statuses": {
+    "layout": "APPROVED",
+    "functions": "APPROVED",
+    "data": "APPROVED",
+    "navigation": "APPROVED",
+    "children": "NOT_REVIEWED",
+    "acceptance": "APPROVED"
+  },
+  "implementation_verified": false,
+  "destination_layouts_approved": false,
+  "supersedes": null,
+  "sources": [
+    {
+      "id": "R61",
+      "path": "sources/R61_SW2026_Edge_Miter_Hem_Jog_SketchedBend.pdf",
+      "sha256": "14b835bd6219122fdc3f29b9b1dc19f7907e26e44ed89cc921f171647a807bb8",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "supplementary-behavior-compendium-pdf (verbatim Dassault Systemes SOLIDWORKS 2026 text + unmodified official vendor figures; primary UI shell remains TubeCAD Desktop UI v2.0 Photo Booth / Dark Sky)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_FEAT_SM_EDGE_FLANGE.htm"
+    },
+    {
+      "id": "R60",
+      "path": "sources/R60_SW2026_SheetMetal_Toolbar_Rules_BaseFlange.pdf",
+      "sha256": "8e9e32f10d4c9f4468ad092fa3e19a62861e4f3db5039a4ad41fd7d5949cfb3e",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "supplementary-behavior-compendium-pdf (verbatim Dassault Systemes SOLIDWORKS 2026 text + unmodified official vendor figures; primary UI shell remains TubeCAD Desktop UI v2.0 Photo Booth / Dark Sky)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_Bend_Positions.htm"
+    },
+    {
+      "id": "R71",
+      "path": "sources/raw/sw_sm_bend_positions.html",
+      "sha256": "e977b09fa38f3fe81f89f788e793aaf1c1a07a92116f71ab0c4ec82cee076274",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (c_Bend_Positions.htm — Bend Positions)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_Bend_Positions.htm"
+    },
+    {
+      "id": "R72",
+      "path": "sources/raw/sw_sm_edge_flange_pm.html",
+      "sha256": "7216cc883abea64a5955260869f362b977aa913c594dbe3df1457d1a9f6473e1",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (HIDD_FEAT_SM_EDGE_FLANGE.htm — Edge-Flange PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_FEAT_SM_EDGE_FLANGE.htm"
+    },
+    {
+      "id": "R73",
+      "path": "sources/raw/sw_sm_miter_flange_pm.html",
+      "sha256": "c8028d23d54d810dfd4031695638f8a2decfb26af426790fd95e7399cdd2791c",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (HIDD_SHEET_METAL_DVE_MITERED_FLANGE.htm — Miter Flange PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_SHEET_METAL_DVE_MITERED_FLANGE.htm"
+    },
+    {
+      "id": "R74",
+      "path": "sources/raw/sw_sm_hem_pm.html",
+      "sha256": "d1278eed22af692b149ec9f6c1232b0078c41b15227dd1180e4629081b1ed163",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (HIDD_SM_HEM.htm — Hem PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_SM_HEM.htm"
+    },
+    {
+      "id": "R75",
+      "path": "sources/raw/sw_sm_jogs.html",
+      "sha256": "09b7aedf638b899187ed1e3eb9f76b8ce89359b0ccebf16a2ce294f98290d7e7",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (c_Jogs.htm — Jogs)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_Jogs.htm"
+    },
+    {
+      "id": "R76",
+      "path": "sources/raw/sw_sm_sketched_bend_pm.html",
+      "sha256": "d9be1419b548a11b7e623f8a71dc04159508d8d58eb7f5ccc122751e1da4b1e9",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (HIDD_SHEET_METAL_DVE_3D_BEND.htm — Sketched Bend PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_SHEET_METAL_DVE_3D_BEND.htm"
+    }
+  ],
+  "approval_records": [
+    {
+      "schema_version": 1,
+      "screen_id": "INS-SW-10",
+      "baseline_id": "B01",
+      "review_sha256": "b27b3c2121d0896b70f00b1d1e9cf95bdd4abfabd08115a2ac3a5122039c7d7f",
+      "decision_id": "DEC-INS-SW-10-B01",
+      "user_statement": "duyệt",
+      "dimensions": {
+        "layout": [
+          "v1-edge-flange-uptostl-pull-light",
+          "v2-miter-hem-jog-sketched-dark"
+        ],
+        "functions": [
+          "F01",
+          "F02",
+          "F03",
+          "F04",
+          "F05",
+          "F06"
+        ],
+        "data": [
+          "D01",
+          "D02"
+        ],
+        "navigation": [
+          "N01"
+        ],
+        "acceptance": [
+          "AC01",
+          "AC02",
+          "AC03"
+        ]
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "ACCEPTANCE.json",
+      "sha256": "ab52c88a4de5fc8b33d204c054158b434f13a253a482fe6c495c16ac4126e3dd"
+    },
+    {
+      "path": "DATA_SOURCES.json",
+      "sha256": "d498b22be51980eb21118f862b3878914a5da5ce0a5dd16d7efd5d021819c361"
+    },
+    {
+      "path": "FUNCTIONS.json",
+      "sha256": "c9add656d3cb9301eeb180d65a9ee3a7c125c2f959b13c4a0828bb032bfed24b"
+    },
+    {
+      "path": "NAVIGATION.json",
+      "sha256": "5b36c335772d49f16a112868d9423aa5ce3ec0fe504b7e76d8893945eac7c476"
+    },
+    {
+      "path": "REVIEW.json",
+      "sha256": "444930c8b96d5d0a97f424f6cedcad2a8f15845a7daafbf47774606ec3b83cfd"
+    },
+    {
+      "path": "sources/v1-edge-flange-uptostl-pull-light.png",
+      "sha256": "1779ec5d12228f4380ec7819575f98f6d1683cc71914e82e72cab351fe755b7b"
+    },
+    {
+      "path": "sources/v2-miter-hem-jog-sketched-dark.png",
+      "sha256": "c86cc67f597957d19d0eb00137867e7f3148f33bc5a37cbd905e69b6ce415104"
+    },
+    {
+      "path": "SPEC.md",
+      "sha256": "0d97ecd9e6ff80532a8322315b2f0f3749fb850b52e277ba4d73082b10870d7d"
+    },
+    {
+      "path": "ui/v1-edge-flange-uptostl-pull-light.png",
+      "sha256": "2240dea6bcaa169fa466e2207a5c4d50ddc518455063d9cd36aa47ae0393419e"
+    },
+    {
+      "path": "ui/v2-miter-hem-jog-sketched-dark.png",
+      "sha256": "293c9860a26d97a292e68052421fea2c72dab7aae1c6ec82fd19f54496b45549"
+    }
+  ]
+}

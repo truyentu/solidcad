@@ -1,0 +1,6 @@
+{
+  "kind": "bracket-through-hole",
+  "baseSizeMm": [80, 40, 8],
+  "holeCenterXYMm": [20, 20],
+  "holeRadiusMm": 5
+}

@@ -1339,7 +1339,7 @@ static int testStraightReportSerializesOuterSurfaceCutDiagnostics() {
     return 0;
 }
 
-static int testOuterSurfaceCutClassifierExtractsEndOpenSlotFromMixedLoop() {
+static int testOuterSurfaceCutClassifierRejectsMixedLoopAboveDropBudget() {
     using namespace TubeCAD::Export;
 
     MaterialNotchLoop mixed;
@@ -1376,13 +1376,63 @@ static int testOuterSurfaceCutClassifierExtractsEndOpenSlotFromMixedLoop() {
     };
     const OuterSurfaceCutResult result = classifier.classify(input);
 
+    std::cerr << "mixed-loop diagnostic: kind="
+              << outerSurfaceCutKindName(result.stats.kind).toStdString()
+              << " rejected=" << result.stats.classificationRejected
+              << " source=" << result.stats.sourcePointCount
+              << " outer=" << result.stats.outerCandidatePointCount
+              << " dropped=" << result.stats.droppedPointCount
+              << " ratio=" << result.stats.droppedPointRatio
+              << " budget=" << input.tolerances.maxDroppedPointRatio
+              << " touches=" << result.stats.touchesStart << "," << result.stats.touchesEnd
+              << " warnings=" << result.stats.warnings.join(" | ").toStdString() << std::endl;
+    // Spec04 3.1(c): topology cannot be accepted after dropping this much input.
+    EXPECT_EQ(result.stats.kind, OuterSurfaceCutKind::Unknown);
+    EXPECT_TRUE(result.stats.classificationRejected);
+    EXPECT_EQ(result.stats.sourcePointCount, 18);
+    EXPECT_EQ(result.stats.outerCandidatePointCount, 13);
+    EXPECT_EQ(result.stats.droppedPointCount, 5);
+    EXPECT_NEAR(result.stats.droppedPointRatio, 5.0 / 18.0, 1e-12);
+    EXPECT_TRUE(!result.stats.isClosed);
+    EXPECT_TRUE(!result.stats.warnings.isEmpty());
+    return 0;
+}
+
+static int testOuterSurfaceCutClassifierKeepsOdEndOpenSlot() {
+    using namespace TubeCAD::Export;
+
+    // An explicit OD boundary is a different input from the rejected mixed loop.
+    MaterialNotchLoop outer;
+    outer.id = QStringLiteral("AutoNotch_3_od_loop_1");
+    outer.sourceFeature = QStringLiteral("AutoNotch_3");
+    outer.materialPoints = {
+        mp(291.0, -0.10, 19.05),
+        mp(270.0,  0.11, 19.05),
+        mp(249.0,  0.20, 19.05),
+        mp(228.0,  0.19, 19.05),
+        mp(207.0,  0.07, 19.05),
+        mp(187.0, -0.23, 19.05),
+        mp(178.0, -1.08, 19.05),
+        mp(193.0, -1.87, 19.05),
+        mp(210.0, -2.49, 19.05),
+        mp(229.0, -2.95, 19.05),
+        mp(249.0,  3.06, 19.05),
+        mp(270.0,  2.94, 19.05),
+        mp(291.0,  2.94, 19.05)
+    };
+    const OuterSurfaceCutResult result = OuterSurfaceCutClassifier().classify({
+        QStringLiteral("AutoNotch_3"), outer, 291.0, 19.05, 17.05
+    });
+
     EXPECT_EQ(result.stats.kind, OuterSurfaceCutKind::EndOpenSlot);
+    EXPECT_TRUE(!result.stats.classificationRejected);
     EXPECT_TRUE(result.stats.touchesEnd);
     EXPECT_TRUE(!result.stats.touchesStart);
     EXPECT_TRUE(!result.stats.isClosed);
-    EXPECT_TRUE(result.stats.outerCandidatePointCount >= 10);
-    EXPECT_TRUE(result.stats.droppedPointCount >= 4);
-    EXPECT_TRUE(result.outerChain.materialPoints.size() >= 10);
+    EXPECT_EQ(result.stats.sourcePointCount, 13);
+    EXPECT_EQ(result.stats.outerCandidatePointCount, 13);
+    EXPECT_EQ(result.stats.droppedPointCount, 0);
+    EXPECT_EQ(result.outerChain.materialPoints.size(), size_t(13));
     return 0;
 }
 
@@ -1494,7 +1544,7 @@ static int testOuterSurfaceLaserPathBuilderClampsOpenSamplesToDevelopedLength() 
     return 0;
 }
 
-static int testExporterRoutesMixedOpenSlotToOuterSurfaceOpenBoundary() {
+static int checkExporterOpenSlotClassification(bool mixedInput) {
     using namespace TubeCAD::Export;
 
     TubeMember tube;
@@ -1518,9 +1568,11 @@ static int testExporterRoutesMixedOpenSlotToOuterSurfaceOpenBoundary() {
     auto add = [&](double s, double theta, double r) {
         loop.points.push_back(gp_Pnt(s, r * std::cos(theta), r * std::sin(theta)));
     };
-    add(291.0, -0.10, 17.05);
-    add(270.0,  0.10, 17.05);
-    add(291.0,  2.90, 17.05);
+    if (mixedInput) {
+        add(291.0, -0.10, 17.05);
+        add(270.0,  0.10, 17.05);
+        add(291.0,  2.90, 17.05);
+    }
     add(291.0, -0.10, 19.05);
     add(270.0,  0.11, 19.05);
     add(230.0,  0.19, 19.05);
@@ -1545,7 +1597,9 @@ static int testExporterRoutesMixedOpenSlotToOuterSurfaceOpenBoundary() {
 
     const QString basePath = dir.path() + QStringLiteral("/open_slot");
     const StraightExportResult result = exporter.exportTube(project, tubeId, basePath, options);
-    EXPECT_TRUE(result.success);
+    if (!mixedInput) {
+        EXPECT_TRUE(result.success);
+    }
 
     QFile reportFile(basePath + QStringLiteral(".json"));
     EXPECT_TRUE(reportFile.open(QIODevice::ReadOnly));
@@ -1555,6 +1609,22 @@ static int testExporterRoutesMixedOpenSlotToOuterSurfaceOpenBoundary() {
     EXPECT_EQ(notches.size(), 1);
     const QJsonObject notch = notches.at(0).toObject();
     const QJsonObject cut = notch.value(QStringLiteral("outerSurfaceCut")).toObject();
+    std::cerr << "open-slot export diagnostic: "
+              << QJsonDocument(cut).toJson(QJsonDocument::Compact).toStdString()
+              << " mode=" << notch.value(QStringLiteral("reconstructionMode")).toString().toStdString()
+              << " warnings=" << result.warnings.join(" | ").toStdString() << std::endl;
+    if (mixedInput) {
+        // A diagnostic report is not acceptance of fallback geometry or export eligibility.
+        EXPECT_EQ(cut.value(QStringLiteral("kind")).toString(), QStringLiteral("unknown"));
+        EXPECT_EQ(cut.value(QStringLiteral("sourcePointCount")).toInt(), 12);
+        EXPECT_EQ(cut.value(QStringLiteral("outerCandidatePointCount")).toInt(), 9);
+        EXPECT_EQ(cut.value(QStringLiteral("droppedPointCount")).toInt(), 3);
+        EXPECT_TRUE(result.warnings.join(QStringLiteral(" | "))
+                        .contains(QStringLiteral("classification rejected")));
+        EXPECT_TRUE(notch.value(QStringLiteral("reconstructionMode")).toString() !=
+                    QStringLiteral("outerSurfaceOpenBoundarySlot"));
+        return 0;
+    }
     EXPECT_EQ(cut.value(QStringLiteral("kind")).toString(), QStringLiteral("endOpenSlot"));
     EXPECT_EQ(notch.value(QStringLiteral("reconstructionMode")).toString(),
               QStringLiteral("outerSurfaceOpenBoundarySlot"));
@@ -1569,6 +1639,14 @@ static int testExporterRoutesMixedOpenSlotToOuterSurfaceOpenBoundary() {
               document.object().value(QStringLiteral("camSafeCylindricalSurfaceCount")).toInt());
     EXPECT_EQ(document.object().value(QStringLiteral("camSafeWarnings")).toArray().size(), 0);
     return 0;
+}
+
+static int testExporterReportsRejectedMixedOpenSlot() {
+    return checkExporterOpenSlotClassification(true);
+}
+
+static int testExporterRoutesOdOpenSlotToOuterSurfaceOpenBoundary() {
+    return checkExporterOpenSlotClassification(false);
 }
 
 static int testExporterRoutesOdClosedSlotToCamSafeSideHole() {
@@ -1855,6 +1933,236 @@ static int testExporterPrefersCutExtrudeSectionOverBadOdLoop() {
     return 0;
 }
 
+static TubeCutExtrudeIntent makeSparseSketchFallbackCutIntent(const QString& sourceFeature) {
+    TubeCutExtrudeIntent intent;
+    intent.notchId = sourceFeature;
+    intent.sourceFeature = sourceFeature;
+    intent.sourceSolidWorksFeature = QStringLiteral("Cut-Extrude-sparse-spline");
+    intent.endCondition = QStringLiteral("0");
+    intent.depthMm = 10.0;
+    intent.direction = gp_Dir(0, 0, 1);
+    intent.warning = QStringLiteral(
+        "ExtrudeFeatureData2 contours unavailable; used source sketch fallback with 3 exported segments and 0 skipped construction segments; sketchToModelTransform=notApplied_pointsAlreadyModelSpace.");
+
+    TubeCutterContour contour;
+    contour.id = sourceFeature + QStringLiteral("_sketch_fallback_contour_1");
+    contour.sourceSketch = QStringLiteral("Sketch-sparse-spline");
+    contour.closed = true;
+
+    const std::vector<gp_Pnt> vertices{
+        gp_Pnt(120.0, 12.0, 0.0),
+        gp_Pnt(104.0, -6.0, 0.0),
+        gp_Pnt(136.0, -7.0, 0.0)
+    };
+    for (size_t i = 0; i < vertices.size(); ++i) {
+        TubeCutterSegment segment;
+        segment.type = QStringLiteral("line");
+        segment.p1 = vertices[i];
+        segment.p2 = vertices[(i + 1) % vertices.size()];
+        contour.segments.push_back(segment);
+    }
+
+    intent.contours.push_back(contour);
+    return intent;
+}
+
+static TubeCutExtrudeIntent makeSparseSplineSketchFallbackCutExtrude(const QString& notchId,
+                                                                     const QString& solidWorksFeature,
+                                                                     int segmentCount) {
+    TubeCutExtrudeIntent intent;
+    intent.notchId = notchId;
+    intent.sourceFeature = notchId;
+    intent.sourceSolidWorksFeature = solidWorksFeature;
+    intent.endCondition = QStringLiteral("blind");
+    intent.depthMm = 18.0;
+    intent.direction = gp_Dir(0, 0, 1);
+    intent.warning = QStringLiteral(
+        "ExtrudeFeatureData2 contours unavailable; used source sketch fallback with %1 exported segments and 0 skipped construction segments; sketchToModelTransform=notApplied_pointsAlreadyModelSpace.")
+        .arg(segmentCount);
+
+    TubeCutterContour contour;
+    contour.id = notchId + QStringLiteral("_sketch_fallback_contour_1");
+    contour.sourceSketch = QStringLiteral("Sketch22");
+    contour.closed = true;
+
+    const double centerS = 300.0;
+    const double radiusS = 16.0;
+    const double radiusY = 14.0;
+    const int safeSegmentCount = std::max(3, segmentCount);
+    for (int i = 0; i < safeSegmentCount; ++i) {
+        const double a0 = 2.0 * M_PI * static_cast<double>(i) / static_cast<double>(safeSegmentCount);
+        const double a1 = 2.0 * M_PI * static_cast<double>((i + 1) % safeSegmentCount) /
+            static_cast<double>(safeSegmentCount);
+        TubeCutterSegment segment;
+        segment.type = QStringLiteral("line");
+        segment.p1 = gp_Pnt(centerS + radiusS * std::cos(a0), radiusY * std::sin(a0), 0.0);
+        segment.p2 = gp_Pnt(centerS + radiusS * std::cos(a1), radiusY * std::sin(a1), 0.0);
+        contour.segments.push_back(segment);
+    }
+
+    intent.contours.push_back(contour);
+    return intent;
+}
+
+static TubeNotchBoundaryLoop makeDenseClosedSideLoop(const QString& loopId,
+                                                     const QString& sourceFeature,
+                                                     const TubeCAD::Export::DevelopedCenterline& centerline,
+                                                     int pointCount,
+                                                     double sCenterMm,
+                                                     double sSpanMm,
+                                                     double thetaSpanRad,
+                                                     double outerRadiusMm) {
+    TubeNotchBoundaryLoop loop;
+    loop.id = loopId;
+    loop.sourceFeature = sourceFeature;
+    loop.extraction = QStringLiteral("legacyFallback:featureFaceLoop");
+    for (int i = 0; i < pointCount; ++i) {
+        const double angle = 2.0 * M_PI * static_cast<double>(i) / static_cast<double>(pointCount);
+        const double s = sCenterMm + 0.5 * sSpanMm * std::cos(angle);
+        const double theta = 0.9 + 0.5 * thetaSpanRad * std::sin(angle);
+        loop.points.push_back(bentSurfacePoint(centerline, mp(s, theta, outerRadiusMm)));
+    }
+    loop.points.push_back(loop.points.front());
+    return loop;
+}
+
+static int testOdFootprintResolverRejectsSparseSketchFallbackWhenDenseGeometryLoopMaps() {
+    using namespace TubeCAD::Export;
+
+    TubeMember tube;
+    tube.id = 407;
+    tube.name = QStringLiteral("AutoNotch7SparseFallbackTube");
+    tube.outerDiameter = 50.0;
+    tube.wallThickness = 2.0;
+    tube.isBuilt = true;
+    tube.isTrimmed = true;
+    tube.state = TubeState::TRIMMED;
+
+    CenterlineSegment line;
+    line.type = CenterlineSegmentType::Line;
+    line.p1 = gp_Pnt(0, 0, 0);
+    line.p2 = gp_Pnt(650, 0, 0);
+    tube.builderSegments.push_back(line);
+
+    DevelopedCenterline centerline;
+    EXPECT_TRUE(centerline.buildFromTube(tube));
+
+    tube.explicitCutExtrudes.push_back(makeSparseSplineSketchFallbackCutExtrude(
+        QStringLiteral("AutoNotch_7"),
+        QStringLiteral("Cut-Extrude8"),
+        5));
+    tube.explicitNotchLoops.push_back(makeDenseClosedSideLoop(
+        QStringLiteral("AutoNotch_7_loop_1__legacy"),
+        QStringLiteral("AutoNotch_7"),
+        centerline,
+        128,
+        300.0,
+        30.0,
+        0.72,
+        25.0));
+
+    RollCageProject project;
+    const int tubeId = project.addTube(tube);
+    QTemporaryDir dir;
+    EXPECT_TRUE(dir.isValid());
+
+    StraightNotchedTubeExporter exporter;
+    StraightExportOptions options;
+    options.writeStep = true;
+    options.writeReport = true;
+    options.extractNotches = true;
+    options.notchReconstructionMode = StraightNotchReconstructionMode::OuterSurfaceLaserPath;
+    options.previewGeometryMode = StraightPreviewGeometryMode::AnalyticTrimmedCylinder;
+
+    const QString basePath = dir.path() + QStringLiteral("/autonotch7_sparse_fallback");
+    const StraightExportResult result = exporter.exportTube(project, tubeId, basePath, options);
+    EXPECT_TRUE(result.success);
+
+    QFile reportFile(basePath + QStringLiteral(".json"));
+    EXPECT_TRUE(reportFile.open(QIODevice::ReadOnly));
+    const QJsonDocument document = QJsonDocument::fromJson(reportFile.readAll());
+    EXPECT_TRUE(document.isObject());
+    const QJsonArray notches = document.object().value(QStringLiteral("notches")).toArray();
+    EXPECT_EQ(notches.size(), 1);
+    const QJsonObject autoNotch7 = notches.at(0).toObject();
+    EXPECT_EQ(autoNotch7.value(QStringLiteral("sourceFeature")).toString(),
+              QStringLiteral("AutoNotch_7"));
+    EXPECT_TRUE(autoNotch7.value(QStringLiteral("reconstructionMode")).toString() !=
+                QStringLiteral("cutExtrudeOdSection"));
+    EXPECT_TRUE(autoNotch7.value(QStringLiteral("mappedPointCount")).toInt() >= 100);
+    EXPECT_EQ(autoNotch7.value(QStringLiteral("mappingFailureCount")).toInt(), 0);
+    return 0;
+}
+
+static int testExporterPrefersSolidWorksGeometryLoopOverSparseSketchFallback() {
+    using namespace TubeCAD::Export;
+
+    TubeMember tube;
+    tube.id = 405;
+    tube.name = QStringLiteral("SparseSketchFallbackTube");
+    tube.outerDiameter = 38.1;
+    tube.wallThickness = 2.0;
+    tube.isBuilt = true;
+    tube.isTrimmed = true;
+    tube.state = TubeState::TRIMMED;
+
+    CenterlineSegment line;
+    line.type = CenterlineSegmentType::Line;
+    line.p1 = gp_Pnt(0, 0, 0);
+    line.p2 = gp_Pnt(291, 0, 0);
+    tube.builderSegments.push_back(line);
+
+    DevelopedCenterline centerline;
+    EXPECT_TRUE(centerline.buildFromTube(tube));
+
+    TubeNotchBoundaryLoop smoothLoop;
+    smoothLoop.id = QStringLiteral("AutoNotch_sparse_loop_1__legacy");
+    smoothLoop.sourceFeature = QStringLiteral("AutoNotch_sparse");
+    smoothLoop.extraction = QStringLiteral("legacyFallback:featureFaceLoop");
+    for (int i = 0; i < 128; ++i) {
+        const double angle = 2.0 * M_PI * static_cast<double>(i) / 128.0;
+        const double s = 120.0 + 18.0 * std::cos(angle);
+        const double theta = 0.7 + 0.45 * std::sin(angle);
+        smoothLoop.points.push_back(bentSurfacePoint(centerline, mp(s, theta, 19.05)));
+    }
+    smoothLoop.points.push_back(smoothLoop.points.front());
+    tube.explicitNotchLoops.push_back(smoothLoop);
+    tube.explicitCutExtrudes.push_back(makeSparseSketchFallbackCutIntent(QStringLiteral("AutoNotch_sparse")));
+
+    RollCageProject project;
+    const int tubeId = project.addTube(tube);
+    QTemporaryDir dir;
+    EXPECT_TRUE(dir.isValid());
+
+    StraightNotchedTubeExporter exporter;
+    StraightExportOptions options;
+    options.writeStep = true;
+    options.writeReport = true;
+    options.notchReconstructionMode = StraightNotchReconstructionMode::OuterSurfaceLaserPath;
+
+    const QString basePath = dir.path() + QStringLiteral("/sparse_sketch_fallback");
+    const StraightExportResult result = exporter.exportTube(project, tubeId, basePath, options);
+    EXPECT_TRUE(result.success);
+
+    QFile reportFile(basePath + QStringLiteral(".json"));
+    EXPECT_TRUE(reportFile.open(QIODevice::ReadOnly));
+    const QJsonDocument document = QJsonDocument::fromJson(reportFile.readAll());
+    EXPECT_TRUE(document.isObject());
+    const QJsonArray notches = document.object().value(QStringLiteral("notches")).toArray();
+    EXPECT_EQ(notches.size(), 1);
+    const QJsonObject notch = notches.at(0).toObject();
+    EXPECT_EQ(notch.value(QStringLiteral("id")).toString(),
+              QStringLiteral("AutoNotch_sparse_loop_1__legacy"));
+    EXPECT_EQ(notch.value(QStringLiteral("reconstructionMode")).toString(),
+              QStringLiteral("outerSurfaceLaserPath"));
+    EXPECT_TRUE(notch.value(QStringLiteral("mappedPointCount")).toInt() >= 100);
+    EXPECT_TRUE(notch.value(QStringLiteral("mappingFailureCount")).toInt() == 0);
+    EXPECT_EQ(document.object().value(QStringLiteral("previewGeometryMode")).toString(),
+              QStringLiteral("camSafeTrimmedCylinder"));
+    EXPECT_TRUE(document.object().value(QStringLiteral("camSafeStep")).toBool());
+    return 0;
+}
+
 static int testLegacyEndBoundaryHintAllowsLargeOpenSlotLoop() {
     using namespace TubeCAD::Export;
 
@@ -2105,6 +2413,59 @@ static TubeCAD::Export::OuterSurfaceLaserPathStats makeSyntheticSideNotchPath(do
     return path;
 }
 
+static TubeCAD::Export::OuterSurfaceLaserPathStats makeOffsetSyntheticSideNotchPath(
+    const QString& id,
+    double radius,
+    double sOffset,
+    double thetaOffset) {
+    TubeCAD::Export::OuterSurfaceLaserPathStats path = makeSyntheticSideNotchPath(radius);
+    path.id = id;
+    for (TubeCAD::Export::MaterialPoint& point : path.developedPoints) {
+        point.sMm += sOffset;
+        point.thetaRad += thetaOffset;
+    }
+    path.straightPoints.clear();
+    for (const TubeCAD::Export::MaterialPoint& point : path.developedPoints) {
+        path.straightPoints.push_back(gp_Pnt(point.sMm,
+                                             radius * std::cos(point.thetaRad),
+                                             radius * std::sin(point.thetaRad)));
+    }
+    return path;
+}
+
+static TubeCAD::Export::OuterSurfaceLaserPathStats makeInvalidThreePointSideNotchPath(
+    const QString& id,
+    double radius) {
+    using namespace TubeCAD::Export;
+    OuterSurfaceLaserPathStats path;
+    path.id = id;
+    path.usesOuterSurfaceOnly = true;
+    path.ignoredInnerLoop = true;
+    path.isClosed = true;
+    path.developedPoints = {
+        mp(138.0, 3.0, radius),
+        mp(152.0, 3.25, radius),
+        mp(145.0, 3.55, radius)
+    };
+    path.sampledPointCount = static_cast<int>(path.developedPoints.size());
+    for (const MaterialPoint& point : path.developedPoints) {
+        path.straightPoints.push_back(gp_Pnt(point.sMm,
+                                             radius * std::cos(point.thetaRad),
+                                             radius * std::sin(point.thetaRad)));
+    }
+    return path;
+}
+
+static bool hasAcceptedHole(const std::vector<TubeCAD::Export::OuterSurfaceCamSafeHoleDiagnostic>& diagnostics,
+                            const QString& id) {
+    for (const TubeCAD::Export::OuterSurfaceCamSafeHoleDiagnostic& diagnostic : diagnostics) {
+        if (diagnostic.id == id) {
+            return diagnostic.accepted;
+        }
+    }
+    return false;
+}
+
 static TubeCAD::Export::OuterSurfaceLaserPathStats makeSyntheticHexSideNotchPath(double radius) {
     using namespace TubeCAD::Export;
     OuterSurfaceLaserPathStats path;
@@ -2336,6 +2697,43 @@ static int testCamSafeCylinderBuilderBuildsRoundedSlotAsInnerHole() {
     EXPECT_EQ(result.faceCount, 1);
     EXPECT_EQ(result.cylindricalSurfaceCount, 1);
     EXPECT_TRUE(countWires(result.shape) >= 2);
+    return 0;
+}
+
+static int testCamSafeCylinderBuilderIsolatesInvalidSideHole() {
+    using namespace TubeCAD::Export;
+
+    OuterSurfaceCamSafeCylinderInput input;
+    input.developedLengthMm = 291.0;
+    input.outerRadiusMm = 19.05;
+    input.sideNotches.push_back(makeOffsetSyntheticSideNotchPath(
+        QStringLiteral("good_side_notch_1"),
+        19.05,
+        -95.0,
+        -0.85));
+    input.sideNotches.push_back(makeInvalidThreePointSideNotchPath(
+        QStringLiteral("bad_side_notch"),
+        19.05));
+    input.sideNotches.push_back(makeOffsetSyntheticSideNotchPath(
+        QStringLiteral("good_side_notch_2"),
+        19.05,
+        55.0,
+        0.85));
+
+    OuterSurfaceCamSafeCylinderBuilder builder;
+    const OuterSurfaceCamSafeCylinderResult result = builder.build(input);
+    if (!result.warnings.isEmpty()) {
+        std::cerr << result.warnings.join(QStringLiteral(" | ")).toStdString() << std::endl;
+    }
+
+    EXPECT_TRUE(result.camSafe);
+    EXPECT_TRUE(!result.shape.IsNull());
+    EXPECT_TRUE(result.faceCount >= 1);
+    EXPECT_EQ(result.cylindricalSurfaceCount, result.faceCount);
+    EXPECT_TRUE(result.warnings.join(QStringLiteral("\n")).contains(QStringLiteral("omitted only this hole")));
+    EXPECT_TRUE(hasAcceptedHole(result.sideHoleDiagnostics, QStringLiteral("good_side_notch_1")));
+    EXPECT_TRUE(hasAcceptedHole(result.sideHoleDiagnostics, QStringLiteral("good_side_notch_2")));
+    EXPECT_TRUE(!hasAcceptedHole(result.sideHoleDiagnostics, QStringLiteral("bad_side_notch")));
     return 0;
 }
 
@@ -2687,21 +3085,25 @@ static int testCamSafeCylinderBuilderSplitsThroughSlotIntoCylindricalFaces() {
 }
 
 int main() {
-    std::cerr << "START isolated mapper bend" << std::endl;
+    std::cerr << "START straight-notched export regression suite" << std::endl;
     EXPECT_EQ(testMappedNotchSerializesOuterSurfaceLaserPathDiagnostics(), 0);
     EXPECT_EQ(testOuterSurfaceLaserPathBuilderSmoothsClosedSideNotchFromOuterLoopOnly(), 0);
     EXPECT_EQ(testStraightReportSerializesPreviewGeometryDiagnostics(), 0);
     EXPECT_EQ(testStraightReportSerializesCamSafePreviewDiagnostics(), 0);
     EXPECT_EQ(testStraightReportSerializesOuterSurfaceCutDiagnostics(), 0);
-    EXPECT_EQ(testOuterSurfaceCutClassifierExtractsEndOpenSlotFromMixedLoop(), 0);
+    EXPECT_EQ(testOuterSurfaceCutClassifierRejectsMixedLoopAboveDropBudget(), 0);
+    EXPECT_EQ(testOuterSurfaceCutClassifierKeepsOdEndOpenSlot(), 0);
     EXPECT_EQ(testOuterSurfaceCutClassifierKeepsClosedSlotAsSideHole(), 0);
     EXPECT_EQ(testOuterSurfaceLaserPathBuilderSamplesOpenChainWithoutWrapJump(), 0);
     EXPECT_EQ(testOuterSurfaceLaserPathBuilderClampsOpenSamplesToDevelopedLength(), 0);
-    EXPECT_EQ(testExporterRoutesMixedOpenSlotToOuterSurfaceOpenBoundary(), 0);
+    EXPECT_EQ(testExporterReportsRejectedMixedOpenSlot(), 0);
+    EXPECT_EQ(testExporterRoutesOdOpenSlotToOuterSurfaceOpenBoundary(), 0);
     EXPECT_EQ(testExporterRoutesOdClosedSlotToCamSafeSideHole(), 0);
     EXPECT_EQ(testCutterContourSectionBuildsRoundedSlotOdPath(), 0);
     EXPECT_EQ(testCutterContourSectionBuildsBlindHexCutVolumeOdFootprint(), 0);
     EXPECT_EQ(testExporterPrefersCutExtrudeSectionOverBadOdLoop(), 0);
+    EXPECT_EQ(testOdFootprintResolverRejectsSparseSketchFallbackWhenDenseGeometryLoopMaps(), 0);
+    EXPECT_EQ(testExporterPrefersSolidWorksGeometryLoopOverSparseSketchFallback(), 0);
     EXPECT_EQ(testLegacyEndBoundaryHintAllowsLargeOpenSlotLoop(), 0);
     EXPECT_EQ(testAnalyticCylinderPreviewBuildsSingleSmoothTubeFace(), 0);
     EXPECT_EQ(testCamSafeCylinderBuilderBuildsSingleFaceFullTube(), 0);
@@ -2715,6 +3117,7 @@ int main() {
     EXPECT_EQ(testCamSafeCylinderBuilderAcceptsPolygonSideHoleWithEndOpenSlot(), 0);
     EXPECT_EQ(testCamSafeCylinderBuilderBuildsSideNotchAsFaceBoundHole(), 0);
     EXPECT_EQ(testCamSafeCylinderBuilderBuildsRoundedSlotAsInnerHole(), 0);
+    EXPECT_EQ(testCamSafeCylinderBuilderIsolatesInvalidSideHole(), 0);
     EXPECT_EQ(testCamSafeCylinderBuilderTrimsSeamCrossingEndOpenSlot(), 0);
     EXPECT_EQ(testCamSafeCylinderBuilderUnwrapsOpenSlotUvChainIntoDomain(), 0);
     EXPECT_EQ(testCamSafeCylinderBuilderTrimsEndOpenSlotAsOuterBoundary(), 0);
@@ -2732,5 +3135,7 @@ int main() {
     EXPECT_EQ(testSideNotchDoesNotShrinkParametricEndCopeTube(), 0);
     EXPECT_EQ(testExtractorUsesExplicitTubeNotchLoopsWithoutTrimmedShape(), 0);
     EXPECT_EQ(testExtractorKeepsOuterExplicitLoopPerSourceFeature(), 0);
-    return testMapperBendWarning();
+    EXPECT_EQ(testMapperBendWarning(), 0);
+    std::cout << "test_straight_notched_export OK (all subcases completed)" << std::endl;
+    return 0;
 }

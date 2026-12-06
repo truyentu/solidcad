@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "source_id": "R10",
+  "pdf_name": "R10_SW2025_Parametric_History_Compendium.pdf",
+  "pdf_sha256": "f65e81095fd265893a1d52cbbadfce39eb9e6d17ae69d181b911cc56ee86ac77",
+  "physical_pages": 3,
+  "dpi": 150,
+  "visually_reviewed": false,
+  "pages": [
+    {
+      "pdf_page": 1,
+      "printed_label": null,
+      "image": "pdf-001.png",
+      "sha256": "462ece63426a649921a8e6b616507189959136af99a8e3d2e1483ec73b127502",
+      "width": 1650,
+      "height": 2084
+    },
+    {
+      "pdf_page": 2,
+      "printed_label": null,
+      "image": "pdf-002.png",
+      "sha256": "a4787a7b0b99fc8c934fab5c5e9927d578429a907c4ba0ec6f9b57596472f881",
+      "width": 1650,
+      "height": 2084
+    },
+    {
+      "pdf_page": 3,
+      "printed_label": null,
+      "image": "pdf-003.png",
+      "sha256": "896920e51ed54c99cddb5b793eb14f22aefe820341bb0fdeab88363d578332cb",
+      "width": 1650,
+      "height": 2084
+    }
+  ]
+}

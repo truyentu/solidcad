@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "source_id": "R08",
+  "pdf_name": "R08_SW2025_Fast_Sketcher_Compendium.pdf",
+  "pdf_sha256": "d35429d38639a7c8e96a6152ca1e51576d3bf877f6cf6b01d586feaf9944eb32",
+  "physical_pages": 3,
+  "dpi": 150,
+  "visually_reviewed": false,
+  "pages": [
+    {
+      "pdf_page": 1,
+      "printed_label": null,
+      "image": "pdf-001.png",
+      "sha256": "11c44b4d22f660b158606ede73b27471784da9c4c66511fcf276f72793f02abd",
+      "width": 1650,
+      "height": 2084
+    },
+    {
+      "pdf_page": 2,
+      "printed_label": null,
+      "image": "pdf-002.png",
+      "sha256": "c9b8a98b64cc5f52d25aa4b587fde5c429e58b38e42ed79e7fc2cae8fd2ed517",
+      "width": 1650,
+      "height": 2084
+    },
+    {
+      "pdf_page": 3,
+      "printed_label": null,
+      "image": "pdf-003.png",
+      "sha256": "a20c74352ceee8f5f5dcef12f65ede7f10453680162c1640b66c02ab69be86e9",
+      "width": 1650,
+      "height": 2084
+    }
+  ]
+}

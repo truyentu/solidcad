@@ -1,0 +1,10 @@
+[
+  {
+    "id": "N01",
+    "label": "Viewport Edge Click -> On-Canvas Pull Mini-Bar -> Edge Flange",
+    "rule": "Click cạnh mép tấm bật Mini-Bar; click \"↗ Pull Flange\" kéo ngay cánh mới và mở FloatingCommandCard đồng bộ.",
+    "destination": "EdgeFlangeCard + Instant3D",
+    "return_context": "Sheet Metal Tab",
+    "cancel": "Esc / Click outside"
+  }
+]

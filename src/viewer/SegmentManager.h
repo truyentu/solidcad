@@ -355,6 +355,7 @@ public:
      */
     void setVisible(bool visible);
     void setPointsVisible(bool visible);
+    void setSegmentsVisible(bool visible);
     void setCenterlineVisible(bool visible);
     void setTubePreviewVisible(bool visible);
 

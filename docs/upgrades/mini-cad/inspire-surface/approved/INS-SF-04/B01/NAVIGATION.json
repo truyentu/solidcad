@@ -1,0 +1,10 @@
+[
+  {
+    "id": "N01",
+    "label": "SubDEditMode (Diagnostic Thicken) -> Finish (AsyncBRepConvert) -> Idle3D (Trim/Split / Fairing Boss / Export STEP)",
+    "rule": "Hoàn tất Sub-D bằng nút #1 Finish (chạy nền AsyncBRepConvert có progress + Cancel) rồi mở khóa các toán tử B-Rep hậu kỳ (Trim/Split Worker L4, Hero #17 Fairing Boss, Export STEP).",
+    "destination": "Idle3D B-Rep Post-Ops",
+    "return_context": "Idle3D / Double-Click to Edit SubD",
+    "cancel": "Header Cancel / Card Cancel aborts worker cleanly"
+  }
+]

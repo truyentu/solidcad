@@ -1,0 +1,29 @@
+[
+  {
+    "id": "D01",
+    "label": "KeepOutAndWheelArchSpec",
+    "meaning": "Danh sách KeepOutRefs (STL/Tube/Solid), minClearanceMm (10 mm), includeThickness và 4 WheelArchEnvelopeSpec (OD/W/Bump/Rebound/Steer)",
+    "source": "TubeCAD.SubDCore::KeepOutClearanceEngine",
+    "units": "mm / deg",
+    "direction": "read/write",
+    "validity": "OD>0, W>0, |Steer|<=55°, BVH <10 ms"
+  },
+  {
+    "id": "D02",
+    "label": "ShrinkWrapSpec",
+    "meaning": "Cấu hình giải ngược mặt giới hạn (L0/L1, smoothFitRatio 0..1, holeRimExclude 1.5 mm, Pin/Free-Pull weights, SignedDeviationMap)",
+    "source": "TubeCAD.SubDCore::ShrinkWrapSolver",
+    "units": "mm / ratio",
+    "direction": "read/write",
+    "validity": "PG1 RMS <= 0.15 mm, Free-Pull |Δ_apex| <= 1.0 mm"
+  },
+  {
+    "id": "D03",
+    "label": "InspectionAndEventFilterState",
+    "meaning": "Trạng thái 5 nút SurfaceInspectionStrip (radio H/Z/Draft + độc lập Tab/T), cờ Mutual Exclusion FoldSimBar và SelectionArbitrator 17-bit mask",
+    "source": "TubeCAD.UI::SurfaceInspectionStrip & SurfaceSubDEventFilter",
+    "units": "enum / bitmask",
+    "direction": "read/write",
+    "validity": "0 px² overlap, 0 leaked Qt events"
+  }
+]

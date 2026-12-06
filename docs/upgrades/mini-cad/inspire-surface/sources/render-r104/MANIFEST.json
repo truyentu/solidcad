@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "source_id": "R104",
+  "pdf_name": "R104_PS4_Thicken_Boundary_Slice_Knit_IO.pdf",
+  "pdf_sha256": "3878afdd689ab86be39981f78f4079b502e4920b722cba171e156da8f5c021b1",
+  "physical_pages": 9,
+  "dpi": 144,
+  "visually_reviewed": false,
+  "pages": [
+    {
+      "pdf_page": 1,
+      "printed_label": null,
+      "image": "pdf-001.png",
+      "sha256": "b02c2b0887a4deddfb670312450e0fa70060653564d9832593ed648d78ef06ad",
+      "width": 1224,
+      "height": 1584
+    },
+    {
+      "pdf_page": 5,
+      "printed_label": null,
+      "image": "pdf-005.png",
+      "sha256": "9fb673b455b542c5a62eaeb9f66289c9a9ee785d8eaad5c471d31c7cbb5ff71d",
+      "width": 1224,
+      "height": 1584
+    },
+    {
+      "pdf_page": 6,
+      "printed_label": null,
+      "image": "pdf-006.png",
+      "sha256": "c43f0cd26b8f762478637d23e7d878ec3a8b7b7d2df887acd7c86fb145de9de1",
+      "width": 1224,
+      "height": 1584
+    }
+  ]
+}

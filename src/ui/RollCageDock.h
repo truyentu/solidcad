@@ -13,6 +13,8 @@
 class RollCageProject;
 class MultiTubeManager;
 class IntersectionVisualizer;
+class DatumVisualizer;
+class DatumPanel;
 class TubeListPanel;
 class TubePropertiesPanel;
 class TubeCenterline;
@@ -20,6 +22,7 @@ class CenterlineVisualizer;
 class PointDragInteractorStyle;
 class VTKViewerWidget;
 class vtkRenderer;
+class vtkActor;
 class QTabWidget;
 class QPushButton;
 class QToolBar;
@@ -28,6 +31,7 @@ class QCheckBox;
 class QProgressBar;
 class QDoubleSpinBox;
 class QUndoStack;
+class QMenu;
 
 /**
  * @enum AppMode
@@ -92,6 +96,11 @@ public:
      * @brief Get the intersection visualizer
      */
     IntersectionVisualizer* intersectionVisualizer() const { return m_intersectionVis; }
+
+    /**
+     * @brief Get the datum visualizer
+     */
+    DatumVisualizer* datumVisualizer() const { return m_datumVis; }
 
     /**
      * @brief Get the undo stack for undo/redo operations
@@ -171,7 +180,19 @@ public slots:
     void onDetectNodes();
     void onTrimIntersections();
     void onRebuildAll();
+
+    // === Export Operations ===
     void onExportSTEP();
+    void onExportAllSTEP();
+    void onExportAllSTL();
+    void onExportAllIGES();
+    void onExportFolderSTEP();
+    void onExportFolderSTL();
+    void onExportFolderIGES();
+    void onExportBOM();
+    void onExportTubeSTEP(int tubeId);
+    void onExportTubeSTL(int tubeId);
+    void onExportTubeIGES(int tubeId);
 
     // === Tube Operations ===
     void onAddTube();
@@ -189,6 +210,16 @@ public slots:
      */
     void onPointPickedFromMesh(double x, double y, double z);
 
+    /**
+     * @brief Handle picked actor from VTK viewer (for plane/axis picking)
+     */
+    void onActorPicked(vtkActor* actor, double x, double y, double z);
+
+    /**
+     * @brief Handle picked point drag (for datum creation mode)
+     */
+    void onPickedPointDragged(int index, double x, double y, double z);
+
     // === Centerline Drawing ===
     void onStartDrawingTube();
     void onFinishDrawingTube();
@@ -204,6 +235,12 @@ public slots:
     void onToggleNodeVisibility(bool visible);
     void onToggleCurveVisibility(bool visible);
 
+    // === Datum Visibility Control (for View Toggle) ===
+    void showAllDatumPlanes();
+    void hideAllDatumPlanes();
+    void showAllDatumAxes();
+    void hideAllDatumAxes();
+
 private slots:
     // Tube selection changed
     void onTubeSelected(int tubeId);
@@ -214,6 +251,10 @@ private slots:
     void onNodesDetected(int count);
     void onIntersectionsTrimmed(int count);
     void onProjectError(const QString& error);
+
+    // View orientation (double-click on plane)
+    void onPlaneOrientRequested(double normalX, double normalY, double normalZ,
+                                 double centerX, double centerY, double centerZ);
 
 private:
     void setupUI();
@@ -228,6 +269,7 @@ private:
     RollCageProject* m_project = nullptr;
     MultiTubeManager* m_tubeManager = nullptr;
     IntersectionVisualizer* m_intersectionVis = nullptr;
+    DatumVisualizer* m_datumVis = nullptr;
     vtkRenderer* m_renderer = nullptr;
     QUndoStack* m_undoStack = nullptr;
 
@@ -247,6 +289,7 @@ private:
     // Panels
     TubeListPanel* m_tubeListPanel;
     TubePropertiesPanel* m_tubePropertiesPanel;
+    DatumPanel* m_datumPanel = nullptr;
 
     // Toolbar
     QToolBar* m_toolbar;
@@ -255,7 +298,8 @@ private:
     QPushButton* m_detectNodesBtn;
     QPushButton* m_trimBtn;
     QPushButton* m_rebuildBtn;
-    QPushButton* m_exportStepBtn;
+    QPushButton* m_exportBtn;
+    QMenu* m_exportMenu;
 
     // Status panel
     QWidget* m_statusPanel;
@@ -281,4 +325,12 @@ private:
     AppMode m_appMode = AppMode::Select;  // Current application mode
     int m_editingTubeId = -1;  // Tube being edited (in EditTube mode)
     int m_drawingTubeId = -1;  // Tube being drawn (in DrawTube mode)
+    bool m_planePickingMode = false;  // True when picking plane for offset plane creation
+    bool m_axisPickingMode = false;   // True when picking axis for plane from 2 axes
+
+    // Plane resize state
+    bool m_resizingPlane = false;     // True when dragging resize handle
+    int m_resizePlaneId = -1;         // Plane being resized
+    int m_resizeHandleIndex = -1;     // Handle being dragged (0=+X, 1=-X, 2=+Y, 3=-Y)
+    double m_resizeStartSize = 0.0;   // Original size before resize
 };

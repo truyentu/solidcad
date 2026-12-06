@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "source_id": "R62",
+  "pdf_name": "R62_SW2026_Corners_Relief_Cuts_TabSlot_Convert_Rip.pdf",
+  "pdf_sha256": "bad9251391d2959f1d8e8394bb6173163fff4fa3bf76969dd2ee12c0342fc3b3",
+  "physical_pages": 23,
+  "dpi": 144,
+  "visually_reviewed": false,
+  "pages": [
+    {
+      "pdf_page": 1,
+      "printed_label": null,
+      "image": "pdf-001.png",
+      "sha256": "2bc7901e7be733e63924763487a9ee3cb9fcacf91281831fca6a21c5d7c4339b",
+      "width": 1190,
+      "height": 1684
+    },
+    {
+      "pdf_page": 2,
+      "printed_label": null,
+      "image": "pdf-002.png",
+      "sha256": "90ec9d963a4b3d40224bd1992d3298ec0a7ffa137325178b404887966877b460",
+      "width": 1190,
+      "height": 1684
+    },
+    {
+      "pdf_page": 7,
+      "printed_label": null,
+      "image": "pdf-007.png",
+      "sha256": "7945c78381225cbf74a4164291f17adf99bfb850afc8ff75b154e1798f26bd48",
+      "width": 1190,
+      "height": 1684
+    },
+    {
+      "pdf_page": 9,
+      "printed_label": null,
+      "image": "pdf-009.png",
+      "sha256": "80b19cb5555e83bf19e060a38e8462e562675479231a414f405b032df7af9e6e",
+      "width": 1190,
+      "height": 1684
+    },
+    {
+      "pdf_page": 13,
+      "printed_label": null,
+      "image": "pdf-013.png",
+      "sha256": "de975feacccd481a0204a965e56a1f17608eb77d4ac59321ad41ab4d5779bb0b",
+      "width": 1190,
+      "height": 1684
+    },
+    {
+      "pdf_page": 14,
+      "printed_label": null,
+      "image": "pdf-014.png",
+      "sha256": "a5b22b3f7955ee5de1cc9dfbf4b2d625cd4e6f8b62579790f7695e00971a58ba",
+      "width": 1190,
+      "height": 1684
+    },
+    {
+      "pdf_page": 15,
+      "printed_label": null,
+      "image": "pdf-015.png",
+      "sha256": "748954a83ccec08718d287b20da8a1d8db5c86a60bdc7dd01274c08128582e39",
+      "width": 1190,
+      "height": 1684
+    },
+    {
+      "pdf_page": 18,
+      "printed_label": null,
+      "image": "pdf-018.png",
+      "sha256": "99af7c563117e5901e9c167e30fa7ec88278495d28554364a1172cc0af226259",
+      "width": 1190,
+      "height": 1684
+    },
+    {
+      "pdf_page": 20,
+      "printed_label": null,
+      "image": "pdf-020.png",
+      "sha256": "efe37f4ffac82a16d0e5e5bd68959e34136e77a0c7124c37dbf0649182f43e88",
+      "width": 1190,
+      "height": 1684
+    },
+    {
+      "pdf_page": 23,
+      "printed_label": null,
+      "image": "pdf-023.png",
+      "sha256": "97bbae0a71aea58dba6a67cc451842d5d70373eb0b635a9405dbef030f2a6343",
+      "width": 1190,
+      "height": 1684
+    }
+  ]
+}

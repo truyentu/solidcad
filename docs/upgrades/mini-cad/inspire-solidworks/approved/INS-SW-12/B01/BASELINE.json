@@ -1,0 +1,304 @@
+{
+  "schema_version": "inspire-1",
+  "screen_id": "INS-SW-12",
+  "baseline_id": "B01",
+  "created_utc": "2026-12-04T02:10:19.214700+00:00",
+  "review_sha256": "95daa2ce87dd5e300a3c9e65b30b056445bfb3b2e9b54176f7b549a982db829f",
+  "dimensions": {
+    "layout": [
+      "v1-triview-flat-bendtable-dfm-light",
+      "v2-fold-sim-dxf-copilot-dark"
+    ],
+    "functions": [
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F05",
+      "F06-DEFER-PHASE2"
+    ],
+    "data": [
+      "D01",
+      "D02",
+      "D03"
+    ],
+    "navigation": [
+      "N01",
+      "N02"
+    ],
+    "children": [],
+    "acceptance": [
+      "AC01",
+      "AC02",
+      "AC03"
+    ]
+  },
+  "inventory": {
+    "layout": [
+      "v1-triview-flat-bendtable-dfm-light",
+      "v2-fold-sim-dxf-copilot-dark"
+    ],
+    "functions": [
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F05",
+      "F06-DEFER-PHASE2"
+    ],
+    "data": [
+      "D01",
+      "D02",
+      "D03"
+    ],
+    "navigation": [
+      "N01",
+      "N02"
+    ],
+    "children": [],
+    "acceptance": [
+      "AC01",
+      "AC02",
+      "AC03"
+    ]
+  },
+  "fingerprints": {
+    "layout": {
+      "v1-triview-flat-bendtable-dfm-light": "02679c4fae5f0ee68e12334485688dae331aa3a98d9f2578ebb15589e6d61324",
+      "v2-fold-sim-dxf-copilot-dark": "e75e5e5b301607ddbffc137fd83621a62a3db188cd3f512f33f41702554c579e"
+    },
+    "functions": {
+      "F01": "6d5962a9bedb692ec362dadce393ef3bfda3bd0c98af61fff436c03a0e416caa",
+      "F02": "d98fd1b9086e29f6c8e52c4437d38b9ca812d9fb0824067a5719b764cd71da13",
+      "F03": "c8b6e76f6b5634df2be3f1182519f57f2048f607f185f82cb03de1bb4bb7497e",
+      "F04": "f1fe2c401e7a8b69b48531b216f77e1a6a7d9cf5d1ba3e3bf2b4fa8141539f3a",
+      "F05": "f195807b8616bd98e11f82cb2c2da3840d17911beeaeff5300dd54af84cc9bef",
+      "F06-DEFER-PHASE2": "22b98c034a7458774914e40021f16756fdc47dd7fc8ae0dc0d1412bcb19008a0"
+    },
+    "data": {
+      "D01": "777c0816ae15b835b5f0e39cd777022844e8b4e0199bd2bc1cd5b81012def30b",
+      "D02": "3944e2fb03247de6f5c5cc4f0f08e6a9464182b2d9d9e7637fffa4700ec84773",
+      "D03": "a5f9cab937621afe5afa8b63741f01f6adbb9aea8c581f4fe8132b7b42132e24"
+    },
+    "navigation": {
+      "N01": "18604b2e039abeeeceb538d03c6967a1557840b481fc72ef375c115aaea946d6",
+      "N02": "650c012b718241a28a9a5c378912fe614a68404b5773dc386ed4170b774e6d94"
+    },
+    "children": {},
+    "acceptance": {
+      "AC01": "8134f440a23c4844aca8fcbbfdd32f9a84a9ec191b40ff1ce0105f7d20a8e382",
+      "AC02": "4b5e18af467343d040428805e470aa6773dc6d6b3107dae4d5a7a85a50d57087",
+      "AC03": "51fd9e6200ad93d1676f06c5234110d030bb3b942d5ca078ed3faeb971e05015"
+    }
+  },
+  "statuses": {
+    "layout": "APPROVED",
+    "functions": "APPROVED",
+    "data": "APPROVED",
+    "navigation": "APPROVED",
+    "children": "NOT_REVIEWED",
+    "acceptance": "APPROVED"
+  },
+  "implementation_verified": false,
+  "destination_layouts_approved": false,
+  "supersedes": null,
+  "sources": [
+    {
+      "id": "R63",
+      "path": "sources/R63_SW2026_FlatPattern_DXF_Forming_Advanced_Audit.pdf",
+      "sha256": "978323e9e075d9dd65f0e2026f3ea8abf238f2d4c5a837264ec42f5936338ddc",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "supplementary-behavior-compendium-pdf (verbatim Dassault Systemes SOLIDWORKS 2026 text + unmodified official vendor figures; primary UI shell remains TubeCAD Desktop UI v2.0 Photo Booth / Dark Sky)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/r_flat_pattern_propertymanager.htm"
+    },
+    {
+      "id": "R88",
+      "path": "sources/raw/sw_sm_flat_pattern_pm.html",
+      "sha256": "8bf2db5cd87911aaf8c7d91895841398cb32e470eee020756bcaff6bd01e4054",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (r_flat_pattern_propertymanager.htm — Flat-Pattern PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/r_flat_pattern_propertymanager.htm"
+    },
+    {
+      "id": "R89",
+      "path": "sources/raw/sw_sm_dxf_export_pm.html",
+      "sha256": "f3a872c9465fcd275b5623b9c55642fbe5d0ecc38fe0b4b79afc5c2014f78837",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (HIDD_DVE_PART_EXPORT_OPTIONS.htm — DXF/DWG Output PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_DVE_PART_EXPORT_OPTIONS.htm"
+    },
+    {
+      "id": "R90",
+      "path": "sources/raw/sw_sm_dxf_saving.html",
+      "sha256": "5a282bbb0de5e950e15e0b07aec0a16168070614a02494056e79958f15cc9053",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (t_Saving_Sheet_Metal_Flat_Patterns_DXF_Files.htm — Saving Sheet Metal Flat Patterns as DXF Files)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/t_Saving_Sheet_Metal_Flat_Patterns_DXF_Files.htm"
+    },
+    {
+      "id": "R91",
+      "path": "sources/raw/sw_sm_bend_reorder.html",
+      "sha256": "04ab6a378345c649407bcaf1e590da2c3223a3f9cb9cd246855043de84e1882f",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (HIDD_BEND_REORDER.htm — Reordering Bends)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_BEND_REORDER.htm"
+    },
+    {
+      "id": "R92",
+      "path": "sources/raw/sw_sm_no_bends.html",
+      "sha256": "b61727d1b459d208ba5717163b9de5a47f3c6363bce3617cf9efa39f4754d21f",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (c_No_Bends.htm — No Bends)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_No_Bends.htm"
+    },
+    {
+      "id": "R93",
+      "path": "sources/raw/sw_sm_lofted_bends_pm.html",
+      "sha256": "9fc0c2cd5e617b407e4d608fe31085ba1a90ca303b39eb907ac9e4db9e3776cc",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (r_lofted_bends_pm.htm — Lofted Bends PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/r_lofted_bends_pm.htm"
+    },
+    {
+      "id": "R94",
+      "path": "sources/raw/sw_sm_swept_flange_pm.html",
+      "sha256": "8baf0fc180b7701711b8f5501c2052984da8c4dfa790c59ce19067b194b900f5",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (HIDD_SHEET_METAL_DVE_SWEPT_FLANGE.htm — Swept Flange PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_SHEET_METAL_DVE_SWEPT_FLANGE.htm"
+    },
+    {
+      "id": "R95",
+      "path": "sources/raw/sw_sm_forming_tool_pm.html",
+      "sha256": "6d50b87d46a47fcd6fdbd771f2b7c61035d19cce42928e54e9b79e4084b5aae9",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (HIDD_DVE_FORM_FEATURE.htm — Form Tool Feature PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_DVE_FORM_FEATURE.htm"
+    },
+    {
+      "id": "R96",
+      "path": "sources/raw/sw_sm_stamp_pm.html",
+      "sha256": "d43e2436345deb1034215de4b50ba9620fcb05e2d77b8de7a7bfc74bdacb2c8e",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (r_stamp_propertymanager_oh.htm — Stamp PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/r_stamp_propertymanager_oh.htm"
+    },
+    {
+      "id": "R97",
+      "path": "sources/raw/sw_sm_gusset_pm.html",
+      "sha256": "9050c0f8308b15e9c7f1191a5cd2266d6bf172b8cfa514d68e926669bf3d2661",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (r_sheet_metal_gusset_pm.htm — Sheet Metal Gusset PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/r_sheet_metal_gusset_pm.htm"
+    },
+    {
+      "id": "R98",
+      "path": "sources/raw/sw_sm_cross_break_pm.html",
+      "sha256": "a8f754aa51754ee13d6e5db09300e718d19ef6121322f0acea2920fc7943ff46",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (HIDD_SHEET_METAL_CROSS_BREAK.htm — Cross Break PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_SHEET_METAL_CROSS_BREAK.htm"
+    },
+    {
+      "id": "R99",
+      "path": "sources/raw/sw_sm_vent_pm.html",
+      "sha256": "c1f7470181233db9059134efe0f57598a9e81cf6b4a3050bf1599a2f1b99daa2",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (HIDD_DVE_VENT.htm — Vent PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_DVE_VENT.htm"
+    }
+  ],
+  "approval_records": [
+    {
+      "schema_version": 1,
+      "screen_id": "INS-SW-12",
+      "baseline_id": "B01",
+      "review_sha256": "95daa2ce87dd5e300a3c9e65b30b056445bfb3b2e9b54176f7b549a982db829f",
+      "decision_id": "DEC-INS-SW-12-B01",
+      "user_statement": "duyệt",
+      "dimensions": {
+        "layout": [
+          "v1-triview-flat-bendtable-dfm-light",
+          "v2-fold-sim-dxf-copilot-dark"
+        ],
+        "functions": [
+          "F01",
+          "F02",
+          "F03",
+          "F04",
+          "F05",
+          "F06-DEFER-PHASE2"
+        ],
+        "data": [
+          "D01",
+          "D02",
+          "D03"
+        ],
+        "navigation": [
+          "N01",
+          "N02"
+        ],
+        "acceptance": [
+          "AC01",
+          "AC02",
+          "AC03"
+        ]
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "ACCEPTANCE.json",
+      "sha256": "e097a0d1d9059c353c4fd4007e968352ef578ff33d1959361b55b53d80a902cb"
+    },
+    {
+      "path": "DATA_SOURCES.json",
+      "sha256": "effdf2e877ac11ff38b7a00ced265c1ab90d4f0997f3dd038869fb3e77564262"
+    },
+    {
+      "path": "FUNCTIONS.json",
+      "sha256": "5e8708b3b383674c1f66c312791662276003bdd2b453b9f0da2b18f4ba9c5581"
+    },
+    {
+      "path": "NAVIGATION.json",
+      "sha256": "ce3600f17225dfaec112634adcd7afe172142b3503cf6458ffc1f8f30ec10ece"
+    },
+    {
+      "path": "REVIEW.json",
+      "sha256": "22964785de7a168dc9385321f46937b942be36b3d620579401962fec02355d26"
+    },
+    {
+      "path": "sources/v1-triview-flat-bendtable-dfm-light.png",
+      "sha256": "7d30066fa6750fa1c6007e84f9cf29909bb26fc88e60c75221146ebe406b5ef0"
+    },
+    {
+      "path": "sources/v2-fold-sim-dxf-copilot-dark.png",
+      "sha256": "8ee856ff14d0b51f6252f275eb40e31a34618a70fb2011f94bf7be4202e935a2"
+    },
+    {
+      "path": "SPEC.md",
+      "sha256": "b978136724918f5934b2def93ec922d23ef8b255b81d2857a24ef507bcba908c"
+    },
+    {
+      "path": "ui/v1-triview-flat-bendtable-dfm-light.png",
+      "sha256": "0b0a018afdbea82e020b9d990b7ed30dd9131f3f3c06ac13f90b6dd969c6d8a6"
+    },
+    {
+      "path": "ui/v2-fold-sim-dxf-copilot-dark.png",
+      "sha256": "7a9bdf6d6a2f799013ad7e2347a677c5ca5a6eb180f6d09f85d36907438b0431"
+    }
+  ]
+}

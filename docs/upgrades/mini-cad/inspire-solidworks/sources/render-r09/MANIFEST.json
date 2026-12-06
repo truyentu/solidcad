@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "source_id": "R09",
+  "pdf_name": "R09_SW2025_Direct_3D_Features_Compendium.pdf",
+  "pdf_sha256": "5ed124f74cf8d4e4515a11d09b1fac0f6656865df74718d56e3bcac853ff6279",
+  "physical_pages": 4,
+  "dpi": 150,
+  "visually_reviewed": false,
+  "pages": [
+    {
+      "pdf_page": 1,
+      "printed_label": null,
+      "image": "pdf-001.png",
+      "sha256": "45d1692e8c4b59cd936e71ec5a493a3bd6fb8a5ed1679aea05c4eb068f0750d2",
+      "width": 1650,
+      "height": 2084
+    },
+    {
+      "pdf_page": 2,
+      "printed_label": null,
+      "image": "pdf-002.png",
+      "sha256": "175150eb15aa26169d372f3496834f09f199526854efd7b4392840f3db59e7d8",
+      "width": 1650,
+      "height": 2084
+    },
+    {
+      "pdf_page": 3,
+      "printed_label": null,
+      "image": "pdf-003.png",
+      "sha256": "c7acd8faad6558ef16e87469363aa8c59163e5ec23828ca8a2858b121ffad32e",
+      "width": 1650,
+      "height": 2084
+    },
+    {
+      "pdf_page": 4,
+      "printed_label": null,
+      "image": "pdf-004.png",
+      "sha256": "19d2684488ad48dda3d9fce81c4a0a847338e4fd48efcc3cca13590054680220",
+      "width": 1650,
+      "height": 2084
+    }
+  ]
+}

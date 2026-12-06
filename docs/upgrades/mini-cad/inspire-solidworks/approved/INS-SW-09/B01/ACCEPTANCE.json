@@ -1,0 +1,17 @@
+[
+  {
+    "id": "AC01",
+    "rule": "Tab \"Sheet Metal\" hiển thị đủ 4 nhóm công cụ với 21 icon SVG phân biệt (0 trùng, 0 emoji, 0 cắt chữ) ở 1366x768 trên cả Photo Booth & Dark Sky.",
+    "expected": "0 lỗi bố cục hoặc tương phản; MainWindow.cpp giữ nguyên <= 380 dòng."
+  },
+  {
+    "id": "AC02",
+    "rule": "Đổi 1 Shop Rule (vd SS400 2.0mm V16 -> SS400 3.0mm V24) cập nhật đồng bộ T, R, K-Factor, L_min V-Die DFM, hình học 3D và chiều dài phẳng trong 1 thao tác Undo được.",
+    "expected": "BA/BD/L_flat khớp công thức SOLIDWORKS với sai số <= 0.01 mm."
+  },
+  {
+    "id": "AC03",
+    "rule": "Base Flange tạo được cả tấm kín (Closed Sketch) lẫn Contour Flange 2 đường chấn từ Sketch chữ U hở trên FitPlane1 STL.",
+    "expected": "Khối B-Rep hợp lệ BRepCheck, 0 tự giao, lưu/mở .tcproj nguyên vẹn."
+  }
+]

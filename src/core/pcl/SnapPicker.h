@@ -21,7 +21,7 @@
 #include <random>
 
 // Forward declarations
-class PclBridge;
+class IPointCloudRegionProvider;
 struct PointWithNormal;
 
 /**
@@ -66,9 +66,9 @@ public:
     ~SnapPicker() override;
 
     /**
-     * @brief Set the PclBridge for data access
+     * @brief Set the region provider (e.g. PclBridge) for data access
      */
-    void setPclBridge(PclBridge* bridge);
+    void setPclBridge(IPointCloudRegionProvider* bridge);
 
     /**
      * @brief Set RANSAC configuration
@@ -147,7 +147,7 @@ private:
                           const Eigen::Vector3d& axisPoint,
                           const Eigen::Vector3d& axisDir);
 
-    PclBridge* m_bridge = nullptr;
+    IPointCloudRegionProvider* m_bridge = nullptr;
     RansacConfig m_config;
     std::mt19937 m_rng;
 };

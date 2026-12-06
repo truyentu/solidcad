@@ -1,0 +1,18 @@
+[
+  {
+    "id": "N01",
+    "label": "Ribbon Corners/Cuts -> FloatingCommandCard",
+    "rule": "Mở thẻ lệnh gọn cạnh Sidebar, tự ẩn trường nâng cao (Progressive Disclosure) không gây thanh cuộn ở 1366x768.",
+    "destination": "FloatingCommandCard",
+    "return_context": "Sheet Metal Tab",
+    "cancel": "Esc / ✕"
+  },
+  {
+    "id": "N02",
+    "label": "Import STEP -> Recognize STEP -> Live Tri-View",
+    "rule": "Sau khi nhấn OK ở Recognize STEP, có nút 1-click mở ngay Simultaneous Tri-View kiểm tra 2D Flat Pattern & Bend Table.",
+    "destination": "INS-SW-12 Tri-View",
+    "return_context": "Sheet Metal Tab",
+    "cancel": "Esc"
+  }
+]

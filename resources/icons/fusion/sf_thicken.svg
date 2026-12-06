@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <path d="M3.5 12 Q12 5.5 20.5 12 L20.5 16.5 Q12 10 3.5 16.5 Z" fill="#0696D7" fill-opacity="0.26" stroke="#0696D7" stroke-width="1.7" stroke-linejoin="round"/>
+  <path d="M3.5 12 Q12 5.5 20.5 12" fill="none" stroke="#0D9488" stroke-width="2.1" stroke-linecap="round"/>
+  <line x1="12" y1="3.5" x2="12" y2="9.2" stroke="#F59E0B" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="12" y1="14.2" x2="12" y2="20" stroke="#F59E0B" stroke-width="1.8" stroke-linecap="round"/>
+  <polyline points="10.2,7.2 12,9.2 13.8,7.2" fill="none" stroke="#F59E0B" stroke-width="1.5" stroke-linecap="round"/>
+</svg>

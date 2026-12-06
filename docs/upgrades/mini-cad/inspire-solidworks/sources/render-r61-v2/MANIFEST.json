@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "source_id": "R61",
+  "pdf_name": "R61_SW2026_Edge_Miter_Hem_Jog_SketchedBend.pdf",
+  "pdf_sha256": "14b835bd6219122fdc3f29b9b1dc19f7907e26e44ed89cc921f171647a807bb8",
+  "physical_pages": 12,
+  "dpi": 144,
+  "visually_reviewed": false,
+  "pages": [
+    {
+      "pdf_page": 1,
+      "printed_label": null,
+      "image": "pdf-001.png",
+      "sha256": "1779ec5d12228f4380ec7819575f98f6d1683cc71914e82e72cab351fe755b7b",
+      "width": 1190,
+      "height": 1684
+    },
+    {
+      "pdf_page": 2,
+      "printed_label": null,
+      "image": "pdf-002.png",
+      "sha256": "72ea13e7dd082cc5b4d51d685a8a785462181496d2685cc6360bf1c527c8993c",
+      "width": 1190,
+      "height": 1684
+    },
+    {
+      "pdf_page": 6,
+      "printed_label": null,
+      "image": "pdf-006.png",
+      "sha256": "18b35ff739531663892db504ee08dc09bf5bc05217dfe8338aa7db5f7401ac33",
+      "width": 1190,
+      "height": 1684
+    },
+    {
+      "pdf_page": 8,
+      "printed_label": null,
+      "image": "pdf-008.png",
+      "sha256": "c86cc67f597957d19d0eb00137867e7f3148f33bc5a37cbd905e69b6ce415104",
+      "width": 1190,
+      "height": 1684
+    },
+    {
+      "pdf_page": 10,
+      "printed_label": null,
+      "image": "pdf-010.png",
+      "sha256": "1f6f07002b879e9e73e7a9546cdfa7be79101c91f8f191019556c372936c482e",
+      "width": 1190,
+      "height": 1684
+    },
+    {
+      "pdf_page": 12,
+      "printed_label": null,
+      "image": "pdf-012.png",
+      "sha256": "0b4a2e0522e3fb67336f0d475935a8188baa38aa841701b08042a129fa746b57",
+      "width": 1190,
+      "height": 1684
+    }
+  ]
+}

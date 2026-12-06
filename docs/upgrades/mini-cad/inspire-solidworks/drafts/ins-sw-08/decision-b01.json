@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "decision_id": "DEC-INS-SW-08-B01",
+  "screen_id": "INS-SW-08",
+  "baseline_id": "B01",
+  "review_sha256": "08109cdae8ba4b4f7b4ea7ab34ac6bd14aa6fbaff928cd2a761ca1bda861276b",
+  "user_statement": "đồng ý",
+  "dimensions": {
+    "layout": [
+      "v1-edit-sketch-plane",
+      "v2-section-view-3d-cap",
+      "v3-mass-properties-com"
+    ],
+    "functions": [
+      "F01",
+      "F02",
+      "F03",
+      "F04-EXCLUDED"
+    ],
+    "data": [
+      "D01",
+      "D02",
+      "D03"
+    ],
+    "navigation": [
+      "N01"
+    ],
+    "acceptance": [
+      "AC01",
+      "AC02",
+      "AC03"
+    ]
+  }
+}

@@ -2,6 +2,7 @@
 #pragma once
 
 #include "IFeature.h"
+#include <TubeCAD/Model/Core/FeatureShapeHistory.h>
 #include <QString>
 #include <TopoDS_Shape.hxx>
 
@@ -33,6 +34,7 @@ public:
     // === IFeature ===
     const TopoDS_Shape& shape() const override { return m_shape; }
     bool hasShape() const override { return !m_shape.IsNull(); }
+    const FeatureShapeHistory* shapeHistory() const override { return &m_shapeHistory; }
     bool isSuppressed() const override { return m_isSuppressed; }
     void setSuppressed(bool suppressed) override { m_isSuppressed = suppressed; }
 
@@ -69,6 +71,7 @@ protected:
 
     Sketch* m_sketch = nullptr;
     TopoDS_Shape m_shape;
+    FeatureShapeHistory m_shapeHistory;
 };
 
 } // namespace TubeCAD::Model

@@ -1,0 +1,83 @@
+[
+  {
+    "id": "F01",
+    "label": "Sketch Fillet & Sketch Chamfer 2D kèm Keep Constrained Corners (Virtual Sharp)",
+    "rule": "ADOPT (R42 HIDD_DVE_SKETCH_FILLET.htm, R43 t_Sketching_Sketch_Chamfers.htm): Cho phép click đỉnh góc (Vertex) hoặc 2 đoạn Sketch để bo cung tiếp tuyến (Fillet) hoặc vát góc (Chamfer: Distance-Distance Equal/Asymmetric & Angle-Distance). Khi bật 'Keep Constrained Corners', bảo toàn điểm giao ảo để không làm mất kích thước tổng của hình chữ nhật.",
+    "source": "R31 PDF1 + R34 PDF1 (R42, R43)",
+    "trigger": "Click nút Fillet2D / Chamf2D trên Ribbon SKETCH 2D -> click đỉnh hoặc 2 cạnh.",
+    "preconditions": "2 cạnh không song song và bán kính/khoảng vát nhỏ hơn chiều dài cạnh.",
+    "data_effect": "Cắt xén góc, chèn cung tiếp tuyến / đoạn vát, giữ điểm giao ảo construction nếu có ràng buộc và gắn Equal cho chuỗi góc cùng bán kính.",
+    "cancel_or_failure": "Báo rõ nếu bán kính vượt quá chiều dài đoạn ngắn nhất; Ctrl+Z hoàn tác từng góc.",
+    "gate": "ADOPT_APPROVED_CANDIDATE",
+    "bbox": [
+      515,
+      295,
+      410,
+      310
+    ],
+    "variant_ids": [
+      "v1-sketch-fillet-chamfer"
+    ]
+  },
+  {
+    "id": "F02",
+    "label": "Mirror Entities 2D (Copy Toggle & Ràng buộc Symmetric tự động)",
+    "rule": "ADOPT (R44/R45 HIDD_DVE_SKETCH_MIRRORING.htm): Chọn các thực thể cần đối xứng và đường trục gương (Centerline hoặc Line bất kỳ); checkbox 'Copy' giữ hoặc xóa bản gốc; tự gắn ràng buộc Symmetric trong SolveSpace.",
+    "source": "R31 PDF2 (R44, R45)",
+    "trigger": "Click nút Mirror trên SKETCH 2D.",
+    "preconditions": "Có ít nhất 1 thực thể và 1 đường thẳng làm trục đối xứng.",
+    "data_effect": "Gọi SketchFabOps::mirrorEntities2D + thêm ràng buộc Symmetric giữa các cặp điểm.",
+    "cancel_or_failure": "Esc hủy không thay đổi Sketch.",
+    "gate": "ADOPT_APPROVED_CANDIDATE",
+    "bbox": [
+      485,
+      270,
+      430,
+      305
+    ],
+    "variant_ids": [
+      "v2-mirror-and-linear-pattern"
+    ]
+  },
+  {
+    "id": "F03",
+    "label": "Linear & Circular Sketch Pattern kèm Instances to Skip",
+    "rule": "ADOPT (R46/R47 hidd_dve_sketch_pattern_linear/circular.htm): Hỗ trợ mảng thẳng 2 phương (Spacing, Count, Angle, Reverse) và mảng tròn quanh Origin hoặc điểm bất kỳ (360° Equal Spacing, Count) kèm danh sách chỉ số bỏ qua 'Instances to Skip'.",
+    "source": "R31 PDF2 + R34 PDF1 (R46, R47)",
+    "trigger": "Click nút Pattern trên SKETCH 2D -> chọn chế độ Linear 2D hoặc Circular 2D.",
+    "preconditions": "Có thực thể hạt giống (seed) được chọn hoặc miền kín cuối cùng.",
+    "data_effect": "Sinh các bản sao chính xác trong 1 bước QUndoCommand và cập nhật ClosedProfileFinder.",
+    "cancel_or_failure": "Count < 2 báo lỗi xác thực nhẹ trên thẻ lệnh.",
+    "gate": "ADOPT_APPROVED_CANDIDATE",
+    "bbox": [
+      1060,
+      224,
+      292,
+      275
+    ]
+  },
+  {
+    "id": "F04",
+    "label": "Polygon (3..40 cạnh Nội/Ngoại tiếp) & Menu gộp Rect ▾ trên Ribbon",
+    "rule": "ADOPT + ADAPT (R48 t_sketching_polygons.htm): Bổ sung công cụ Polygon (chọn số cạnh 3..40, đường tròn nội tiếp Inscribed cho cỡ cờ-lê đai ốc hoặc ngoại tiếp Circumscribed) và menu thả 'Rect ▾' (Center Rect / Corner Rect / 3-Point Skew Rect) giữ trọn dải SKETCH 2D gọn trong 1366 px.",
+    "source": "R31 PDF3 (R48 t_sketching_polygons.htm)",
+    "trigger": "Click Polygon hoặc Rect ▾ trên nhóm DRAW.",
+    "preconditions": "Đang ở chế độ SKETCH 2D.",
+    "data_effect": "Tạo đa giác đều kèm vòng tròn construction nội/ngoại tiếp hoặc hình chữ nhật đúng kiểu chọn.",
+    "cancel_or_failure": "Esc hủy thao tác đang kéo.",
+    "gate": "ADAPT_APPROVED_CANDIDATE",
+    "bbox": [
+      14,
+      90,
+      690,
+      72
+    ]
+  },
+  {
+    "id": "F05-EXCLUDED",
+    "label": "Danh mục Chủ động Loại bỏ (EXCLUDE) khỏi Gói INS-SW-06",
+    "rule": "EXCLUDE (intentional-difference): Loại bỏ Dynamic Mirror tự nhân đôi mọi nét về sau dễ gây rối, Parallelogram hiếm dùng và Sketch Driven Pattern trong 2D.",
+    "source": "R31 PDF1..3 (selective Inspire scope)",
+    "gate": "EXPLICIT_EXCLUDE"
+  }
+]

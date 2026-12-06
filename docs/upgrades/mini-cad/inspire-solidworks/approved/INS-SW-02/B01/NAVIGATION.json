@@ -1,0 +1,26 @@
+[
+  {
+    "id": "N01",
+    "label": "Đang Kéo Vẽ Hình -> Gõ Số Trực Tiếp -> Tab Đổi Ô -> Enter Chốt Hình + Driving Dimension",
+    "rule": "Không cần click vào ô input: ngay khi vừa chấm điểm đầu tiên của Line/Rect/Circle/Slot, bàn phím tự động hướng các phím số vào hộp kích thước cạnh con trỏ; Tab đổi sang ô thứ 2; Enter chốt luôn thực thể kèm kích thước SolveSpace và sẵn sàng vẽ nét tiếp theo.",
+    "destination": "Giữ nguyên công cụ vẽ hiện hành trong SKETCH 2D (chế độ chuỗi liên tiếp)",
+    "return_context": "Nhấn Esc 1 lần hủy nét dở dang; nhấn Esc lần 2 thoát về công cụ Select.",
+    "cancellation": "Esc xóa ngay thực thể nháp và hộp nhập số."
+  },
+  {
+    "id": "N02",
+    "label": "Power Trim Giữ Chuột Quét <-> Giữ Phím Shift Tạm Chuyển Sang Extend",
+    "rule": "Trong công cụ Power Trim, giữ LMB quét để cắt; giữ thêm Shift + kéo đầu mút để nối dài tới cạnh gần nhất; nhả Shift quay lại cắt ngay mà không cần đổi lệnh trên Ribbon.",
+    "destination": "Cùng trạng thái Power Trim trong SKETCH 2D",
+    "return_context": "Ctrl+Z hoàn tác trọn lần quét vừa nhả chuột.",
+    "cancellation": "Esc hoặc ✓ Done đóng thẻ Trim."
+  },
+  {
+    "id": "N03",
+    "label": "Sketch 2D -> Convert Entities / Intersection Curve (Xoay 3D Chọn Cạnh/Ống) -> Quay Về Mặt Sketch",
+    "rule": "Khi bấm Convert Ent hoặc Intersect Crv, người dùng có thể xoay nhẹ MMB Orbit để nhìn rõ cạnh khối 3D hoặc cây ống xuyên qua mặt Sketch, click chọn đối tượng, bấm ✓ OK (hoặc D -> OK) và nhấn Ctrl+8 để quay về nhìn trực diện Sketch.",
+    "destination": "Sinh đường cong 2D ngay trong Sketch đang mở",
+    "return_context": "Giữ nguyên phiên Sketch 2D không bị đóng giữa chừng.",
+    "cancellation": "Cancel hoặc Esc xóa đường preview không đổi Sketch."
+  }
+]

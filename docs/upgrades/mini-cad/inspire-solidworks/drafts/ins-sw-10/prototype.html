@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1366,initial-scale=1">
+<title>TubeCAD Desktop UI v2.0 × SOLIDWORKS Sheet Metal — INS-SW-10</title>
+<style>
+* { box-sizing: border-box; user-select: none; }
+html, body { margin: 0; padding: 0; background: #0b1120; font-family: "Segoe UI", "Inter", system-ui, sans-serif; }
+:root {
+  --bg-app: #E5E7EB;
+  --bg-header: #F5F6F8;
+  --bg-ribbon: #FFFFFF;
+  --bg-tabs: #F1F3F6;
+  --bg-sidebar: #FFFFFF;
+  --bg-sidebar-head: #F3F4F6;
+  --bg-viewport: radial-gradient(circle at 52% 45%, #E7ECF2 0%, #D4DCE5 100%);
+  --bg-card: rgba(255, 255, 255, 0.97);
+  --bg-input: #FFFFFF;
+  --bg-pill: rgba(255, 255, 255, 0.94);
+  --bg-status: #F3F4F6;
+  --border: #D1D5DB;
+  --border-soft: #E5E7EB;
+  --text: #1F2937;
+  --text-muted: #6B7280;
+  --accent: #0696D7;
+  --accent-strong: #0369A1;
+  --accent-bg: rgba(6, 150, 215, 0.13);
+  --emerald: #0D9488;
+  --amber: #D97706;
+  --danger: #DC2626;
+  --etch: #C026D3;
+}
+#app.dark {
+  --bg-app: #181C22;
+  --bg-header: #1B2028;
+  --bg-ribbon: #232830;
+  --bg-tabs: #1B2028;
+  --bg-sidebar: #1D222A;
+  --bg-sidebar-head: #181C23;
+  --bg-viewport: radial-gradient(circle at 50% 45%, #242C37 0%, #161B22 100%);
+  --bg-card: rgba(30, 36, 45, 0.96);
+  --bg-input: #171C23;
+  --bg-pill: rgba(28, 34, 43, 0.94);
+  --bg-status: #1B2028;
+  --border: #374151;
+  --border-soft: #2B3340;
+  --text: #E6E8EC;
+  --text-muted: #9CA3AF;
+  --accent: #38BDF8;
+  --accent-strong: #7DD3FC;
+  --accent-bg: rgba(56, 189, 248, 0.16);
+  --emerald: #10B981;
+  --amber: #F59E0B;
+  --danger: #F87171;
+  --etch: #E879F9;
+}
+#app { position: relative; width: 1366px; height: 768px; overflow: hidden; background: var(--bg-app); color: var(--text); font-size: 11.5px; }
+
+.header-bar { position: absolute; left: 0; top: 0; width: 1366px; height: 34px; background: var(--bg-header); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 10px; gap: 8px; }
+.app-menu { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 12px; padding: 3px 8px; border-radius: 5px; border-right: 1px solid var(--border); padding-right: 10px; }
+.app-menu svg { width: 14px; height: 14px; }
+.qa-bar { display: flex; align-items: center; gap: 4px; }
+.qa-btn { width: 24px; height: 24px; border-radius: 4px; display: flex; align-items: center; justify-content: center; }
+.qa-btn svg { width: 15px; height: 15px; }
+.doc-title { margin: 0 auto; display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 12px; }
+.proto-pill { font-size: 9.5px; font-weight: 700; padding: 2px 7px; border-radius: 10px; background: rgba(245,158,11,0.16); color: var(--amber); border: 1px solid rgba(245,158,11,0.45); letter-spacing: 0.2px; }
+.cmd-finder { width: 204px; height: 24px; border-radius: 5px; background: var(--bg-input); border: 1px solid var(--border); display: flex; align-items: center; padding: 0 8px; gap: 6px; color: var(--text-muted); font-size: 11px; }
+.cmd-finder svg { width: 13px; height: 13px; }
+.copilot-btn { height: 24px; padding: 0 10px; border-radius: 5px; background: #0D9488; color: #FFFFFF; font-weight: 700; font-size: 11px; display: flex; align-items: center; gap: 5px; }
+.copilot-btn svg { width: 12px; height: 12px; }
+.theme-btn { height: 24px; padding: 0 9px; border-radius: 5px; border: 1px solid var(--border); background: var(--bg-input); display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 500; }
+.theme-btn svg { width: 13px; height: 13px; }
+
+.ribbon-tools { position: absolute; left: 0; top: 34px; width: 1366px; height: 74px; background: var(--bg-ribbon); border-bottom: 1px solid var(--border-soft); display: flex; align-items: stretch; padding: 4px 10px 2px; gap: 10px; }
+.r-group { display: flex; flex-direction: column; justify-content: space-between; padding-right: 10px; border-right: 1px solid var(--border-soft); }
+.r-group:last-child { border-right: none; }
+.r-row { display: flex; align-items: center; gap: 4px; height: 55px; }
+.r-hero { min-width: 56px; height: 54px; padding: 3px 6px; border-radius: 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 2px; font-size: 10px; line-height: 1.15; font-weight: 500; }
+.r-hero svg { width: 22px; height: 22px; flex-shrink: 0; }
+.r-hero.active { background: var(--accent-bg); border: 1.2px solid var(--accent); color: var(--accent-strong); font-weight: 700; }
+.r-stack { display: flex; flex-direction: column; justify-content: space-between; height: 54px; gap: 1px; }
+.r-mini { height: 17px; padding: 0 6px; border-radius: 4px; display: flex; align-items: center; gap: 5px; font-size: 10.2px; white-space: nowrap; }
+.r-mini svg { width: 13px; height: 13px; flex-shrink: 0; }
+.r-mini.active { background: var(--accent-bg); color: var(--accent-strong); font-weight: 700; border: 1px solid var(--accent); }
+.r-glabel { font-size: 8.8px; font-weight: 700; letter-spacing: 0.55px; text-transform: uppercase; color: var(--text-muted); text-align: center; line-height: 1; }
+
+.domain-tabs { position: absolute; left: 0; top: 108px; width: 1366px; height: 28px; background: var(--bg-tabs); border-bottom: 1px solid var(--border); display: flex; align-items: flex-end; padding: 0 10px; gap: 2px; }
+.d-tab { height: 24px; padding: 0 12px; display: flex; align-items: center; font-size: 11px; color: var(--text-muted); border-radius: 4px 4px 0 0; font-weight: 500; }
+.d-tab.active { background: var(--bg-ribbon); color: var(--accent-strong); font-weight: 700; border: 1px solid var(--border); border-bottom: 2.5px solid var(--accent); margin-bottom: -1px; }
+
+.sidebar { position: absolute; left: 0; top: 136px; width: 244px; height: 606px; background: var(--bg-sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; }
+.sb-filter { padding: 6px 8px; border-bottom: 1px solid var(--border-soft); }
+.sb-filter-box { height: 24px; border-radius: 4px; background: var(--bg-input); border: 1px solid var(--border); display: flex; align-items: center; padding: 0 7px; gap: 5px; color: var(--text-muted); font-size: 10.5px; }
+.sb-filter-box svg { width: 12px; height: 12px; }
+.sb-head { height: 24px; padding: 0 8px; background: var(--bg-sidebar-head); border-bottom: 1px solid var(--border-soft); display: flex; align-items: center; justify-content: space-between; font-size: 9.8px; font-weight: 700; letter-spacing: 0.4px; color: var(--text-muted); }
+.sb-tree { flex: 1; padding: 5px 6px; overflow: hidden; display: flex; flex-direction: column; gap: 2px; }
+.t-item { height: 21px; padding: 0 6px; border-radius: 4px; display: flex; align-items: center; justify-content: space-between; font-size: 10.8px; white-space: nowrap; }
+.t-item.indent { padding-left: 20px; color: var(--text-muted); font-size: 10.3px; }
+.t-item.sel { background: var(--accent-bg); color: var(--accent-strong); font-weight: 700; border-left: 2.5px solid var(--accent); }
+.t-item.sm-root { background: rgba(14,165,233,0.09); border: 1px solid rgba(14,165,233,0.28); font-weight: 700; color: var(--accent-strong); }
+.t-item.warn { background: rgba(239,68,68,0.12); color: var(--danger); font-weight: 600; }
+.t-badge { font-size: 9.2px; padding: 1px 5px; border-radius: 8px; background: var(--bg-sidebar-head); color: var(--text-muted); font-weight: 600; }
+.t-badge.ok { background: rgba(16,185,129,0.16); color: #059669; }
+#app.dark .t-badge.ok { color: #34D399; }
+.t-badge.err { background: rgba(239,68,68,0.18); color: var(--danger); }
+.rollback-bar { height: 20px; background: linear-gradient(90deg, #F59E0B 0%, #FBBF24 100%); color: #451A03; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; border-top: 1px solid #D97706; border-bottom: 1px solid #D97706; }
+.sb-lower { height: 176px; border-top: 1px solid var(--border); display: flex; flex-direction: column; }
+.dfm-pill { padding: 1px 7px; border-radius: 10px; font-size: 9.2px; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+.dfm-pill.ok { background: rgba(16,185,129,0.16); color: #059669; border: 1px solid rgba(16,185,129,0.4); }
+#app.dark .dfm-pill.ok { color: #34D399; }
+.dfm-pill.alert { background: rgba(239,68,68,0.18); color: #DC2626; border: 1px solid rgba(239,68,68,0.5); }
+#app.dark .dfm-pill.alert { color: #FCA5A5; }
+.sb-entities { padding: 5px 6px; display: flex; flex-direction: column; gap: 3px; }
+.e-row { height: 21px; padding: 0 6px; border-radius: 4px; display: flex; align-items: center; justify-content: space-between; font-size: 10.6px; }
+.e-row.sel { background: var(--accent-bg); color: var(--accent-strong); font-weight: 600; }
+
+.viewport { position: absolute; left: 244px; top: 136px; width: 1122px; height: 606px; background: var(--bg-viewport); overflow: hidden; }
+.hud-pill { position: absolute; left: 420px; top: 10px; height: 32px; background: var(--bg-pill); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 3px 10px rgba(0,0,0,0.12); display: flex; align-items: center; padding: 0 8px; gap: 6px; z-index: 20; }
+.hud-btn { width: 24px; height: 24px; border-radius: 5px; display: flex; align-items: center; justify-content: center; color: var(--text); }
+.hud-btn svg { width: 15px; height: 15px; }
+.hud-btn.on { background: var(--accent-bg); color: var(--accent-strong); border: 1px solid var(--accent); width: auto; padding: 0 7px; gap: 4px; font-size: 10.5px; font-weight: 700; }
+.hud-sep { width: 1px; height: 16px; background: var(--border); }
+
+.cmd-card { position: absolute; left: 12px; top: 12px; width: 256px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 24px rgba(15,23,42,0.18); padding: 9px 10px; display: flex; flex-direction: column; gap: 6px; z-index: 25; }
+.cc-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 5px; border-bottom: 1px solid var(--border-soft); }
+.cc-title { font-weight: 700; font-size: 12px; display: flex; align-items: center; gap: 5px; }
+.cc-grip { color: var(--text-muted); font-size: 11px; letter-spacing: -1px; }
+.cc-head-btns { display: flex; gap: 4px; }
+.cc-hbtn { width: 22px; height: 22px; border-radius: 4px; border: 1px solid var(--border); background: var(--bg-input); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 11px; }
+.cc-hbtn.ok { background: #0284C7; color: #FFFFFF; border-color: #0284C7; }
+.cc-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 10.8px; }
+.cc-lbl { color: var(--text-muted); white-space: nowrap; }
+.cc-val { width: 118px; height: 22px; border-radius: 4px; border: 1px solid var(--border); background: var(--bg-input); color: var(--text); padding: 0 7px; display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-size: 10.5px; }
+.cc-val.focus { border-color: var(--accent); box-shadow: 0 0 0 1.5px var(--accent-bg); }
+.cc-chips { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 5px; border-radius: 5px; border: 1.2px solid var(--accent); background: var(--accent-bg); }
+.cc-chips.slot2 { border-color: #8B5CF6; background: rgba(139,92,246,0.12); }
+.chip { font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 4px; background: var(--bg-input); border: 1px solid var(--border); display: flex; align-items: center; gap: 4px; }
+.chip b { color: var(--text-muted); }
+.cc-seg { display: flex; border: 1px solid var(--border); border-radius: 5px; overflow: hidden; }
+.cc-seg span { flex: 1; text-align: center; padding: 3px 4px; font-size: 10px; background: var(--bg-input); border-right: 1px solid var(--border-soft); font-weight: 500; white-space: nowrap; }
+.cc-seg.five span { font-size: 9.1px; padding: 3px 2px; }
+.cc-seg span:last-child { border-right: none; }
+.cc-seg span.on { background: #0284C7; color: #FFFFFF; font-weight: 700; }
+.cc-chk { display: flex; align-items: center; gap: 6px; font-size: 10.5px; }
+.cc-chk-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 10.4px; }
+.cc-action-btn { padding: 2px 7px; border-radius: 4px; border: 1px solid var(--accent); background: var(--accent-bg); color: var(--accent-strong); font-size: 9.8px; font-weight: 700; white-space: nowrap; }
+.chk-box { width: 13px; height: 13px; border-radius: 3px; border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 800; background: var(--bg-input); flex-shrink: 0; }
+.chk-box.on { background: #0284C7; border-color: #0284C7; color: #FFFFFF; }
+.cc-fold { font-size: 10px; font-weight: 700; color: var(--accent-strong); padding: 3px 5px; border-radius: 4px; background: var(--bg-sidebar-head); display: flex; justify-content: space-between; }
+.cc-banner { padding: 5px 7px; border-radius: 5px; font-size: 10px; line-height: 1.35; border: 1px solid rgba(6,150,215,0.4); background: rgba(6,150,215,0.09); color: var(--accent-strong); }
+.cc-banner.ok { border-color: rgba(16,185,129,0.45); background: rgba(16,185,129,0.1); color: #047857; }
+#app.dark .cc-banner.ok { color: #6EE7B7; }
+.cc-banner.warn { border-color: rgba(239,68,68,0.5); background: rgba(239,68,68,0.12); color: #B91C1C; }
+#app.dark .cc-banner.warn { color: #FCA5A5; }
+
+.triad { position: absolute; left: 12px; bottom: 12px; width: 60px; height: 60px; background: var(--bg-pill); border: 1px solid var(--border); border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 15; }
+.mini-bar { position: absolute; background: rgba(15, 23, 42, 0.94); color: #F8FAFC; border: 1.2px solid #38BDF8; border-radius: 8px; padding: 5px 9px; display: flex; align-items: center; gap: 7px; font-size: 10.5px; box-shadow: 0 8px 20px rgba(0,0,0,0.3); z-index: 26; }
+.mb-btn { padding: 3px 8px; border-radius: 5px; background: #1E293B; border: 1px solid #475569; color: #E2E8F0; font-weight: 600; font-size: 10.2px; }
+.mb-btn.pri { background: #0284C7; border-color: #38BDF8; color: #FFFFFF; }
+.gizmo-tag { position: absolute; background: rgba(15, 23, 42, 0.92); color: #F8FAFC; border: 1px solid #F59E0B; border-radius: 5px; padding: 2px 8px; font-size: 10.5px; font-weight: 600; font-family: "Segoe UI", system-ui, sans-serif; font-variant-numeric: tabular-nums; z-index: 22; white-space: nowrap; }
+
+.triview-drawer { position: absolute; right: 0; top: 0; width: 472px; height: 606px; background: var(--bg-sidebar); border-left: 2px solid var(--accent); display: flex; flex-direction: column; z-index: 24; box-shadow: -6px 0 20px rgba(0,0,0,0.14); }
+.tv-bar { height: 28px; padding: 0 10px; background: var(--bg-sidebar-head); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; font-size: 10.5px; font-weight: 700; }
+.tv-2d { height: 320px; position: relative; background: #F8FAFC; border-bottom: 1px solid var(--border); overflow: hidden; }
+#app.dark .tv-2d { background: #111827; }
+.tv-legend { position: absolute; left: 8px; bottom: 6px; display: flex; gap: 7px; font-size: 9.2px; font-weight: 700; background: var(--bg-pill); padding: 3px 7px; border-radius: 5px; border: 1px solid var(--border); }
+.tv-table-wrap { flex: 1; padding: 6px 8px; overflow: hidden; display: flex; flex-direction: column; gap: 5px; }
+table.bend-tbl { width: 100%; border-collapse: collapse; font-size: 10px; }
+table.bend-tbl th { background: var(--bg-sidebar-head); color: var(--text-muted); padding: 4px 5px; border-bottom: 1px solid var(--border); text-align: left; font-weight: 700; }
+table.bend-tbl td { padding: 4px 5px; border-bottom: 1px solid var(--border-soft); font-family: "Segoe UI", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+table.bend-tbl tr.sel { background: var(--accent-bg); color: var(--accent-strong); font-weight: 700; }
+.pill-up { color: #16A34A; font-weight: 700; }
+.pill-dn { color: #D97706; font-weight: 700; }
+.inline-edit { display: inline-block; padding: 1px 4px; border: 1px solid var(--accent); border-radius: 3px; background: var(--bg-input); }
+
+.fold-sim-bar { position: absolute; left: 286px; bottom: 68px; width: 560px; background: var(--bg-card); border: 1.2px solid var(--accent); border-radius: 8px; padding: 8px 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.28); z-index: 25; display: flex; flex-direction: column; gap: 6px; }
+.slider-track { height: 6px; border-radius: 3px; background: var(--border); position: relative; margin: 4px 0; }
+.slider-fill { position: absolute; left: 0; top: 0; height: 6px; width: 65%; border-radius: 3px; background: linear-gradient(90deg, #0696D7, #10B981); }
+.slider-thumb { position: absolute; left: 65%; top: -5px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #FFFFFF; border: 2.5px solid #0696D7; box-shadow: 0 2px 6px rgba(0,0,0,0.3); }
+.copilot-ghost-bar { position: absolute; left: 286px; bottom: 12px; width: 820px; height: 42px; background: var(--bg-card); border: 1.5px solid #0D9488; border-radius: 8px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; z-index: 25; box-shadow: 0 6px 20px rgba(0,0,0,0.22); }
+
+.statusbar { position: absolute; left: 0; top: 742px; width: 1366px; height: 26px; background: var(--bg-status); border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 10px; font-size: 10.6px; }
+.sb-right { display: flex; align-items: center; gap: 8px; }
+.sb-filter-pills { display: flex; gap: 2px; }
+.sb-fp { padding: 1px 6px; border-radius: 3px; font-size: 10px; color: var(--text-muted); }
+.sb-fp.on { background: var(--accent-bg); color: var(--accent-strong); font-weight: 700; border: 1px solid var(--accent); }
+.sb-measure { color: var(--accent-strong); font-weight: 600; font-family: "Segoe UI", system-ui, sans-serif; font-variant-numeric: tabular-nums; font-size: 10.4px; }
+
+#review-bar { width: 1366px; padding: 10px 16px; background: #0F172A; color: #E2E8F0; border-top: 2px solid #0696D7; display: flex; gap: 10px; align-items: center; font-size: 12px; }
+#review-bar button { padding: 5px 12px; border-radius: 5px; border: 1px solid #475569; background: #1E293B; color: #F8FAFC; cursor: pointer; font-size: 11.5px; }
+#review-bar button.on { background: #0284C7; border-color: #7DD3FC; font-weight: 700; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="header-bar">
+    <div class="app-menu"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 5h14M3 10h14M3 15h14"/></svg><span>TubeCAD ▾</span></div>
+    <div class="qa-bar">
+      <div class="qa-btn"><svg viewBox="0 0 20 20" fill="none" stroke="#d97706" stroke-width="1.6"><path d="M3 6h5l2 2h7v8H3V6z"/></svg></div>
+      <div class="qa-btn"><svg viewBox="0 0 20 20" fill="none" stroke="#0284c7" stroke-width="1.6"><path d="M4 3h10l3 3v11H4V3z"/><path d="M7 3v5h6V3M7 13h6"/></svg></div>
+      <div class="qa-btn"><svg viewBox="0 0 20 20" fill="none" stroke="#0284c7" stroke-width="1.7"><path d="M7 6L3 10l4 4"/><path d="M3 10h9a4 4 0 010 8H9"/></svg></div>
+      <div class="qa-btn"><svg viewBox="0 0 20 20" fill="none" stroke="#0284c7" stroke-width="1.7"><path d="M13 6l4 4-4 4"/><path d="M17 10H8a4 4 0 000 8h3"/></svg></div>
+      <div class="qa-btn"><svg viewBox="0 0 20 20" fill="none" stroke="#16a34a" stroke-width="1.7"><path d="M16 10a6 6 0 11-1.8-4.3"/><path d="M16 4v3h-3"/></svg></div>
+    </div>
+    <div class="doc-title">
+      <span>Chassis_Bracket_SM.tcproj *</span>
+      <span class="proto-pill">DRAFT PROTOTYPE · INS-SW-10 · SIMULATED DATA</span>
+    </div>
+    <div class="cmd-finder"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="9" r="5.5"/><path d="M13.5 13.5L17 17"/></svg><span>Search commands... [S]</span></div>
+    <div class="copilot-btn"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 2l1.8 5.2L17 9l-5.2 1.8L10 16l-1.8-5.2L3 9l5.2-1.8L10 2z"/></svg><span>Co-Pilot L3 ▾</span></div>
+    <div class="theme-btn" id="theme-indicator"><svg viewBox="0 0 20 20" fill="none" stroke="#0ea5e9" stroke-width="1.7"><circle cx="10" cy="10" r="6"/><path d="M10 4a6 6 0 000 12V4z" fill="#0ea5e9"/></svg><span id="theme-name">Photo Booth</span></div>
+  </div>
+
+  
+    <div class="ribbon-tools" data-region="sm-ribbon">
+      <div class="r-group">
+        <div class="r-row">
+          <div class="r-hero" data-cmd="sm.base_flange"><svg viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="1.8"><path d="M3 16l7-4 11 4-7 4-11-4z" fill="rgba(6,150,215,0.22)"/><path d="M10 12V5l11 4v7" stroke="#0369a1"/><path d="M3 16v3l11 4 7-4v-3" stroke="#0284c7"/></svg><span>Base Flange<br>/ Tab</span></div>
+          <div class="r-hero" data-cmd="sm.shop_rules"><svg viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2.5" fill="rgba(14,165,233,0.14)"/><path d="M7 9h10M7 13h6M7 17h4"/><circle cx="16.5" cy="15" r="2.5" fill="#f59e0b" stroke="#b45309"/></svg><span>Shop<br>Rules</span></div>
+          <div class="r-stack">
+            <div class="r-mini" data-cmd="sm.convert"><svg viewBox="0 0 20 20" fill="none" stroke="#0284c7" stroke-width="1.6"><rect x="2.5" y="4" width="6.5" height="12" rx="1" fill="rgba(148,163,184,0.25)"/><path d="M10.5 10h3m-1.5-2l2 2-2 2" stroke="#f59e0b"/><path d="M15 4v12h3" stroke="#0284c7" stroke-width="2"/></svg><span>Convert to Sheet Metal</span></div>
+            <div class="r-mini" data-cmd="sm.step_unfold"><svg viewBox="0 0 20 20" fill="none" stroke="#10b981" stroke-width="1.6"><path d="M3 13l5-7h9l-5 7H3z" fill="rgba(16,185,129,0.2)"/><path d="M8 6v7" stroke-dasharray="2 1.5" stroke="#0284c7"/><path d="M13 15l3 2 2-3" stroke="#10b981"/></svg><span>Recognize STEP</span></div>
+            <div class="r-mini" data-cmd="sm.rip"><svg viewBox="0 0 20 20" fill="none" stroke="#f59e0b" stroke-width="1.6"><path d="M3 5h5v10H3M17 5h-5v10h5"/><path d="M10 3v14" stroke="#ef4444" stroke-dasharray="2 2"/></svg><span>Insert Bends / Rip</span></div>
+          </div>
+        </div>
+        <div class="r-glabel">BASE &amp; RULES</div>
+      </div>
+      <div class="r-group">
+        <div class="r-row">
+          <div class="r-hero active" data-cmd="sm.edge_flange"><svg viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="1.8"><path d="M3 17h12a3 3 0 003-3V4" stroke-width="2.4"/><path d="M18 4l3 3M18 4l-3 3" stroke="#f59e0b" stroke-width="1.8"/><path d="M3 17l3-3h9" stroke="#38bdf8" stroke-dasharray="2 2"/></svg><span>Edge<br>Flange</span></div>
+          <div class="r-hero" data-cmd="sm.miter_flange"><svg viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="1.8"><path d="M4 18V7l8-3 8 3v11" fill="rgba(6,150,215,0.16)"/><path d="M4 18h16M12 4v14" stroke="#0369a1"/><path d="M4 7l8 4 8-4" stroke="#f59e0b"/></svg><span>Miter<br>Flange</span></div>
+          <div class="r-hero" data-cmd="sm.hem"><svg viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2"><path d="M4 17h13a3.5 3.5 0 000-7H9"/><circle cx="17" cy="13.5" r="1.5" fill="#f59e0b" stroke="none"/></svg><span>Hem ▾</span></div>
+          <div class="r-stack">
+            <div class="r-mini" data-cmd="sm.sketched_bend"><svg viewBox="0 0 20 20" fill="none" stroke="#0284c7" stroke-width="1.6"><path d="M2 14h8l6-7"/><path d="M10 4v12" stroke="#16a34a" stroke-dasharray="2 1.5"/></svg><span>Sketched Bend</span></div>
+            <div class="r-mini" data-cmd="sm.jog"><svg viewBox="0 0 20 20" fill="none" stroke="#0284c7" stroke-width="1.8"><path d="M2 14h5l3-8h8"/></svg><span>Jog</span></div>
+            <div class="r-mini" data-cmd="sm.unfold_fold"><svg viewBox="0 0 20 20" fill="none" stroke="#0ea5e9" stroke-width="1.6"><path d="M2 13h7l5-6"/><path d="M10 13h8" stroke="#16a34a" stroke-dasharray="2 1.5"/><path d="M15 8a5 5 0 012 4" stroke="#f59e0b"/></svg><span>Unfold / Fold</span></div>
+          </div>
+        </div>
+        <div class="r-glabel">FLANGES &amp; BENDS</div>
+      </div>
+      <div class="r-group">
+        <div class="r-row">
+          <div class="r-hero" data-cmd="sm.corners"><svg viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="1.8"><path d="M4 18V6h7v5h9v7H4z" fill="rgba(6,150,215,0.16)"/><path d="M11 6l5 5" stroke="#f59e0b" stroke-width="2"/></svg><span>Corners ▾</span></div>
+          <div class="r-hero" data-cmd="sm.normal_cut"><svg viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="1.8"><path d="M4 16l6-8h10l-6 8H4z" fill="rgba(6,150,215,0.16)" stroke="#0284c7"/><circle cx="12" cy="12" r="2.8" fill="#fef2f2" stroke="#dc2626"/><path d="M12 4v5" stroke="#dc2626"/></svg><span>Normal<br>Cut</span></div>
+          <div class="r-stack">
+            <div class="r-mini" data-cmd="sm.etch"><svg viewBox="0 0 20 20" fill="none" stroke="#d946ef" stroke-width="1.6"><rect x="2.5" y="4" width="15" height="12" rx="1.5" stroke="#64748b"/><path d="M5 10h10M8 7l4 6" stroke="#d946ef" stroke-dasharray="2 1.5"/></svg><span>Laser Etch</span></div>
+            <div class="r-mini" data-cmd="sm.bend_notch"><svg viewBox="0 0 20 20" fill="none" stroke="#0284c7" stroke-width="1.6"><path d="M2 5h6l2 3 2-3h6v10h-6l-2-3-2 3H2V5z" fill="rgba(6,150,215,0.15)"/><path d="M10 8v4" stroke="#16a34a" stroke-dasharray="1.5 1.5"/></svg><span>Bend Notch</span></div>
+            <div class="r-mini" data-cmd="sm.tab_slot"><svg viewBox="0 0 20 20" fill="none" stroke="#0284c7" stroke-width="1.6"><path d="M2 10h4v3h4v-3h8" stroke-width="1.8"/><rect x="6" y="13.5" width="4" height="3" fill="#f59e0b" stroke="#b45309"/></svg><span>Tab &amp; Slot</span></div>
+          </div>
+        </div>
+        <div class="r-glabel">CORNERS &amp; CUTS</div>
+      </div>
+      <div class="r-group">
+        <div class="r-row">
+          <div class="r-hero" data-cmd="sm.triview"><svg viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="1.8"><rect x="3" y="4" width="8" height="16" rx="1.5" fill="rgba(6,150,215,0.2)"/><rect x="13" y="4" width="8" height="8" rx="1.5" fill="rgba(16,185,129,0.2)" stroke="#10b981"/><rect x="13" y="14" width="8" height="6" rx="1.5" fill="rgba(245,158,11,0.2)" stroke="#f59e0b"/></svg><span>Tri-View<br>Flat 2D</span></div>
+          <div class="r-hero" data-cmd="sm.fold_sim"><svg viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" stroke-width="1.8"><path d="M4 17h8l7-9" stroke-width="2"/><path d="M12 17h9" stroke="#94a3b8" stroke-dasharray="2 2"/><path d="M15 9a7 7 0 014 8" stroke="#f59e0b"/></svg><span>Fold Sim<br>0..100%</span></div>
+          <div class="r-stack">
+            <div class="r-mini" data-cmd="sm.flatten"><svg viewBox="0 0 20 20" fill="none" stroke="#16a34a" stroke-width="1.6"><rect x="2.5" y="5" width="15" height="10" rx="1" fill="rgba(22,163,74,0.16)"/><path d="M7 5v10M13 5v10" stroke-dasharray="2 1.5"/></svg><span>Flatten / No Bends</span></div>
+            <div class="r-mini" data-cmd="sm.dfm"><svg viewBox="0 0 20 20" fill="none" stroke="#ef4444" stroke-width="1.6"><path d="M10 2.5L2.5 16.5h15L10 2.5z" fill="rgba(239,68,68,0.14)"/><path d="M10 8v4M10 14.2v.6"/></svg><span>Press-Brake DFM</span></div>
+            <div class="r-mini" data-cmd="sm.dxf_pack"><svg viewBox="0 0 20 20" fill="none" stroke="#0284c7" stroke-width="1.6"><rect x="3" y="3" width="14" height="14" rx="2"/><path d="M6 8h8M6 12h5" stroke="#d946ef"/><path d="M14 11v5m-2-2l2 2 2-2" stroke="#16a34a"/></svg><span>DXF 5-Layer Pack</span></div>
+          </div>
+        </div>
+        <div class="r-glabel">FLAT, DFM &amp; EXPORT</div>
+      </div>
+    </div>
+    
+  <div class="domain-tabs">
+    <div class="d-tab">Features</div>
+    <div class="d-tab">Sketch</div>
+    <div class="d-tab active">Sheet Metal</div>
+    <div class="d-tab">Tube &amp; Weldments</div>
+    <div class="d-tab">3D Scan</div>
+    <div class="d-tab">Evaluate &amp; Export</div>
+  </div>
+
+  <div class="sidebar">
+    <div class="sb-filter">
+      <div class="sb-filter-box"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="9" r="5.5"/><path d="M13.5 13.5L17 17"/></svg><span>Filter (:sheet, :bend, :dfm, name...)</span></div>
+    </div>
+    <div class="sb-head"><span>FEATURE HISTORY</span><span>PART STUDIO</span></div>
+    <div class="sb-tree">
+<div class="t-item"><span>▸ Origin &amp; Base Planes (4)</span></div>
+<div class="t-item sm-root"><span>▾ Sheet-Metal</span><span class="t-badge ok">SS400 2mm</span></div>
+<div class="t-item"><span>▸ Base-Flange1</span><span class="t-badge">140×90</span></div>
+<div class="t-item sel" data-tree-id="edge_flange1"><span>▾ Edge-Flange1 (2 Edges)</span><span class="t-badge">Up-to-STL</span></div>
+<div class="t-item indent"><span>└─ FlangeProfile1 (Edited)</span></div>
+<div class="t-item" data-tree-id="hem1"><span>▸ Hem1 (Open · L10 · G1.5)</span><span class="t-badge">180°</span></div>
+<div class="t-item"><span>▸ Jog1 (Z-Offset 12.0mm)</span><span class="t-badge">2 Bends</span></div>
+<div class="t-item"><span>▸ Sketched-Bend1 (45.0°)</span><span class="t-badge">CLine</span></div>
+</div>
+    <div class="rollback-bar">Rollback Bar (End)</div>
+    <div class="sb-lower">
+      <div class="sb-head"><span>ENTITIES &amp; BOM</span><span class="dfm-pill ok">DFM: Brake OK</span></div>
+      <div class="sb-entities">
+<div class="e-row"><span>▸ Scans (1) · PG1_aligned.stl</span><span class="t-badge">65%</span></div>
+<div class="e-row sel"><span>▾ Sheet-Metal Bodies (1)</span><span class="t-badge ok">6 Bends</span></div>
+<div class="e-row" style="padding-left:16px;color:var(--text-muted)"><span>Auto-Miter Gap: 0.50 mm</span></div>
+<div class="e-row"><span>▸ Tube Cut-List (2) · RHS 60×40</span></div>
+</div>
+    </div>
+  </div>
+
+  <div class="viewport">
+    <div class="hud-pill" id="hud-pill">
+      <div class="hud-btn"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 6V3h3M12 3h3v3M15 12v3h-3M6 15H3v-3"/><circle cx="9" cy="9" r="1.5" fill="currentColor"/></svg></div>
+      <div class="hud-btn"><svg viewBox="0 0 18 18" fill="none" stroke="#ef4444" stroke-width="1.6"><path d="M4 5l5-2 5 2v8l-5 2-5-2V5z" stroke="currentColor"/><path d="M9 2v14" stroke="#ef4444"/></svg></div>
+      <div class="hud-sep"></div>
+      <div class="hud-btn on"><svg viewBox="0 0 18 18" fill="none" stroke="#0ea5e9" stroke-width="1.6"><rect x="3" y="3" width="12" height="12" rx="2"/><path d="M3 9h12M9 3v12" stroke-dasharray="2 1.5"/></svg><span>65% ▾</span></div>
+      <div class="hud-sep"></div>
+      <div class="hud-btn"><svg viewBox="0 0 18 18" fill="none" stroke="#0284c7" stroke-width="1.5"><path d="M9 2l6 3.5v7L9 16l-6-3.5v-7L9 2z"/><path d="M9 9l6-3.5M9 9L3 5.5M9 9v7"/></svg></div>
+      <div class="hud-btn"><svg viewBox="0 0 18 18" fill="none" stroke="#0284c7" stroke-width="1.6"><rect x="4" y="4" width="10" height="10" rx="1.5" fill="rgba(6,150,215,0.22)"/><circle cx="9" cy="9" r="1.6" fill="#0284c7"/></svg></div>
+      <div class="hud-btn"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 2l5.5 3.2v6.4L9 14.8l-5.5-3.2V5.2L9 2z" fill="rgba(14,165,233,0.18)"/></svg></div>
+    </div>
+    
+<div data-variant="v1-edge-flange-uptostl-pull-light" data-ribbon-for="v1-edge-flange-uptostl-pull-light" data-active-cmd="sm.edge_flange" data-active-tree="edge_flange1" data-hud-left="420px" data-status-left="Edge Flange: 2 adjacent edges (Auto-Miter 0.5mm) — Drag Instant3D handle or Pull Edge Mini-Bar" data-status-measure="L=45.0mm (OVS) | ∠=90.0° | Up-to-STL Gap 1.0mm">
+  <div class="cmd-card" data-hs="F01">
+    <div class="cc-head">
+      <div class="cc-title"><span class="cc-grip">⋮⋮</span><span>Edge Flange</span></div>
+      <div class="cc-head-btns"><div class="cc-hbtn">–</div><div class="cc-hbtn ok">✓</div><div class="cc-hbtn">✕</div></div>
+    </div>
+    <div class="cc-chips"><span class="chip">Edge #1 (Left 90mm) <b>×</b></span><span class="chip">Edge #2 (Front 140mm) <b>×</b></span></div>
+    <div class="cc-row"><span class="cc-lbl">Auto-Miter Gap</span><div class="cc-val"><span>0.50 mm</span></div></div>
+    <div class="cc-row"><span class="cc-lbl">Flange Angle</span><div class="cc-val"><span>90.0° (⇄ Flip)</span></div></div>
+    <div class="cc-row"><span class="cc-lbl">End Condition</span><div class="cc-val focus"><span>Up to STL (UP-06)</span><span>▾</span></div></div>
+    <div class="cc-row"><span class="cc-lbl">STL Weld Gap</span><div class="cc-val"><span>1.00 mm (L≈45.0)</span></div></div>
+    <div class="cc-row"><span class="cc-lbl">Length Datum</span><div class="cc-val"><span>Outer V. Sharp</span><span>▾</span></div></div>
+    <div class="cc-seg five"><span class="on">Mat In</span><span>Mat Out</span><span>Bend Out</span><span>V.Sharp</span><span>Tangent</span></div>
+    <div class="cc-chk-row"><label class="cc-chk"><span class="chk-box on">✓</span><span>Trim Side Bends</span></label><span class="cc-action-btn">Edit Profile…</span></div>
+    <div class="cc-fold"><span>▸ Custom R / K / Auto-Relief (Rule Inherited)</span><span>▾</span></div>
+    <div class="cc-banner ok">✓ 2 Flanges · Auto-Miter 45° OK · L_min 45.0 ≥ 11.2 mm (V16) · 0 STL Collision.</div>
+  </div>
+  <svg viewBox="0 0 1122 606" style="position:absolute;inset:0;width:1122px;height:606px">
+    <defs>
+      <linearGradient id="plate10" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#94a3b8"/></linearGradient>
+      <linearGradient id="flange10" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.78"/><stop offset="100%" stop-color="#0284c7" stop-opacity="0.9"/></linearGradient>
+    </defs>
+    <polygon points="410,145 960,115 1030,175 480,208" fill="rgba(100,116,139,0.22)" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <text x="795" y="136" fill="#475569" font-size="11" font-weight="700">Target STL Rail (1.0mm Weld Gap)</text>
+    <polygon points="460,400 770,340 930,425 620,488" fill="url(#plate10)" stroke="#334155" stroke-width="1.8"/>
+    <polygon points="460,400 620,488 620,218 460,192" fill="url(#flange10)" stroke="#0369a1" stroke-width="2"/>
+    <polygon points="628,486 930,425 930,248 628,220" fill="url(#flange10)" stroke="#0369a1" stroke-width="2"/>
+    <line x1="624" y1="219" x2="624" y2="487" stroke="#f59e0b" stroke-width="2.8" stroke-dasharray="4 2"/>
+    <rect x="634" y="344" width="132" height="22" rx="4" fill="rgba(15,23,42,0.88)" stroke="#f59e0b"/>
+    <text x="642" y="359" fill="#fbbf24" font-size="10.2" font-weight="700">Auto-Miter 0.50 mm</text>
+    <line x1="944" y1="425" x2="944" y2="248" stroke="#f59e0b" stroke-width="2.5"/>
+    <polygon points="944,236 937,252 951,252" fill="#f59e0b"/>
+    <g stroke="#f59e0b" stroke-width="1.4">
+      <line x1="944" y1="400" x2="954" y2="400"/><line x1="944" y1="370" x2="958" y2="370"/><line x1="944" y1="340" x2="954" y2="340"/>
+      <line x1="944" y1="310" x2="958" y2="310"/><line x1="944" y1="280" x2="954" y2="280"/>
+    </g>
+    <path d="M898,380 A48,48 0 0,1 932,342" fill="none" stroke="#10b981" stroke-width="2.4"/>
+    <circle cx="932" cy="342" r="5" fill="#10b981" stroke="#ffffff" stroke-width="1.5"/>
+  </svg>
+  <div class="gizmo-tag" data-hs-part="F02" style="left:946px;top:268px">L: 45.0 mm (Instant3D)</div>
+  <div class="gizmo-tag" data-hs-part="F02" style="left:946px;top:330px;border-color:#10b981;color:#6ee7b7">∠ 90.0° Drag</div>
+  <div class="mini-bar" data-hs-part="F02" style="left:450px;top:518px">
+    <span style="color:#38bdf8;font-weight:700">Edge Selected (UP-04):</span>
+    <span class="mb-btn pri">↗ Pull Flange</span>
+    <span class="mb-btn">↻ Add Hem</span>
+    <span class="mb-btn">✂ Break Corner</span>
+    <span class="mb-btn">⇄ Flip</span>
+  </div>
+</div>
+
+<div data-variant="v2-miter-hem-jog-sketched-dark" class="hidden" data-ribbon-for="v2-miter-hem-jog-sketched-dark" data-active-cmd="sm.hem" data-active-tree="hem1" data-hud-left="420px" data-status-left="Hem / Miter Flange / Jog / Sketched Bend — All 4 Hem profiles &amp; 4 Bend Positions supported" data-status-measure="Hem: Open 10.0×1.5mm | Jog: 12.0mm | Sketched Bend: 45.0°">
+  <div class="cmd-card" data-hs="F04">
+    <div class="cc-head">
+      <div class="cc-title"><span class="cc-grip">⋮⋮</span><span>Hem (4 Types)</span></div>
+      <div class="cc-head-btns"><div class="cc-hbtn">–</div><div class="cc-hbtn ok">✓</div><div class="cc-hbtn">✕</div></div>
+    </div>
+    <div class="cc-chips"><span class="chip">Top Edge #4 (140mm) <b>×</b></span></div>
+    <div class="cc-row"><span class="cc-lbl">Position</span><div class="cc-seg" style="width:148px"><span class="on">Mat Inside</span><span>Bend Out</span></div></div>
+    <div class="cc-seg"><span>Closed</span><span class="on">Open</span><span>Tear Drop</span><span>Rolled</span></div>
+    <div class="cc-row"><span class="cc-lbl">Hem Length (L)</span><div class="cc-val focus"><span>10.00 mm</span></div></div>
+    <div class="cc-row"><span class="cc-lbl">Hem Gap (G)</span><div class="cc-val"><span>1.50 mm</span></div></div>
+    <div class="cc-row"><span class="cc-lbl">Miter Gap</span><div class="cc-val"><span>0.50 mm</span></div></div>
+    <div class="cc-chk-row"><label class="cc-chk"><span class="chk-box"></span><span>Reverse Direction</span></label><span class="cc-action-btn">Edit Width…</span></div>
+    <div class="cc-fold"><span>▸ Custom Bend Allowance (Rule K=0.42)</span><span>▾</span></div>
+    <div class="cc-banner ok">✓ Open Hem safe for T=2.0mm (R_in = 0.75mm; Tear Drop recommended if crack-sensitive Al).</div>
+  </div>
+  <div style="position:absolute;left:294px;top:62px;width:804px;display:grid;grid-template-columns:1fr 1fr;gap:12px">
+    <div style="background:rgba(24,30,40,0.92);border:1px solid #38bdf8;border-radius:10px;padding:12px">
+      <div style="color:#38bdf8;font-weight:700;margin-bottom:8px">Hem Profiles (R74 · HIDD_SM_HEM)</div>
+      <svg viewBox="0 0 368 155" width="368" height="155">
+        <path d="M18,52 h55 a4,4 0 0 0 0,-8 h-40" fill="none" stroke="#94a3b8" stroke-width="5"/><text x="18" y="72" fill="#cbd5e1" font-size="10">1. Closed (L)</text>
+        <rect x="96" y="16" width="88" height="62" rx="6" fill="rgba(56,189,248,0.12)" stroke="#38bdf8"/>
+        <path d="M108,54 h52 a9,9 0 0 0 0,-18 h-36" fill="none" stroke="#38bdf8" stroke-width="5"/><text x="106" y="72" fill="#38bdf8" font-size="10" font-weight="700">2. Open (L, G)</text>
+        <path d="M200,54 h48 a13,13 0 1 0 -10,-22 l-14,16" fill="none" stroke="#94a3b8" stroke-width="5"/><text x="196" y="72" fill="#cbd5e1" font-size="10">3. Tear Drop (A,R)</text>
+        <path d="M298,54 h36 a14,14 0 1 0 -18,-18" fill="none" stroke="#94a3b8" stroke-width="5"/><text x="292" y="72" fill="#cbd5e1" font-size="10">4. Rolled (A,R)</text>
+        <text x="16" y="108" fill="#fbbf24" font-size="10.2" font-weight="700">Position: Material Inside vs Bend Outside · Auto-Miter on adjacent edges</text>
+        <text x="16" y="128" fill="#94a3b8" font-size="10">Edit Hem Width supports start/end offsets along selected linear edge.</text>
+      </svg>
+    </div>
+    <div data-hs="F03" style="background:rgba(24,30,40,0.92);border:1px solid #374151;border-radius:10px;padding:12px">
+      <div style="color:#38bdf8;font-weight:700;margin-bottom:8px">Miter Flange (R73 · Multi-Edge Chain Sweep)</div>
+      <svg viewBox="0 0 368 155" width="368" height="155">
+        <polygon points="45,120 205,88 300,126 140,151" fill="rgba(148,163,184,0.25)" stroke="#64748b" stroke-width="1.5"/>
+        <polyline points="45,120 45,64 68,58 68,74" fill="none" stroke="#f59e0b" stroke-width="2.6"/>
+        <polygon points="45,120 205,88 205,34 45,64" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="1.6"/>
+        <polygon points="205,88 300,126 300,72 205,34" fill="rgba(56,189,248,0.42)" stroke="#38bdf8" stroke-width="1.6"/>
+        <line x1="205" y1="34" x2="205" y2="88" stroke="#f59e0b" stroke-width="2.4" stroke-dasharray="3 2"/>
+        <text x="16" y="22" fill="#fbbf24" font-size="10" font-weight="700">Normal Profile Sketch</text>
+        <text x="214" y="20" fill="#34d399" font-size="10" font-weight="700">Auto-Miter 0.5mm</text>
+        <text x="214" y="34" fill="#94a3b8" font-size="9.5">Start/End Offset · Trim Side</text>
+      </svg>
+    </div>
+    <div data-hs="F05" style="background:rgba(24,30,40,0.92);border:1px solid #374151;border-radius:10px;padding:12px">
+      <div style="color:#38bdf8;font-weight:700;margin-bottom:8px">Jog (R75 · Dual-Bend Step Offset)</div>
+      <svg viewBox="0 0 368 155" width="368" height="155">
+        <path d="M28,118 L128,118 Q144,118 150,104 L172,56 Q178,42 194,42 L322,42" fill="none" stroke="#38bdf8" stroke-width="8"/>
+        <line x1="138" y1="24" x2="138" y2="136" stroke="#10b981" stroke-width="1.6" stroke-dasharray="4 2"/>
+        <line x1="28" y1="118" x2="128" y2="118" stroke="#10b981" stroke-width="2"/>
+        <text x="30" y="138" fill="#34d399" font-size="10" font-weight="700">Fixed Face</text>
+        <text x="144" y="32" fill="#fbbf24" font-size="10" font-weight="700">Jog Sketch Line</text>
+        <text x="186" y="72" fill="#e2e8f0" font-size="10" font-family="Segoe UI,sans-serif">Outside Offset 12.0 (H_ovr 14.0)</text>
+        <text x="186" y="90" fill="#94a3b8" font-size="9.8">☑ Fix Projected Len · 90° · L_flat 158.92</text>
+      </svg>
+    </div>
+    <div data-hs="F06" style="background:rgba(24,30,40,0.92);border:1px solid #374151;border-radius:10px;padding:12px">
+      <div style="color:#38bdf8;font-weight:700;margin-bottom:8px">Sketched Bend (R76 · 4 Bend Positions)</div>
+      <svg viewBox="0 0 368 155" width="368" height="155">
+        <path d="M28,118 L175,118 Q195,118 208,104 L288,36" fill="none" stroke="#38bdf8" stroke-width="8"/>
+        <line x1="185" y1="22" x2="185" y2="140" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="4 2"/>
+        <text x="34" y="138" fill="#34d399" font-size="10" font-weight="700">Fixed Face</text>
+        <text x="192" y="34" fill="#fbbf24" font-size="9.5" font-weight="700">CLine / Mat In / Out / Bend Out</text>
+        <text x="235" y="110" fill="#38bdf8" font-size="11" font-weight="700">∠ 45.0° UP</text>
+        <text x="34" y="66" fill="#94a3b8" font-size="9.8">Multi-line sketch supported</text>
+      </svg>
+    </div>
+  </div>
+</div>
+
+    
+    <div class="triad">
+      <svg viewBox="0 0 48 42" width="46" height="40">
+        <line x1="22" y1="24" x2="22" y2="6" stroke="#16a34a" stroke-width="2"/><text x="20" y="5" fill="#16a34a" font-size="8" font-weight="700">Y</text>
+        <line x1="22" y1="24" x2="39" y2="31" stroke="#dc2626" stroke-width="2"/><text x="39" y="34" fill="#dc2626" font-size="8" font-weight="700">X</text>
+        <line x1="22" y1="24" x2="7" y2="32" stroke="#2563eb" stroke-width="2"/><text x="2" y="36" fill="#2563eb" font-size="8" font-weight="700">Z</text>
+        <circle cx="22" cy="24" r="2.2" fill="#64748b"/>
+      </svg>
+      <span style="font-size:8.5px;color:var(--text-muted);margin-top:-4px">*Iso</span>
+    </div>
+    
+  </div>
+
+  <div class="statusbar">
+    <span id="status-left">Edge Flange: 2 adjacent edges (Auto-Miter 0.5mm) — Drag Instant3D handle or Pull Edge Mini-Bar</span>
+    <div class="sb-right">
+      <span class="sb-measure" id="status-measure">L=45.0mm (OVS) | ∠=90.0° | Up-to-STL Gap 1.0mm</span>
+      <span>|</span>
+      <div class="sb-filter-pills">
+        <span class="sb-fp on">All</span><span class="sb-fp">Face</span><span class="sb-fp">Edge</span><span class="sb-fp">Bend</span>
+      </div>
+      <span>| X 142.4 Y 68.0 Z 24.0 | MMGS</span>
+    </div>
+  </div>
+</div>
+
+<div id="review-bar">
+  <strong>INS-SW-10 — Edge Flange (Up-to-STL, Pull Edge, Instant3D), Miter, Hem, Jog & Sketched Bend:</strong>
+  <button id="btn-v1-edge-flange-uptostl-pull-light" onclick="setVariant('v1-edge-flange-uptostl-pull-light')">v1 · Photo Booth (Edge Flange + Pull + Instant3D)</button><button id="btn-v2-miter-hem-jog-sketched-dark" onclick="setVariant('v2-miter-hem-jog-sketched-dark')">v2 · Dark Sky (Hem / Miter / Jog / Sketched Bend)</button>
+  <span style="margin-left:auto;color:#94a3b8">Offline Prototype · 1366×768 Native Viewport · Desktop UI v2.0</span>
+</div>
+<script>
+const VARIANTS = { 'v1-edge-flange-uptostl-pull-light': {dark: false, themeLabel: 'Photo Booth'}, 'v2-miter-hem-jog-sketched-dark': {dark: true, themeLabel: 'Dark Sky'} };
+function setVariant(vid) {
+  const cfg = VARIANTS[vid] || VARIANTS['v1-edge-flange-uptostl-pull-light'];
+  const app = document.getElementById('app');
+  app.classList.toggle('dark', cfg.dark);
+  document.getElementById('theme-name').textContent = cfg.themeLabel;
+  document.querySelectorAll('[data-variant]').forEach(el => {
+    el.classList.toggle('hidden', el.getAttribute('data-variant') !== vid);
+  });
+  document.querySelectorAll('#review-bar button').forEach(b => b.classList.remove('on'));
+  const btn = document.getElementById('btn-' + vid);
+  if (btn) btn.classList.add('on');
+  document.querySelectorAll('[data-ribbon-for]').forEach(el => {
+    if (el.getAttribute('data-ribbon-for') === vid) {
+      const cmd = el.getAttribute('data-active-cmd');
+      document.querySelectorAll('.r-hero, .r-mini').forEach(r => r.classList.toggle('active', r.getAttribute('data-cmd') === cmd));
+      const treeSel = el.getAttribute('data-active-tree');
+      if (treeSel !== null) {
+        document.querySelectorAll('.sb-tree .t-item').forEach(t => t.classList.toggle('sel', treeSel !== '' && t.getAttribute('data-tree-id') === treeSel));
+      }
+      const hud = document.getElementById('hud-pill');
+      if (hud) hud.style.left = el.getAttribute('data-hud-left') || '420px';
+      const sl = el.getAttribute('data-status-left');
+      const sm = el.getAttribute('data-status-measure');
+      if (sl) document.getElementById('status-left').textContent = sl;
+      if (sm) document.getElementById('status-measure').textContent = sm;
+    }
+  });
+}
+const q = new URLSearchParams(location.search).get('variant');
+setVariant(q && VARIANTS[q] ? q : 'v1-edge-flange-uptostl-pull-light');
+</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "source_id": "R31",
+  "pdf_name": "R31_SW2025_Sketch_Modify_Patterns_Polygons.pdf",
+  "pdf_sha256": "2bf8ae21737aa926b0505740400f45ced18864a037847b1ca9fa8aa81974d15b",
+  "physical_pages": 3,
+  "dpi": 150,
+  "visually_reviewed": false,
+  "pages": [
+    {
+      "pdf_page": 1,
+      "printed_label": null,
+      "image": "pdf-001.png",
+      "sha256": "145f8d154987173617722b1fa03001f4ef68474a5937b78d6141258ccd91dbc8",
+      "width": 1650,
+      "height": 2125
+    },
+    {
+      "pdf_page": 2,
+      "printed_label": null,
+      "image": "pdf-002.png",
+      "sha256": "cf20e8d17355fdf9c6dd62e4ff2192875b47cdcea0ecba74962d59f337d65f7c",
+      "width": 1650,
+      "height": 2125
+    },
+    {
+      "pdf_page": 3,
+      "printed_label": null,
+      "image": "pdf-003.png",
+      "sha256": "bdd461b99d495b9dcbbb96ce780204eb7ed7a9f32a5f4a30f9046d738aa848b6",
+      "width": 1650,
+      "height": 2125
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "D01",
+    "label": "SurfaceRibbon17Spec",
+    "meaning": "Cấu hình 17 nút 3 cấp trên CommandManagerBarV2 Tab #7 (SurfaceSubD=3, giữ SheetMetal==2, rộng 1,026 px)",
+    "source": "TubeCAD.UI::SurfaceRibbonSpecs",
+    "units": "px / enum",
+    "direction": "read",
+    "validity": "17 unique SVGs, 0 double arrow, width <= 1366"
+  },
+  {
+    "id": "D02",
+    "label": "SmartScanRoiSpec",
+    "meaning": "Vùng ROI zero-copy trên ImmutableRawMesh (mode, stepAngle, fillPinholes<=30, keepHoleLoopIds, interiorHoleRimPoints)",
+    "source": "TubeCAD.SubDCore::ScanSmartRoiOps",
+    "units": "mm / deg / tris",
+    "direction": "read/write",
+    "validity": "triangles > 0, nonManifold == 0"
+  },
+  {
+    "id": "D03",
+    "label": "AutoQuadWrapRecipe",
+    "meaning": "Tham số dựng quad tất định (targetFaces, creaseAngleDeg, multiScale±1.8mm, scaleCalib, icpSymmetry)",
+    "source": "TubeCAD.SubDCore::InstantMeshesAdapter",
+    "units": "quads / deg / mm",
+    "direction": "read/write",
+    "validity": "quadRatio == 100%, 100 <= target <= 1200"
+  },
+  {
+    "id": "D04",
+    "label": "ConvertSettingsSpec",
+    "meaning": "Tham số chuyển đổi Sub-D -> B-Rep (Normal Direct C² vs 1-to-1, iso=2/3, Bfr G¹, keepOpenShell)",
+    "source": "TubeCAD.SurfaceBRep::OcctPatchBridge",
+    "units": "mm / deg / enum",
+    "direction": "read/write",
+    "validity": "iso in {2,3}, sewingTol > 0"
+  }
+]

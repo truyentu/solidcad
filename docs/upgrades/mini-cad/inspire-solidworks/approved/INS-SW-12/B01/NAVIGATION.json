@@ -1,0 +1,18 @@
+[
+  {
+    "id": "N01",
+    "label": "Ribbon Tri-View Flat 2D <-> Split Viewport Drawer",
+    "rule": "Bật/tắt mượt ngăn phải 472px không làm mất góc camera 3D; kéo vách ngăn thay đổi tỷ lệ 3D/2D.",
+    "destination": "SheetMetalTriViewDrawer",
+    "return_context": "Full 3D Viewport",
+    "cancel": "Toggle button / Esc"
+  },
+  {
+    "id": "N02",
+    "label": "DFM Pill / Alert -> [Locate] -> Sync 3D + 2D",
+    "rule": "Bấm vào lỗi DFM tự phóng to đúng vùng lỗi trên cả 3D lẫn 2D Flat Pattern.",
+    "destination": "3D + 2D Focus Target",
+    "return_context": "Sheet Metal Tab",
+    "cancel": "Esc"
+  }
+]

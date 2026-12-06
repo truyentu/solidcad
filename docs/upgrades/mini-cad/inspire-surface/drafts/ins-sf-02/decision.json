@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "screen_id": "INS-SF-02",
+  "baseline_id": "B01",
+  "review_sha256": "9059ba8a9195501927a031fdcf0052c3f4361bbea7a4227bdecd2d9e53681752",
+  "decision_id": "DEC-INS-SF-02-B01",
+  "user_statement": "duyệt",
+  "dimensions": {
+    "layout": [
+      "v1-edit-cage-triad-crease-light",
+      "v2-hybrid-pin-freepull-flange-dark"
+    ],
+    "functions": [
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F05",
+      "F06",
+      "F07",
+      "F08"
+    ],
+    "data": [
+      "D01",
+      "D02",
+      "D03"
+    ],
+    "navigation": [
+      "N01"
+    ],
+    "acceptance": [
+      "AC01",
+      "AC02",
+      "AC03"
+    ]
+  }
+}

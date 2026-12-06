@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1366,initial-scale=1">
+<title>TubeCAD × SOLIDWORKS Inspire Prototype — INS-SW-04 (Parametric History Loop)</title>
+<style>
+  * { box-sizing: border-box; user-select: none; }
+  html, body { margin: 0; padding: 0; background: #111827; font-family: "Segoe UI", system-ui, sans-serif; }
+  #app { position: relative; width: 1366px; height: 768px; overflow: hidden; background: #e9edf2; color: #1e293b; }
+  #app.dark { background: #141b24; color: #e2e8f0; }
+
+  .titlebar {
+    position: absolute; left: 0; top: 0; width: 1366px; height: 28px;
+    background: #f8fafc; border-bottom: 1px solid #cbd5e1;
+    display: flex; align-items: center; justify-content: space-between; padding: 0 12px; font-size: 12px; color: #334155;
+  }
+  #app.dark .titlebar { background: #0f172a; border-color: #1e293b; color: #cbd5e1; }
+  .proto-tag { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; border-radius: 3px; padding: 1px 6px; font-size: 10.5px; font-weight: 600; }
+  .menubar {
+    position: absolute; left: 0; top: 28px; width: 1366px; height: 22px;
+    background: #1e2530; color: #cbd5e1; display: flex; align-items: center; gap: 18px; padding: 0 12px; font-size: 12px;
+  }
+  .header-strip {
+    position: absolute; left: 0; top: 50px; width: 1366px; height: 38px;
+    background: #222933; display: flex; align-items: center; padding: 0 12px; gap: 6px;
+  }
+  .ws-pill { padding: 4px 10px; border-radius: 4px; font-size: 11.5px; font-weight: 700; color: #94a3b8; background: #151a21; }
+  .ws-pill.active { background: #0284c7; color: #ffffff; }
+  .tab-btn { padding: 5px 12px; border-radius: 4px; font-size: 12px; color: #cbd5e1; }
+  .tab-btn.active { background: #0f172a; color: #38bdf8; border: 1px solid #0284c7; font-weight: 600; }
+  .theme-pill { margin-left: auto; padding: 4px 11px; border-radius: 14px; font-size: 11.5px; background: #334155; color: #f1f5f9; border: 1px solid #475569; }
+
+  .ribbon {
+    position: absolute; left: 0; top: 88px; width: 1366px; height: 76px;
+    background: #f8fafc; border-bottom: 1px solid #cbd5e1; display: flex; align-items: stretch; padding: 6px 14px; gap: 14px;
+  }
+  #app.dark .ribbon { background: #1e293b; border-color: #334155; }
+  .r-group { display: flex; flex-direction: column; justify-content: space-between; padding-right: 14px; border-right: 1px solid #cbd5e1; }
+  #app.dark .r-group { border-color: #334155; }
+  .r-btns { display: flex; gap: 7px; align-items: center; }
+  .r-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 50px; height: 44px; padding: 2px 6px; border-radius: 5px; font-size: 11px; color: inherit; }
+  .r-btn.active { background: rgba(2,132,199,0.18); outline: 1.5px solid #0284c7; color: #0284c7; font-weight: 700; }
+  #app.dark .r-btn.active { color: #38bdf8; outline-color: #38bdf8; }
+  .r-ico { width: 20px; height: 20px; border-radius: 4px; margin-bottom: 2px; display: flex; align-items: center; justify-content: center; background: rgba(14,165,233,0.15); color: #0284c7; font-weight: 700; font-size: 12px; }
+  #app.dark .r-ico { background: rgba(56,189,248,0.18); color: #38bdf8; }
+  .r-gtitle { font-size: 9.5px; text-align: center; letter-spacing: 0.6px; color: #64748b; font-weight: 700; }
+
+  /* Left Dock: FeatureManager Parametric Tree */
+  .dock {
+    position: absolute; left: 0; top: 164px; width: 274px; height: 546px;
+    background: #ffffff; border-right: 1px solid #cbd5e1; display: flex; flex-direction: column; font-size: 11.5px;
+  }
+  #app.dark .dock { background: #19222d; border-color: #334155; }
+  .dock-tabs { display: flex; border-bottom: 1px solid #cbd5e1; background: #f1f5f9; padding: 4px 6px 0; gap: 4px; }
+  #app.dark .dock-tabs { background: #0f172a; border-color: #334155; }
+  .dock-tab { padding: 5px 9px; font-size: 11.5px; color: #64748b; }
+  .dock-tab.active { border-bottom: 2px solid #0284c7; color: #0284c7; font-weight: 700; background: #ffffff; border-radius: 4px 4px 0 0; }
+  #app.dark .dock-tab.active { background: #19222d; color: #38bdf8; }
+  .tree { padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; position: relative; }
+  .t-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px; border-radius: 5px; }
+  .t-row.parent { background: rgba(59,130,246,0.12); color: #1d4ed8; border-left: 3px solid #3b82f6; }
+  #app.dark .t-row.parent { color: #93c5fd; }
+  .t-row.sel { background: rgba(2,132,199,0.20); color: #0369a1; font-weight: 700; border-left: 3px solid #0284c7; }
+  #app.dark .t-row.sel { color: #7dd3fc; }
+  .t-row.child { background: rgba(6,182,212,0.12); color: #0e7490; border-left: 3px solid #06b6d4; }
+  #app.dark .t-row.child { color: #67e8f9; }
+  .t-row.sup { color: #94a3b8; text-decoration: line-through; opacity: 0.72; }
+  .t-row.warn { background: #fef2f2; color: #b91c1c; border-left: 3px solid #ef4444; font-weight: 700; }
+  .rb-line-tree {
+    height: 4px; background: #f59e0b; border-radius: 2px; margin: 3px 0;
+    box-shadow: 0 0 6px rgba(245,158,11,0.6);
+  }
+
+  /* Context Menu over Feature Tree (Variant v1): abs [168, 286, 198, 178] */
+  .ctx-menu {
+    position: absolute; left: 168px; top: 286px; width: 198px;
+    background: #0f172a; color: #f8fafc; border: 1.5px solid #38bdf8; border-radius: 8px;
+    padding: 5px; box-shadow: 0 12px 28px rgba(0,0,0,0.35); z-index: 20; font-size: 11.5px;
+  }
+  .cm-item { padding: 5px 8px; border-radius: 4px; display: flex; justify-content: space-between; }
+  .cm-item.on { background: #0284c7; font-weight: 700; }
+  .cm-sep { height: 1px; background: #334155; margin: 4px 0; }
+
+  .viewport {
+    position: absolute; left: 274px; top: 164px; width: 1092px; height: 546px;
+    background: linear-gradient(180deg, #dde4ec 0%, #eef2f6 100%); overflow: hidden;
+  }
+  #app.dark .viewport { background: radial-gradient(circle at 52% 48%, #223042 0%, #131b25 85%); }
+
+  .hud-bar {
+    position: absolute; left: 178px; top: 14px; width: 590px; height: 38px;
+    background: rgba(255,255,255,0.94); border: 1px solid #cbd5e1; border-radius: 8px;
+    display: flex; align-items: center; padding: 0 12px; gap: 10px; font-size: 11.5px;
+  }
+  #app.dark .hud-bar { background: rgba(25,34,45,0.94); border-color: #334155; color: #e2e8f0; }
+  .hud-chip.on { padding: 4px 8px; border-radius: 5px; background: rgba(2,132,199,0.16); color: #0284c7; border: 1px solid #38bdf8; font-weight: 600; }
+
+  .cmd-card {
+    position: absolute; left: 786px; top: 60px; width: 292px;
+    background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(15,23,42,0.16); padding: 11px 13px; font-size: 11.5px;
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  #app.dark .cmd-card { background: #1e293b; border-color: #475569; color: #f1f5f9; }
+  .cc-title { font-weight: 700; font-size: 13px; display: flex; justify-content: space-between; color: #0284c7; }
+  #app.dark .cc-title { color: #38bdf8; }
+  .cc-field { display: flex; justify-content: space-between; align-items: center; }
+  .cc-inp { width: 148px; padding: 4px 8px; border: 1.5px solid #0284c7; border-radius: 4px; background: #eff6ff; font-weight: 700; color: #0c4a6e; }
+  #app.dark .cc-inp { background: #0c2d48; border-color: #38bdf8; color: #e0f2fe; }
+  .cc-pickbox { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 8px; font-size: 11px; }
+  #app.dark .cc-pickbox { background: #0f172a; border-color: #475569; }
+  .cc-banner { background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; border-radius: 6px; padding: 6px 8px; font-size: 10.5px; }
+  #app.dark .cc-banner { background: #064e3b; border-color: #10b981; color: #a7f3d0; }
+  .cc-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+  .cc-btn { padding: 5px 11px; border-radius: 5px; border: 1px solid #cbd5e1; font-size: 11.5px; }
+  .cc-btn.pri { background: #16a34a; color: #ffffff; border-color: #16a34a; font-weight: 700; }
+
+  /* F07 Hotspot: What's Wrong Rebuild Diagnostic Modal (Variant v3)
+     abs [486, 228, 438, 198] => vp left=212, top=64, w=438, h=198 */
+  .whats-wrong-card {
+    position: absolute; left: 212px; top: 64px; width: 438px; height: 198px;
+    background: #ffffff; border: 2px solid #ef4444; border-radius: 10px;
+    box-shadow: 0 12px 28px rgba(185,28,28,0.22); padding: 12px 14px; font-size: 11.5px;
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .ww-hdr { font-weight: 800; font-size: 13px; color: #b91c1c; display: flex; justify-content: space-between; }
+  .ww-row { background: #fef2f2; border: 1px solid #fecaca; border-radius: 6px; padding: 7px 9px; color: #7f1d1d; }
+  .ww-btns { display: flex; gap: 8px; margin-top: auto; justify-content: flex-end; }
+  .ww-btn { padding: 5px 10px; border-radius: 5px; font-weight: 700; font-size: 11px; border: 1px solid #cbd5e1; background: #f8fafc; }
+  .ww-btn.fix { background: #0284c7; color: #ffffff; border-color: #0284c7; }
+
+  /* F06 Hotspot: Bottom ParametricTimelineBar with Draggable Rollback Bar [0, 710, 680, 32] */
+  .timeline {
+    position: absolute; left: 0; top: 710px; width: 1366px; height: 32px;
+    background: #f8fafc; border-top: 1px solid #cbd5e1; display: flex; align-items: center; padding: 0 12px; gap: 6px;
+  }
+  #app.dark .timeline { background: #19222d; border-color: #334155; }
+  .tl-chip {
+    padding: 3px 8px; border-radius: 5px; border: 1px solid #94a3b8; font-size: 11px; font-weight: 600;
+    background: #ffffff; color: #1e293b; display: flex; align-items: center; gap: 4px;
+  }
+  #app.dark .tl-chip { background: #0f172a; color: #e2e8f0; border-color: #475569; }
+  .tl-chip.sel { border-color: #0284c7; background: #e0f2fe; color: #0369a1; font-weight: 800; }
+  .tl-chip.sup { opacity: 0.45; text-decoration: line-through; }
+  .tl-chip.rolled { opacity: 0.38; border-style: dashed; }
+  .rollback-handle {
+    width: 8px; height: 26px; background: #f59e0b; border: 1.5px solid #92400e; border-radius: 3px;
+    box-shadow: 0 0 8px rgba(245,158,11,0.8);
+  }
+
+  .statusbar {
+    position: absolute; left: 0; top: 742px; width: 1366px; height: 26px;
+    background: #f1f5f9; border-top: 1px solid #cbd5e1; display: flex; align-items: center; padding: 0 12px; gap: 12px; font-size: 11.5px;
+  }
+  #app.dark .statusbar { background: #0f172a; border-color: #1e293b; color: #cbd5e1; }
+  .mode-badge { padding: 2px 8px; border-radius: 4px; background: #fef3c7; color: #92400e; font-weight: 700; font-size: 11px; }
+  .hidden { display: none !important; }
+
+  #review-bar {
+    width: 1366px; padding: 12px 18px; background: #0f172a; color: #e2e8f0;
+    border-top: 2px solid #38bdf8; display: flex; gap: 10px; align-items: center; font-size: 12.5px;
+  }
+  #review-bar button { padding: 6px 12px; border-radius: 5px; border: 1px solid #475569; background: #1e293b; color: #f8fafc; cursor: pointer; font-size: 12px; }
+  #review-bar button.on { background: #0284c7; border-color: #7dd3fc; font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="titlebar">
+    <span>TubeCAD — Scan-Referenced Fabrication CAD — PG1_aligned.stl * [Parametric History Edit]</span>
+    <span class="proto-tag">SIMULATED PROTOTYPE FIXTURE · INS-SW-04</span>
+  </div>
+  <div class="menubar">
+    <span>File</span><span>Edit</span><span>View</span><span>Tools</span><span>Features</span><span>Help</span>
+  </div>
+  <div class="header-strip">
+    <span class="ws-pill active">DESIGN</span>
+    <span class="ws-pill">FABRICATE</span>
+    <span class="tab-btn">1. Scan &amp; Prep</span>
+    <span class="tab-btn">2. Datum (STL)</span>
+    <span class="tab-btn active">3. 3D Part</span>
+    <span class="tab-btn">4. Tube Frame</span>
+    <span class="tab-btn">5. Inspect &amp; Export</span>
+    <span class="theme-pill" id="theme-pill">◐ Photo Booth</span>
+  </div>
+
+  <div class="ribbon">
+    <div class="r-group">
+      <div class="r-btns">
+        <div class="r-btn active"><div class="r-ico">⬡</div>Extrude</div>
+        <div class="r-btn"><div class="r-ico">◰</div>Cut</div>
+        <div class="r-btn"><div class="r-ico">◎</div>Hole Wiz</div>
+        <div class="r-btn"><div class="r-ico">╭</div>Fillet</div>
+        <div class="r-btn"><div class="r-ico">⫿</div>Mirror</div>
+      </div>
+      <div class="r-gtitle">3D FEATURES</div>
+    </div>
+    <div class="r-group" style="border-right:none">
+      <div class="r-btns">
+        <div class="r-btn"><div class="r-ico">✎</div>Edit Def</div>
+        <div class="r-btn"><div class="r-ico">◫</div>Edit Plane</div>
+        <div class="r-btn"><div class="r-ico">⏸</div>Suppress</div>
+        <div class="r-btn"><div class="r-ico">↻</div>Rebuild</div>
+        <div class="r-btn"><div class="r-ico">⚠</div>What's Wrong</div>
+      </div>
+      <div class="r-gtitle">PARAMETRIC HISTORY &amp; DIAGNOSTICS</div>
+    </div>
+  </div>
+
+  <!-- F01 Hotspot: Feature Tree with Parent/Child Highlight & Rollback Bar [0, 164, 274, 546] -->
+  <div class="dock">
+    <div class="dock-tabs">
+      <div class="dock-tab">Scene Browser</div>
+      <div class="dock-tab active">Feature Tree</div>
+      <div class="dock-tab">Roll Cage</div>
+    </div>
+    <div class="tree">
+      <div class="t-row"><span>◫ 3-Point Plane 1</span><span>☑</span></div>
+      <div class="t-row"><span>◫ 3-Point Plane 2 (Boss)</span><span>☑</span></div>
+      <div class="t-row parent" id="ft-sk1"><span>✎ Sketch1 (Parent)</span><span>↑</span></div>
+      <div class="t-row sel" id="ft-ext1"><span>⬡ Extrude1 (25→38 mm)</span><span>✎</span></div>
+      <div class="t-row child" id="ft-hole1"><span>◎ HoleWizard1 (4×M8)</span><span>↓</span></div>
+      <div class="rb-line-tree hidden" id="tree-rb-bar"></div>
+      <div class="t-row child" id="ft-fil1"><span>╭ Fillet1 (R6.0 mm)</span><span>↓</span></div>
+      <div class="t-row sup"><span>⏸ Gusset1 [Suppressed]</span><span>—</span></div>
+    </div>
+  </div>
+
+  <!-- Context Menu on Feature Tree / Timeline (Variant v1) -->
+  <div class="ctx-menu" id="ctx-menu">
+    <div class="cm-item on"><span>✎ Edit Feature…</span><span>DblClick</span></div>
+    <div class="cm-item"><span>📐 Edit Sketch…</span><span></span></div>
+    <div class="cm-item"><span>◫ Edit Sketch Plane…</span><span></span></div>
+    <div class="cm-sep"></div>
+    <div class="cm-item"><span>⏸ Suppress / Unsuppress</span><span></span></div>
+    <div class="cm-item"><span>⏮ Rollback to Here</span><span></span></div>
+    <div class="cm-item" style="color:#fca5a5"><span>🗑 Delete Feature…</span><span>Del</span></div>
+  </div>
+
+  <div class="viewport">
+    <svg width="1092" height="546" viewBox="0 0 1092 546" style="position:absolute;left:0;top:0">
+      <!-- ================= VARIANT 1: EDIT FEATURE LIVE GHOST vs UPDATED PREVIEW ================= -->
+      <g id="svg-v1">
+        <!-- F03 Zone: [506, 244, 348, 250] abs => vp x=232..580, y=80..330 -->
+        <!-- Previous 25mm Ghost State -->
+        <polygon points="256,195 456,165 456,252 256,282" fill="rgba(148,163,184,0.32)" stroke="#64748b" stroke-width="1.8" stroke-dasharray="5,4"/>
+        <text x="262" y="184" fill="#64748b" font-size="10.5" font-weight="700">Old Depth: 25.0 mm</text>
+        <!-- Updated 38mm Live Cyan Preview + Downstream Holes Moving Automatically! -->
+        <polygon points="256,195 548,152 548,266 256,282" fill="rgba(14,165,233,0.42)" stroke="#0284c7" stroke-width="2.6"/>
+        <circle cx="495" cy="196" r="11" fill="#e2e8f0" stroke="#0369a1" stroke-width="2"/>
+        <circle cx="495" cy="236" r="11" fill="#e2e8f0" stroke="#0369a1" stroke-width="2"/>
+        <text x="348" y="308" fill="#0369a1" font-size="11.5" font-weight="800">Live Rebuild Preview: 38.0 mm (+HoleWizard1 &amp; Fillet1 updated)</text>
+      </g>
+
+      <!-- ================= VARIANT 2: EDIT SKETCH PLANE RE-ATTACHMENT ================= -->
+      <g id="svg-v2" class="hidden">
+        <!-- F04 Zone: [500, 238, 368, 262] abs => vp x=226..594, y=74..336 -->
+        <!-- Old Host Plane (XY Plane) -->
+        <polygon points="236,210 356,190 356,315 236,335" fill="rgba(148,163,184,0.20)" stroke="#64748b" stroke-width="1.8" stroke-dasharray="5,4"/>
+        <text x="236" y="182" fill="#94a3b8" font-size="10.5">Old Host: XY Plane</text>
+        <!-- Curved Transfer Arrow -->
+        <path d="M 332,235 Q 405,140 468,185" fill="none" stroke="#f59e0b" stroke-width="3" stroke-dasharray="6,3"/>
+        <polygon points="475,190 457,188 465,174" fill="#f59e0b"/>
+        <!-- New Inclined Host Plane: 3-Point Plane 2 (Engine Boss) with Transferred Sketch + Triad -->
+        <polygon points="432,126 584,96 596,262 444,292" fill="rgba(16,185,129,0.22)" stroke="#10b981" stroke-width="2.6"/>
+        <rect x="472" y="156" width="84" height="76" rx="8" fill="rgba(56,189,248,0.32)" stroke="#38bdf8" stroke-width="2.4"/>
+        <circle cx="514" cy="194" r="14" fill="none" stroke="#38bdf8" stroke-width="2.4"/>
+        <text x="434" y="316" fill="#6ee7b7" font-size="11" font-weight="800">◫ New Host: 3-Point Plane 2 (+N / XAxis Triad Preview)</text>
+      </g>
+
+      <!-- ================= VARIANT 3: ROLLBACK BAR & WHAT'S WRONG DIAGNOSTICS ================= -->
+      <g id="svg-v3" class="hidden">
+        <polygon points="270,295 540,265 540,385 270,415" fill="#94a3b8" stroke="#475569" stroke-width="2"/>
+        <!-- Valid Edge in Green vs Missing Split Edge in Red Dashed -->
+        <line x1="270" y1="295" x2="540" y2="265" stroke="#16a34a" stroke-width="4.5"/>
+        <line x1="540" y1="265" x2="540" y2="385" stroke="#ef4444" stroke-width="4.5" stroke-dasharray="6,4"/>
+        <text x="272" y="438" fill="#b91c1c" font-size="11" font-weight="800">Red Dashed = Missing TopoRef Edge&lt;2&gt; · Green = Intact Edge&lt;1&gt;</text>
+      </g>
+    </svg>
+
+    <div class="hud-bar">
+      <span>STL 35%</span>
+      <span class="hud-chip on">Live Parametric Rebuild</span>
+      <span style="margin-left:auto;font-weight:700;color:#0284c7">Undo/Redo Atomic Transaction</span>
+    </div>
+
+    <!-- F02: Edit Feature FloatingCommandCard (v1) [1060, 224, 292, 386] -->
+    <div class="cmd-card" id="card-v1">
+      <div class="cc-title"><span>✎ Edit Feature: Extrude1</span><span>✕</span></div>
+      <div class="cc-pickbox"><b>Parent Sketch:</b> Sketch1 (on 3-Point Plane 1)<br><b>Downstream Dependents:</b> HoleWizard1, Fillet1</div>
+      <div class="cc-field"><span>End Condition</span><span class="cc-inp">Blind ▾</span></div>
+      <div class="cc-field"><span>Depth (was 25.0)</span><span class="cc-inp">38.00 mm</span></div>
+      <div class="cc-field"><span>Merge Result</span><span class="cc-inp">☑ Checked</span></div>
+      <div class="cc-banner">Modifying Extrude1 automatically recomputes HoleWizard1 &amp; Fillet1 on ✓ OK. Cancel restores exact 25.0 mm state.</div>
+      <div class="cc-actions"><span class="cc-btn">✕ Cancel</span><span class="cc-btn pri">✓ Update &amp; Rebuild</span></div>
+    </div>
+
+    <!-- F05: Edit Sketch Plane Card (v2) [1060, 224, 292, 362] -->
+    <div class="cmd-card hidden" id="card-v2">
+      <div class="cc-title"><span>◫ Edit Sketch Plane: Sketch1</span><span>✕</span></div>
+      <div class="cc-pickbox"><b>Previous Host:</b> XY Plane (Front)<br><b>New Host Plane/Face:</b> 3-Point Plane 2</div>
+      <div class="cc-field"><span>Normal Direction</span><span class="cc-inp">+Normal [Flip]</span></div>
+      <div class="cc-field"><span>Horizontal XAxis</span><span class="cc-inp">Auto-Align ▾</span></div>
+      <div class="cc-banner">Transfers 2D Sketch1 onto 3-Point Plane 2 and rebuilds child Extrude1 + HoleWizard1 without recreating features!</div>
+      <div class="cc-actions"><span class="cc-btn">✕ Cancel</span><span class="cc-btn pri">✓ Re-attach &amp; Rebuild</span></div>
+    </div>
+
+    <!-- F07: What's Wrong Rebuild Diagnostic Modal (v3) [486, 228, 438, 198] -->
+    <div class="whats-wrong-card hidden" id="ww-card">
+      <div class="ww-hdr"><span>⚠ What's Wrong — Rebuild Diagnostics (1 Warning)</span><span>✕</span></div>
+      <div class="ww-row">
+        <b>Feature: Fillet1</b> (Child of Extrude1)<br>
+        <code>WARN_MISSING_TOPOREF</code>: 1 of 2 referenced edges no longer exists after upstream profile edit. Edge&lt;1&gt; remains valid.
+      </div>
+      <div style="font-size:11px;color:#475569">Choose <b>Re-pick Missing Edge</b> to open Fillet1 with Edge&lt;1&gt; preserved, or drag the <b>Rollback Bar</b> above Fillet1 to inspect upstream geometry.</div>
+      <div class="ww-btns">
+        <span class="ww-btn">⏸ Suppress Fillet1</span>
+        <span class="ww-btn fix">╭ Re-pick Missing Edge…</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- F06: Interactive ParametricTimelineBar + Rollback Bar [0, 710, 680, 32] -->
+  <div class="timeline">
+    <span class="tl-chip">◫ Plane1</span>
+    <span class="tl-chip">✎ Sketch1</span>
+    <span class="tl-chip sel" id="tl-ext">⬡ Extrude1</span>
+    <span class="tl-chip">◎ HoleWiz1</span>
+    <div class="rollback-handle" title="Drag Rollback Bar"></div>
+    <span class="tl-chip" id="tl-fil">╭ Fillet1</span>
+    <span class="tl-chip sup">⏸ Gusset1</span>
+    <span style="margin-left:auto;font-size:11px;color:#64748b">Double-click node = Edit · Drag amber bar = Rollback history</span>
+  </div>
+  <div class="statusbar">
+    <span class="mode-badge">EDIT HISTORY</span>
+    <span id="status-text">Editing Extrude1 (25.0 → 38.0 mm) · Downstream HoleWizard1 &amp; Fillet1 queued for automatic PartDocument::recompute()</span>
+    <span style="margin-left:auto">QUndoStack Ready</span>
+  </div>
+</div>
+
+<div id="review-bar">
+  <b>INS-SW-04 Interactive Prototype:</b>
+  <button onclick="setVariant('v1-edit-feature-live-rebuild')" id="btn-v1">v1 · Edit Feature + Context Menu + Live Rebuild</button>
+  <button onclick="setVariant('v2-edit-sketch-plane-reattach')" id="btn-v2">v2 · Edit Sketch Plane Re-attachment (Dark Sky)</button>
+  <button onclick="setVariant('v3-timeline-rollback-suppress')" id="btn-v3">v3 · Timeline Rollback Bar + Suppress + What's Wrong</button>
+</div>
+
+<script>
+function setVariant(v) {
+  const isV1 = (v === 'v1-edit-feature-live-rebuild');
+  const isV2 = (v === 'v2-edit-sketch-plane-reattach');
+  const isV3 = (v === 'v3-timeline-rollback-suppress');
+
+  document.getElementById('app').classList.toggle('dark', isV2);
+  document.getElementById('theme-pill').textContent = isV2 ? '☾ Dark Sky' : '◐ Photo Booth';
+
+  document.getElementById('svg-v1').classList.toggle('hidden', !isV1);
+  document.getElementById('svg-v2').classList.toggle('hidden', !isV2);
+  document.getElementById('svg-v3').classList.toggle('hidden', !isV3);
+
+  document.getElementById('ctx-menu').classList.toggle('hidden', !isV1);
+  document.getElementById('card-v1').classList.toggle('hidden', !isV1);
+  document.getElementById('card-v2').classList.toggle('hidden', !isV2);
+  document.getElementById('ww-card').classList.toggle('hidden', !isV3);
+  document.getElementById('tree-rb-bar').classList.toggle('hidden', !isV3);
+
+  document.getElementById('ft-fil1').className = isV3 ? 't-row warn' : 't-row child';
+  document.getElementById('tl-fil').className = isV3 ? 'tl-chip rolled' : 'tl-chip';
+
+  const st = document.getElementById('status-text');
+  if (isV1) st.textContent = 'Editing Extrude1 (25.0 → 38.0 mm) · Double-click or RMB any tree/timeline node to reopen its FloatingCommandCard';
+  else if (isV2) st.textContent = 'Edit Sketch Plane — re-attaching Sketch1 from XY Plane onto 3-Point Plane 2 while keeping Extrude1 & HoleWizard1 intact';
+  else st.textContent = 'Rollback Bar active before Fillet1 · What\'s Wrong pinpoints missing TopoRef edge with 1-click Re-pick or Suppress';
+
+  for (const [id, m] of [['btn-v1', isV1], ['btn-v2', isV2], ['btn-v3', isV3]]) {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('on', m);
+  }
+}
+const params = new URLSearchParams(location.search);
+if (params.get('capture') === '1') document.getElementById('review-bar').style.display = 'none';
+setVariant(params.get('variant') || 'v1-edit-feature-live-rebuild');
+</script>
+</body>
+</html>

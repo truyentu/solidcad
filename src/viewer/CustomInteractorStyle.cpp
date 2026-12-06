@@ -5,13 +5,20 @@
 
 #include "CustomInteractorStyle.h"
 #include "core/pcl/SnapPicker.h"
-#include "core/pcl/PclBridge.h"
+#include "viewer/VtkPclBridge.h"
+#include "core/datum/DatumManager.h"
+#include "DatumVisualizer.h"
 #include "SegmentManager.h"
 #include "commands/TubeCommands.h"
 
 #include <QUndoStack>
+#include <QDebug>
 
 #include <algorithm>
+
+#include <gp_Pnt.hxx>
+#include <gp_Dir.hxx>
+#include <gp_Pln.hxx>
 
 #include <vtkObjectFactory.h>
 #include <vtkRenderWindowInteractor.h>
@@ -29,6 +36,7 @@
 #include <vtkCellTypes.h>
 #include <vtkCamera.h>
 #include <vtkPlane.h>
+#include <vtkPropPicker.h>
 #include <cmath>
 
 vtkStandardNewMacro(CustomInteractorStyle);
@@ -66,82 +74,45 @@ CustomInteractorStyle::~CustomInteractorStyle() = default;
 void CustomInteractorStyle::SetMeshData(vtkPolyData* polyData)
 {
     if (!polyData) return;
-
-    // Build locator for fast picking
+    if (!m_locator) m_locator = vtkSmartPointer<vtkStaticCellLocator>::New();
     m_locator->SetDataSet(polyData);
     m_locator->BuildLocator();
     m_locatorBuilt = true;
-
-    // Add locator to picker
-    m_picker->AddLocator(m_locator);
-
-    // Adjust pick marker size based on model bounds
+    if (m_picker) {
+        m_picker->RemoveAllLocators();
+        m_picker->AddLocator(m_locator);
+    }
     double bounds[6];
     polyData->GetBounds(bounds);
-    double maxDim = std::max({
-        bounds[1] - bounds[0],
-        bounds[3] - bounds[2],
-        bounds[5] - bounds[4]
-    });
-    m_pickMarkerSource->SetRadius(maxDim * 0.01);  // 1% of model size
+    const double maxDim = std::max({bounds[1] - bounds[0], bounds[3] - bounds[2], bounds[5] - bounds[4]});
+    m_pickMarkerSource->SetRadius(std::max(maxDim * 0.01, 1e-3));
 }
 
-void CustomInteractorStyle::SetPclBridge(PclBridge* bridge)
+void CustomInteractorStyle::SetMeshActor(vtkActor* actor) { m_meshActor = actor; }
+
+void CustomInteractorStyle::clearMeshLocator()
 {
-    m_pclBridge = bridge;
+    if (m_picker) m_picker->RemoveAllLocators();
+    m_locator = nullptr;
+    m_meshActor = nullptr;
+    m_locatorBuilt = false;
+    hidePickMarker();
 }
 
-void CustomInteractorStyle::SetSnapPicker(SnapPicker* picker)
-{
-    m_snapPicker = picker;
-}
-
-void CustomInteractorStyle::SetPickingEnabled(bool enabled)
-{
-    m_pickingEnabled = enabled;
-
-    if (!enabled) {
-        hidePickMarker();
-    }
-}
-
-void CustomInteractorStyle::SetSnapEnabled(bool enabled)
-{
-    m_snapEnabled = enabled;
-}
-
-void CustomInteractorStyle::SetTubeDiameter(double diameter)
-{
-    m_tubeDiameter = diameter;
-}
-
-void CustomInteractorStyle::SetSegmentManager(SegmentManager* manager)
-{
-    m_segmentManager = manager;
-}
-
-void CustomInteractorStyle::SetUndoStack(QUndoStack* stack)
-{
-    m_undoStack = stack;
-}
-
-void CustomInteractorStyle::SetSegmentModeEnabled(bool enabled)
-{
-    m_segmentModeEnabled = enabled;
-    if (!enabled) {
-        m_isDragging = false;
-        m_dragPointIndex = -1;
-    }
-}
-
-void CustomInteractorStyle::SetDragModeEnabled(bool enabled)
-{
-    m_dragModeEnabled = enabled;
-    if (!enabled) {
-        m_isDragging = false;
-        m_dragPointIndex = -1;
-    }
-}
+void CustomInteractorStyle::SetPclBridge(PclBridge* bridge) { m_pclBridge = bridge; }
+void CustomInteractorStyle::SetSnapPicker(SnapPicker* picker) { m_snapPicker = picker; }
+void CustomInteractorStyle::SetPickingEnabled(bool enabled) { m_pickingEnabled = enabled; if (!enabled) hidePickMarker(); }
+void CustomInteractorStyle::setRawRayPickMode(bool enabled) { m_rawRayPickMode = enabled; }
+void CustomInteractorStyle::SetSnapEnabled(bool enabled) { m_snapEnabled = enabled; }
+void CustomInteractorStyle::SetTubeDiameter(double diameter) { m_tubeDiameter = diameter; }
+void CustomInteractorStyle::SetSegmentManager(SegmentManager* manager) { m_segmentManager = manager; }
+void CustomInteractorStyle::SetUndoStack(QUndoStack* stack) { m_undoStack = stack; }
+void CustomInteractorStyle::SetDatumManager(DatumManager* manager) { m_datumManager = manager; }
+void CustomInteractorStyle::SetDatumVisualizer(DatumVisualizer* visualizer) { m_datumVisualizer = visualizer; }
+void CustomInteractorStyle::SetSegmentModeEnabled(bool enabled) { m_segmentModeEnabled = enabled; if (!enabled) { m_isDragging = false; m_dragPointIndex = -1; } }
+void CustomInteractorStyle::SetDragModeEnabled(bool enabled) { m_dragModeEnabled = enabled; if (!enabled) { m_isDragging = false; m_dragPointIndex = -1; } }
+void CustomInteractorStyle::SetActorPickingEnabled(bool enabled) { m_actorPickingEnabled = enabled; }
+void CustomInteractorStyle::SetFaceSelectionModeEnabled(bool enabled) { m_faceSelectionModeEnabled = enabled; }
 
 void CustomInteractorStyle::OnLeftButtonDown()
 {
@@ -151,6 +122,12 @@ void CustomInteractorStyle::OnLeftButtonDown()
 
     // Check for Ctrl key (for multi-select)
     bool ctrlPressed = this->GetInteractor()->GetControlKey();
+
+    // Face selection mode - emit signal for sketch on face workflow
+    if (m_faceSelectionModeEnabled) {
+        emit faceClicked(clickPos[0], clickPos[1]);
+        // Still allow camera rotation, don't return here
+    }
 
     // Check segment mode first - handle point selection/dragging
     if (m_segmentModeEnabled && m_segmentManager) {
@@ -206,13 +183,83 @@ void CustomInteractorStyle::OnLeftButtonDown()
         }
     }
 
+    // Check if clicking on a picked point (for datum creation mode drag)
+    // Use screen-space distance check instead of actor picking (mesh can block sphere picking)
+    if (m_datumVisualizer && m_datumVisualizer->pickedPointCount() > 0) {
+        int pointIndex = m_datumVisualizer->findPickedPointAtScreenPos(clickPos[0], clickPos[1], 20.0);
+        if (pointIndex >= 0) {
+            // Start dragging this picked point
+            m_isDraggingPickedPoint = true;
+            m_dragPickedPointIndex = pointIndex;
+
+            qDebug() << "Started picked point drag: index=" << pointIndex;
+            emit pickedPointDragStarted(pointIndex);
+            return;  // Don't pass to parent - we're handling drag
+        }
+    }
+
+    // Check if clicking on a plane resize handle first
+    if (m_datumVisualizer && m_datumManager) {
+        vtkRenderer* renderer = this->GetDefaultRenderer();
+        if (renderer) {
+            vtkSmartPointer<vtkPropPicker> propPicker = vtkSmartPointer<vtkPropPicker>::New();
+            propPicker->Pick(clickPos[0], clickPos[1], 0, renderer);
+            vtkActor* pickedActor = propPicker->GetActor();
+
+            if (pickedActor) {
+                int handlePlaneId = -1;
+                int handleIndex = -1;
+                if (m_datumVisualizer->isResizeHandle(pickedActor, handlePlaneId, handleIndex)) {
+                    // Start plane resize drag
+                    m_isResizingPlane = true;
+                    m_resizePlaneId = handlePlaneId;
+                    m_resizeHandleIndex = handleIndex;
+                    m_resizeStartMouseX = clickPos[0];
+                    m_resizeStartMouseY = clickPos[1];
+
+                    const DatumPlane* plane = m_datumManager->getPlane(handlePlaneId);
+                    if (plane) {
+                        m_resizeStartSize = plane->displaySize;
+                    }
+
+                    qDebug() << "Started plane resize drag: plane=" << handlePlaneId
+                             << "handle=" << handleIndex << "startSize=" << m_resizeStartSize;
+                    return;  // Don't pass to parent - we're handling resize
+                }
+            }
+        }
+    }
+
+    // Always try actor picking for planes/axes/handles
+    // This allows selecting planes to show resize handles even in normal mode
+    performActorPick(clickPos[0], clickPos[1]);
+
     // Standard picking mode
-    if (m_pickingEnabled && m_locatorBuilt) {
+    if (m_pickingEnabled && m_rawRayPickMode) {
+        if (vtkRenderer* renderer = this->GetDefaultRenderer()) {
+            renderer->SetDisplayPoint(clickPos[0], clickPos[1], 0.0);
+            renderer->DisplayToWorld();
+            double* nearW = renderer->GetWorldPoint();
+            if (nearW && std::abs(nearW[3]) > 1e-12) {
+                const double ox = nearW[0] / nearW[3], oy = nearW[1] / nearW[3], oz = nearW[2] / nearW[3];
+                renderer->SetDisplayPoint(clickPos[0], clickPos[1], 1.0);
+                renderer->DisplayToWorld();
+                double* farW = renderer->GetWorldPoint();
+                if (farW && std::abs(farW[3]) > 1e-12) {
+                    const double dx = farW[0] / farW[3] - ox;
+                    const double dy = farW[1] / farW[3] - oy;
+                    const double dz = farW[2] / farW[3] - oz;
+                    const double len = std::sqrt(dx * dx + dy * dy + dz * dz);
+                    if (std::isfinite(len) && len > 1e-12) {
+                        emit viewportRayPicked(ox, oy, oz, dx / len, dy / len, dz / len);
+                    }
+                }
+            }
+        }
+    } else if (m_pickingEnabled && m_locatorBuilt) {
         if (m_snapEnabled && m_snapPicker && m_snapPicker->isReady()) {
-            // Use snap picking (snaps to centerline)
             performSnapPick(clickPos[0], clickPos[1]);
         } else {
-            // Use regular picking (surface point)
             performPick(clickPos[0], clickPos[1]);
         }
     }
@@ -227,8 +274,75 @@ void CustomInteractorStyle::OnRightButtonDown()
     vtkInteractorStyleTrackballCamera::OnRightButtonDown();
 }
 
+void CustomInteractorStyle::OnLeftButtonDoubleClick()
+{
+    int* clickPos = this->GetInteractor()->GetEventPosition();
+
+    // Check if double-clicked on a datum plane
+    if (m_datumVisualizer && m_datumManager) {
+        vtkRenderer* renderer = this->GetDefaultRenderer();
+        if (renderer) {
+            vtkSmartPointer<vtkPropPicker> propPicker = vtkSmartPointer<vtkPropPicker>::New();
+            propPicker->Pick(clickPos[0], clickPos[1], 0, renderer);
+            vtkActor* pickedActor = propPicker->GetActor();
+
+            if (pickedActor) {
+                // Check if it's a plane actor
+                int planeId = m_datumVisualizer->findPlaneByActor(pickedActor);
+                if (planeId >= 0) {
+                    const DatumPlane* plane = m_datumManager->getPlane(planeId);
+                    if (plane) {
+                        // Get plane normal and center from gp_Pln
+                        gp_Dir normal = plane->plane.Axis().Direction();
+                        gp_Pnt center = plane->plane.Location();
+
+                        qDebug() << "Double-click on plane" << planeId
+                                 << "- orient camera to plane normal";
+
+                        // Emit signal to orient camera
+                        emit planeOrientRequested(
+                            normal.X(), normal.Y(), normal.Z(),
+                            center.X(), center.Y(), center.Z());
+                        return;
+                    }
+                }
+            }
+        }
+    }
+
+    // Call parent for default behavior
+    vtkInteractorStyleTrackballCamera::OnLeftButtonDoubleClick();
+}
+
 void CustomInteractorStyle::OnLeftButtonUp()
 {
+    // End picked point drag (for datum creation mode)
+    if (m_isDraggingPickedPoint && m_dragPickedPointIndex >= 0) {
+        qDebug() << "Ended picked point drag: index=" << m_dragPickedPointIndex;
+
+        // Get final position from the visualizer
+        // (position was updated during mouse move)
+        // For now, emit with start position - caller should have tracked the final position
+        emit pickedPointDragEnded(m_dragPickedPointIndex,
+            m_dragPickedPointStartPos[0],
+            m_dragPickedPointStartPos[1],
+            m_dragPickedPointStartPos[2]);
+
+        m_isDraggingPickedPoint = false;
+        m_dragPickedPointIndex = -1;
+        return;
+    }
+
+    // End plane resize drag
+    if (m_isResizingPlane) {
+        qDebug() << "Ended plane resize drag: plane=" << m_resizePlaneId;
+        m_isResizingPlane = false;
+        m_resizePlaneId = -1;
+        m_resizeHandleIndex = -1;
+        // Don't call parent - we handled this
+        return;
+    }
+
     if (m_isDragging && m_segmentManager && m_dragPointIndex >= 0) {
         // Get final position after drag
         double endX, endY, endZ;
@@ -310,6 +424,95 @@ void CustomInteractorStyle::OnLeftButtonUp()
 void CustomInteractorStyle::OnMouseMove()
 {
     int* pos = this->GetInteractor()->GetEventPosition();
+
+    // Handle picked point drag (for datum creation mode)
+    // Use plane projection for smooth dragging (like segment mode)
+    if (m_isDraggingPickedPoint && m_datumVisualizer && m_dragPickedPointIndex >= 0) {
+        vtkRenderer* renderer = this->GetDefaultRenderer();
+        if (renderer) {
+            // Get current point position
+            double px, py, pz;
+            if (m_datumVisualizer->getPickedPointPosition(m_dragPickedPointIndex, px, py, pz)) {
+                // Project mouse position onto plane perpendicular to camera
+                vtkCamera* camera = renderer->GetActiveCamera();
+                double* focalPoint = camera->GetFocalPoint();
+                double* camPos = camera->GetPosition();
+
+                // Camera direction
+                double camDir[3] = {
+                    focalPoint[0] - camPos[0],
+                    focalPoint[1] - camPos[1],
+                    focalPoint[2] - camPos[2]
+                };
+
+                // Create plane at point position, perpendicular to camera
+                vtkSmartPointer<vtkPlane> plane = vtkSmartPointer<vtkPlane>::New();
+                plane->SetOrigin(px, py, pz);
+                plane->SetNormal(camDir);
+
+                // Ray from camera through mouse position
+                double rayOrigin[3];
+                renderer->SetDisplayPoint(pos[0], pos[1], 0);
+                renderer->DisplayToWorld();
+                double* near = renderer->GetWorldPoint();
+                rayOrigin[0] = near[0] / near[3];
+                rayOrigin[1] = near[1] / near[3];
+                rayOrigin[2] = near[2] / near[3];
+
+                renderer->SetDisplayPoint(pos[0], pos[1], 1);
+                renderer->DisplayToWorld();
+                double* far = renderer->GetWorldPoint();
+                double farPt[3] = {far[0] / far[3], far[1] / far[3], far[2] / far[3]};
+
+                // Intersect ray with plane
+                double t;
+                double intersection[3];
+                if (plane->IntersectWithLine(rayOrigin, farPt, t, intersection)) {
+                    // Update the picked point visualization
+                    m_datumVisualizer->updatePickedPoint(m_dragPickedPointIndex,
+                        intersection[0], intersection[1], intersection[2]);
+
+                    // Emit signal so DatumPanel can update its internal point data
+                    emit pickedPointDragged(m_dragPickedPointIndex,
+                        intersection[0], intersection[1], intersection[2]);
+
+                    this->GetInteractor()->GetRenderWindow()->Render();
+                }
+            }
+        }
+        return;  // Don't pass to parent during drag
+    }
+
+    // Handle plane resize drag
+    if (m_isResizingPlane && m_datumManager && m_datumVisualizer && m_resizePlaneId >= 0) {
+        // Calculate mouse delta from start position
+        int deltaX = pos[0] - m_resizeStartMouseX;
+        int deltaY = pos[1] - m_resizeStartMouseY;
+
+        // Use the dominant direction based on handle index
+        // Handles 0,1 are horizontal (X), handles 2,3 are vertical (Y)
+        int delta = (m_resizeHandleIndex == 0 || m_resizeHandleIndex == 1) ? deltaX : deltaY;
+
+        // Inward handles (1, 3) should invert the delta
+        if (m_resizeHandleIndex == 1 || m_resizeHandleIndex == 3) {
+            delta = -delta;
+        }
+
+        // Scale factor: 1 pixel = 1mm
+        double newSize = m_resizeStartSize + delta;
+
+        // Clamp to reasonable range
+        newSize = std::max(50.0, std::min(2000.0, newSize));
+
+        // Update plane size
+        m_datumManager->setPlaneDisplaySize(m_resizePlaneId, newSize);
+
+        // Update resize handles position
+        m_datumVisualizer->showResizeHandles(m_resizePlaneId);
+
+        this->GetInteractor()->GetRenderWindow()->Render();
+        return;  // Don't pass to parent during resize
+    }
 
     // Handle dragging in segment mode
     if (m_isDragging && m_segmentModeEnabled && m_segmentManager && m_dragPointIndex >= 0) {
@@ -398,12 +601,16 @@ void CustomInteractorStyle::performPick(int x, int y)
         double* pickPos = m_picker->GetPickPosition();
         double surfacePoint[3] = {pickPos[0], pickPos[1], pickPos[2]};
 
-        // Get the picked cell to compute normal
-        vtkPolyData* polyData = vtkPolyData::SafeDownCast(m_locator->GetDataSet());
+        // Get the picked cell to compute normal (guard actor & bounds to prevent OOB)
+        vtkActor* pickedActor = m_picker->GetActor();
+        vtkPolyData* polyData = (m_locator && m_locator->GetDataSet())
+            ? vtkPolyData::SafeDownCast(m_locator->GetDataSet()) : nullptr;
 
         double centerlinePoint[3] = {surfacePoint[0], surfacePoint[1], surfacePoint[2]};
 
-        if (polyData && m_tubeDiameter > 0) {
+        if (polyData && m_tubeDiameter > 0 &&
+            (!m_meshActor || pickedActor == m_meshActor) &&
+            cellId >= 0 && cellId < polyData->GetNumberOfCells()) {
             vtkCell* cell = polyData->GetCell(cellId);
 
             if (cell && cell->GetCellType() == VTK_TRIANGLE) {
@@ -429,8 +636,15 @@ void CustomInteractorStyle::performPick(int x, int y)
         // Show marker at centerline position
         showPickMarker(centerlinePoint[0], centerlinePoint[1], centerlinePoint[2]);
 
-        // Emit signal with centerline point
-        emit pointPicked(centerlinePoint[0], centerlinePoint[1], centerlinePoint[2]);
+        // Try to snap to nearby axis
+        double finalPoint[3] = {centerlinePoint[0], centerlinePoint[1], centerlinePoint[2]};
+        if (trySnapToAxis(finalPoint[0], finalPoint[1], finalPoint[2])) {
+            // Update marker to show snapped position
+            showPickMarker(finalPoint[0], finalPoint[1], finalPoint[2]);
+        }
+
+        // Emit signal with final point (possibly snapped to axis)
+        emit pointPicked(finalPoint[0], finalPoint[1], finalPoint[2]);
         emit cellPicked(cellId);
     }
 }
@@ -497,8 +711,12 @@ bool CustomInteractorStyle::performSegmentPick(int x, int y)
         // Compute centerline point (offset by tube radius)
         double centerlinePoint[3] = {surfacePoint[0], surfacePoint[1], surfacePoint[2]};
 
-        vtkPolyData* polyData = vtkPolyData::SafeDownCast(m_locator->GetDataSet());
-        if (polyData && m_tubeDiameter > 0) {
+        vtkActor* pickedActor = m_picker->GetActor();
+        vtkPolyData* polyData = (m_locator && m_locator->GetDataSet())
+            ? vtkPolyData::SafeDownCast(m_locator->GetDataSet()) : nullptr;
+        if (polyData && m_tubeDiameter > 0 &&
+            (!m_meshActor || pickedActor == m_meshActor) &&
+            cellId >= 0 && cellId < polyData->GetNumberOfCells()) {
             vtkCell* cell = polyData->GetCell(cellId);
 
             if (cell && cell->GetCellType() == VTK_TRIANGLE) {
@@ -544,6 +762,22 @@ bool CustomInteractorStyle::performSegmentPick(int x, int y)
     return false;  // No mesh hit, allow camera rotation
 }
 
+void CustomInteractorStyle::performActorPick(int x, int y)
+{
+    vtkRenderer* renderer = this->GetDefaultRenderer();
+    if (!renderer) return;
+
+    // Use vtkPropPicker to pick any visible actor
+    vtkSmartPointer<vtkPropPicker> propPicker = vtkSmartPointer<vtkPropPicker>::New();
+    propPicker->Pick(x, y, 0, renderer);
+
+    vtkActor* pickedActor = propPicker->GetActor();
+    if (pickedActor) {
+        double* pickPos = propPicker->GetPickPosition();
+        emit actorPicked(pickedActor, pickPos[0], pickPos[1], pickPos[2]);
+    }
+}
+
 void CustomInteractorStyle::showPickMarker(double x, double y, double z)
 {
     m_pickMarkerSource->SetCenter(x, y, z);
@@ -566,4 +800,42 @@ void CustomInteractorStyle::hidePickMarker()
     if (this->GetInteractor()) {
         this->GetInteractor()->GetRenderWindow()->Render();
     }
+}
+
+bool CustomInteractorStyle::trySnapToAxis(double& x, double& y, double& z)
+{
+    if (!m_datumManager) {
+        return false;
+    }
+
+    // Check if there are any axes to snap to
+    if (m_datumManager->axisCount() == 0) {
+        return false;
+    }
+
+    // Use OpenCASCADE gp_Pnt for the query
+    gp_Pnt queryPoint(x, y, z);
+    gp_Pnt projectedPoint;
+    double distance;
+
+    // Find the nearest axis within snap tolerance
+    int axisId = m_datumManager->findNearestAxis(
+        queryPoint, m_axisSnapTolerance, projectedPoint, distance);
+
+    if (axisId >= 0) {
+        // Snap to the projected point on the axis
+        x = projectedPoint.X();
+        y = projectedPoint.Y();
+        z = projectedPoint.Z();
+
+        // Change marker color to indicate snap (e.g., yellow)
+        m_pickMarkerActor->GetProperty()->SetColor(1.0, 1.0, 0.0);  // Yellow
+
+        qDebug() << "Snapped to axis" << axisId << "distance=" << distance;
+        return true;
+    }
+
+    // No snap - restore normal marker color (red)
+    m_pickMarkerActor->GetProperty()->SetColor(1.0, 0.2, 0.2);
+    return false;
 }

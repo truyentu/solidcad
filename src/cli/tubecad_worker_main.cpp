@@ -5,9 +5,18 @@
 #include <core/import/solidworks/SolidWorksTubePayloadReader.h>
 #include <core/occt/RollCageProject.h>
 
+#ifdef TUBECAD_HAS_NEW_LIBS
+#include <TubeCAD/Model/Parametric/IFeatureDefinition.h>
+#include <TubeCAD/Workspace/SandboxRpcEngine.h>
+#ifndef __EMSCRIPTEN__
+#include <TubeCAD/Workspace/WebSocketRpcServer.h>
+#endif
+#endif
+
 #include <QCommandLineOption>
 #include <QCommandLineParser>
 #include <QCoreApplication>
+#include <cstdio>
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
@@ -15,10 +24,28 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QSaveFile>
 #include <QStringList>
 #include <QTextStream>
+#include <QTimer>
 
+#include <Standard_Failure.hxx>
+
+#include <cstdlib>
 #include <exception>
+
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#ifdef near
+#undef near
+#endif
+#ifdef far
+#undef far
+#endif
+#endif
 
 namespace {
 
@@ -108,6 +135,10 @@ bool loadStraightReport(TubeCAD::Cli::WorkerResult& result) {
 } // namespace
 
 int main(int argc, char** argv) {
+#ifdef _WIN32
+    SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX | SEM_NOOPENFILEERRORBOX);
+    _set_abort_behavior(0, _WRITE_ABORT_MSG | _CALL_REPORTFAULT);
+#endif
     QCoreApplication app(argc, argv);
     QCoreApplication::setApplicationName(QStringLiteral("tubecad_worker"));
 
@@ -121,28 +152,214 @@ int main(int argc, char** argv) {
     try {
         QCommandLineParser parser;
         parser.setApplicationDescription(QStringLiteral("TubeCAD headless worker"));
-        parser.addHelpOption();
+        const QCommandLineOption helpOpt = parser.addHelpOption();
         const QCommandLineOption inputOpt(QStringList{QStringLiteral("input")},
-                                          QStringLiteral("Payload input folder."),
-                                          QStringLiteral("folder"));
+                                          QStringLiteral("Payload input folder or .tctrace.jsonl path."),
+                                          QStringLiteral("path"));
         const QCommandLineOption outputOpt(QStringList{QStringLiteral("output")},
-                                           QStringLiteral("Output folder."),
-                                           QStringLiteral("folder"));
+                                           QStringLiteral("Output folder or file."),
+                                           QStringLiteral("path"));
         const QCommandLineOption modeOpt(QStringList{QStringLiteral("mode")},
-                                         QStringLiteral("Worker mode."),
+                                         QStringLiteral("Worker mode (solidworks-payload-straight | export-ai-schema | sandbox-rpc | web-ws | replay-trace)."),
                                          QStringLiteral("mode"),
                                          QStringLiteral("solidworks-payload-straight"));
+        const QCommandLineOption projectOpt(QStringList{QStringLiteral("project"), QStringLiteral("baseline")},
+                                            QStringLiteral("Optional initial .tcproj path for sandbox-rpc, web-ws or replay-trace."),
+                                            QStringLiteral("file"));
+        const QCommandLineOption shmScanOpt(QStringList{QStringLiteral("shm-scan")},
+                                            QStringLiteral("Optional Read-Only Shared Memory name for ImmutableRawMesh + ScanBvh."),
+                                            QStringLiteral("name"));
+        const QCommandLineOption hostOpt(QStringList{QStringLiteral("host")},
+                                         QStringLiteral("Bind host for --mode=web-ws (default: 127.0.0.1)."),
+                                         QStringLiteral("host"),
+                                         QStringLiteral("127.0.0.1"));
+        const QCommandLineOption portOpt(QStringList{QStringLiteral("port")},
+                                         QStringLiteral("Bind TCP port for --mode=web-ws (0 = ephemeral port)."),
+                                         QStringLiteral("port"),
+                                         QStringLiteral("0"));
+        const QCommandLineOption tokenOpt(QStringList{QStringLiteral("token")},
+                                          QStringLiteral("Explicit session token for --mode=web-ws."),
+                                          QStringLiteral("secret"));
+        const QCommandLineOption allowedOriginOpt(QStringList{QStringLiteral("allowed-origin")},
+                                                  QStringLiteral("Additional allowed HTTP Origin(s) for --mode=web-ws."),
+                                                  QStringLiteral("origin"));
+        const QCommandLineOption workspaceRootOpt(QStringList{QStringLiteral("workspace-root")},
+                                                  QStringLiteral("Optional sandboxed host directory root for --mode=web-ws."),
+                                                  QStringLiteral("dir"));
+        const QCommandLineOption allowLanOpt(QStringLiteral("allow-lan"),
+                                             QStringLiteral("Allow non-loopback bind in --mode=web-ws (requires --token >= 16 chars)."));
+        const QCommandLineOption allowUnauthLocalOpt(QStringLiteral("allow-unauthenticated-local"),
+                                                     QStringLiteral("Disable session token requirement on loopback in --mode=web-ws."));
+        const QCommandLineOption parentPidOpt(QStringLiteral("parent-pid"),
+                                              QStringLiteral("Optional parent PID watchdog for --mode=web-ws (auto-exits if parent dies)."),
+                                              QStringLiteral("pid"));
         const QCommandLineOption writeStepOpt(QStringLiteral("write-step"), QStringLiteral("Write straight STEP."));
         const QCommandLineOption writeReportOpt(QStringLiteral("write-report"), QStringLiteral("Write straight JSON report."));
         parser.addOption(inputOpt);
         parser.addOption(outputOpt);
         parser.addOption(modeOpt);
+        parser.addOption(projectOpt);
+        parser.addOption(shmScanOpt);
+        parser.addOption(hostOpt);
+        parser.addOption(portOpt);
+        parser.addOption(tokenOpt);
+        parser.addOption(allowedOriginOpt);
+        parser.addOption(workspaceRootOpt);
+        parser.addOption(allowLanOpt);
+        parser.addOption(allowUnauthLocalOpt);
+        parser.addOption(parentPidOpt);
         parser.addOption(writeStepOpt);
         parser.addOption(writeReportOpt);
-        parser.process(app);
+        if (!parser.parse(app.arguments())) {
+            QTextStream(stderr) << parser.errorText() << Qt::endl;
+            return kExitBadArguments;
+        }
+        if (parser.isSet(helpOpt)) {
+            QTextStream(stdout) << parser.helpText();
+            return 0;
+        }
 
         result.inputFolder = parser.value(inputOpt);
         result.outputFolder = parser.value(outputOpt);
+
+        const QString mode = parser.value(modeOpt);
+#ifdef TUBECAD_HAS_NEW_LIBS
+        if (mode == QStringLiteral("export-ai-schema")) {
+            const QJsonObject schemaObj = TubeCAD::Model::FeatureRegistry::instance().exportAiJsonSchema();
+            const QByteArray payloadBytes = QJsonDocument(schemaObj).toJson(QJsonDocument::Indented);
+            if (!result.outputFolder.isEmpty()) {
+                QString outPath = result.outputFolder;
+                if (!outPath.endsWith(QStringLiteral(".json"), Qt::CaseInsensitive)) {
+                    QDir().mkpath(outPath);
+                    outPath = QDir(outPath).filePath(QStringLiteral("ai_feature_schema.json"));
+                } else {
+                    QFileInfo(outPath).dir().mkpath(QStringLiteral("."));
+                }
+                QSaveFile outFile(outPath);
+                if (!outFile.open(QIODevice::WriteOnly | QIODevice::Truncate) ||
+                    outFile.write(payloadBytes) != payloadBytes.size() ||
+                    !outFile.commit()) {
+                    QTextStream(stderr) << "Failed to write AI schema to: " << outPath << Qt::endl;
+                    return kExitExportFailed;
+                }
+            } else {
+                QTextStream(stdout) << QString::fromUtf8(payloadBytes);
+            }
+            return 0;
+        }
+
+        if (mode == QStringLiteral("sandbox-rpc")) {
+            TubeCAD::Workspace::SandboxRpcServer rpcServer;
+            const QString projPath = parser.value(projectOpt);
+            if (!projPath.isEmpty()) {
+                QString err;
+                if (!rpcServer.loadWorkspaceFile(projPath, &err)) {
+                    QTextStream(stderr) << "Failed to load --project: " << err << Qt::endl;
+                    return kExitInvalidPayload;
+                }
+            }
+            const QString shmName = parser.value(shmScanOpt);
+            if (!shmName.isEmpty()) {
+                QString err;
+                if (!rpcServer.attachSharedScan(shmName, nullptr, &err)) {
+                    QTextStream(stderr) << "Failed to attach --shm-scan: " << err << Qt::endl;
+                    return kExitInvalidPayload;
+                }
+            }
+            return rpcServer.runStdioLoop();
+        }
+
+#ifndef __EMSCRIPTEN__
+        if (mode == QStringLiteral("web-ws")) {
+            bool portOk = false;
+            const int parsedPort = parser.value(portOpt).toInt(&portOk);
+            if (!portOk || parsedPort < 0 || parsedPort > 65535) {
+                QTextStream(stderr) << "Invalid --port value: " << parser.value(portOpt) << Qt::endl;
+                return kExitBadArguments;
+            }
+
+            TubeCAD::Workspace::SandboxRpcServer rpcServer;
+            const QString projPath = parser.value(projectOpt);
+            if (!projPath.isEmpty()) {
+                QString err;
+                if (!rpcServer.loadWorkspaceFile(projPath, &err)) {
+                    QTextStream(stderr) << "Failed to load --project: " << err << Qt::endl;
+                    return kExitInvalidPayload;
+                }
+            }
+            const QString shmName = parser.value(shmScanOpt);
+            if (!shmName.isEmpty()) {
+                QString err;
+                if (!rpcServer.attachSharedScan(shmName, nullptr, &err)) {
+                    QTextStream(stderr) << "Failed to attach --shm-scan: " << err << Qt::endl;
+                    return kExitInvalidPayload;
+                }
+            }
+
+            TubeCAD::Workspace::WebSocketServerOptions wsOpts;
+            wsOpts.host = parser.value(hostOpt);
+            wsOpts.port = static_cast<quint16>(parsedPort);
+            wsOpts.sessionToken = parser.value(tokenOpt);
+            wsOpts.allowedOrigins = parser.values(allowedOriginOpt);
+            wsOpts.allowedWorkspaceRoot = parser.value(workspaceRootOpt);
+            wsOpts.allowLan = parser.isSet(allowLanOpt);
+            wsOpts.allowUnauthenticatedLocal = parser.isSet(allowUnauthLocalOpt);
+
+            TubeCAD::Workspace::WebSocketRpcServer wsServer(&rpcServer);
+            QString wsErr;
+            if (!wsServer.start(wsOpts, &wsErr)) {
+                QTextStream(stderr) << wsErr << Qt::endl;
+                return kExitBadArguments;
+            }
+
+            QTimer parentWatchdog;
+#ifdef _WIN32
+            const qint64 parentPid = parser.value(parentPidOpt).toLongLong();
+            if (parentPid > 0) {
+                HANDLE hParent = OpenProcess(SYNCHRONIZE, FALSE, static_cast<DWORD>(parentPid));
+                if (!hParent) {
+                    return 0;
+                }
+                QObject::connect(&parentWatchdog, &QTimer::timeout, &app, [hParent]() {
+                    if (WaitForSingleObject(hParent, 0) != WAIT_TIMEOUT) {
+                        CloseHandle(hParent);
+                        QCoreApplication::exit(0);
+                    }
+                });
+                parentWatchdog.start(250);
+            }
+#endif
+
+            const QJsonObject listenObj{
+                {QStringLiteral("status"), QStringLiteral("listening")},
+                {QStringLiteral("mode"), QStringLiteral("web-ws")},
+                {QStringLiteral("host"), wsServer.listeningHost()},
+                {QStringLiteral("port"), static_cast<int>(wsServer.listeningPort())},
+                {QStringLiteral("token"), wsServer.sessionToken()},
+                {QStringLiteral("wsUrl"), wsServer.wsUrl()}
+            };
+            QTextStream outStream(stdout);
+            outStream << QString::fromUtf8(QJsonDocument(listenObj).toJson(QJsonDocument::Compact)) << Qt::endl;
+            outStream.flush();
+            std::fflush(stdout);
+            return app.exec();
+        }
+#endif
+
+        if (mode == QStringLiteral("replay-trace") || mode == QStringLiteral("eval-replay")) {
+            if (result.inputFolder.isEmpty() || result.outputFolder.isEmpty()) {
+                QTextStream(stderr) << "--input <.tctrace.jsonl> and --output <dir> are required for --mode=" << mode << Qt::endl;
+                return kExitBadArguments;
+            }
+            const auto rep = TubeCAD::Workspace::TraceReplayRunner::replayTraceFile(
+                result.inputFolder, result.outputFolder, parser.value(projectOpt));
+            if (!rep.success) {
+                QTextStream(stderr) << "Trace replay failed: " << rep.errorMessage << Qt::endl;
+                return kExitConversionFailed;
+            }
+            return 0;
+        }
+#endif
 
         if (result.inputFolder.isEmpty() || result.outputFolder.isEmpty()) {
             result.errorMessage = QStringLiteral("--input and --output are required.");
@@ -150,7 +367,6 @@ int main(int argc, char** argv) {
             return kExitBadArguments;
         }
 
-        const QString mode = parser.value(modeOpt);
         if (mode != QStringLiteral("solidworks-payload-straight")) {
             result.errorMessage = QStringLiteral("Unsupported mode: %1").arg(mode);
             writeWorkerResult(result);
@@ -245,6 +461,11 @@ int main(int argc, char** argv) {
         writeWorkerResult(result);
         writeWorkerLog(result, metadataPath, stepPath, timer.elapsed());
         return 0;
+    } catch (const Standard_Failure& ex) {
+        result.errorMessage = QStringLiteral("Unhandled OCCT exception: %1").arg(QLatin1String(ex.GetMessageString()));
+        writeWorkerResult(result);
+        writeWorkerLog(result, metadataPath, stepPath, timer.elapsed());
+        return kExitUnhandledException;
     } catch (const std::exception& ex) {
         result.errorMessage = QStringLiteral("Unhandled exception: %1").arg(QString::fromLocal8Bit(ex.what()));
         writeWorkerResult(result);

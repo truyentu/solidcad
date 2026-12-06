@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "source_id": "R30",
+  "pdf_name": "R30_SW2025_Selection_Gestures_Instant3D.pdf",
+  "pdf_sha256": "10ecd3d89521fd88fef3045f040ab815a8d1e1fedfef61ab9f538598c1719f1f",
+  "physical_pages": 3,
+  "dpi": 150,
+  "visually_reviewed": false,
+  "pages": [
+    {
+      "pdf_page": 1,
+      "printed_label": null,
+      "image": "pdf-001.png",
+      "sha256": "8036b163aa1e0a6394ec5311bce4e17187b760cd273b99abd5f3a528556bfc1b",
+      "width": 1650,
+      "height": 2125
+    },
+    {
+      "pdf_page": 2,
+      "printed_label": null,
+      "image": "pdf-002.png",
+      "sha256": "88378e338e8c2b4a4651a430351d08e2e9a69cfc435eedfb842d7a4d0510e9e6",
+      "width": 1650,
+      "height": 2125
+    },
+    {
+      "pdf_page": 3,
+      "printed_label": null,
+      "image": "pdf-003.png",
+      "sha256": "4e0da23a6829f61f3d8361cde5ba4203cbe2bf163232ba0baf36235dbb4a8a29",
+      "width": 1650,
+      "height": 2125
+    }
+  ]
+}

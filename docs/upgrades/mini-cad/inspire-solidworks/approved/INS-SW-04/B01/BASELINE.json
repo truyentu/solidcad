@@ -1,0 +1,294 @@
+{
+  "schema_version": "inspire-1",
+  "screen_id": "INS-SW-04",
+  "baseline_id": "B01",
+  "created_utc": "2026-11-25T11:41:40.446264+00:00",
+  "review_sha256": "b7ee17b60a19c37bfd1b3d2529d0d0b9e6f245a8d51b956cab7dcb98eb75fdc3",
+  "dimensions": {
+    "layout": [
+      "v1-edit-feature-live-rebuild",
+      "v2-edit-sketch-plane-reattach",
+      "v3-timeline-rollback-suppress"
+    ],
+    "functions": [
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F05",
+      "F06",
+      "F07",
+      "F08-EXCLUDED"
+    ],
+    "data": [
+      "D01",
+      "D02",
+      "D03",
+      "D04"
+    ],
+    "navigation": [
+      "N01",
+      "N02",
+      "N03",
+      "N04"
+    ],
+    "children": [],
+    "acceptance": [
+      "AC01",
+      "AC02",
+      "AC03",
+      "AC04",
+      "AC05",
+      "AC06"
+    ]
+  },
+  "inventory": {
+    "layout": [
+      "v1-edit-feature-live-rebuild",
+      "v2-edit-sketch-plane-reattach",
+      "v3-timeline-rollback-suppress"
+    ],
+    "functions": [
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F05",
+      "F06",
+      "F07",
+      "F08-EXCLUDED"
+    ],
+    "data": [
+      "D01",
+      "D02",
+      "D03",
+      "D04"
+    ],
+    "navigation": [
+      "N01",
+      "N02",
+      "N03",
+      "N04"
+    ],
+    "children": [],
+    "acceptance": [
+      "AC01",
+      "AC02",
+      "AC03",
+      "AC04",
+      "AC05",
+      "AC06"
+    ]
+  },
+  "fingerprints": {
+    "layout": {
+      "v1-edit-feature-live-rebuild": "9d71f9f927790e2f62221ab20639c46d74e87e8217eebd4522960e77fa963feb",
+      "v2-edit-sketch-plane-reattach": "3581d196c97098ff0ea5831b5022e9fb60de5ce64199dc79a0a45c1c170931f8",
+      "v3-timeline-rollback-suppress": "6342781037a3a520485b0ad67ae4ce978ad31717d94838f2940bdc7c098a7ff4"
+    },
+    "functions": {
+      "F01": "197f4000bca6d48a37b6656980e13ff7b0ce2f1700a5f5e73efb1b8bcd520f4b",
+      "F02": "87bded88b01bee723873ce2646912f2a4f496d194dfbb8ad98172288090554ba",
+      "F03": "0c84f5ccc94e579549707933a4386f5fefdf6b61eb145e81ae8a513f66aa057a",
+      "F04": "c28f83571f5460d823b1aab8904189417d086e3f1afd1b6cad8259b9e24b6822",
+      "F05": "e4ea38eaa2c1c6d2d49e3ff46340d38b581d2b9c962e6d18c3fb0eacbc0d836c",
+      "F06": "653b2fea42d64ad3b131f977bc11083a8e62de295e3dbf4f7486215a917c26e6",
+      "F07": "d9e913b6d0d0486ff295c932b4c715a068b0b2d0ff37e3064a44b42ec8070914",
+      "F08-EXCLUDED": "04e926ee5de6fc2a430a10887c757782156331671ef445e0e731510d824847a7"
+    },
+    "data": {
+      "D01": "a303fb3a91b74390c960aebbe5b99adf301b58be8f9c239300dc10ab1e5e3547",
+      "D02": "71a44ff203c19f54f7ec5d9b5e1a737783e57a5ea51167e62c4d82717793a4b4",
+      "D03": "b6b45e8896862583ab6229a763597d784e16c2e4dcd659633406bd028a66f8ad",
+      "D04": "c5b05b4304fa33d2ce52a9c63194410951803b7c103ee6e8c65ab9312d6231d5"
+    },
+    "navigation": {
+      "N01": "f9fcfda2451b822e5e6b6d6a12336b1aa1d7e5141c56c5bb7f6d27cfef4fc7dd",
+      "N02": "870056a54b94edcf3552c5551a9d242a9eef6dc45952296ed3f041613d51522e",
+      "N03": "88a4b581b13d9204d945c4185677e8c05693ea0ea70b944a3cbfba8480339459",
+      "N04": "ddc10395eb7df64270d3e6a80bcd59b1ee2a4347a0aab8aa82e1e75b4a60f573"
+    },
+    "children": {},
+    "acceptance": {
+      "AC01": "e6cfba8ac0870aeccb4023f1ebd3c4b20c3a5a3ad9b39d0b802aa82703889739",
+      "AC02": "f43ab411c89476356f60b4502f06da0af59237b9c0523a8f372816879796293b",
+      "AC03": "3e3afd0814cec548d45c6e17a95cea59dcd82906f8fca80740458f6392df456b",
+      "AC04": "02c458dd7504eabe45c587c964fb3189c4cf6b5b7d3efdf0e9bdecfefa80e96c",
+      "AC05": "ddf6bb57242cace819ad16d549b75aeeb92828246c64fe4a2b07da1675c3ccc8",
+      "AC06": "89a4adef8fae407b16269936d2b1155a6bfd7cc8a6b2a8712cb44134f0bd54bc"
+    }
+  },
+  "statuses": {
+    "layout": "APPROVED",
+    "functions": "APPROVED",
+    "data": "APPROVED",
+    "navigation": "APPROVED",
+    "children": "NOT_REVIEWED",
+    "acceptance": "APPROVED"
+  },
+  "implementation_verified": false,
+  "destination_layouts_approved": false,
+  "supersedes": null,
+  "sources": [
+    {
+      "id": "R10",
+      "path": "sources/R10_SW2025_Parametric_History_Compendium.pdf",
+      "sha256": "f65e81095fd265893a1d52cbbadfce39eb9e6d17ae69d181b911cc56ee86ac77",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2025 / 2026 (English)",
+      "role": "supplementary-behavior-compendium-pdf (verbatim vendor text + unmodified vendor figures; primary visual shell remains TubeCAD Fusion 360 5-Zone UI per DEC-SC-019)",
+      "url": "https://help.solidworks.com/2020/english/solidworks/sldworks/t_Editing_Features.htm"
+    },
+    {
+      "id": "R24",
+      "path": "sources/raw/sw_pkg4_edit_feature_defs.html",
+      "sha256": "ddd1c8a6a7bb168ff2d2b648efe021071f71eb73737db64f5d2320b22cae1d1a",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2020/2025",
+      "role": "unchanged-vendor-html (sldworks/t_Editing_Features.htm — Editing Features)",
+      "url": "https://help.solidworks.com/2020/english/solidworks/sldworks/t_Editing_Features.htm"
+    },
+    {
+      "id": "R25",
+      "path": "sources/raw/sw_pkg4_rollback_exact.html",
+      "sha256": "d2b07f7860e1a2d3ae948946a62aed10cbc96b074bd85a7c3386600ab6a02291",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2019/2025",
+      "role": "unchanged-vendor-html (sldworks/c_featuremanager_design_tree.htm — FeatureManager Design Tree)",
+      "url": "https://help.solidworks.com/2019/english/SolidWorks/sldworks/c_featuremanager_design_tree.htm"
+    },
+    {
+      "id": "R26",
+      "path": "sources/raw/sw_pkg4_changing_sketch_plane.html",
+      "sha256": "8de6060126911b436e1ac0d77b1161efb6a6b9dedc6ecf63923b4d0536e08c43",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2016/2025",
+      "role": "unchanged-vendor-html (sldworks/HIDD_DVE_SKETCH_PLANE.htm — Sketch Plane PropertyManager)",
+      "url": "https://help.solidworks.com/2016/english/SolidWorks/Sldworks/HIDD_DVE_SKETCH_PLANE.htm"
+    },
+    {
+      "id": "R27",
+      "path": "sources/raw/sw_pkg4_sketch_plane_pm.html",
+      "sha256": "f1af5696592d1a18a063e74a997cf7b8ea8cfc466dd081560f61d132d1da4c36",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2025",
+      "role": "unchanged-vendor-html (sldworks/t_Sketch_Planes_in_Configurations.htm — Sketch Planes in Configurations)",
+      "url": "https://help.solidworks.com/2025/english/Solidworks/sldworks/t_Sketch_Planes_in_Configurations.htm"
+    },
+    {
+      "id": "R28",
+      "path": "sources/raw/sw_pkg4_rollback_menu_exact.html",
+      "sha256": "e44d3f1803ec430ea9b859ebd66ee03b9fb14948666f823586f8cc0d54853a6b",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2021/2025",
+      "role": "unchanged-vendor-html (sldworks/c_rollback_bar.htm — Rollback Bar)",
+      "url": "https://help.solidworks.com/2021/english/solidworks/sldworks/c_rollback_bar.htm"
+    },
+    {
+      "id": "R29",
+      "path": "sources/raw/sw_pkg4_whats_wrong_exact.html",
+      "sha256": "412c8d715f28ba5d8ab068f26e8510d810181218723ca4518a9dd963f88842d1",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2015/2025",
+      "role": "unchanged-vendor-html (sldworks/HIDD_NEW_WHATS_WRONG.htm — What's Wrong?)",
+      "url": "https://help.solidworks.com/2015/english/solidworks/sldworks/HIDD_NEW_WHATS_WRONG.htm"
+    }
+  ],
+  "approval_records": [
+    {
+      "schema_version": 1,
+      "decision_id": "DEC-INS-SW-04-B01",
+      "screen_id": "INS-SW-04",
+      "baseline_id": "B01",
+      "review_sha256": "b7ee17b60a19c37bfd1b3d2529d0d0b9e6f245a8d51b956cab7dcb98eb75fdc3",
+      "user_statement": "đồng ý thiết kế",
+      "dimensions": {
+        "layout": [
+          "v1-edit-feature-live-rebuild",
+          "v2-edit-sketch-plane-reattach",
+          "v3-timeline-rollback-suppress"
+        ],
+        "functions": [
+          "F01",
+          "F02",
+          "F03",
+          "F04",
+          "F05",
+          "F06",
+          "F07",
+          "F08-EXCLUDED"
+        ],
+        "data": [
+          "D01",
+          "D02",
+          "D03",
+          "D04"
+        ],
+        "navigation": [
+          "N01",
+          "N02",
+          "N03",
+          "N04"
+        ],
+        "acceptance": [
+          "AC01",
+          "AC02",
+          "AC03",
+          "AC04",
+          "AC05",
+          "AC06"
+        ]
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "ACCEPTANCE.json",
+      "sha256": "c3119ed3c8f7fa9d43e8ee3d05a60472d1328530f5fa22c9762149166de66863"
+    },
+    {
+      "path": "DATA_SOURCES.json",
+      "sha256": "ee924a623dac78ab6817a6c73d2b6fc75a88492a41b296a77590af66c911ad6f"
+    },
+    {
+      "path": "FUNCTIONS.json",
+      "sha256": "ae4fca12daa8d7ba3e0ff7620b02a114f489970b8a1965bd16b152486cb893bc"
+    },
+    {
+      "path": "NAVIGATION.json",
+      "sha256": "4c42a4ffe7b476d6136ffbedd8d64c867621d2755fd5016b6c6acfd80bda6776"
+    },
+    {
+      "path": "REVIEW.json",
+      "sha256": "4278ac91d1dd77cc373b40e5678a18e07dd25bcfad6bd8e5a8460f568babde1c"
+    },
+    {
+      "path": "sources/v1-edit-feature-live-rebuild.png",
+      "sha256": "462ece63426a649921a8e6b616507189959136af99a8e3d2e1483ec73b127502"
+    },
+    {
+      "path": "sources/v2-edit-sketch-plane-reattach.png",
+      "sha256": "a4787a7b0b99fc8c934fab5c5e9927d578429a907c4ba0ec6f9b57596472f881"
+    },
+    {
+      "path": "sources/v3-timeline-rollback-suppress.png",
+      "sha256": "896920e51ed54c99cddb5b793eb14f22aefe820341bb0fdeab88363d578332cb"
+    },
+    {
+      "path": "SPEC.md",
+      "sha256": "5d5389e6eea3ccc03ff37d323baa270cde01a5df79cf116c1c8814a597b8c9de"
+    },
+    {
+      "path": "ui/v1-edit-feature-live-rebuild.png",
+      "sha256": "d8aa2c87c9b0b78346ac276c21265d3c4645cbcb91d7c4cc5eaa49a36376dff3"
+    },
+    {
+      "path": "ui/v2-edit-sketch-plane-reattach.png",
+      "sha256": "b964e45fddc23ade73c1cb462ec8c6c7d37d1d6d960e5da8193a29f713fa81ed"
+    },
+    {
+      "path": "ui/v3-timeline-rollback-suppress.png",
+      "sha256": "0d41c20e10ee4df6b39b1db51e1b5755aaf9fd14a4831e950d51d49f80af3dc1"
+    }
+  ]
+}

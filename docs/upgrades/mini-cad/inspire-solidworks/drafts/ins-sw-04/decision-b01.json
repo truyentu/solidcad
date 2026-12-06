@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "decision_id": "DEC-INS-SW-04-B01",
+  "screen_id": "INS-SW-04",
+  "baseline_id": "B01",
+  "review_sha256": "b7ee17b60a19c37bfd1b3d2529d0d0b9e6f245a8d51b956cab7dcb98eb75fdc3",
+  "user_statement": "đồng ý thiết kế",
+  "dimensions": {
+    "layout": [
+      "v1-edit-feature-live-rebuild",
+      "v2-edit-sketch-plane-reattach",
+      "v3-timeline-rollback-suppress"
+    ],
+    "functions": [
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F05",
+      "F06",
+      "F07",
+      "F08-EXCLUDED"
+    ],
+    "data": [
+      "D01",
+      "D02",
+      "D03",
+      "D04"
+    ],
+    "navigation": [
+      "N01",
+      "N02",
+      "N03",
+      "N04"
+    ],
+    "acceptance": [
+      "AC01",
+      "AC02",
+      "AC03",
+      "AC04",
+      "AC05",
+      "AC06"
+    ]
+  }
+}

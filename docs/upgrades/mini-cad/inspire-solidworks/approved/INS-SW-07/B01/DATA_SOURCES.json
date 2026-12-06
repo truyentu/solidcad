@@ -1,0 +1,29 @@
+[
+  {
+    "id": "D01",
+    "label": "revolveAxis3D",
+    "meaning": "Trục xoay 3D tổng quát (điểm gốc + vector đơn vị)",
+    "source": "Sketch Centerline / Line / BRepEdge / DatumAxis",
+    "units": "mm, unitless",
+    "direction": "read/write",
+    "validity": "|dir| == 1"
+  },
+  {
+    "id": "D02",
+    "label": "shellOpenFaceIndices",
+    "meaning": "Danh sách mặt 3D được click chọn trực tiếp để bóc mở",
+    "source": "SolidDirectPickCoordinator -> ShellTool",
+    "units": "face indices",
+    "direction": "read/write",
+    "validity": "0..N faces (0 = hollow cavity)"
+  },
+  {
+    "id": "D03",
+    "label": "endCapParams",
+    "meaning": "Thông số nắp bịt đầu ống (Direction, Thickness, Inset, Weld Offset)",
+    "source": "TubeEndCapBuilder / EndCapTool",
+    "units": "mm, ratio 0..1",
+    "direction": "read/write",
+    "validity": "thickness > 0, capRadius > 1.0 mm"
+  }
+]

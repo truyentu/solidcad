@@ -6,11 +6,14 @@
 #include "RollCageDock.h"
 #include "TubeListPanel.h"
 #include "TubePropertiesPanel.h"
+#include "DatumPanel.h"
 #include "../core/occt/RollCageProject.h"
 #include "../core/tube/TubeCenterline.h"
+#include "../core/datum/DatumManager.h"
 #include "../viewer/MultiTubeManager.h"
 #include "../viewer/IntersectionVisualizer.h"
 #include "../viewer/CenterlineVisualizer.h"
+#include "../viewer/DatumVisualizer.h"
 #include "../viewer/PointDragInteractorStyle.h"
 #include "../viewer/VTKViewerWidget.h"
 #include "../viewer/TubePreviewManager.h"
@@ -33,8 +36,13 @@
 #include <QDialog>
 #include <QDebug>
 #include <QUndoStack>
+#include <QMenu>
+#include <QRegularExpression>
 
 #include <vtkRenderer.h>
+
+#include <algorithm>
+#include <cmath>
 
 RollCageDock::RollCageDock(QWidget* parent)
     : QDockWidget(tr("Roll Cage Designer"), parent)
@@ -48,6 +56,7 @@ RollCageDock::~RollCageDock()
 {
     delete m_tubeManager;
     delete m_intersectionVis;
+    delete m_datumVis;
     delete m_centerlineVis;
     delete m_activeCenterline;
 }
@@ -89,9 +98,29 @@ void RollCageDock::setupUI()
 
     m_toolbar->addSeparator();
 
-    m_exportStepBtn = new QPushButton(tr("Export STEP"));
-    m_exportStepBtn->setToolTip(tr("Export all tubes to STEP file"));
-    m_toolbar->addWidget(m_exportStepBtn);
+    // Export button with dropdown menu
+    m_exportBtn = new QPushButton(tr("Export"));
+    m_exportBtn->setToolTip(tr("Export tubes to CAD formats"));
+
+    m_exportMenu = new QMenu(this);
+
+    // Single file exports
+    QMenu* singleFileMenu = m_exportMenu->addMenu(tr("Export All (Single File)"));
+    singleFileMenu->addAction(tr("STEP (.step)"), this, &RollCageDock::onExportAllSTEP);
+    singleFileMenu->addAction(tr("STL (.stl)"), this, &RollCageDock::onExportAllSTL);
+    singleFileMenu->addAction(tr("IGES (.iges)"), this, &RollCageDock::onExportAllIGES);
+
+    // Folder export
+    QMenu* folderMenu = m_exportMenu->addMenu(tr("Export to Folder"));
+    folderMenu->addAction(tr("STEP files..."), this, &RollCageDock::onExportFolderSTEP);
+    folderMenu->addAction(tr("STL files..."), this, &RollCageDock::onExportFolderSTL);
+    folderMenu->addAction(tr("IGES files..."), this, &RollCageDock::onExportFolderIGES);
+
+    m_exportMenu->addSeparator();
+    m_exportMenu->addAction(tr("Export BOM (CSV)..."), this, &RollCageDock::onExportBOM);
+
+    m_exportBtn->setMenu(m_exportMenu);
+    m_toolbar->addWidget(m_exportBtn);
 
     mainLayout->addWidget(m_toolbar);
 
@@ -105,6 +134,10 @@ void RollCageDock::setupUI()
     // Properties Tab
     m_tubePropertiesPanel = new TubePropertiesPanel(this);
     m_tabWidget->addTab(m_tubePropertiesPanel, tr("Properties"));
+
+    // Datum Tab (Reference Planes)
+    m_datumPanel = new DatumPanel(this);
+    m_tabWidget->addTab(m_datumPanel, tr("Datum"));
 
     mainLayout->addWidget(m_tabWidget, 1);  // Stretch
 
@@ -227,12 +260,19 @@ void RollCageDock::setupConnections()
             this, &RollCageDock::onTrimIntersections);
     connect(m_rebuildBtn, &QPushButton::clicked,
             this, &RollCageDock::onRebuildAll);
-    connect(m_exportStepBtn, &QPushButton::clicked,
-            this, &RollCageDock::onExportSTEP);
+    // Note: Export menu actions are connected in setupUI via addAction()
 
     // Tube list signals
     connect(m_tubeListPanel, &TubeListPanel::tubeSelected,
             this, &RollCageDock::onTubeSelected);
+
+    // Export signals from TubeListPanel
+    connect(m_tubeListPanel, &TubeListPanel::exportTubeSTEPRequested,
+            this, &RollCageDock::onExportTubeSTEP);
+    connect(m_tubeListPanel, &TubeListPanel::exportTubeSTLRequested,
+            this, &RollCageDock::onExportTubeSTL);
+    connect(m_tubeListPanel, &TubeListPanel::exportTubeIGESRequested,
+            this, &RollCageDock::onExportTubeIGES);
     connect(m_tubeListPanel, &TubeListPanel::addTubeRequested,
             this, &RollCageDock::onAddTube);
     connect(m_tubeListPanel, &TubeListPanel::removeTubeRequested,
@@ -329,6 +369,9 @@ void RollCageDock::setRenderer(vtkRenderer* renderer)
         if (!m_intersectionVis) {
             m_intersectionVis = new IntersectionVisualizer(renderer, this);
         }
+        if (!m_datumVis) {
+            m_datumVis = new DatumVisualizer(renderer, this);
+        }
 
         // Setup centerline visualization system
         setupCenterlineSystem();
@@ -342,12 +385,24 @@ void RollCageDock::setRenderer(vtkRenderer* renderer)
         if (m_intersectionVis) {
             m_intersectionVis->setProject(m_project);
         }
+        if (m_datumVis && m_project->datumManager()) {
+            m_datumVis->setDatumManager(m_project->datumManager());
+            if (m_datumPanel) {
+                m_datumPanel->setDatumVisualizer(m_datumVis);
+            }
+        }
     }
 }
 
 void RollCageDock::setViewerWidget(VTKViewerWidget* viewer)
 {
     m_viewerWidget = viewer;
+
+    // Connect plane orientation signal (double-click on plane)
+    if (m_viewerWidget) {
+        connect(m_viewerWidget, &VTKViewerWidget::planeOrientRequested,
+                this, &RollCageDock::onPlaneOrientRequested);
+    }
 }
 
 void RollCageDock::setProject(RollCageProject* project)
@@ -385,6 +440,123 @@ void RollCageDock::setProject(RollCageProject* project)
 
     if (m_intersectionVis) {
         m_intersectionVis->setProject(project);
+    }
+
+    // Setup datum manager and visualizer
+    if (project && project->datumManager()) {
+        if (m_datumPanel) {
+            m_datumPanel->setDatumManager(project->datumManager());
+        }
+        if (m_datumVis) {
+            m_datumVis->setDatumManager(project->datumManager());
+            if (m_datumPanel) {
+                m_datumPanel->setDatumVisualizer(m_datumVis);
+            }
+        }
+
+        // Set DatumManager and DatumVisualizer for VTK viewer
+        if (m_viewerWidget) {
+            m_viewerWidget->setDatumManager(project->datumManager());
+            m_viewerWidget->setDatumVisualizer(m_datumVis);
+        }
+
+        // Connect mirror request signal
+        if (m_datumPanel) {
+            connect(m_datumPanel, &DatumPanel::mirrorWithPlaneRequested,
+                    this, [this](int planeId) {
+                // Get selected tube from TubeListPanel
+                int tubeId = m_tubeListPanel->selectedTubeId();
+                if (tubeId < 0) {
+                    QMessageBox::information(this, tr("Mirror Tube"),
+                        tr("Please select a tube to mirror first."));
+                    return;
+                }
+
+                int newId = m_project->mirrorTube(tubeId, planeId);
+                if (newId >= 0) {
+                    emit statusMessage(tr("Tube mirrored successfully (new ID: %1)").arg(newId));
+                }
+            });
+
+            // Connect preview plane signals
+            connect(m_datumPanel, &DatumPanel::previewPlaneRequested,
+                    this, [this](const gp_Pnt& p1, const gp_Pnt& p2, const gp_Pnt& p3) {
+                if (m_datumVis) {
+                    m_datumVis->showPreviewPlane(
+                        p1.X(), p1.Y(), p1.Z(),
+                        p2.X(), p2.Y(), p2.Z(),
+                        p3.X(), p3.Y(), p3.Z());
+                }
+            });
+
+            connect(m_datumPanel, &DatumPanel::hidePreviewRequested,
+                    this, [this]() {
+                if (m_datumVis) {
+                    m_datumVis->hidePreviewPlane();
+                }
+            });
+
+            // Connect picking mode signals for point picking on mesh
+            connect(m_datumPanel, &DatumPanel::pickingModeEntered,
+                    this, [this]() {
+                // Enable point picking in VTK viewer
+                if (m_viewerWidget) {
+                    m_viewerWidget->setPickingEnabled(true);
+                }
+                m_statusLabel->setText(tr("Click on mesh to pick points..."));
+            });
+
+            connect(m_datumPanel, &DatumPanel::pickingModeExited,
+                    this, [this]() {
+                // Disable point picking
+                if (m_viewerWidget) {
+                    m_viewerWidget->setPickingEnabled(false);
+                }
+                m_statusLabel->setText(tr("Ready"));
+            });
+
+            // Connect plane picking mode signals
+            connect(m_datumPanel, &DatumPanel::planePickingModeEntered,
+                    this, [this]() {
+                m_planePickingMode = true;
+                // Enable actor picking in VTK viewer
+                if (m_viewerWidget) {
+                    m_viewerWidget->setActorPickingEnabled(true);
+                }
+                m_statusLabel->setText(tr("Click on a plane in 3D view to select..."));
+            });
+
+            connect(m_datumPanel, &DatumPanel::planePickingModeExited,
+                    this, [this]() {
+                m_planePickingMode = false;
+                // Disable actor picking
+                if (m_viewerWidget) {
+                    m_viewerWidget->setActorPickingEnabled(false);
+                }
+                m_statusLabel->setText(tr("Ready"));
+            });
+
+            // Connect axis picking mode signals
+            connect(m_datumPanel, &DatumPanel::axisPickingModeEntered,
+                    this, [this]() {
+                m_axisPickingMode = true;
+                // Enable actor picking in VTK viewer for axis selection
+                if (m_viewerWidget) {
+                    m_viewerWidget->setActorPickingEnabled(true);
+                }
+                m_statusLabel->setText(tr("Click on an axis in 3D view to select..."));
+            });
+
+            connect(m_datumPanel, &DatumPanel::axisPickingModeExited,
+                    this, [this]() {
+                m_axisPickingMode = false;
+                // Disable actor picking
+                if (m_viewerWidget) {
+                    m_viewerWidget->setActorPickingEnabled(false);
+                }
+                m_statusLabel->setText(tr("Ready"));
+            });
+        }
     }
 
     updateStatusDisplay();
@@ -565,6 +737,347 @@ void RollCageDock::onExportSTEP()
     }
 }
 
+void RollCageDock::onExportAllSTEP()
+{
+    onExportSTEP();  // Reuse existing implementation
+}
+
+void RollCageDock::onExportAllSTL()
+{
+    if (!m_project) return;
+
+    bool hasBuiltTubes = false;
+    for (int i = 0; i < m_project->tubeCount(); ++i) {
+        const TubeMember* tube = m_project->getTubeAt(i);
+        if (tube && tube->isBuilt) {
+            hasBuiltTubes = true;
+            break;
+        }
+    }
+
+    if (!hasBuiltTubes) {
+        QMessageBox::warning(this, tr("Export STL"),
+            tr("No tubes have been built yet.\nPlease build tubes first."));
+        return;
+    }
+
+    QString filePath = QFileDialog::getSaveFileName(
+        this, tr("Export STL File"), QString(),
+        tr("STL Files (*.stl);;All Files (*.*)")
+    );
+
+    if (filePath.isEmpty()) return;
+
+    if (!filePath.endsWith(".stl", Qt::CaseInsensitive)) {
+        filePath += ".stl";
+    }
+
+    m_statusLabel->setText(tr("Exporting STL..."));
+    QApplication::setOverrideCursor(Qt::WaitCursor);
+
+    bool success = m_project->exportSTL(filePath);
+
+    QApplication::restoreOverrideCursor();
+
+    if (success) {
+        m_statusLabel->setText(tr("Export complete"));
+        QMessageBox::information(this, tr("Export STL"),
+            tr("STL file exported successfully:\n%1").arg(filePath));
+    } else {
+        m_statusLabel->setText(tr("Export failed"));
+        QMessageBox::critical(this, tr("Export STL"),
+            tr("Failed to export STL file."));
+    }
+}
+
+void RollCageDock::onExportAllIGES()
+{
+    if (!m_project) return;
+
+    bool hasBuiltTubes = false;
+    for (int i = 0; i < m_project->tubeCount(); ++i) {
+        const TubeMember* tube = m_project->getTubeAt(i);
+        if (tube && tube->isBuilt) {
+            hasBuiltTubes = true;
+            break;
+        }
+    }
+
+    if (!hasBuiltTubes) {
+        QMessageBox::warning(this, tr("Export IGES"),
+            tr("No tubes have been built yet.\nPlease build tubes first."));
+        return;
+    }
+
+    QString filePath = QFileDialog::getSaveFileName(
+        this, tr("Export IGES File"), QString(),
+        tr("IGES Files (*.iges *.igs);;All Files (*.*)")
+    );
+
+    if (filePath.isEmpty()) return;
+
+    if (!filePath.endsWith(".iges", Qt::CaseInsensitive) &&
+        !filePath.endsWith(".igs", Qt::CaseInsensitive)) {
+        filePath += ".iges";
+    }
+
+    m_statusLabel->setText(tr("Exporting IGES..."));
+    QApplication::setOverrideCursor(Qt::WaitCursor);
+
+    bool success = m_project->exportIGES(filePath);
+
+    QApplication::restoreOverrideCursor();
+
+    if (success) {
+        m_statusLabel->setText(tr("Export complete"));
+        QMessageBox::information(this, tr("Export IGES"),
+            tr("IGES file exported successfully:\n%1").arg(filePath));
+    } else {
+        m_statusLabel->setText(tr("Export failed"));
+        QMessageBox::critical(this, tr("Export IGES"),
+            tr("Failed to export IGES file."));
+    }
+}
+
+void RollCageDock::onExportFolderSTEP()
+{
+    if (!m_project) return;
+
+    QString folderPath = QFileDialog::getExistingDirectory(
+        this, tr("Select Export Folder"), QString()
+    );
+
+    if (folderPath.isEmpty()) return;
+
+    m_statusLabel->setText(tr("Exporting STEP files..."));
+    QApplication::setOverrideCursor(Qt::WaitCursor);
+
+    bool success = m_project->exportToFolder(folderPath, "STEP");
+
+    QApplication::restoreOverrideCursor();
+
+    if (success) {
+        m_statusLabel->setText(tr("Export complete"));
+        QMessageBox::information(this, tr("Export to Folder"),
+            tr("STEP files exported successfully to:\n%1").arg(folderPath));
+    } else {
+        m_statusLabel->setText(tr("Export partially failed"));
+        QMessageBox::warning(this, tr("Export to Folder"),
+            tr("Some tubes could not be exported."));
+    }
+}
+
+void RollCageDock::onExportFolderSTL()
+{
+    if (!m_project) return;
+
+    QString folderPath = QFileDialog::getExistingDirectory(
+        this, tr("Select Export Folder"), QString()
+    );
+
+    if (folderPath.isEmpty()) return;
+
+    m_statusLabel->setText(tr("Exporting STL files..."));
+    QApplication::setOverrideCursor(Qt::WaitCursor);
+
+    bool success = m_project->exportToFolder(folderPath, "STL");
+
+    QApplication::restoreOverrideCursor();
+
+    if (success) {
+        m_statusLabel->setText(tr("Export complete"));
+        QMessageBox::information(this, tr("Export to Folder"),
+            tr("STL files exported successfully to:\n%1").arg(folderPath));
+    } else {
+        m_statusLabel->setText(tr("Export partially failed"));
+        QMessageBox::warning(this, tr("Export to Folder"),
+            tr("Some tubes could not be exported."));
+    }
+}
+
+void RollCageDock::onExportFolderIGES()
+{
+    if (!m_project) return;
+
+    QString folderPath = QFileDialog::getExistingDirectory(
+        this, tr("Select Export Folder"), QString()
+    );
+
+    if (folderPath.isEmpty()) return;
+
+    m_statusLabel->setText(tr("Exporting IGES files..."));
+    QApplication::setOverrideCursor(Qt::WaitCursor);
+
+    bool success = m_project->exportToFolder(folderPath, "IGES");
+
+    QApplication::restoreOverrideCursor();
+
+    if (success) {
+        m_statusLabel->setText(tr("Export complete"));
+        QMessageBox::information(this, tr("Export to Folder"),
+            tr("IGES files exported successfully to:\n%1").arg(folderPath));
+    } else {
+        m_statusLabel->setText(tr("Export partially failed"));
+        QMessageBox::warning(this, tr("Export to Folder"),
+            tr("Some tubes could not be exported."));
+    }
+}
+
+void RollCageDock::onExportBOM()
+{
+    if (!m_project) return;
+
+    QString filePath = QFileDialog::getSaveFileName(
+        this, tr("Export BOM"), QString(),
+        tr("CSV Files (*.csv);;All Files (*.*)")
+    );
+
+    if (filePath.isEmpty()) return;
+
+    if (!filePath.endsWith(".csv", Qt::CaseInsensitive)) {
+        filePath += ".csv";
+    }
+
+    bool success = m_project->exportBOM(filePath);
+
+    if (success) {
+        m_statusLabel->setText(tr("BOM exported"));
+        QMessageBox::information(this, tr("Export BOM"),
+            tr("BOM exported successfully:\n%1").arg(filePath));
+    } else {
+        QMessageBox::critical(this, tr("Export BOM"),
+            tr("Failed to export BOM."));
+    }
+}
+
+void RollCageDock::onExportTubeSTEP(int tubeId)
+{
+    if (!m_project) return;
+
+    const TubeMember* tube = m_project->getTube(tubeId);
+    if (!tube) return;
+
+    if (!tube->isBuilt) {
+        QMessageBox::warning(this, tr("Export"),
+            tr("Tube '%1' must be built before exporting.").arg(tube->name));
+        return;
+    }
+
+    QString defaultName = tube->name;
+    defaultName.replace(QRegularExpression("[\\\\/:*?\"<>|]"), "_");
+
+    QString filePath = QFileDialog::getSaveFileName(
+        this, tr("Export Tube as STEP"),
+        defaultName + ".step",
+        tr("STEP Files (*.step *.stp);;All Files (*.*)")
+    );
+
+    if (filePath.isEmpty()) return;
+
+    if (!filePath.endsWith(".step", Qt::CaseInsensitive) &&
+        !filePath.endsWith(".stp", Qt::CaseInsensitive)) {
+        filePath += ".step";
+    }
+
+    QApplication::setOverrideCursor(Qt::WaitCursor);
+    bool success = m_project->exportSingleTubeSTEP(tubeId, filePath);
+    QApplication::restoreOverrideCursor();
+
+    if (success) {
+        m_statusLabel->setText(tr("Export complete"));
+        QMessageBox::information(this, tr("Export STEP"),
+            tr("Tube exported successfully:\n%1").arg(filePath));
+    } else {
+        QMessageBox::critical(this, tr("Export STEP"),
+            tr("Failed to export tube."));
+    }
+}
+
+void RollCageDock::onExportTubeSTL(int tubeId)
+{
+    if (!m_project) return;
+
+    const TubeMember* tube = m_project->getTube(tubeId);
+    if (!tube) return;
+
+    if (!tube->isBuilt) {
+        QMessageBox::warning(this, tr("Export"),
+            tr("Tube '%1' must be built before exporting.").arg(tube->name));
+        return;
+    }
+
+    QString defaultName = tube->name;
+    defaultName.replace(QRegularExpression("[\\\\/:*?\"<>|]"), "_");
+
+    QString filePath = QFileDialog::getSaveFileName(
+        this, tr("Export Tube as STL"),
+        defaultName + ".stl",
+        tr("STL Files (*.stl);;All Files (*.*)")
+    );
+
+    if (filePath.isEmpty()) return;
+
+    if (!filePath.endsWith(".stl", Qt::CaseInsensitive)) {
+        filePath += ".stl";
+    }
+
+    QApplication::setOverrideCursor(Qt::WaitCursor);
+    bool success = m_project->exportSingleTubeSTL(tubeId, filePath);
+    QApplication::restoreOverrideCursor();
+
+    if (success) {
+        m_statusLabel->setText(tr("Export complete"));
+        QMessageBox::information(this, tr("Export STL"),
+            tr("Tube exported successfully:\n%1").arg(filePath));
+    } else {
+        QMessageBox::critical(this, tr("Export STL"),
+            tr("Failed to export tube."));
+    }
+}
+
+void RollCageDock::onExportTubeIGES(int tubeId)
+{
+    if (!m_project) return;
+
+    const TubeMember* tube = m_project->getTube(tubeId);
+    if (!tube) return;
+
+    if (!tube->isBuilt) {
+        QMessageBox::warning(this, tr("Export"),
+            tr("Tube '%1' must be built before exporting.").arg(tube->name));
+        return;
+    }
+
+    QString defaultName = tube->name;
+    defaultName.replace(QRegularExpression("[\\\\/:*?\"<>|]"), "_");
+
+    QString filePath = QFileDialog::getSaveFileName(
+        this, tr("Export Tube as IGES"),
+        defaultName + ".iges",
+        tr("IGES Files (*.iges *.igs);;All Files (*.*)")
+    );
+
+    if (filePath.isEmpty()) return;
+
+    if (!filePath.endsWith(".iges", Qt::CaseInsensitive) &&
+        !filePath.endsWith(".igs", Qt::CaseInsensitive)) {
+        filePath += ".iges";
+    }
+
+    QApplication::setOverrideCursor(Qt::WaitCursor);
+    bool success = m_project->exportSingleTubeIGES(tubeId, filePath);
+    QApplication::restoreOverrideCursor();
+
+    if (success) {
+        m_statusLabel->setText(tr("Export complete"));
+        QMessageBox::information(this, tr("Export IGES"),
+            tr("Tube exported successfully:\n%1").arg(filePath));
+    } else {
+        QMessageBox::critical(this, tr("Export IGES"),
+            tr("Failed to export tube."));
+    }
+}
+
 void RollCageDock::onAddTube()
 {
     if (!m_project) return;
@@ -699,6 +1212,36 @@ void RollCageDock::onToggleCurveVisibility(bool visible)
     }
 }
 
+// === Datum Visibility Control (for View Toggle) ===
+
+void RollCageDock::showAllDatumPlanes()
+{
+    if (m_datumVis) {
+        m_datumVis->showAllPlanes();
+    }
+}
+
+void RollCageDock::hideAllDatumPlanes()
+{
+    if (m_datumVis) {
+        m_datumVis->hideAllPlanes();
+    }
+}
+
+void RollCageDock::showAllDatumAxes()
+{
+    if (m_datumVis) {
+        m_datumVis->showAllAxes();
+    }
+}
+
+void RollCageDock::hideAllDatumAxes()
+{
+    if (m_datumVis) {
+        m_datumVis->hideAllAxes();
+    }
+}
+
 void RollCageDock::onTubeSelected(int tubeId)
 {
     m_selectedTubeId = tubeId;  // Track selected tube for point picking
@@ -711,6 +1254,50 @@ void RollCageDock::onTubeSelected(int tubeId)
 
 void RollCageDock::onPointPickedFromMesh(double x, double y, double z)
 {
+    // If in plane picking mode for offset plane, find the closest plane
+    if (m_planePickingMode && m_datumPanel && m_project) {
+        DatumManager* dm = m_project->datumManager();
+        if (dm) {
+            gp_Pnt pickedPt(x, y, z);
+            int closestPlaneId = -1;
+            double minDistance = 1e9;
+
+            // Find the plane closest to the picked point
+            for (const DatumPlane& plane : dm->planes()) {
+                if (plane.isVisible) {
+                    // Calculate distance from point to plane
+                    double dist = std::abs(plane.plane.Distance(pickedPt));
+                    if (dist < minDistance) {
+                        minDistance = dist;
+                        closestPlaneId = plane.id;
+                    }
+                }
+            }
+
+            // If found a plane within reasonable distance (e.g., 50mm tolerance for clicking)
+            if (closestPlaneId >= 0 && minDistance < 50.0) {
+                m_datumPanel->onPlanePicked(closestPlaneId);
+                const DatumPlane* plane = dm->getPlane(closestPlaneId);
+                QString planeName = plane ? plane->name : tr("Plane %1").arg(closestPlaneId);
+                m_statusLabel->setText(tr("Selected plane: %1").arg(planeName));
+                return;
+            } else {
+                m_statusLabel->setText(tr("No plane found at clicked location. Click directly on a plane."));
+                return;
+            }
+        }
+    }
+
+    // If DatumPanel is in creation mode, forward the point to it
+    if (m_datumPanel && m_datumPanel->isInCreationMode()) {
+        m_datumPanel->onPointPicked(x, y, z);
+        m_statusLabel->setText(tr("Picked point (%1, %2, %3)")
+            .arg(x, 0, 'f', 1)
+            .arg(y, 0, 'f', 1)
+            .arg(z, 0, 'f', 1));
+        return;
+    }
+
     // Only add point if a tube is selected
     if (!m_project || m_selectedTubeId < 0) {
         m_statusLabel->setText(tr("Select a tube first"));
@@ -740,6 +1327,107 @@ void RollCageDock::onPointPickedFromMesh(double x, double y, double z)
         .arg(x, 0, 'f', 1)
         .arg(y, 0, 'f', 1)
         .arg(z, 0, 'f', 1));
+}
+
+void RollCageDock::onActorPicked(vtkActor* actor, double x, double y, double z)
+{
+    Q_UNUSED(x);
+    Q_UNUSED(y);
+    Q_UNUSED(z);
+
+    if (!m_datumPanel || !m_datumVis) {
+        return;
+    }
+
+    // Check if clicked on a resize handle first
+    int handlePlaneId = -1;
+    int handleIndex = -1;
+    if (m_datumVis->isResizeHandle(actor, handlePlaneId, handleIndex)) {
+        // Resize the plane by clicking on handle
+        // Handles 0,2 (+X, +Y) increase size, handles 1,3 (-X, -Y) decrease size
+        if (m_project && m_project->datumManager()) {
+            DatumPlane* plane = m_project->datumManager()->getPlane(handlePlaneId);
+            if (plane) {
+                double resizeStep = plane->displaySize * 0.2;  // 20% increment
+                double newSize = plane->displaySize;
+
+                // Outward handles increase, inward handles decrease
+                if (handleIndex == 0 || handleIndex == 2) {
+                    newSize += resizeStep;
+                } else {
+                    newSize = std::max(50.0, newSize - resizeStep);  // Min size 50mm
+                }
+
+                m_project->datumManager()->setPlaneDisplaySize(handlePlaneId, newSize);
+
+                // Update resize handles position
+                m_datumVis->showResizeHandles(handlePlaneId);
+
+                m_statusLabel->setText(tr("Plane size: %1 mm").arg(newSize, 0, 'f', 0));
+            }
+        }
+        return;
+    }
+
+    // Handle plane picking mode (for offset plane creation, etc.)
+    if (m_planePickingMode) {
+        int planeId = m_datumVis->findPlaneByActor(actor);
+        if (planeId >= 0) {
+            m_datumPanel->onPlanePicked(planeId);
+
+            if (m_project && m_project->datumManager()) {
+                const DatumPlane* plane = m_project->datumManager()->getPlane(planeId);
+                QString planeName = plane ? plane->name : tr("Plane %1").arg(planeId);
+                m_statusLabel->setText(tr("Selected plane: %1").arg(planeName));
+            }
+            return;
+        }
+    }
+
+    // Handle axis picking mode
+    if (m_axisPickingMode) {
+        int axisId = m_datumVis->findAxisByActor(actor);
+        if (axisId >= 0) {
+            m_datumPanel->onAxisPicked(axisId);
+
+            if (m_project && m_project->datumManager()) {
+                const DatumAxis* axis = m_project->datumManager()->getAxis(axisId);
+                QString axisName = axis ? axis->name : tr("Axis %1").arg(axisId);
+                m_statusLabel->setText(tr("Selected axis: %1").arg(axisName));
+            }
+            return;
+        }
+    }
+
+    // Normal mode: clicking on plane shows resize handles
+    int planeId = m_datumVis->findPlaneByActor(actor);
+    if (planeId >= 0) {
+        // Show resize handles for this plane
+        m_datumVis->showResizeHandles(planeId);
+        m_datumVis->highlightPlane(planeId);
+
+        if (m_project && m_project->datumManager()) {
+            const DatumPlane* plane = m_project->datumManager()->getPlane(planeId);
+            QString planeName = plane ? plane->name : tr("Plane %1").arg(planeId);
+            m_statusLabel->setText(tr("Selected: %1 (click arrows to resize)").arg(planeName));
+        }
+        return;
+    }
+
+    // Clicked on something else - hide resize handles
+    if (m_datumVis->areResizeHandlesVisible()) {
+        m_datumVis->hideResizeHandles();
+        m_datumVis->clearHighlight();
+        m_statusLabel->setText(tr("Ready"));
+    }
+}
+
+void RollCageDock::onPickedPointDragged(int index, double x, double y, double z)
+{
+    // Forward to DatumPanel to update picked points array
+    if (m_datumPanel) {
+        m_datumPanel->onPickedPointDragged(index, x, y, z);
+    }
 }
 
 void RollCageDock::onProjectModified()
@@ -1420,5 +2108,15 @@ void RollCageDock::enterEditMode(int tubeId)
 
     emit appModeChanged(AppMode::EditTube);
     qDebug() << "RollCageDock: Entered EditTube mode, tubeId=" << tubeId;
+}
+
+void RollCageDock::onPlaneOrientRequested(double normalX, double normalY, double normalZ,
+                                           double centerX, double centerY, double centerZ)
+{
+    if (m_viewerWidget) {
+        m_viewerWidget->orientCameraToPlane(normalX, normalY, normalZ,
+                                             centerX, centerY, centerZ);
+        m_statusLabel->setText(tr("Camera oriented to plane"));
+    }
 }
 

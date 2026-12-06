@@ -1,0 +1,18 @@
+[
+  {
+    "id": "N01",
+    "label": "RMB -> Select Other",
+    "rule": "Mở danh sách chọn xuyên lớp tại con trỏ; chọn xong đóng hộp và giữ nguyên Tab/Tool hiện hành.",
+    "destination": "SelectOtherPopup",
+    "return_context": "Active 3D/Sketch Tool",
+    "cancel": "Esc / Click outside"
+  },
+  {
+    "id": "N02",
+    "label": "RMB Drag -> 8-Way Gesture",
+    "rule": "Kéo RMB >= 14 px mở bánh xe cử chỉ; nhả ở ô lệnh chuyển ngay sang công cụ đích.",
+    "destination": "Selected Command Tool",
+    "return_context": "Viewport",
+    "cancel": "Return to center (< 44 px) / Esc"
+  }
+]

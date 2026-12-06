@@ -1,13 +1,97 @@
 # Project Status - TubeCAD
-Updated: 2026-05-03
+Updated: 2026-11-24
 
 ## Current Phase
-Implementation / verification
+Mini CAD & Closed-Loop Ecosystem upgrade / G0 foundation; bộ đặc tả tổng thể mới tại [docs/scan-cad-ecosystem-spec/00-INDEX-AND-GOALS.md](scan-cad-ecosystem-spec/00-INDEX-AND-GOALS.md); tiến độ thực thi ở upgrade status
 
 ## Current Task
-Manual SolidWorks verification for cut-extrude cutter-contour OD projection in the headless worker.
+Điểm vào trạng thái thực thi: [docs/upgrades/mini-cad/UPGRADE_STATUS.md](upgrades/mini-cad/UPGRADE_STATUS.md). Tiền đề đặc tả chi tiết cho toàn hệ sinh thái (`STL Reference -> 2D/3D CAD kiểu Shapr3D/SolidWorks -> Roll Cage & 2-Click Notch -> Assembly/Controller Laser-Bender`): [docs/scan-cad-ecosystem-spec/00-INDEX-AND-GOALS.md](scan-cad-ecosystem-spec/00-INDEX-AND-GOALS.md).
+
+## Active upgrade routing — 2026-11-24
+
+- **Master Ecosystem, Architecture, Roadmap, Algorithms & Milestones (`DEC-SC-018..023`):** Trọn bộ 12 tài liệu (`00..11`) trong [docs/scan-cad-ecosystem-spec/](scan-cad-ecosystem-spec/00-INDEX-AND-GOALS.md) đã hoàn tất 4/4 bước chuẩn bị (Tầm nhìn `00–05`, Fusion UI `06`, Kiến trúc/Guardrails `07`, Master Roadmap `08`, Tương tác `09`, Thuật toán `10`, **Milestones Phase 0 `11`**), đi kèm 3 Workspace Skills trong `.agents/skills/` và cổng CTest `ArchitectureGuardrailsTest` (`36/36` PASS). Sẵn sàng bước vào lát code đầu tiên **`M0-01`**. Module trải ống cong tích hợp sau qua `ITubeUnfoldAdapter`.
+- Scope user đã chốt: bracket/gá đỡ và khung ống/roll cage trên nền tham chiếu STL; vỏ cong tương lai.
+- Research/audit/checklist đã lập. Bộ nhớ mới gồm status ngắn, [SPEC draft](upgrades/mini-cad/SPEC.md), [ROADMAP](upgrades/mini-cad/ROADMAP.md), [DECISIONS](upgrades/mini-cad/DECISIONS.md), [RUNBOOK](upgrades/mini-cad/RUNBOOK.md), [WORK_LOG](upgrades/mini-cad/WORK_LOG.md).
+- Lát đầu SC-G0-00 có [spec](upgrades/mini-cad/specs/G0-00-baseline.md), [execution plan](upgrades/mini-cad/plans/2026-11-08-g0-00-baseline.md), [dependency readiness](upgrades/mini-cad/G0-00-DEPENDENCIES.md); phiên bản/approval, actual fresh configure/build/CTest outcome và next step chỉ ở upgrade status. Không lấy historical preflight hoặc build pass riêng làm Q02 pass.
+- Prerequisite routing: [P1 spec0.1](upgrades/mini-cad/specs/G0-00-P1-private-sdk.md)/[plan0.3](upgrades/mini-cad/plans/2026-11-08-g0-00-p1-private-sdk.md) đã thực thi theo DEC-SC-011. Sequence P1 SDK/probe → P2 CMake integration → rerun baseline; actual execution/evidence và next action chỉ lưu tại upgrade status.
+- User đã duyệt sequence P2 portability/deployment cần thiết rồi fresh baseline tại DEC-SC-012; [P2 spec/plan0.1](upgrades/mini-cad/specs/G0-00-P2-cmake-portability.md). Không mở geometry/UI/test-expected fixes hoặc GUI automation.
+- Continuation DEC-SC-013 cho [F1 spec/plan0.2](upgrades/mini-cad/specs/G0-00-F1-baseline-failures.md): hai baseline failures được repro và chứng minh stale fixtures; chỉ hai test files sửa, gate0.02 và physical expected25 mm giữ nguyên. Actual outcome/fresh-baseline next action tại upgrade status; không mở toàn upgrade/GUI.
+- Active SC-G0-01 theo DEC-SC-014/015: [spec/plan0.2](upgrades/mini-cad/plans/2026-11-09-g0-01-release-checks-fixtures.md), [runtime duplicate correction](upgrades/mini-cad/reports/2026-11-09-g0-01-runtime-conflict.md), [real-scan intake](upgrades/mini-cad/reports/2026-11-09-g0-01-real-scan-intake.md). Source/evidence/remaining inputs và next action chỉ ở upgrade status; actual GUI/runtime outcomes được tách riêng.
+- Root [AGENTS.md](../AGENTS.md) hướng session mới vào bộ nhớ này. Không phụ thuộc việc nhớ toàn bộ chat cũ hoặc mở sẵn tab IDE.
+- Trạng thái live chỉ lưu trong upgrade status để tránh nhiều bảng tiến độ lệch nhau; ở đây chỉ giữ routing và checkpoint lịch sử.
+- CAD feature implementation của đợt upgrade mới chưa bắt đầu; P1 SDK/helper/probe đã được phép và thực thi riêng. Draft/checklist không tự là code approval; authorization đã có phải được giữ, không hỏi lại thao tác thông thường trong scope đã duyệt.
+- Các lượt project memory/planning/G0 preflight chỉ sửa docs/guidance và ghi discovery/validation logs; không source/CMake/test, không commit/push hoặc delegate agent. Xem WORK_LOG SC-DOC-001/SC-PLAN-001/SC-G0-00 cho evidence.
+
+## Checkpoint research — 2026-11-08
+
+- Tài liệu tổng hợp: [mini-cad-scan-design-review-2026-11-08.md](mini-cad-scan-design-review-2026-11-08.md).
+- Audit: [audit-mini-cad-features-2026-11-08.md](audit-mini-cad-features-2026-11-08.md) — 65 nhóm chức năng, core/UI/evidence riêng, không dùng nhãn COMPLETED cũ làm runtime evidence.
+- Research: [research-scan-reference-solidworks-2026-11-08.md](research-scan-reference-solidworks-2026-11-08.md) — official SOLIDWORKS/VTK/OCCT/PCL/Open3D sources, phân biệt reference design/reconstruction/mesh editing, workflow bracket và frame.
+- Checklist: [checklist-mini-cad-scan-design-2026-11-08.md](checklist-mini-cad-scan-design-2026-11-08.md) — 100 function/nhóm function với status, priority, dependency và acceptance; không phải 100 task cùng effort hoặc phần trăm hoàn thành.
+- Đề xuất: G0 foundation → G1 scan/datum/section → G2 bracket → G3 frame tích hợp bracket → G4 productivity/manufacturing → future freeform. Chưa có spec implementation gate được user duyệt; không tự triển khai source.
+- Phát hiện P0 từ static audit: sketch picking/render/toWire còn XY/Z=0; raw/display STL gán cùng processed data; symmetric Extrude lấy prism1; PartDocument chưa lưu/restore CAD đầy đủ và gom intermediate feature shapes; main UI Cut/Revolve/Fillet/Chamfer còn stub. Tác động runtime cần test tái hiện trước fix.
+- Tái sử dụng legacy frame: anchor/barycentric, multi-tube, mirror/duplicate, build/trim và export. Modular TubeFeature còn placeholder, không coi nó thay thế builder legacy đã có.
+- Verification tài liệu: UTF-8/fences/local links và 65/100 IDs kiểm hợp lệ; 35 external reference URLs. Log: [mini_cad_scan_design_review_validation_20261108.json](../debug_output/mini_cad_scan_design_review_validation_20261108.json).
+- Chưa fresh build/test/GUI: command toolchain không thấy trên PATH, build cache còn path máy cũ; không chạy binary cũ rồi claim working tree hiện tại pass. Chưa có scan thực/dung sai cụ thể từ user.
+- Files modified trong lượt này: 4 tài liệu mới phía trên; `docs/PROJECT_STATUS.md`; validation JSON trong `debug_output/`. Không sửa source/CMake/test, không commit/push, không spawn/delegate agent.
+- Notebook ID: không có. Không thấy NotebookLM/Tavily/Deep Research connector trong session; nghiên cứu nhiều vòng bằng web với nguồn chính thức, không giả kết quả từ dịch vụ riêng.
+- Điểm tiếp tục nếu user yêu cầu implementation: chốt/repro G0 theo checklist, không restart từ checkpoint M0 Task 2 cũ phía dưới. Nhánh STEP bent-to-straight đã có code xa hơn các checkpoint đầu; xem source và các ledger liên quan, không tự suy ra đã nghiệm thu toàn bộ.
+
+## Điểm dừng từng ghi trước đây — lịch sử 2026-09-27
+
+Task 1 (ToleranceProfile + classifier wiring) và Task 2 (overhang trên support line) đã triển khai trong working tree ở checkpoint 12:40. Điểm tiếp tục từng ghi khi đó là Task 3, cổng droppedPointCount. Nội dung này là lịch sử, không phải chỉ thị tiếp tục implementation hiện tại.
+
+## Checkpoint implementation — 2026-09-27
+- Task 1: đăng ký profile trong TubeCAD, tubecad_worker và test export; kiểm tra ngưỡng tùy chỉnh + full CTest Release 8/8 pass.
+- Task 2: thêm overload pointAt/frameAt(s, allowedOverhangMm); giữ API một tham số; kiểm tra hai đầu, tangent local, frame, budget, NaN/Inf và từ chối overhang ngoài arc khi không có support line.
+- TDD Task 2: RED compile thiếu overload, rồi RED hành vi `FAIL start && end`; GREEN sau implementation.
+- Verification mới nhất: build Release các target test_developed_centerline_overhang, test_straight_notched_export, TubeCAD và tubecad_worker exit 0; full CTest Release 9/9 pass, 10.76 giây.
+- Log: [native_task2_green_20260927_124008_807785.log](../debug_output/native_task2_green_20260927_124008_807785.log).
+- Không commit/push, không xóa hoặc di chuyển source trong lượt này; không sửa readstep hay spec index.
+- Files Modified trong lượt này: CMakeLists.txt; tests/CMakeLists.txt; src/core/export/OuterSurfaceCutTopology.h; src/core/export/DevelopedCenterline.h/.cpp; tests/Unit/test_tolerance_profile.cpp; tests/Unit/test_developed_centerline_overhang.cpp; tài liệu progress/status. Profile và phần classifier còn lại đã được các lượt trước tạo/sửa, không coi là thay đổi mới hết trong lượt này.
+- Quyết định: chỉ ngoại suy đầu Line có budget explicit; không tự tạo đoạn tiếp tuyến ngoài đầu Arc. Các caller mới phải truyền budget đúng đầu ống.
+- Ledger mới: [implementation-step-bent-to-straight-progress.md](implementation-step-bent-to-straight-progress.md).
+- Plan: [plan-step-bent-to-straight-index.md](plan-step-bent-to-straight-index.md).
+- Notebook ID: chưa có; lượt này dùng source/plan và các API hiện có, không research ngoài.
+- Chưa kiểm chứng toàn bộ bent STEP conversion, viewer hoặc dữ liệu máy thật; 9/9 là số CTest hiện đăng ký, không đồng nghĩa 26 task hoàn tất.
+
+Các checkpoint thiết kế bên dưới là lịch sử, không phải trạng thái implementation hiện tại.
+
+## Checkpoint thiết kế — 2026-09-25
+- Đã chốt từ user: laser chỉ cần mặt ngoài đã trim; centerline liên tục dùng cho YBC; preview trực tiếp trong TubeCAD; readstep là thuật toán YBC đã được user test, không có trách nhiệm xử lý notch.
+- Thiết kế: tích hợp chọn lọc console readstep, giữ convention/rounding ở adapter JSON; thu thêm geometry chưa làm tròn và face provenance cho shared reference model.
+- Mặc định đề xuất chờ duyệt: đầu A theo reference và user xác nhận, theta=0 theo extrados bend đầu; JSON readstep-compatible; profile tolerance nominal ở Spec 04. Không tự sửa YBC khi validation mâu thuẫn.
+- Đã tự rà soát và chỉnh các điểm: contour không buộc s tăng; feature split/merge không buộc wire count bằng nhau; tách `laserExportEligible` khỏi legacy `camSafe`; offset origin laser/datum phải report; STEP serialization cũng phải verify.
+- Mục lục: `docs/spec-step-bent-to-straight-index.md`; các phần 01 scope, 02 architecture, 03 datum-mapping, 04 output-validation, 05 ui-viewer, 06 tests-milestones. Đây là spec chờ duyệt, không implementation plan.
+- Bản `docs/spec-bent-to-straight-improvements.md` đã gắn nhãn nháp lịch sử, không dùng như contract mới.
+- Verification trong lượt này: script kiểm tra 7 file theo tên, UTF-8, headings/code fences, links, contract chủ chốt, source SHA-256 và checkpoint đã PASS. Tự review đã sửa mâu thuẫn mapping/completeness/datum. Không build, không chạy C++ test/app và không claim feature hoàn thành. Workflow độc lập lỗi 429/503, không có kết quả agent review thành công.
+- Files Modified: 7 file spec mới, `docs/spec-bent-to-straight-improvements.md` (chỉ banner), `docs/PROJECT_STATUS.md`.
+- Không sửa source TubeCAD, CMake, test hoặc project readstep; không commit, không chạy CLI ghi AppData.
+- Notebook ID: chưa có; thiết kế dựa trên khảo sát source local và yêu cầu đã xác nhận, không thêm research web trong lượt này.
+
+## Checkpoint khảo sát — 2026-09-25
+- Đã đọc trực tiếp console `C:/Users/brand/source/repos/readstep/readstep/readstep.cpp` và bản core tách riêng trong `C:/Users/brand/source/repos/readstep/TubeCenterlineGUI/src/core/`.
+- Hai bản có khác biệt thật: console có nhánh cope BOTH/miter riêng; GUI có best-match ordering và hỗ trợ thêm một số revolution/extrusion. Không mặc định một bản thay thế nguyên vẹn bản kia.
+- Đề xuất: tái sử dụng chọn lọc primitive/centerline/YBC, bổ sung mô hình tham chiếu chung trong TubeCAD; không nối qua executable/AppData hoặc chỉ dùng bảng YBC đã làm tròn để mapping notch. Chưa phê duyệt implementation.
+- Đã tìm thấy bộ STEP tham khảo nhiều hướng torus trong thư mục `readstep/Documentation`; chưa xác nhận từng fixture bằng OCCT runtime/viewer hoặc benchmark expected-output.
+- Verification: đọc implementation và tài liệu; script chỉ đọc kiểm kê entity STEP, xác nhận line references và thử số học riêng. Chưa build, chạy app hay test C++/máy. Workflow review không chạy được vì lỗi dịch vụ 429/503.
+- Không chạy readstep.exe vì CLI ghi output cố định vào AppData/G60BMT. Không sửa project tham khảo.
+- Tài liệu kết quả: `docs/research-readstep-reuse-for-step-unroll.md`.
+- Kết quả khảo sát được dùng cho bộ spec nhỏ trong checkpoint thiết kế phía trên. Bản nháp cải tiến cũ chỉ giữ để tham khảo lịch sử.
+- Files Modified của lượt khảo sát trước: `docs/research-readstep-reuse-for-step-unroll.md`, `docs/PROJECT_STATUS.md`.
+- Khảo sát/spec không đồng nghĩa phê duyệt implementation; không sửa project readstep.
+
+## Bối cảnh implementation trước checkpoint
+Pipeline STEP-only vẫn là prototype cylindrical-face extraction; chưa có production recognition/mapping đầy đủ cho bent tube nhiều bend. Các mục Completed/In Progress bên dưới là lịch sử được ghi trước lượt khảo sát này, không phải kết quả build/test mới.
 
 ## Completed
+- [x] STEP-only B-Rep production method documented - final goal is TubeCAD importing a standard STEP bent/notched tube and exporting a straight analytic STEP for future laser tube CAM. Added `docs/solidworks-tube-payload/step-only-brep-tube-unfolding-method.md` describing STEP import, OD/ID tube recognition, trim-loop extraction, material `(s, theta)` mapping, analytic straight STEP rebuild, risks, validation, and the recommended `StepOnlyTubeUnfolder` prototype.
+- [x] STEP-only B-Rep prototype Task 1-6 - added `StepBRepImporter`, `StepTubeBRepAnalyzer`, and `StepOnlyTubeUnfolder`; synthetic straight cylinder and trimmed-cylinder-with-side-hole tests pass, and optional real STEP smoke on `debug_output\solidworks_addin\20260504_215110\payload\tube_trimmed.step` reports `OD faces: 16, trim loops: 0`. The prototype imports STEP without `tube_metadata.json`, detects cylindrical OD faces, extracts trim wires via pcurves, and writes an analytic straight STEP for closed side-hole trims.
+- [x] STEP-only B-Rep dominant-OD grouping fix - analyzer now scores cylindrical face groups by dominant radius-area coverage instead of naively picking the largest-radius cylinder. This avoids cutter cylinders outranking the real tube OD, and it now extracts trim wires from all selected OD faces in the dominant group. Reverified on the real STEP smoke to `debug_output\step_only_real_smoke_report.json`: `OD faces=5`, `trim loops=5`, `developedLengthMm=150`, and the selected OD group is radius `19.05 mm`.
+- [x] STEP-only real end-to-end unfold smoke - `StepOnlyTubeUnfolder` now unfolds `debug_output\solidworks_addin\20260504_215110\payload\tube_trimmed.step` into `debug_output\step_only_real_unfold\straight.step` and `step_only_report.json`. The real output is an analytic STEP with `CYLINDRICAL_SURFACE=1`, `ADVANCED_FACE=1`, size `188729` bytes, `camSafe=true`, `camSafeFaceCount=1`, `camSafeCylindricalSurfaceCount=1`, `trimLoopCount=5`, `odFaceCount=5`, and three CAM-safe warnings for invalid side-hole trims that were omitted.
+- [x] STEP-only real side-hole overlap union fix - `StepOnlyTubeUnfolder` now merges overlapping STEP-only side-hole loops in the material domain before calling `OuterSurfaceCamSafeCylinderBuilder`, using a winding-filled `QPainterPath` union so overlapping loops are no longer silently omitted as invalid. Reverified on the real smoke: `debug_output\step_only_real_unfold\straight.step` stays analytic (`CYLINDRICAL_SURFACE=1`, `ADVANCED_FACE=1`), `camSafe=true`, `camSafeFaceCount=1`, `camSafeCylindricalSurfaceCount=1`, with 5 input trim loops merged into 3 non-overlapping side-hole loops and no omitted-loop warnings.
+- [x] STEP-only UI MVP - added `File -> Convert STEP-only Tube...` in TubeCAD. The action lets the user choose an input `.step`, choose an output folder, runs `StepOnlyTubeUnfolder`, and shows a result summary with output paths, OD face count, trim loop count, cam-safe flags, and warnings. Release `TubeCAD` build and `test_step_only_tube_unfolder.exe` pass.
+- [x] STEP-only UI debug package - `File -> Convert STEP-only Tube...` now auto-creates `debug_output\step_only_ui\YYYYMMDD_HHMMSS\`, copies the input as `input.step`, writes `straight.step`, `step_only_report.json`, `run_summary.json`, and `run.log`, and shows the debug package path in the result dialog. `run_summary.json` includes original/package input paths, output file sizes, STEP entity counts, cam-safe diagnostics, warnings, and the full unfold report. Release `TubeCAD` build and `test_step_only_tube_unfolder.exe` pass.
 - [x] CAM-safe side-hole band repair for end-open slot payloads - `OuterSurfaceCamSafeCylinderBuilder` now keeps seam-crossing side holes in the analytic cylinder by choosing a side-band seam from all relevant open slots + side holes, extending the side-hole band to the tube end when an overlapping open slot is present, and skipping only the outer pre/post bands when they are zero-length. Real payload `debug_output\solidworks_addin\20260504_133217` reverified through `debug_output\worker_verify_sidehole_band2_133217` with `camSafeStep=true`, `camSafeFaceCount=2`, `camSafeCylindricalSurfaceCount=2`, `previewGeometryFallbackUsed=false`, and no omit warnings.
 - [x] Circular end-cope legacy fallback fix - latest manual run `debug_output\solidworks_addin\20260504_162510` showed `AutoNotch_1` existed in payload but was absent from `straight.json`: the circular cut-extrude branch intentionally skipped cutter-contour reconstruction, but legacy `featureFaceLoop` was blocked when imported body OD loops were rejected earlier by the extractor. Exporter now marks circular boundary-loop routing as a dropped-primary feature immediately, allowing `*_legacy` loops to preserve end coping. Reverified to `debug_output\worker_verify_circular_legacy_162510`: `AutoNotch_1_loop_2__legacy` returns as `outerSurfaceLaserPathEndCope`, `camSafeStep=true`, `previewGeometryFallbackUsed=false`, `camSafeWarnings=[]`.
 - [x] SolidWorks cut-extrude sketch fallback coordinate hotfix - manual smoke proved applying `Sketch.ModelToSketchTransform.IInverse()` corrupts several fallback contours because SolidWorks sketch segment points are already model-space in this workflow. Add-in `ReleaseCutterIntent1` now leaves those points unchanged and reports `sketchToModelTransform=notApplied_pointsAlreadyModelSpace`; C# add-in build passes to `tools/solidworks-addin/TubeCAD.SolidWorksAddin/bin/ReleaseCutterIntent1/TubeCAD.SolidWorksAddin.dll`.
@@ -69,6 +153,7 @@ Manual SolidWorks verification for cut-extrude cutter-contour OD projection in t
 - [x] Parametric notch reconstruction Tasks 1-4 - added outer/inner loop classification, material-loop JSON diagnostics, parametric end-cope builder, and routing for full-wrap end-copes; `StraightNotchedExportTest` Release passes.
 
 ## In Progress
+- [ ] Robust OD footprint resolver - Task 6 latest real payload `debug_output\solidworks_addin\20260504_204154` reproduced CAM-safe omit warnings for `AutoNotch_4`, `AutoNotch_7`, and `AutoNotch_2`; local fix deduplicates equivalent closed side-hole loops before OCCT face construction. Verification output `debug_output\verify_latest_204154_dedupe` reports `success=true`, `camSafeStep=true`, `previewGeometryMode=camSafeTrimmedCylinder`, `camSafeFaceCount=2`, `camSafeCylindricalSurfaceCount=2`, STEP 4.1 MB, and no side-hole omit warnings. Manual SolidWorks visual smoke with the rebuilt worker is next.
 - [ ] OD contact loop manual SolidWorks smoke - register `ReleaseSlotFix4`, run previous working cope/open-slot case plus closed slot/lục giác/spline cuts, verify `payload\tube_metadata.json` contains valid `odBoundaryLoops` with `affectedOdFaceInnerLoop` when `GetAffectedFaces()` succeeds or guarded fallback diagnostics otherwise, and verify `worker_result.json` reports `success=true` and ideally `camSafeStep=true` without poisoned OD loops forcing faceted fallback.
 - [ ] SolidWorks general notch shape payload validation - register `ReleaseSlotFix1`, retry slot cut export, confirm `payload\tube_metadata.json` exists, then inspect worker result for slot/lục giác/spline kín classification and CAM-safe conversion.
 - [ ] SolidWorks post-export preview workflow - register `ReleasePreviewPhase2c`, test `Import preview into current part (modifies document)`, verify imported straight preview is offset away from the bent source tube, verify `TubeCAD_StraightPreview_Import_*` and `TubeCAD_StraightPreview_Offset_*` features appear, and do not save the source part unless preview is desired.
@@ -78,6 +163,9 @@ Manual SolidWorks verification for cut-extrude cutter-contour OD projection in t
 - [ ] Manual SolidWorks AutoDetect smoke test - run updated macro on a part without `TubeNotch_*` feature names and verify generated `AutoNotch_*` payload.
 
 ## Key Decisions
+- Production pivot: TubeCAD's final core should be STEP-only B-Rep based, not SolidWorks feature-history based. The production input is a standard STEP final geometry; notches/copes are extracted as OD trim topology from faces/wires/pcurves.
+- SolidWorks add-in/macro remains a test generator, fixture producer, and visual comparison tool. It should not be required for production conversion once the STEP-only path is ready.
+- Current SolidWorks payload logic is a prototype/test harness. Reusable pieces are analytic CAM-safe STEP rebuild, UV/seam handling, pcurve wire construction, shape validity checks, diagnostics, and regression fixtures; replace SolidWorks `AutoNotch_*`, `cutExtrude`, `odBoundaryLoop`, and `tube_metadata.json` as primary production inputs.
 - Use `tube_trimmed.step` plus `tube_metadata.json` payloads to avoid unreliable STEP-only centerline reconstruction during initial validation.
 - Keep visualization in TubeCAD first; defer SolidWorks add-in until macro payload workflow proves useful.
 - Use Release builds for automated verification until the current Debug CRT/runtime conflict is resolved.
@@ -87,6 +175,13 @@ Manual SolidWorks verification for cut-extrude cutter-contour OD projection in t
 - Combined end-boundary method: compose start and end boundary providers in one outer wire; full-wrap cope waves are preserved while only the opposite end's open-slot angular span replaces its boundary segment.
 
 ## Files Modified
+- `docs/solidworks-tube-payload/step-only-brep-tube-unfolding-method.md`
+- `src/core/import/step/StepBRepImporter.h`
+- `src/core/import/step/StepBRepImporter.cpp`
+- `src/core/import/step/StepTubeBRepAnalyzer.h`
+- `src/core/import/step/StepTubeBRepAnalyzer.cpp`
+- `src/core/import/step/StepOnlyTubeUnfolder.h`
+- `src/core/import/step/StepOnlyTubeUnfolder.cpp`
 - `docs/solidworks-tube-payload/README.md`
 - `docs/solidworks-tube-payload/payload-schema.md`
 - `docs/superpowers/specs/2026-05-01-solidworks-tube-payload-preview-design.md`
@@ -112,6 +207,8 @@ Manual SolidWorks verification for cut-extrude cutter-contour OD projection in t
 - Notebook ID: none recorded.
 
 ## Plan
+- `docs/superpowers/plans/2026-05-04-step-only-brep-tube-unfolder-prototype-implementation.md`
+- `docs/superpowers/plans/2026-05-04-solidworks-robust-od-footprint-resolver-implementation.md`
 - `docs/superpowers/plans/2026-05-03-cam-safe-combine-start-cope-opposite-open-slot-fix.md`
 - `docs/superpowers/plans/2026-05-03-solidworks-addin-headless-worker-phase2a-implementation.md`
 - `docs/superpowers/plans/2026-05-03-cam-safe-open-slot-seam-split-implementation.md`

@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "source_id": "R102",
+  "pdf_name": "R102_PS4_Select_Triad_Topo_Crease_Mirror_Ref.pdf",
+  "pdf_sha256": "3b73a782300364a2c1550cbbc65802668898b7c18e3646a2e05486868339091d",
+  "physical_pages": 59,
+  "dpi": 144,
+  "visually_reviewed": false,
+  "pages": [
+    {
+      "pdf_page": 2,
+      "printed_label": null,
+      "image": "pdf-002.png",
+      "sha256": "4dfa7edbccc1565ad0359a9e84112b5ef55a4542c831dc6ec234406d3bf03d4d",
+      "width": 1224,
+      "height": 1584
+    },
+    {
+      "pdf_page": 20,
+      "printed_label": null,
+      "image": "pdf-020.png",
+      "sha256": "4fc3032fcfb3ed6f445d6d50dcf82359f554343ee71f70869fe1813f7998b648",
+      "width": 1224,
+      "height": 1584
+    },
+    {
+      "pdf_page": 32,
+      "printed_label": null,
+      "image": "pdf-032.png",
+      "sha256": "d3963ace6f78d6c15e0aa24ffc21acf8fb1917438e8e42a2e21e5d3820d31f83",
+      "width": 1224,
+      "height": 1584
+    },
+    {
+      "pdf_page": 53,
+      "printed_label": null,
+      "image": "pdf-053.png",
+      "sha256": "976c9c8e299538770e94f35d7bc11d0bb7bd0159290a1f45471c7420acfc27c8",
+      "width": 1224,
+      "height": 1584
+    },
+    {
+      "pdf_page": 56,
+      "printed_label": null,
+      "image": "pdf-056.png",
+      "sha256": "1662974ac6c6d68db1671935825a14fdc102828f2cd79cddcc4198c3cd9b95f9",
+      "width": 1224,
+      "height": 1584
+    }
+  ]
+}

@@ -1493,6 +1493,13 @@ void SegmentManager::setPointsVisible(bool visible)
     }
 }
 
+void SegmentManager::setSegmentsVisible(bool visible)
+{
+    // Toggle centerline and tube visibility together
+    setCenterlineVisible(visible);
+    setTubePreviewVisible(visible);
+}
+
 void SegmentManager::setCenterlineVisible(bool visible)
 {
     m_centerlineVisible = visible;

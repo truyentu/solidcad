@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "decision_id": "DEC-INS-SW-01-B01",
+  "screen_id": "INS-SW-01",
+  "baseline_id": "B01",
+  "review_sha256": "760d41f16f7d2f6d879a33d0cd5e4e68c884f7fbdb109634b484f0f5c7c3a982",
+  "user_statement": "duyệt gói,sau đó Phương án B: Chuẩn bị tiếp hồ sơ REVIEW.html cho cả 3 gói còn lại (INS-SW-02..04) để duyệt thiết kế một lượt rồi mới code",
+  "dimensions": {
+    "layout": [
+      "v1-viewcube-hud",
+      "v2-spacebar-selector",
+      "v3-s-key-shortcut-bar",
+      "v4-d-key-pointer-confirm"
+    ],
+    "functions": [
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F05",
+      "F06",
+      "F07",
+      "F08",
+      "F09",
+      "F10-EXCLUDED"
+    ],
+    "data": [
+      "D01",
+      "D02",
+      "D03",
+      "D04",
+      "D05",
+      "D06"
+    ],
+    "navigation": [
+      "N01",
+      "N02",
+      "N03",
+      "N04"
+    ],
+    "children": [
+      "INS-SW-02",
+      "INS-SW-03",
+      "INS-SW-04"
+    ],
+    "acceptance": [
+      "AC01",
+      "AC02",
+      "AC03",
+      "AC04",
+      "AC05",
+      "AC06",
+      "AC07",
+      "AC08"
+    ]
+  }
+}

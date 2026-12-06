@@ -11,8 +11,10 @@
 #pragma once
 
 #include <gp_Pnt.hxx>
-#include <vtkType.h>
+#include <cstdint>
 #include <vector>
+
+using MeshCellId = int64_t;
 
 /**
  * @enum PointState
@@ -38,7 +40,7 @@ struct TubeCenterlinePoint {
     PointState state = PointState::FLEXIBLE;  ///< Current state
 
     // === Mesh Anchor Data (only for ANCHOR points) ===
-    vtkIdType meshCellId = -1;            ///< Triangle ID on STL mesh
+    MeshCellId meshCellId = -1;           ///< Triangle ID on STL mesh
     double barycentricCoords[3] = {0, 0, 0}; ///< Position on triangle (u, v, w)
 
     // === Bend Data ===
@@ -68,7 +70,7 @@ struct TubeCenterlinePoint {
     /**
      * @brief Set barycentric coordinates for mesh anchoring
      */
-    void setMeshAnchor(vtkIdType cellId, double u, double v, double w) {
+    void setMeshAnchor(MeshCellId cellId, double u, double v, double w) {
         meshCellId = cellId;
         barycentricCoords[0] = u;
         barycentricCoords[1] = v;

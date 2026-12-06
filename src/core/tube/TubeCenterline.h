@@ -78,7 +78,7 @@ public:
      * @param baryCoords Barycentric coordinates on triangle
      * @return Index of added point
      */
-    int addAnchorPoint(const gp_Pnt& position, vtkIdType cellId,
+    int addAnchorPoint(const gp_Pnt& position, MeshCellId cellId,
                        double baryU, double baryV, double baryW);
 
     /**

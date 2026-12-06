@@ -177,7 +177,11 @@ namespace TubeCAD.SolidWorksAddin
             }
 
             var config = AddinConfig.Load();
-            var worker = _workerService.Run(config.WorkerExePath, payload.OutputFolder, workerOutputFolder);
+            var worker = _workerService.Run(
+                config.WorkerExePath,
+                payload.OutputFolder,
+                workerOutputFolder,
+                config.WorkerDependencyPaths);
             return "{"
                 + "\"success\":" + (worker.Success ? "true" : "false")
                 + ",\"stage\":\"worker\""

@@ -1,0 +1,10 @@
+[
+  {
+    "id": "N01",
+    "label": "Edit Cage (Default) <-> Sub-Tools (Quad Draw / Loop / Bridge / Flange / Crease / Symmetry / Flatten-Pin)",
+    "rule": "Chuyển 1-click giữa các sub-tool ngay trong SubDEditMode qua Ribbon hoặc phím tắt [C/B/M]; Esc trả về SubDEditIdle mà không thoát phiên.",
+    "destination": "SubDSubToolActive <-> SubDEditIdle",
+    "return_context": "SubDEditIdle (Edit Cage)",
+    "cancel": "Esc 4-tier (never exits SubDEditMode)"
+  }
+]

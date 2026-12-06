@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=1366,initial-scale=1">
+<title>TubeCAD × SOLIDWORKS Inspire Prototype — INS-SW-08</title>
+<style>
+
+  * { box-sizing: border-box; user-select: none; }
+  html, body { margin: 0; padding: 0; background: #0f172a; font-family: "Segoe UI", system-ui, sans-serif; }
+  #app { position: relative; width: 1366px; height: 768px; overflow: hidden; background: #e9edf2; color: #1e293b; }
+  #app.dark { background: #141b24; color: #e2e8f0; }
+  .titlebar { position: absolute; left: 0; top: 0; width: 1366px; height: 28px; background: #f8fafc; border-bottom: 1px solid #cbd5e1; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; font-size: 12px; color: #334155; }
+  #app.dark .titlebar { background: #0f172a; border-color: #1e293b; color: #cbd5e1; }
+  .proto-tag { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; border-radius: 3px; padding: 1px 6px; font-size: 10.5px; font-weight: 700; }
+  .menubar { position: absolute; left: 0; top: 28px; width: 1366px; height: 22px; background: #1e2530; color: #cbd5e1; display: flex; align-items: center; gap: 18px; padding: 0 12px; font-size: 12px; }
+  .header-strip { position: absolute; left: 0; top: 50px; width: 1366px; height: 38px; background: #222933; display: flex; align-items: center; padding: 0 12px; gap: 6px; }
+  .ws-pill { padding: 4px 10px; border-radius: 4px; font-size: 11.5px; font-weight: 700; color: #94a3b8; background: #151a21; }
+  .ws-pill.active { background: #0284c7; color: #ffffff; }
+  .tab-btn { padding: 5px 11px; border-radius: 4px; font-size: 12px; color: #cbd5e1; }
+  .tab-btn.active { background: rgba(2,132,199,0.22); color: #38bdf8; border-bottom: 2px solid #38bdf8; font-weight: 700; }
+  .tab-btn.sketch-active { background: #15803d; color: #ffffff; font-weight: 700; border: 1px solid #4ade80; }
+  .finish-btn { padding: 5px 12px; border-radius: 14px; font-size: 12px; font-weight: 700; background: #22c55e; color: #ffffff; margin-left: 4px; }
+  .theme-pill { margin-left: auto; padding: 4px 11px; border-radius: 14px; font-size: 11.5px; background: #334155; color: #f1f5f9; border: 1px solid #475569; }
+  .ribbon { position: absolute; left: 0; top: 88px; width: 1366px; height: 76px; background: #f8fafc; border-bottom: 1px solid #cbd5e1; display: flex; align-items: stretch; padding: 6px 14px; gap: 12px; }
+  #app.dark .ribbon { background: #1e293b; border-color: #334155; }
+  .r-group { display: flex; flex-direction: column; justify-content: space-between; padding-right: 12px; border-right: 1px solid #cbd5e1; }
+  #app.dark .r-group { border-color: #334155; }
+  .r-btns { display: flex; gap: 5px; align-items: center; }
+  .r-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 48px; height: 44px; padding: 2px 6px; border-radius: 5px; font-size: 10.5px; color: inherit; position: relative; }
+  .r-btn.active { background: rgba(2, 132, 199, 0.16); outline: 1.5px solid #0284c7; color: #0284c7; font-weight: 700; }
+  #app.dark .r-btn.active { color: #38bdf8; outline-color: #38bdf8; }
+  .r-ico { width: 20px; height: 20px; border-radius: 4px; margin-bottom: 2px; display: flex; align-items: center; justify-content: center; background: rgba(14, 165, 233, 0.15); color: #0284c7; font-weight: 700; font-size: 12px; }
+  #app.dark .r-ico { background: rgba(56, 189, 248, 0.18); color: #38bdf8; }
+  .r-gtitle { font-size: 9.5px; text-align: center; letter-spacing: 0.4px; color: #64748b; font-weight: 700; }
+  .dock { position: absolute; left: 0; top: 164px; width: 274px; height: 546px; background: #ffffff; border-right: 1px solid #cbd5e1; display: flex; flex-direction: column; font-size: 12px; }
+  #app.dark .dock { background: #19222d; border-color: #334155; }
+  .dock-tabs { display: flex; border-bottom: 1px solid #cbd5e1; background: #f1f5f9; padding: 4px 6px 0; gap: 4px; }
+  #app.dark .dock-tabs { background: #0f172a; border-color: #334155; }
+  .dock-tab { padding: 5px 9px; font-size: 11.5px; color: #64748b; }
+  .dock-tab.active { border-bottom: 2px solid #0284c7; color: #0284c7; font-weight: 600; background: #ffffff; border-radius: 4px 4px 0 0; }
+  #app.dark .dock-tab.active { background: #19222d; color: #38bdf8; }
+  .tree { padding: 10px; display: flex; flex-direction: column; gap: 4px; }
+  .t-cat { font-weight: 700; color: #475569; margin-top: 4px; font-size: 11.5px; }
+  #app.dark .t-cat { color: #94a3b8; }
+  .t-row { display: flex; justify-content: space-between; align-items: center; padding: 3px 8px 3px 14px; border-radius: 4px; font-size: 11.5px; }
+  .t-row.sel { background: rgba(2, 132, 199, 0.16); color: #0284c7; font-weight: 700; border-left: 3px solid #0284c7; }
+  #app.dark .t-row.sel { color: #38bdf8; border-color: #38bdf8; }
+  .viewport { position: absolute; left: 274px; top: 164px; width: 1092px; height: 546px; background: linear-gradient(180deg, #dde5ee 0%, #f1f5f9 100%); overflow: hidden; }
+  #app.dark .viewport { background: radial-gradient(circle at 52% 50%, #1e2b3c 0%, #111822 88%); }
+  .viewcube-card { position: absolute; left: 14px; top: 52px; width: 148px; height: 140px; background: rgba(255,255,255,0.92); border: 1px solid #cbd5e1; border-radius: 10px; display: flex; flex-direction: column; align-items: center; padding: 6px; font-size: 10px; }
+  #app.dark .viewcube-card { background: rgba(20,28,38,0.92); border-color: #334155; color: #cbd5e1; }
+  .vc-topbtns { display: flex; gap: 4px; width: 100%; justify-content: center; margin-bottom: 4px; }
+  .vc-mini { padding: 2px 6px; border-radius: 4px; background: #e2e8f0; font-weight: 700; font-size: 9.5px; }
+  #app.dark .vc-mini { background: #334155; color: #f1f5f9; }
+  .vc-mini.pri { background: #0284c7; color: #fff; }
+  .normal-to-pill { position: absolute; left: 14px; top: 198px; width: 148px; height: 28px; background: #0f3a5d; color: #ffffff; border: 1.5px solid #38bdf8; border-radius: 7px; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 11px; font-weight: 700; }
+  .hud-bar { position: absolute; left: 178px; top: 12px; width: 706px; height: 36px; background: rgba(255,255,255,0.95); border: 1px solid #cbd5e1; border-radius: 8px; display: flex; align-items: center; padding: 0 10px; gap: 8px; font-size: 11px; }
+  #app.dark .hud-bar { background: rgba(25,34,45,0.95); border-color: #334155; color: #e2e8f0; }
+  .hud-chip { padding: 3px 8px; border-radius: 5px; font-size: 11px; }
+  .hud-chip.on { background: rgba(2,132,199,0.18); color: #0284c7; border: 1px solid #38bdf8; font-weight: 700; }
+  #app.dark .hud-chip.on { color: #7dd3fc; }
+  .cmd-card { position: absolute; left: 786px; top: 60px; width: 292px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; box-shadow: 0 8px 24px rgba(15,23,42,0.18); padding: 12px 14px; font-size: 11.5px; display: flex; flex-direction: column; gap: 7px; }
+  #app.dark .cmd-card { background: #1e293b; border-color: #475569; color: #f1f5f9; }
+  .cc-title { font-weight: 700; font-size: 13px; display: flex; justify-content: space-between; color: #0284c7; }
+  #app.dark .cc-title { color: #38bdf8; }
+  .cc-seg { display: flex; border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; }
+  #app.dark .cc-seg { border-color: #475569; }
+  .cc-seg span { flex: 1; text-align: center; padding: 5px 4px; font-size: 11px; background: #f8fafc; }
+  #app.dark .cc-seg span { background: #0f172a; color: #cbd5e1; }
+  .cc-seg span.on { background: #0284c7; color: #ffffff; font-weight: 700; }
+  .cc-opt { padding: 5px 8px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 11px; display: flex; align-items: center; justify-content: space-between; }
+  #app.dark .cc-opt { border-color: #475569; background: #0f172a; }
+  .cc-opt.on { background: rgba(2,132,199,0.15); border-color: #0284c7; font-weight: 700; color: #0369a1; }
+  #app.dark .cc-opt.on { color: #7dd3fc; border-color: #38bdf8; }
+  .cc-banner { background: #f0f9ff; border: 1px solid #7dd3fc; color: #0369a1; border-radius: 6px; padding: 6px 9px; font-size: 10.8px; line-height: 1.35; }
+  #app.dark .cc-banner { background: #0c2d48; border-color: #0284c7; color: #bae6fd; }
+  .cc-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 2px; }
+  .cc-btn { padding: 5px 11px; border-radius: 5px; border: 1px solid #cbd5e1; font-size: 11px; }
+  .cc-btn.pri { background: #0284c7; color: #ffffff; border-color: #0284c7; font-weight: 700; }
+  .timeline { position: absolute; left: 0; top: 710px; width: 1366px; height: 32px; background: #f8fafc; border-top: 1px solid #cbd5e1; display: flex; align-items: center; padding: 0 12px; gap: 6px; }
+  #app.dark .timeline { background: #19222d; border-color: #334155; }
+  .tl-node { padding: 3px 7px; height: 24px; border-radius: 5px; border: 1px solid #94a3b8; display: flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 700; color: #0284c7; }
+  #app.dark .tl-node { color: #38bdf8; border-color: #475569; }
+  .tl-rb { width: 8px; height: 24px; border-radius: 3px; background: #f59e0b; border: 1px solid #b45309; }
+  .statusbar { position: absolute; left: 0; top: 742px; width: 1366px; height: 26px; background: #f1f5f9; border-top: 1px solid #cbd5e1; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; font-size: 11.5px; }
+  #app.dark .statusbar { background: #0f172a; border-color: #1e293b; color: #cbd5e1; }
+  .mode-badge { padding: 2px 8px; border-radius: 4px; background: #dbeafe; color: #1e40af; font-weight: 700; font-size: 10.5px; margin-right: 8px; }
+  .hidden { display: none !important; }
+  #review-bar { width: 1366px; padding: 12px 18px; background: #0f172a; color: #e2e8f0; border-top: 2px solid #38bdf8; display: flex; gap: 10px; align-items: center; font-size: 13px; }
+  #review-bar button { padding: 6px 12px; border-radius: 5px; border: 1px solid #475569; background: #1e293b; color: #f8fafc; cursor: pointer; font-size: 12px; }
+  #review-bar button.on { background: #0284c7; border-color: #7dd3fc; font-weight: 700; }
+
+  .tree-ctx {
+    position: absolute; left: 156px; top: 286px; width: 196px; z-index: 30;
+    background: #ffffff; border: 1.5px solid #0284c7; border-radius: 7px;
+    box-shadow: 0 10px 24px rgba(15,23,42,0.24); padding: 4px; font-size: 11.5px;
+  }
+  .tc-item { padding: 5px 9px; border-radius: 4px; }
+  .tc-item.on { background: #0284c7; color: #ffffff; font-weight: 700; }
+</style></head><body>
+<div id="app">
+  <div class="titlebar">
+    <span>TubeCAD — Scan-Referenced Fabrication CAD — PG1_aligned.stl *</span>
+    <span class="proto-tag">SIMULATED PROTOTYPE FIXTURE · INS-SW-08 (EDIT SKETCH PLANE · 3D SECTION VIEW · MASS PROPERTIES)</span>
+  </div>
+  <div class="menubar"><span>File</span><span>Edit</span><span>View</span><span>Tools</span><span>Evaluate</span><span>Help</span></div>
+  <div class="header-strip">
+    <span class="ws-pill active">DESIGN</span><span class="ws-pill">FABRICATE</span>
+    <span class="tab-btn">1. Scan &amp; Prep</span><span class="tab-btn">2. Datum (STL)</span>
+    <span class="tab-btn">3. 3D Part</span><span class="tab-btn">4. Tube Frame</span>
+    <span class="tab-btn active">5. Inspect &amp; Export</span>
+    <span class="theme-pill" id="theme-pill">◐ Photo Booth</span>
+  </div>
+  <div class="ribbon">
+    <div class="r-group"><div class="r-btns">
+      <div class="r-btn"><div class="r-ico">⤒</div>Import STEP</div>
+      <div class="r-btn"><div class="r-ico">⬡</div>Part STEP</div>
+      <div class="r-btn"><div class="r-ico">▭</div>Flat DXF 1:1</div>
+    </div><div class="r-gtitle">SOLID EXPORT</div></div>
+    <!-- Evaluate Group on Tab 5 -->
+    <div class="r-group" id="rg-eval"><div class="r-btns">
+      <div class="r-btn" id="rb-sec"><div class="r-ico">⊟</div>Section 3D</div>
+      <div class="r-btn" id="rb-mass"><div class="r-ico">⚖</div>Mass Props</div>
+      <div class="r-btn"><div class="r-ico">📏</div>Measure</div>
+      <div class="r-btn"><div class="r-ico">⚡</div>DFM / TIG</div>
+    </div><div class="r-gtitle">EVALUATE &amp; INSPECT</div></div>
+    <div class="r-group" style="border-right:none"><div class="r-btns">
+      <div class="r-btn"><div class="r-ico">↶</div>Undo</div><div class="r-btn"><div class="r-ico">↷</div>Redo</div>
+    </div><div class="r-gtitle">HISTORY</div></div>
+  </div>
+
+  <!-- RMB Context Menu on Sketch1 (shown in v1) -->
+  <div class="tree-ctx" id="v1-ctx">
+    <div class="tc-item">✎ Edit Sketch…</div>
+    <div class="tc-item on">▱ Edit Sketch Plane…</div>
+    <div class="tc-item">⊘ Suppress</div>
+  </div>
+
+  <div class="dock">
+    <div class="dock-tabs"><span class="dock-tab">Scene Browser</span><span class="dock-tab active">Feature Tree</span></div>
+    <div class="tree">
+      <div class="t-cat">▾ Origin &amp; Reference Planes</div>
+      <div class="t-row"><span>Front Plane (Old)</span><span>👁</span></div>
+      <div class="t-row sel"><span>3-Point Plane 1 (Engine)</span><span>Target</span></div>
+      <div class="t-cat">▾ Sketches &amp; Solid History</div>
+      <div class="t-row sel"><span>Sketch1 (Mount Profile)</span><span>RMB</span></div>
+      <div class="t-row"><span>Extrude2 (Child #1)</span><span>Auto</span></div>
+      <div class="t-row"><span>Fillet3 (Child #2)</span><span>Auto</span></div>
+    </div>
+  </div>
+
+  <div class="viewport">
+    <div class="hud-bar">
+      <span>STL 40%</span><span>|</span><span class="hud-chip">Lock STL</span>
+      <span class="hud-chip" id="hud-sec">⊟ Section 3D</span>
+      <span class="hud-chip" id="hud-mass">⚖ Mass</span>
+      <span class="hud-chip">Orient</span><span class="hud-chip">Normal</span>
+    </div>
+    
+    <div class="viewcube-card">
+      <div class="vc-topbtns"><span class="vc-mini">↺90°</span><span class="vc-mini pri">ISO</span><span class="vc-mini">↻90°</span></div>
+      <svg width="92" height="84" viewBox="0 0 100 90">
+        <polygon points="50,8 88,28 50,48 12,28" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>
+        <polygon points="12,28 50,48 50,84 12,64" fill="#93c5fd" stroke="#0284c7" stroke-width="2"/>
+        <polygon points="50,48 88,28 88,64 50,84" fill="#60a5fa" stroke="#0284c7" stroke-width="2"/>
+        <text x="50" y="31" font-size="9.5" font-weight="700" text-anchor="middle" fill="#0f172a">TOP</text>
+        <text x="30" y="59" font-size="8.5" font-weight="700" text-anchor="middle" fill="#0f172a">FRONT</text>
+        <text x="70" y="59" font-size="8.5" font-weight="700" text-anchor="middle" fill="#0f172a">RIGHT</text>
+      </svg>
+      <div style="font-size:9px;color:#64748b">26-View Cube · [Space]</div>
+    </div>
+    <div class="normal-to-pill">⌖ Normal To (Ctrl+8)</div>
+
+
+    <!-- v1 SVG: Re-attaching Sketch1 from Front Plane -> Oblique 3-Point Plane 1 -->
+    <svg id="s8-v1" width="1092" height="546" viewBox="0 0 1092 546">
+      <polygon points="240,290 360,260 360,390 240,420" fill="rgba(148,163,184,0.22)" stroke="#94a3b8" stroke-dasharray="5,4"/>
+      <text x="295" y="440" font-size="10.5" text-anchor="middle" fill="#64748b">Old: Front Plane</text>
+      <!-- Curved relocation arrow -->
+      <path d="M350,310 Q435,215 510,255" fill="none" stroke="#f59e0b" stroke-width="3" stroke-dasharray="6,3"/>
+      <!-- New Oblique 3-Point Plane 1 + Recomputed Extrude2 -->
+      <polygon points="480,190 660,145 695,305 515,350" fill="rgba(2,132,199,0.20)" stroke="#0284c7" stroke-width="2"/>
+      <polygon points="525,220 635,192 655,282 545,310" fill="rgba(34,197,94,0.34)" stroke="#16a34a" stroke-width="2.5"/>
+      <text x="585" y="135" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0369a1">New Target: 3-Point Plane 1 (2 Child Features Recomputed)</text>
+    </svg>
+
+    <!-- v2 SVG: Live 3D CAD Section View with Colored Section Cap -->
+    <svg id="s8-v2" class="hidden" width="1092" height="546" viewBox="0 0 1092 546">
+      <!-- Translucent Section Plane -->
+      <polygon points="445,115 620,165 620,445 445,395" fill="rgba(56,189,248,0.13)" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6,3"/>
+      <!-- Sectioned Bracket + Internal Counterbore Hole + Capped Cut Faces (#0284c7) -->
+      <polygon points="270,220 445,180 445,360 270,400" fill="rgba(148,163,184,0.34)" stroke="#94a3b8" stroke-width="2"/>
+      <!-- Colored Section Cap revealing stepped M10 counterbore -->
+      <path d="M445,180 L485,192 L485,245 L462,245 L462,295 L485,295 L485,372 L445,360 Z" fill="#0284c7" stroke="#bae6fd" stroke-width="2"/>
+      <!-- Sectioned Roll Cage Tube Cap -->
+      <circle cx="530" cy="275" r="34" fill="none" stroke="#38bdf8" stroke-width="9"/>
+      <line x1="485" y1="275" x2="605" y2="245" stroke="#f59e0b" stroke-width="3.5"/>
+      <text x="485" y="102" font-size="11.5" font-weight="700" text-anchor="middle" fill="#7dd3fc">Graphics-Only 3D Section Cap (Solid + Roll Cage Tube · Zero B-Rep Mutation)</text>
+    </svg>
+
+    <!-- v3 SVG: Mass Properties + 3D Center of Mass (COM) Triad -->
+    <svg id="s8-v3" class="hidden" width="1092" height="546" viewBox="0 0 1092 546">
+      <polygon points="290,195 540,145 595,335 345,385" fill="rgba(2,132,199,0.28)" stroke="#0284c7" stroke-width="2.2"/>
+      <!-- Principal Axes & Crimson-White Center of Mass Sphere -->
+      <line x1="442" y1="265" x2="522" y2="248" stroke="#ef4444" stroke-width="2.5"/>
+      <line x1="442" y1="265" x2="426" y2="190" stroke="#22c55e" stroke-width="2.5"/>
+      <line x1="442" y1="265" x2="395" y2="315" stroke="#3b82f6" stroke-width="2.5"/>
+      <circle cx="442" cy="265" r="11" fill="#ffffff" stroke="#dc2626" stroke-width="3"/>
+      <path d="M442,254 A11,11 0 0,1 453,265 L442,265 Z" fill="#dc2626"/>
+      <path d="M442,276 A11,11 0 0,1 431,265 L442,265 Z" fill="#dc2626"/>
+      <text x="462" y="285" font-size="11.5" font-weight="800" fill="#b91c1c">COM (142.4, -18.2, 310.6 mm)</text>
+    </svg>
+
+    <div class="cmd-card">
+      <div class="cc-title"><span id="c08-title">Edit Sketch Plane — Sketch1</span><span>✕</span></div>
+      <div class="cc-seg"><span class="on" id="c08-s1">Plane / Face</span><span id="c08-s2">Keep Origin</span></div>
+      <div class="cc-opt on"><span id="c08-o1">New Sketch Plane</span><span id="c08-v1">3-Point Plane 1</span></div>
+      <div class="cc-opt"><span id="c08-o2">Flip Normal / X-Axis</span><span id="c08-v2">+N Default</span></div>
+      <div class="cc-opt on"><span id="c08-o3">Downstream Rebuild</span><span id="c08-v3">2 Children</span></div>
+      <div class="cc-banner" id="c08-ban">Relocates Sketch1 preserving all SolveSpace constraints; Extrude2 &amp; Fillet3 auto-recompute.</div>
+      <div class="cc-actions"><span class="cc-btn" id="c08-b1">Cancel (Esc)</span><span class="cc-btn pri" id="c08-b2">OK (Enter)</span></div>
+    </div>
+  </div>
+
+  <div class="timeline">
+    <span class="tl-node">⌖ Origin</span><span class="tl-node">▱ 3-Pt Plane1</span><span class="tl-node" style="background:rgba(2,132,199,0.18)">✎ Sketch1</span>
+    <span class="tl-node">⬡ Extrude2</span><span class="tl-node">╭ Fillet3</span><span class="tl-rb"></span>
+  </div>
+  <div class="statusbar">
+    <div><span class="mode-badge">EVALUATE</span><span id="st08">Edit Sketch Plane: select a Reference Plane or planar 3D Solid Face to re-attach Sketch1</span></div>
+    <span>STL Reference Excluded from Mass</span>
+  </div>
+</div>
+<div id="review-bar">
+  <b>INS-SW-08 Variants:</b>
+  <button onclick="setV('v1-edit-sketch-plane')">v1 · Edit Sketch Plane</button>
+  <button onclick="setV('v2-section-view-3d-cap')">v2 · 3D CAD Section View</button>
+  <button onclick="setV('v3-mass-properties-com')">v3 · Mass Properties &amp; COM</button>
+</div>
+<script>
+function setV(v) {
+  document.getElementById('app').classList.toggle('dark', v === 'v2-section-view-3d-cap');
+  document.getElementById('theme-pill').textContent = (v === 'v2-section-view-3d-cap') ? '☾ Dark Sky' : '◐ Photo Booth';
+  document.getElementById('v1-ctx').classList.toggle('hidden', v !== 'v1-edit-sketch-plane');
+  document.getElementById('s8-v1').classList.toggle('hidden', v !== 'v1-edit-sketch-plane');
+  document.getElementById('s8-v2').classList.toggle('hidden', v !== 'v2-section-view-3d-cap');
+  document.getElementById('s8-v3').classList.toggle('hidden', v !== 'v3-mass-properties-com');
+  document.getElementById('rb-sec').classList.toggle('active', v === 'v2-section-view-3d-cap');
+  document.getElementById('rb-mass').classList.toggle('active', v === 'v3-mass-properties-com');
+  document.getElementById('hud-sec').classList.toggle('on', v === 'v2-section-view-3d-cap');
+  document.getElementById('hud-mass').classList.toggle('on', v === 'v3-mass-properties-com');
+  if (v === 'v2-section-view-3d-cap') {
+    document.getElementById('c08-title').textContent = 'Section View (3D Solid + Tube)';
+    document.getElementById('c08-s1').textContent = 'Planar (YZ)'; document.getElementById('c08-s2').textContent = 'Reverse ⇄';
+    document.getElementById('c08-o1').textContent = 'Offset Distance'; document.getElementById('c08-v1').textContent = '+12.5 mm';
+    document.getElementById('c08-o2').textContent = 'X / Y Tilt Angle'; document.getElementById('c08-v2').textContent = '0.0° / 0.0°';
+    document.getElementById('c08-o3').textContent = '✓ Show Section Cap'; document.getElementById('c08-v3').textContent = 'Solid + Tube';
+    document.getElementById('c08-ban').textContent = 'Hardware clipping plane inspects internal counterbores & Tab-Slot fit without modifying B-Rep.';
+    document.getElementById('st08').textContent = 'Section View: drag offset slider or flip direction to inspect internal 3D solid & tube fit';
+  } else if (v === 'v3-mass-properties-com') {
+    document.getElementById('c08-title').textContent = 'Mass Properties (Solid + Tube)';
+    document.getElementById('c08-s1').textContent = '4130 Steel'; document.getElementById('c08-s2').textContent = 'Al 6061-T6';
+    document.getElementById('c08-o1').textContent = 'Total Mass (7.85 g/cm³)'; document.getElementById('c08-v1').textContent = '1.842 kg';
+    document.getElementById('c08-o2').textContent = 'Volume / Paint Area'; document.getElementById('c08-v2').textContent = '234.7 cm³ · 0.094 m²';
+    document.getElementById('c08-o3').textContent = '✓ Show COM Triad'; document.getElementById('c08-v3').textContent = '(142.4, -18.2, 310.6)';
+    document.getElementById('c08-ban').textContent = 'Principal Inertia Ixx=4,812 · Iyy=7,240 · Izz=3,195 g·cm². STL mesh excluded.';
+    document.getElementById('c08-b1').textContent = '📋 Copy Report'; document.getElementById('c08-b2').textContent = 'Close';
+    document.getElementById('st08').textContent = 'Mass Properties: 1.842 kg (Chromoly 4130) · Center of Mass triad displayed in 3D viewport';
+  }
+}
+const p8 = new URLSearchParams(location.search);
+if (p8.get('capture') === '1') document.getElementById('review-bar').style.display = 'none';
+setV(p8.get('variant') || 'v1-edit-sketch-plane');
+</script></body></html>

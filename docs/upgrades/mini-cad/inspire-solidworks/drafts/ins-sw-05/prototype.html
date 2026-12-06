@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=1366,initial-scale=1">
+<title>TubeCAD × SOLIDWORKS Inspire Prototype — INS-SW-05</title>
+<style>
+
+  * { box-sizing: border-box; user-select: none; }
+  html, body { margin: 0; padding: 0; background: #0f172a; font-family: "Segoe UI", system-ui, sans-serif; }
+  #app { position: relative; width: 1366px; height: 768px; overflow: hidden; background: #e9edf2; color: #1e293b; }
+  #app.dark { background: #141b24; color: #e2e8f0; }
+  .titlebar { position: absolute; left: 0; top: 0; width: 1366px; height: 28px; background: #f8fafc; border-bottom: 1px solid #cbd5e1; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; font-size: 12px; color: #334155; }
+  #app.dark .titlebar { background: #0f172a; border-color: #1e293b; color: #cbd5e1; }
+  .proto-tag { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; border-radius: 3px; padding: 1px 6px; font-size: 10.5px; font-weight: 700; }
+  .menubar { position: absolute; left: 0; top: 28px; width: 1366px; height: 22px; background: #1e2530; color: #cbd5e1; display: flex; align-items: center; gap: 18px; padding: 0 12px; font-size: 12px; }
+  .header-strip { position: absolute; left: 0; top: 50px; width: 1366px; height: 38px; background: #222933; display: flex; align-items: center; padding: 0 12px; gap: 6px; }
+  .ws-pill { padding: 4px 10px; border-radius: 4px; font-size: 11.5px; font-weight: 700; color: #94a3b8; background: #151a21; }
+  .ws-pill.active { background: #0284c7; color: #ffffff; }
+  .tab-btn { padding: 5px 11px; border-radius: 4px; font-size: 12px; color: #cbd5e1; }
+  .tab-btn.active { background: rgba(2,132,199,0.22); color: #38bdf8; border-bottom: 2px solid #38bdf8; font-weight: 700; }
+  .tab-btn.sketch-active { background: #15803d; color: #ffffff; font-weight: 700; border: 1px solid #4ade80; }
+  .finish-btn { padding: 5px 12px; border-radius: 14px; font-size: 12px; font-weight: 700; background: #22c55e; color: #ffffff; margin-left: 4px; }
+  .theme-pill { margin-left: auto; padding: 4px 11px; border-radius: 14px; font-size: 11.5px; background: #334155; color: #f1f5f9; border: 1px solid #475569; }
+  .ribbon { position: absolute; left: 0; top: 88px; width: 1366px; height: 76px; background: #f8fafc; border-bottom: 1px solid #cbd5e1; display: flex; align-items: stretch; padding: 6px 14px; gap: 12px; }
+  #app.dark .ribbon { background: #1e293b; border-color: #334155; }
+  .r-group { display: flex; flex-direction: column; justify-content: space-between; padding-right: 12px; border-right: 1px solid #cbd5e1; }
+  #app.dark .r-group { border-color: #334155; }
+  .r-btns { display: flex; gap: 5px; align-items: center; }
+  .r-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 48px; height: 44px; padding: 2px 6px; border-radius: 5px; font-size: 10.5px; color: inherit; position: relative; }
+  .r-btn.active { background: rgba(2, 132, 199, 0.16); outline: 1.5px solid #0284c7; color: #0284c7; font-weight: 700; }
+  #app.dark .r-btn.active { color: #38bdf8; outline-color: #38bdf8; }
+  .r-ico { width: 20px; height: 20px; border-radius: 4px; margin-bottom: 2px; display: flex; align-items: center; justify-content: center; background: rgba(14, 165, 233, 0.15); color: #0284c7; font-weight: 700; font-size: 12px; }
+  #app.dark .r-ico { background: rgba(56, 189, 248, 0.18); color: #38bdf8; }
+  .r-gtitle { font-size: 9.5px; text-align: center; letter-spacing: 0.4px; color: #64748b; font-weight: 700; }
+  .dock { position: absolute; left: 0; top: 164px; width: 274px; height: 546px; background: #ffffff; border-right: 1px solid #cbd5e1; display: flex; flex-direction: column; font-size: 12px; }
+  #app.dark .dock { background: #19222d; border-color: #334155; }
+  .dock-tabs { display: flex; border-bottom: 1px solid #cbd5e1; background: #f1f5f9; padding: 4px 6px 0; gap: 4px; }
+  #app.dark .dock-tabs { background: #0f172a; border-color: #334155; }
+  .dock-tab { padding: 5px 9px; font-size: 11.5px; color: #64748b; }
+  .dock-tab.active { border-bottom: 2px solid #0284c7; color: #0284c7; font-weight: 600; background: #ffffff; border-radius: 4px 4px 0 0; }
+  #app.dark .dock-tab.active { background: #19222d; color: #38bdf8; }
+  .tree { padding: 10px; display: flex; flex-direction: column; gap: 4px; }
+  .t-cat { font-weight: 700; color: #475569; margin-top: 4px; font-size: 11.5px; }
+  #app.dark .t-cat { color: #94a3b8; }
+  .t-row { display: flex; justify-content: space-between; align-items: center; padding: 3px 8px 3px 14px; border-radius: 4px; font-size: 11.5px; }
+  .t-row.sel { background: rgba(2, 132, 199, 0.16); color: #0284c7; font-weight: 700; border-left: 3px solid #0284c7; }
+  #app.dark .t-row.sel { color: #38bdf8; border-color: #38bdf8; }
+  .viewport { position: absolute; left: 274px; top: 164px; width: 1092px; height: 546px; background: linear-gradient(180deg, #dde5ee 0%, #f1f5f9 100%); overflow: hidden; }
+  #app.dark .viewport { background: radial-gradient(circle at 52% 50%, #1e2b3c 0%, #111822 88%); }
+  .viewcube-card { position: absolute; left: 14px; top: 52px; width: 148px; height: 140px; background: rgba(255,255,255,0.92); border: 1px solid #cbd5e1; border-radius: 10px; display: flex; flex-direction: column; align-items: center; padding: 6px; font-size: 10px; }
+  #app.dark .viewcube-card { background: rgba(20,28,38,0.92); border-color: #334155; color: #cbd5e1; }
+  .vc-topbtns { display: flex; gap: 4px; width: 100%; justify-content: center; margin-bottom: 4px; }
+  .vc-mini { padding: 2px 6px; border-radius: 4px; background: #e2e8f0; font-weight: 700; font-size: 9.5px; }
+  #app.dark .vc-mini { background: #334155; color: #f1f5f9; }
+  .vc-mini.pri { background: #0284c7; color: #fff; }
+  .normal-to-pill { position: absolute; left: 14px; top: 198px; width: 148px; height: 28px; background: #0f3a5d; color: #ffffff; border: 1.5px solid #38bdf8; border-radius: 7px; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 11px; font-weight: 700; }
+  .hud-bar { position: absolute; left: 178px; top: 12px; width: 706px; height: 36px; background: rgba(255,255,255,0.95); border: 1px solid #cbd5e1; border-radius: 8px; display: flex; align-items: center; padding: 0 10px; gap: 8px; font-size: 11px; }
+  #app.dark .hud-bar { background: rgba(25,34,45,0.95); border-color: #334155; color: #e2e8f0; }
+  .hud-chip { padding: 3px 8px; border-radius: 5px; font-size: 11px; }
+  .hud-chip.on { background: rgba(2,132,199,0.18); color: #0284c7; border: 1px solid #38bdf8; font-weight: 700; }
+  #app.dark .hud-chip.on { color: #7dd3fc; }
+  .cmd-card { position: absolute; left: 786px; top: 60px; width: 292px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; box-shadow: 0 8px 24px rgba(15,23,42,0.18); padding: 12px 14px; font-size: 11.5px; display: flex; flex-direction: column; gap: 7px; }
+  #app.dark .cmd-card { background: #1e293b; border-color: #475569; color: #f1f5f9; }
+  .cc-title { font-weight: 700; font-size: 13px; display: flex; justify-content: space-between; color: #0284c7; }
+  #app.dark .cc-title { color: #38bdf8; }
+  .cc-seg { display: flex; border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; }
+  #app.dark .cc-seg { border-color: #475569; }
+  .cc-seg span { flex: 1; text-align: center; padding: 5px 4px; font-size: 11px; background: #f8fafc; }
+  #app.dark .cc-seg span { background: #0f172a; color: #cbd5e1; }
+  .cc-seg span.on { background: #0284c7; color: #ffffff; font-weight: 700; }
+  .cc-opt { padding: 5px 8px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 11px; display: flex; align-items: center; justify-content: space-between; }
+  #app.dark .cc-opt { border-color: #475569; background: #0f172a; }
+  .cc-opt.on { background: rgba(2,132,199,0.15); border-color: #0284c7; font-weight: 700; color: #0369a1; }
+  #app.dark .cc-opt.on { color: #7dd3fc; border-color: #38bdf8; }
+  .cc-banner { background: #f0f9ff; border: 1px solid #7dd3fc; color: #0369a1; border-radius: 6px; padding: 6px 9px; font-size: 10.8px; line-height: 1.35; }
+  #app.dark .cc-banner { background: #0c2d48; border-color: #0284c7; color: #bae6fd; }
+  .cc-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 2px; }
+  .cc-btn { padding: 5px 11px; border-radius: 5px; border: 1px solid #cbd5e1; font-size: 11px; }
+  .cc-btn.pri { background: #0284c7; color: #ffffff; border-color: #0284c7; font-weight: 700; }
+  .timeline { position: absolute; left: 0; top: 710px; width: 1366px; height: 32px; background: #f8fafc; border-top: 1px solid #cbd5e1; display: flex; align-items: center; padding: 0 12px; gap: 6px; }
+  #app.dark .timeline { background: #19222d; border-color: #334155; }
+  .tl-node { padding: 3px 7px; height: 24px; border-radius: 5px; border: 1px solid #94a3b8; display: flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 700; color: #0284c7; }
+  #app.dark .tl-node { color: #38bdf8; border-color: #475569; }
+  .tl-rb { width: 8px; height: 24px; border-radius: 3px; background: #f59e0b; border: 1px solid #b45309; }
+  .statusbar { position: absolute; left: 0; top: 742px; width: 1366px; height: 26px; background: #f1f5f9; border-top: 1px solid #cbd5e1; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; font-size: 11.5px; }
+  #app.dark .statusbar { background: #0f172a; border-color: #1e293b; color: #cbd5e1; }
+  .mode-badge { padding: 2px 8px; border-radius: 4px; background: #dbeafe; color: #1e40af; font-weight: 700; font-size: 10.5px; margin-right: 8px; }
+  .hidden { display: none !important; }
+  #review-bar { width: 1366px; padding: 12px 18px; background: #0f172a; color: #e2e8f0; border-top: 2px solid #38bdf8; display: flex; gap: 10px; align-items: center; font-size: 13px; }
+  #review-bar button { padding: 6px 12px; border-radius: 5px; border: 1px solid #475569; background: #1e293b; color: #f8fafc; cursor: pointer; font-size: 12px; }
+  #review-bar button.on { background: #0284c7; border-color: #7dd3fc; font-weight: 700; }
+
+  /* Select Other Floating Dialog: viewport left=350, top=185 => abs [624, 349, 324, 198] */
+  .sel-other-box {
+    position: absolute; left: 350px; top: 185px; width: 324px;
+    background: rgba(15, 23, 42, 0.96); border: 1.5px solid #38bdf8; border-radius: 9px;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.38); color: #f8fafc; overflow: hidden; font-size: 11.5px;
+  }
+  .so-hdr { background: #0284c7; padding: 6px 10px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+  .so-list { padding: 6px; display: flex; flex-direction: column; gap: 3px; }
+  .so-item { padding: 5px 8px; border-radius: 5px; display: flex; align-items: center; justify-content: space-between; color: #cbd5e1; }
+  .so-item.active { background: #0369a1; color: #ffffff; font-weight: 700; outline: 1px solid #7dd3fc; }
+  .so-item.hidden-face { color: #64748b; text-decoration: line-through; }
+  .so-ftr { padding: 5px 10px; background: #0f172a; border-top: 1px solid #334155; font-size: 10px; color: #94a3b8; display: flex; justify-content: space-between; }
+
+  /* 8-Way Mouse Gestures Radial Wheel: viewport left=340, top=125 => abs [614, 289, 290, 290] */
+  .gesture-wheel {
+    position: absolute; left: 340px; top: 125px; width: 290px; height: 290px;
+  }
+
+  /* Instant3D Ruler Pill: viewport left=430, top=92 => zero overlap with ruler ticks */
+  .i3d-readout {
+    position: absolute; left: 430px; top: 92px; width: 236px;
+    background: rgba(15,23,42,0.95); border: 1.5px solid #f59e0b; border-radius: 8px;
+    padding: 6px 10px; color: #fef3c7; font-size: 11.5px; font-weight: 700;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+  }
+</style></head><body>
+<div id="app">
+  <div class="titlebar">
+    <span>TubeCAD — Scan-Referenced Fabrication CAD — PG1_aligned.stl *</span>
+    <span class="proto-tag">SIMULATED PROTOTYPE FIXTURE · INS-SW-05 (SELECT OTHER · MOUSE GESTURES · INSTANT3D)</span>
+  </div>
+  <div class="menubar"><span>File</span><span>Edit</span><span>View</span><span>Tools</span><span>Features</span><span>Help</span></div>
+  <div class="header-strip">
+    <span class="ws-pill active">DESIGN</span><span class="ws-pill">FABRICATE</span>
+    <span class="tab-btn">1. Scan &amp; Prep</span><span class="tab-btn">2. Datum (STL)</span>
+    <span class="tab-btn active">3. 3D Part</span><span class="tab-btn">4. Tube Frame</span><span class="tab-btn">5. Inspect &amp; Export</span>
+    <span class="theme-pill" id="theme-pill">◐ Photo Booth</span>
+  </div>
+  <div class="ribbon">
+    <div class="r-group"><div class="r-btns">
+      <div class="r-btn"><div class="r-ico">✎</div>Sketch</div>
+      <div class="r-btn" id="rb-ext"><div class="r-ico">⬡</div>Extrude</div>
+      <div class="r-btn"><div class="r-ico">◰</div>Cut</div>
+      <div class="r-btn"><div class="r-ico">↻</div>Revolve</div>
+      <div class="r-btn"><div class="r-ico">↝</div>Sweep</div>
+      <div class="r-btn"><div class="r-ico">⧠</div>Loft</div>
+    </div><div class="r-gtitle">CREATE</div></div>
+    <div class="r-group"><div class="r-btns">
+      <div class="r-btn"><div class="r-ico">◎</div>Hole</div>
+      <div class="r-btn"><div class="r-ico">⇄</div>Offset</div>
+      <div class="r-btn"><div class="r-ico">▣</div>Shell</div>
+      <div class="r-btn"><div class="r-ico">⫿</div>Pattern</div>
+      <div class="r-btn"><div class="r-ico">╭</div>Fillet</div>
+      <div class="r-btn"><div class="r-ico">╱</div>Chamfer</div>
+    </div><div class="r-gtitle">MODIFY</div></div>
+    <!-- F06 Instant3D Toggle on Ribbon: abs [716, 94, 152, 64] -->
+    <div class="r-group" id="rg-i3d"><div class="r-btns">
+      <div class="r-btn active" id="rb-i3d"><div class="r-ico">📏</div>Instant3D</div>
+      <div class="r-btn"><div class="r-ico">⧉</div>Sel Other</div>
+    </div><div class="r-gtitle">DIRECT 3D</div></div>
+    <div class="r-group" style="border-right:none"><div class="r-btns">
+      <div class="r-btn"><div class="r-ico">↶</div>Undo</div><div class="r-btn"><div class="r-ico">↷</div>Redo</div>
+    </div><div class="r-gtitle">HISTORY</div></div>
+  </div>
+
+  <div class="dock">
+    <div class="dock-tabs"><span class="dock-tab">Scene Browser</span><span class="dock-tab active">Feature Tree</span><span class="dock-tab">Roll Cage</span></div>
+    <div class="tree">
+      <div class="t-cat">▾ Origin &amp; Datums</div>
+      <div class="t-row"><span>Front Plane</span><span>👁</span></div>
+      <div class="t-row"><span>3-Point Plane 1 (Engine)</span><span>👁</span></div>
+      <div class="t-cat">▾ Sketches</div>
+      <div class="t-row"><span>Sketch1 (Mount Plate)</span><span>DOF=0</span></div>
+      <div class="t-cat">▾ Solid Features</div>
+      <div class="t-row sel"><span>Extrude2 (65.0 mm)</span><span>●</span></div>
+      <div class="t-row"><span>Hole3 (2× M8 C'Bore)</span><span>●</span></div>
+    </div>
+  </div>
+
+  <div class="viewport">
+    <div class="hud-bar">
+      <span>STL 65%</span><span>|</span><span class="hud-chip">Lock STL</span>
+      <span class="hud-chip">Live Slice</span><span class="hud-chip">Measure</span>
+      <span>|</span><span class="hud-chip">Orient</span><span class="hud-chip">Normal</span>
+      <span class="hud-chip on" id="hud-i3d">📏 Instant3D · Gestures: ON</span>
+    </div>
+    
+    <div class="viewcube-card">
+      <div class="vc-topbtns"><span class="vc-mini">↺90°</span><span class="vc-mini pri">ISO</span><span class="vc-mini">↻90°</span></div>
+      <svg width="92" height="84" viewBox="0 0 100 90">
+        <polygon points="50,8 88,28 50,48 12,28" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>
+        <polygon points="12,28 50,48 50,84 12,64" fill="#93c5fd" stroke="#0284c7" stroke-width="2"/>
+        <polygon points="50,48 88,28 88,64 50,84" fill="#60a5fa" stroke="#0284c7" stroke-width="2"/>
+        <text x="50" y="31" font-size="9.5" font-weight="700" text-anchor="middle" fill="#0f172a">TOP</text>
+        <text x="30" y="59" font-size="8.5" font-weight="700" text-anchor="middle" fill="#0f172a">FRONT</text>
+        <text x="70" y="59" font-size="8.5" font-weight="700" text-anchor="middle" fill="#0f172a">RIGHT</text>
+      </svg>
+      <div style="font-size:9px;color:#64748b">26-View Cube · [Space]</div>
+    </div>
+    <div class="normal-to-pill">⌖ Normal To (Ctrl+8)</div>
+
+
+    <!-- 3D Scene SVG -->
+    <svg width="1092" height="546" viewBox="0 0 1092 546">
+      <!-- Translucent STL Scan silhouette -->
+      <path d="M250,390 L330,170 L530,150 L590,260 L540,430 L340,450 Z" fill="rgba(71,85,105,0.28)" stroke="#64748b" stroke-dasharray="4,3"/>
+      <!-- 3D Bracket Solid Body -->
+      <polygon points="240,210 410,165 455,285 285,330" fill="rgba(56,189,248,0.34)" stroke="#0284c7" stroke-width="2"/>
+      <!-- Occluded Back Face highlighted in Cyan/Orange for Select Other -->
+      <polygon id="svg-backface" points="275,185 445,140 490,260 320,305" fill="rgba(249,115,22,0.42)" stroke="#f97316" stroke-width="3" stroke-dasharray="6,3"/>
+      <line x1="240" y1="210" x2="275" y2="185" stroke="#0284c7" stroke-width="2"/>
+      <line x1="410" y1="165" x2="445" y2="140" stroke="#0284c7" stroke-width="2"/>
+      <line x1="455" y1="285" x2="490" y2="260" stroke="#0284c7" stroke-width="2"/>
+      <!-- Cursor Ray Indicator for v1 -->
+      <g id="svg-ray">
+        <circle cx="332" cy="222" r="7" fill="none" stroke="#f97316" stroke-width="2.5"/>
+        <line x1="332" y1="222" x2="350" y2="205" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3,2"/>
+      </g>
+      <!-- Instant3D Arrow + Live Graduated Ruler for v3 -->
+      <g id="svg-i3d" class="hidden">
+        <line x1="365" y1="235" x2="545" y2="165" stroke="#f59e0b" stroke-width="4"/>
+        <polygon points="555,161 534,160 541,176" fill="#f59e0b"/>
+        <!-- Ruler Ticks along Extrusion Vector -->
+        <g stroke="#0f172a" stroke-width="1.5">
+          <line x1="395" y1="223" x2="390" y2="210"/><text x="382" y="205" font-size="10" font-weight="700" fill="#0f172a">20</text>
+          <line x1="435" y1="208" x2="430" y2="195"/><text x="422" y="190" font-size="10" font-weight="700" fill="#0f172a">40</text>
+          <line x1="475" y1="192" x2="468" y2="176" stroke="#dc2626" stroke-width="2.5"/><text x="455" y="171" font-size="11" font-weight="800" fill="#dc2626">65 mm</text>
+          <line x1="515" y1="177" x2="510" y2="164"/><text x="504" y="159" font-size="10" font-weight="700" fill="#0f172a">80</text>
+        </g>
+      </g>
+    </svg>
+
+    <!-- v1: Select Other Floating Ray List -->
+    <div class="sel-other-box" id="v1-box">
+      <div class="so-hdr"><span>⧉ Select Other (4 Ray Hits Under Cursor)</span><span>✕</span></div>
+      <div class="so-list">
+        <div class="so-item hidden-face"><span>1. △ PG1_aligned.stl (Front Shell)</span><span style="font-size:10px;color:#fbbf24">[RMB Hid]</span></div>
+        <div class="so-item active"><span>2. □ Extrude2 · Back Face #4 (Planar)</span><span>d=42.8 mm</span></div>
+        <div class="so-item"><span>3. ◯ Hole3 · M8 Bore Cylindrical Edge</span><span>d=51.0 mm</span></div>
+        <div class="so-item"><span>4. ▱ 3-Point Plane 1 (Reference Datum)</span><span>d=65.0 mm</span></div>
+      </div>
+      <div class="so-ftr"><span>⇵ Tab / MMB Wheel: Cycle</span><span>LMB: Pick · RMB: Hide Face</span></div>
+    </div>
+
+    <!-- v2: 8-Way Mouse Gestures Radial Wheel -->
+    <div class="gesture-wheel hidden" id="v2-wheel">
+      <svg width="290" height="290" viewBox="0 0 290 290">
+        <circle cx="145" cy="145" r="134" fill="rgba(15,23,42,0.93)" stroke="#475569" stroke-width="2"/>
+        <!-- Highlighted East Sector (Extrude) -->
+        <path d="M145,145 L268,94 A134,134 0 0,1 268,196 Z" fill="rgba(2,132,199,0.58)" stroke="#38bdf8" stroke-width="2"/>
+        <circle cx="145" cy="145" r="44" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
+        <!-- Sector dividers -->
+        <g stroke="#334155" stroke-width="1.2">
+          <line x1="145" y1="11" x2="145" y2="101"/><line x1="145" y1="189" x2="145" y2="279"/>
+          <line x1="11" y1="145" x2="101" y2="145"/><line x1="189" y1="145" x2="279" y2="145"/>
+          <line x1="50" y1="50" x2="114" y2="114"/><line x1="176" y1="176" x2="240" y2="240"/>
+          <line x1="240" y1="50" x2="176" y2="114"/><line x1="114" y1="176" x2="50" y2="240"/>
+        </g>
+        <!-- 8 Command Labels (3D Part Ring) -->
+        <g fill="#f8fafc" font-size="11" font-weight="700" text-anchor="middle">
+          <text x="145" y="42">✎ Sketch</text>
+          <text x="218" y="74" fill="#bae6fd">◰ Cut</text>
+          <text x="236" y="149" fill="#ffffff" font-size="12.5">⬡ Extrude</text>
+          <text x="218" y="224" fill="#bae6fd">◎ Hole</text>
+          <text x="145" y="258">╭ Fillet</text>
+          <text x="72" y="224" fill="#cbd5e1">⊟ Section</text>
+          <text x="55" y="149">📏 Measure</text>
+          <text x="72" y="74" fill="#cbd5e1">⌖ Normal</text>
+        </g>
+        <text x="145" y="142" fill="#94a3b8" font-size="9.5" font-weight="700" text-anchor="middle">3D PART RING</text>
+        <text x="145" y="155" fill="#64748b" font-size="8.5" text-anchor="middle">Center = Cancel</text>
+        <!-- RMB Drag Trail -->
+        <line x1="145" y1="145" x2="196" y2="145" stroke="#38bdf8" stroke-width="3" stroke-dasharray="4,2"/>
+        <circle cx="196" cy="145" r="5.5" fill="#38bdf8"/>
+      </svg>
+    </div>
+
+    <!-- v3: Instant3D Live Readout + Synced Command Card -->
+    <div class="i3d-readout hidden" id="v3-pill">
+      <div>📏 Instant3D Drag: <span style="color:#38bdf8">65.0 mm</span> (Δ +25.0)</div>
+      <div style="font-size:10px;color:#cbd5e1;font-weight:400">Snap step: 5.0 mm · Hold Shift = 0.5 mm</div>
+    </div>
+
+    <div class="cmd-card hidden" id="v3-card">
+      <div class="cc-title"><span>Edit Extrude2 (Instant3D Sync)</span><span>✕</span></div>
+      <div class="cc-seg"><span class="on">Boss</span><span>Cut</span></div>
+      <div class="cc-opt on"><span>Depth (Live Ruler Sync)</span><span>65.0 mm</span></div>
+      <div class="cc-opt"><span>End Condition</span><span>Blind</span></div>
+      <div class="cc-opt on"><span>✓ Merge Result</span><span>Active</span></div>
+      <div class="cc-banner">Instant3D handle active: drag 3D arrow on viewport ruler or type exact mm.</div>
+      <div class="cc-actions"><span class="cc-btn">Cancel (Esc)</span><span class="cc-btn pri">OK (Enter / D)</span></div>
+    </div>
+  </div>
+
+  <div class="timeline">
+    <span class="tl-node">⌖ Origin</span><span class="tl-node">▱ Plane1</span><span class="tl-node">✎ Sketch1</span>
+    <span class="tl-node" style="background:rgba(2,132,199,0.16)">⬡ Extrude2</span><span class="tl-node">◎ Hole3</span><span class="tl-rb"></span>
+  </div>
+  <div class="statusbar">
+    <div><span class="mode-badge">DESIGN</span><span id="st-msg">Select Other: hover or roll MMB wheel to preview occluded faces/planes; LMB to select, RMB to hide blocking face</span></div>
+    <span>7.33M raw / 327k LOD</span>
+  </div>
+</div>
+<div id="review-bar">
+  <b>INS-SW-05 Variants (Outside 1366×768):</b>
+  <button onclick="setV('v1-select-other-ray')" id="b1">v1 · Select Other</button>
+  <button onclick="setV('v2-mouse-gestures-8way')" id="b2">v2 · 8-Way Mouse Gestures</button>
+  <button onclick="setV('v3-instant3d-live-ruler')" id="b3">v3 · Instant3D Live Ruler</button>
+</div>
+<script>
+function setV(v) {
+  const app = document.getElementById('app');
+  app.classList.toggle('dark', v === 'v2-mouse-gestures-8way');
+  document.getElementById('theme-pill').textContent = (v === 'v2-mouse-gestures-8way') ? '☾ Dark Sky' : '◐ Photo Booth';
+  document.getElementById('v1-box').classList.toggle('hidden', v !== 'v1-select-other-ray');
+  document.getElementById('svg-ray').classList.toggle('hidden', v !== 'v1-select-other-ray');
+  document.getElementById('svg-backface').classList.toggle('hidden', v === 'v3-instant3d-live-ruler');
+  document.getElementById('v2-wheel').classList.toggle('hidden', v !== 'v2-mouse-gestures-8way');
+  document.getElementById('svg-i3d').classList.toggle('hidden', v !== 'v3-instant3d-live-ruler');
+  document.getElementById('v3-pill').classList.toggle('hidden', v !== 'v3-instant3d-live-ruler');
+  document.getElementById('v3-card').classList.toggle('hidden', v !== 'v3-instant3d-live-ruler');
+  document.getElementById('st-msg').textContent =
+    v === 'v1-select-other-ray' ? 'Select Other: hover or roll MMB wheel to preview occluded faces/planes; LMB to select, RMB to hide blocking face' :
+    v === 'v2-mouse-gestures-8way' ? 'Mouse Gestures (RMB Drag > 14 px): pass through sector to invoke Extrude, or return to center circle to cancel' :
+    'Instant3D: drag 3D arrow along live mm ruler to resize Extrude2 dynamically with real-time B-Rep preview';
+}
+const p = new URLSearchParams(location.search);
+if (p.get('capture') === '1') document.getElementById('review-bar').style.display = 'none';
+setV(p.get('variant') || 'v1-select-other-ray');
+</script></body></html>

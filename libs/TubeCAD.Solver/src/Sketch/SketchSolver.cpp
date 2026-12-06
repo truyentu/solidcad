@@ -1,398 +1,371 @@
 // libs/TubeCAD.Solver/src/Sketch/SketchSolver.cpp
-#include <TubeCAD/Solver/Sketch/SketchSolver.h>
-#include <unordered_map>
-#include <cmath>
-#include <vector>
+// Thread-safe SketchSolver with Two-Stage Conflict Diagnostics & FatalError recovery (G-05, G-08).
+#include "SketchSolverImpl.h"
 
-#ifdef TUBECAD_HAS_SOLVESPACE
-#include <slvs.h>
-#endif
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <mutex>
+#include <set>
+#include <vector>
 
 namespace TubeCAD::Solver {
 
-// ============================================================================
-// Data structures
-// ============================================================================
-
-struct EntityData {
-    EntityType type;
-    double x = 0, y = 0;      // For points
-    double radius = 0;        // For circles/arcs
-    int ref1 = -1, ref2 = -1, ref3 = -1; // References to other entities
-
-#ifdef TUBECAD_HAS_SOLVESPACE
-    Slvs_Entity slvsEntity = {};  // SolveSpace entity handle
-#endif
-};
-
-struct ConstraintData {
-    ConstraintType type;
-    int entity1 = -1;
-    int entity2 = -1;
-    double value = 0;
-};
-
-class SketchSolver::Impl {
-public:
-    std::unordered_map<int, EntityData> entities;
-    std::unordered_map<int, ConstraintData> constraints;
-    int nextEntityId = 1;
-    int nextConstraintId = 1;
-    int dof = 0;
-
-#ifdef TUBECAD_HAS_SOLVESPACE
-    static constexpr uint32_t GROUP_ID = 1;
-    Slvs_Entity workplane = {};
-    bool workplaneCreated = false;
-
-    void ensureWorkplane() {
-        if (!workplaneCreated) {
-            workplane = Slvs_AddBase2D(GROUP_ID);
-            workplaneCreated = true;
-        }
-    }
-
-    void clearSlvsState() {
-        Slvs_ClearSketch();
-        workplaneCreated = false;
-        workplane = {};
-    }
-#endif
-
-    Impl() = default;
-    ~Impl() = default;
-};
+namespace {
+std::mutex& slvsProcessMutex()
+{
+    static std::mutex s_mutex;
+    return s_mutex;
+}
+} // namespace
 
 SketchSolver::SketchSolver() : m_impl(std::make_unique<Impl>()) {}
-
 SketchSolver::~SketchSolver() = default;
-
 SketchSolver::SketchSolver(SketchSolver&&) noexcept = default;
 SketchSolver& SketchSolver::operator=(SketchSolver&&) noexcept = default;
 
-int SketchSolver::addPoint(double x, double y) {
-    int id = m_impl->nextEntityId++;
-    EntityData data;
-    data.type = EntityType::Point;
-    data.x = x;
-    data.y = y;
-    m_impl->entities[id] = data;
-    m_impl->dof += 2; // Each free point adds 2 DOF
+int SketchSolver::addPoint(double x, double y)
+{
+    const int id = m_impl->nextEntityId++;
+    m_impl->entities[id] = {EntityType::Point, x, y, 0.0, -1, -1, -1};
+    m_impl->pendingDraggedEntityIds.clear();
+    m_impl->recomputeHeuristicDof();
     return id;
 }
 
-int SketchSolver::addLine(int startPointId, int endPointId) {
-    int id = m_impl->nextEntityId++;
-    EntityData data;
-    data.type = EntityType::Line;
-    data.ref1 = startPointId;
-    data.ref2 = endPointId;
-    m_impl->entities[id] = data;
+int SketchSolver::addLine(int startPointId, int endPointId)
+{
+    const int id = m_impl->nextEntityId++;
+    m_impl->entities[id] = {EntityType::Line, 0.0, 0.0, 0.0, startPointId, endPointId, -1};
+    m_impl->pendingDraggedEntityIds.clear();
     return id;
 }
 
-int SketchSolver::addCircle(int centerPointId, double radius) {
-    int id = m_impl->nextEntityId++;
-    EntityData data;
-    data.type = EntityType::Circle;
-    data.ref1 = centerPointId;
-    data.radius = radius;
-    m_impl->entities[id] = data;
-    m_impl->dof += 1; // Radius adds 1 DOF
+int SketchSolver::addCircle(int centerPointId, double radius)
+{
+    const int id = m_impl->nextEntityId++;
+    m_impl->entities[id] = {EntityType::Circle, 0.0, 0.0, radius, centerPointId, -1, -1};
+    m_impl->pendingDraggedEntityIds.clear();
+    m_impl->recomputeHeuristicDof();
     return id;
 }
 
-int SketchSolver::addArc(int centerPointId, int startPointId, int endPointId) {
-    int id = m_impl->nextEntityId++;
-    EntityData data;
-    data.type = EntityType::Arc;
-    data.ref1 = centerPointId;
-    data.ref2 = startPointId;
-    data.ref3 = endPointId;
-    m_impl->entities[id] = data;
-    return id;
-}
-
-int SketchSolver::addConstraint(ConstraintType type, int entity1, int entity2, double value) {
-    int id = m_impl->nextConstraintId++;
-    ConstraintData data;
-    data.type = type;
-    data.entity1 = entity1;
-    data.entity2 = entity2;
-    data.value = value;
-    m_impl->constraints[id] = data;
-
-    // Reduce DOF based on constraint type
-    switch (type) {
-        case ConstraintType::Fixed:
-            m_impl->dof -= 2;
-            break;
-        case ConstraintType::Horizontal:
-        case ConstraintType::Vertical:
-        case ConstraintType::Distance:
-        case ConstraintType::Angle:
-        case ConstraintType::Radius:
-        case ConstraintType::Diameter:
-            m_impl->dof -= 1;
-            break;
-        case ConstraintType::Coincident:
-            m_impl->dof -= 2;
-            break;
-        case ConstraintType::Parallel:
-        case ConstraintType::Perpendicular:
-        case ConstraintType::Equal:
-        case ConstraintType::Tangent:
-        case ConstraintType::PointOnLine:
-        case ConstraintType::PointOnCircle:
-            m_impl->dof -= 1;
-            break;
+int SketchSolver::addArc(int centerPointId, int startPointId, int endPointId)
+{
+    const int id = m_impl->nextEntityId++;
+    double r = 0.0;
+    auto itC = m_impl->entities.find(centerPointId), itS = m_impl->entities.find(startPointId);
+    if (itC != m_impl->entities.end() && itS != m_impl->entities.end()) {
+        r = std::hypot(itS->second.x - itC->second.x, itS->second.y - itC->second.y);
     }
-
-    if (m_impl->dof < 0) m_impl->dof = 0;
-
+    m_impl->entities[id] = {EntityType::Arc, 0.0, 0.0, r, centerPointId, startPointId, endPointId};
+    m_impl->pendingDraggedEntityIds.clear();
+    m_impl->recomputeHeuristicDof();
     return id;
 }
 
-void SketchSolver::removeConstraint(int constraintId) {
+int SketchSolver::addConstraint(ConstraintType type, int entity1, int entity2, double value)
+{
+    return addConstraint3(type, entity1, entity2, -1, value, 0);
+}
+
+int SketchSolver::addConstraint3(ConstraintType type, int entity1, int entity2, int entity3, double value, int flags)
+{
+    const int id = m_impl->nextConstraintId++;
+    m_impl->constraints[id] = {type, entity1, entity2, entity3, value, flags, false, 0};
+    m_impl->pendingDraggedEntityIds.clear();
+    m_impl->recomputeHeuristicDof();
+    return id;
+}
+
+int SketchSolver::addRawSlvsConstraintForTest(int rawSlvsType, int entity1, int entity2, double value)
+{
+    const int id = m_impl->nextConstraintId++;
+    m_impl->constraints[id] = {ConstraintType::Coincident, entity1, entity2, -1, value, 0, true, rawSlvsType};
+    m_impl->pendingDraggedEntityIds.clear();
+    m_impl->recomputeHeuristicDof();
+    return id;
+}
+
+void SketchSolver::removeConstraint(int constraintId)
+{
     m_impl->constraints.erase(constraintId);
+    m_impl->pendingDraggedEntityIds.clear();
+    m_impl->recomputeHeuristicDof();
 }
 
-void SketchSolver::removeEntity(int entityId) {
-    auto it = m_impl->entities.find(entityId);
-    if (it != m_impl->entities.end()) {
-        if (it->second.type == EntityType::Point) {
-            m_impl->dof -= 2;
-        }
-        m_impl->entities.erase(it);
-    }
-
-    // Remove constraints referencing this entity
+void SketchSolver::removeEntity(int entityId)
+{
+    m_impl->entities.erase(entityId);
+    m_impl->pendingDraggedEntityIds.clear();
     for (auto cit = m_impl->constraints.begin(); cit != m_impl->constraints.end();) {
-        if (cit->second.entity1 == entityId || cit->second.entity2 == entityId) {
+        if (cit->second.entity1 == entityId || cit->second.entity2 == entityId || cit->second.entity3 == entityId) {
             cit = m_impl->constraints.erase(cit);
         } else {
             ++cit;
         }
     }
+    m_impl->recomputeHeuristicDof();
 }
 
-ConstraintResult SketchSolver::solve() {
+ConstraintResult SketchSolver::solve()
+{
     ConstraintResult result;
+    if (m_impl->hasNonFiniteState()) {
+        m_impl->pendingDraggedEntityIds.clear();
+        result.solved = false;
+        result.status = ConstraintResult::Status::SolverError;
+        result.message = "Non-finite NaN/Inf entity or constraint value";
+        return result;
+    }
 
 #ifdef TUBECAD_HAS_SOLVESPACE
-    // Clear previous SolveSpace state
-    m_impl->clearSlvsState();
-    m_impl->ensureWorkplane();
-
-    // Build entities in SolveSpace
-    // First pass: create all points
-    for (auto& [id, data] : m_impl->entities) {
-        if (data.type == EntityType::Point) {
-            data.slvsEntity = Slvs_AddPoint2D(Impl::GROUP_ID, data.x, data.y, m_impl->workplane);
-        }
+    const bool hasArc = std::any_of(m_impl->entities.begin(), m_impl->entities.end(),
+                                    [](const auto& kv) { return kv.second.type == EntityType::Arc; });
+    if (m_impl->constraints.empty() && !hasArc) {
+        m_impl->pendingDraggedEntityIds.clear();
+        m_impl->recomputeHeuristicDof();
+        result.dof = m_impl->dof;
+        result.solved = true;
+        result.status = (result.dof == 0) ? ConstraintResult::Status::OK : ConstraintResult::Status::Underconstrained;
+        result.message = (result.dof == 0) ? "Fully constrained" : ("Underconstrained: " + std::to_string(result.dof) + " DOF");
+        return result;
     }
 
-    // Second pass: create lines and circles that reference points
-    for (auto& [id, data] : m_impl->entities) {
-        if (data.type == EntityType::Line) {
-            auto it1 = m_impl->entities.find(data.ref1);
-            auto it2 = m_impl->entities.find(data.ref2);
-            if (it1 != m_impl->entities.end() && it2 != m_impl->entities.end()) {
-                data.slvsEntity = Slvs_AddLine2D(Impl::GROUP_ID,
-                                                  it1->second.slvsEntity,
-                                                  it2->second.slvsEntity,
-                                                  m_impl->workplane);
+    BuiltSlvsSystem built = m_impl->buildDeterministicSlvsSystem();
+    m_impl->pendingDraggedEntityIds.clear();
+    const std::vector<Slvs_Param> initialParams = built.params;
+
+    Slvs_System sys = {};
+    sys.param = built.params.empty() ? nullptr : built.params.data();
+    sys.params = static_cast<int>(built.params.size());
+    sys.entity = built.entities.empty() ? nullptr : built.entities.data();
+    sys.entities = static_cast<int>(built.entities.size());
+    sys.constraint = built.constraints.empty() ? nullptr : built.constraints.data();
+    sys.constraints = static_cast<int>(built.constraints.size());
+    sys.dragged = built.draggedParams.empty() ? nullptr : built.draggedParams.data();
+    sys.ndragged = static_cast<int>(built.draggedParams.size());
+    sys.calculateFaileds = 0; // Stage 1 Fast 60 FPS path
+    sys.failed = nullptr;
+    sys.faileds = 0;
+
+    std::string fatalErrStr;
+    {
+        std::lock_guard<std::mutex> lock(slvsProcessMutex());
+        Slvs_Solve(&sys, Impl::GROUP_ID);
+        if (sys.result == SLVS_RESULT_FATAL_ERROR) {
+            const char* rawMsg = Slvs_GetLastFatalError();
+            fatalErrStr = (rawMsg && rawMsg[0] != '\0') ? std::string(rawMsg) : std::string("Internal libslvs fatal error");
+        } else if (sys.result == SLVS_RESULT_INCONSISTENT || sys.result == SLVS_RESULT_DIDNT_CONVERGE) {
+            // Stage 2 Conflict Diagnosis: allocate failedBuf, enable calculateFaileds = 1, and map 1st hop
+            result.usedSecondStageDiagnosis = true;
+            std::set<int> conflictSet;
+
+            if (!built.constraints.empty()) {
+                std::vector<Slvs_Param> diagParams = initialParams;
+                std::vector<Slvs_hConstraint> failedBuf(built.constraints.size(), 0);
+                Slvs_System diagSys = {};
+                diagSys.param = diagParams.empty() ? nullptr : diagParams.data();
+                diagSys.params = static_cast<int>(diagParams.size());
+                diagSys.entity = built.entities.empty() ? nullptr : built.entities.data();
+                diagSys.entities = static_cast<int>(built.entities.size());
+                diagSys.constraint = built.constraints.data();
+                diagSys.constraints = static_cast<int>(built.constraints.size());
+                diagSys.calculateFaileds = 1;
+                diagSys.failed = failedBuf.data();
+                diagSys.faileds = static_cast<int>(failedBuf.size());
+
+                Slvs_Solve(&diagSys, Impl::GROUP_ID);
+                const int reported = std::clamp(diagSys.faileds, 0, static_cast<int>(failedBuf.size()));
+                for (int i = 0; i < reported; ++i) {
+                    auto it = built.handleToSolverConstraintId.find(failedBuf[static_cast<std::size_t>(i)]);
+                    if (it != built.handleToSolverConstraintId.end()) {
+                        conflictSet.insert(it->second);
+                    }
+                }
             }
-        } else if (data.type == EntityType::Circle) {
-            auto itCenter = m_impl->entities.find(data.ref1);
-            if (itCenter != m_impl->entities.end()) {
-                Slvs_Entity normal = Slvs_AddNormal2D(Impl::GROUP_ID, m_impl->workplane);
-                Slvs_Entity radiusE = Slvs_AddDistance(Impl::GROUP_ID, data.radius, m_impl->workplane);
-                data.slvsEntity = Slvs_AddCircle(Impl::GROUP_ID, normal,
-                                                  itCenter->second.slvsEntity,
-                                                  radiusE, m_impl->workplane);
+
+            // Leave-one-out minimal repairable check (time-bounded <= 120 ms, up to 256 constraints,
+            // probing newest constraints first to catch substitution-eliminated & multi-handle conflicts)
+            if (m_impl->constraints.size() <= 256) {
+                std::vector<int> sortedCids;
+                sortedCids.reserve(m_impl->constraints.size());
+                for (const auto& [cid, _] : m_impl->constraints) sortedCids.push_back(cid);
+                std::sort(sortedCids.rbegin(), sortedCids.rend());
+
+                std::set<int> fixedEntityIds;
+                for (const auto& [cid, cd] : m_impl->constraints) {
+                    if (!cd.hasRawSlvsType && cd.type == ConstraintType::Fixed) fixedEntityIds.insert(cd.entity1);
+                }
+
+                const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(120);
+                std::set<int> repairableIds;
+                for (int candidateCid : sortedCids) {
+                    if (std::chrono::steady_clock::now() > deadline) break;
+                    BuiltSlvsSystem reduced = m_impl->buildDeterministicSlvsSystem(candidateCid);
+                    Slvs_System probeSys = {};
+                    probeSys.param = reduced.params.empty() ? nullptr : reduced.params.data();
+                    probeSys.params = static_cast<int>(reduced.params.size());
+                    probeSys.entity = reduced.entities.empty() ? nullptr : reduced.entities.data();
+                    probeSys.entities = static_cast<int>(reduced.entities.size());
+                    probeSys.constraint = reduced.constraints.empty() ? nullptr : reduced.constraints.data();
+                    probeSys.constraints = static_cast<int>(reduced.constraints.size());
+                    probeSys.calculateFaileds = 0;
+                    Slvs_Solve(&probeSys, Impl::GROUP_ID);
+                    if (probeSys.result == SLVS_RESULT_DIDNT_CONVERGE || probeSys.result == SLVS_RESULT_INCONSISTENT) {
+                        // Break collinear/coincident Jacobian singularity (e.g. y2==y1 after prior Horizontal solve)
+                        BuiltSlvsSystem perturbed = m_impl->buildDeterministicSlvsSystem(candidateCid);
+                        int salt = 1;
+                        for (const auto& [eid, me] : perturbed.mappedEntities) {
+                            if (fixedEntityIds.count(eid) != 0 && candidateCid >= 0) {
+                                auto itEx = m_impl->constraints.find(candidateCid);
+                                if (itEx == m_impl->constraints.end() ||
+                                    itEx->second.type != ConstraintType::Fixed || itEx->second.entity1 != eid) {
+                                    continue;
+                                }
+                            }
+                            if (me.uParam >= 1 && me.uParam <= perturbed.params.size())
+                                perturbed.params[me.uParam - 1].val += 0.137 * ((salt++ % 7) + 1);
+                            if (me.vParam >= 1 && me.vParam <= perturbed.params.size())
+                                perturbed.params[me.vParam - 1].val += 0.271 * ((salt++ % 7) + 1);
+                        }
+                        probeSys.param = perturbed.params.empty() ? nullptr : perturbed.params.data();
+                        probeSys.params = static_cast<int>(perturbed.params.size());
+                        probeSys.entity = perturbed.entities.empty() ? nullptr : perturbed.entities.data();
+                        probeSys.entities = static_cast<int>(perturbed.entities.size());
+                        probeSys.constraint = perturbed.constraints.empty() ? nullptr : perturbed.constraints.data();
+                        probeSys.constraints = static_cast<int>(perturbed.constraints.size());
+                        Slvs_Solve(&probeSys, Impl::GROUP_ID);
+                    }
+                    if (probeSys.result == SLVS_RESULT_OKAY || probeSys.result == SLVS_RESULT_REDUNDANT_OKAY) {
+                        repairableIds.insert(candidateCid);
+                    }
+                }
+                if (!repairableIds.empty()) {
+                    conflictSet.insert(repairableIds.begin(), repairableIds.end());
+                }
             }
+
+            result.conflictingConstraintIds.assign(conflictSet.begin(), conflictSet.end());
         }
     }
 
-    // Add constraints
-    for (const auto& [id, cdata] : m_impl->constraints) {
-        auto it1 = m_impl->entities.find(cdata.entity1);
-        auto it2 = m_impl->entities.find(cdata.entity2);
-
-        Slvs_Entity e1 = (it1 != m_impl->entities.end()) ? it1->second.slvsEntity : Slvs_Entity{};
-        Slvs_Entity e2 = (it2 != m_impl->entities.end()) ? it2->second.slvsEntity : Slvs_Entity{};
-
-        switch (cdata.type) {
-            case ConstraintType::Coincident:
-                if (e1.h && e2.h) {
-                    Slvs_Coincident(Impl::GROUP_ID, e1, e2, m_impl->workplane);
-                }
-                break;
-
-            case ConstraintType::Horizontal:
-                if (e1.h) {
-                    Slvs_Horizontal(Impl::GROUP_ID, e1, m_impl->workplane, Slvs_Entity{});
-                }
-                break;
-
-            case ConstraintType::Vertical:
-                if (e1.h) {
-                    Slvs_Vertical(Impl::GROUP_ID, e1, m_impl->workplane, Slvs_Entity{});
-                }
-                break;
-
-            case ConstraintType::Distance:
-                if (e1.h && e2.h) {
-                    Slvs_Distance(Impl::GROUP_ID, e1, e2, cdata.value, m_impl->workplane);
-                }
-                break;
-
-            case ConstraintType::Parallel:
-                if (e1.h && e2.h) {
-                    Slvs_Parallel(Impl::GROUP_ID, e1, e2, m_impl->workplane);
-                }
-                break;
-
-            case ConstraintType::Perpendicular:
-                if (e1.h && e2.h) {
-                    Slvs_Perpendicular(Impl::GROUP_ID, e1, e2, m_impl->workplane, 0);
-                }
-                break;
-
-            case ConstraintType::Equal:
-                if (e1.h && e2.h) {
-                    Slvs_Equal(Impl::GROUP_ID, e1, e2, m_impl->workplane);
-                }
-                break;
-
-            case ConstraintType::Fixed:
-                if (e1.h) {
-                    Slvs_Dragged(Impl::GROUP_ID, e1, m_impl->workplane);
-                }
-                break;
-
-            case ConstraintType::Diameter:
-                if (e1.h) {
-                    Slvs_Diameter(Impl::GROUP_ID, e1, cdata.value);
-                }
-                break;
-
-            default:
-                // Other constraint types not yet implemented
-                break;
-        }
-    }
-
-    // Solve
-    Slvs_hConstraint* failedConstraints = nullptr;
-    Slvs_SolveResult solveResult = Slvs_SolveSketch(Impl::GROUP_ID, &failedConstraints);
-
-    result.dof = solveResult.dof;
-
-    switch (solveResult.result) {
+    result.dof = sys.dof;
+    m_impl->dof = sys.dof;
+    switch (sys.result) {
         case SLVS_RESULT_OKAY:
         case SLVS_RESULT_REDUNDANT_OKAY:
             result.solved = true;
-            if (solveResult.dof == 0) {
-                result.status = ConstraintResult::Status::OK;
-                result.message = "Fully constrained";
-            } else {
-                result.status = ConstraintResult::Status::Underconstrained;
-                result.message = "Underconstrained: " + std::to_string(solveResult.dof) + " DOF";
-            }
+            result.status = (sys.dof == 0) ? ConstraintResult::Status::OK : ConstraintResult::Status::Underconstrained;
+            result.message = (sys.dof == 0) ? "Fully constrained" : ("Underconstrained: " + std::to_string(sys.dof) + " DOF");
             break;
-
         case SLVS_RESULT_INCONSISTENT:
             result.solved = false;
             result.status = ConstraintResult::Status::Overconstrained;
             result.message = "Inconsistent constraints";
             break;
-
         case SLVS_RESULT_DIDNT_CONVERGE:
             result.solved = false;
             result.status = ConstraintResult::Status::SolverError;
             result.message = "Solver did not converge";
             break;
-
-        case SLVS_RESULT_TOO_MANY_UNKNOWNS:
+        case SLVS_RESULT_FATAL_ERROR:
             result.solved = false;
             result.status = ConstraintResult::Status::SolverError;
-            result.message = "Too many unknowns";
+            result.message = fatalErrStr;
             break;
-
         default:
             result.solved = false;
             result.status = ConstraintResult::Status::SolverError;
-            result.message = "Unknown solver error";
+            result.message = (sys.result == SLVS_RESULT_TOO_MANY_UNKNOWNS) ? "Too many unknowns" : "Unknown solver error";
             break;
     }
 
-    // Update entity positions from solved params
     if (result.solved) {
+        auto readParam = [&](Slvs_hParam ph) -> double {
+            return (ph >= 1 && ph <= built.params.size()) ? built.params[ph - 1].val : 0.0;
+        };
         for (auto& [id, data] : m_impl->entities) {
-            if (data.type == EntityType::Point && data.slvsEntity.h != 0) {
-                // Get solved param values for this point
-                // Point2D uses param[0] for u and param[1] for v
-                if (data.slvsEntity.param[0] != 0) {
-                    data.x = Slvs_GetParamValue(data.slvsEntity.param[0]);
-                }
-                if (data.slvsEntity.param[1] != 0) {
-                    data.y = Slvs_GetParamValue(data.slvsEntity.param[1]);
+            auto itM = built.mappedEntities.find(id);
+            if (itM == built.mappedEntities.end()) continue;
+            if (data.type == EntityType::Point) {
+                if (itM->second.uParam) data.x = readParam(itM->second.uParam);
+                if (itM->second.vParam) data.y = readParam(itM->second.vParam);
+            } else if (data.type == EntityType::Circle && itM->second.rParam) {
+                const double r = readParam(itM->second.rParam);
+                if (std::isfinite(r) && r > 0.0) data.radius = r;
+            }
+        }
+        for (auto& [id, data] : m_impl->entities) {
+            if (data.type == EntityType::Arc) {
+                auto itC = m_impl->entities.find(data.ref1), itS = m_impl->entities.find(data.ref2);
+                if (itC != m_impl->entities.end() && itS != m_impl->entities.end()) {
+                    const double r = std::hypot(itS->second.x - itC->second.x, itS->second.y - itC->second.y);
+                    if (std::isfinite(r) && r > 0.0) data.radius = r;
                 }
             }
         }
     }
-
-    // Free failed constraints array if allocated
-    if (failedConstraints) {
-        free(failedConstraints);
-    }
-
 #else
-    // Stub solver: just report current state
     result.dof = m_impl->dof;
-
-    if (m_impl->dof == 0) {
-        result.solved = true;
-        result.status = ConstraintResult::Status::OK;
-        result.message = "System is fully constrained (stub solver)";
-    } else if (m_impl->dof > 0) {
-        result.solved = true;
-        result.status = ConstraintResult::Status::Underconstrained;
-        result.message = "System is underconstrained with " + std::to_string(m_impl->dof) + " DOF";
-    } else {
-        result.solved = false;
-        result.status = ConstraintResult::Status::Overconstrained;
-        result.message = "System is overconstrained";
-    }
+    result.solved = (m_impl->dof >= 0);
+    result.status = (m_impl->dof == 0) ? ConstraintResult::Status::OK
+                  : (m_impl->dof > 0 ? ConstraintResult::Status::Underconstrained : ConstraintResult::Status::Overconstrained);
+    result.message = (m_impl->dof == 0) ? "System is fully constrained (stub solver)"
+                   : ("System DOF: " + std::to_string(m_impl->dof));
 #endif
-
     return result;
 }
 
-Geometry::Point3 SketchSolver::getPoint(int pointId) const {
+Geometry::Point3 SketchSolver::getPoint(int pointId) const
+{
+    auto it = m_impl->entities.find(pointId);
+    return (it != m_impl->entities.end() && it->second.type == EntityType::Point)
+        ? Geometry::Point3(it->second.x, it->second.y, 0.0)
+        : Geometry::Point3::origin();
+}
+
+void SketchSolver::setPoint(int pointId, double x, double y)
+{
     auto it = m_impl->entities.find(pointId);
     if (it != m_impl->entities.end() && it->second.type == EntityType::Point) {
-        return Geometry::Point3(it->second.x, it->second.y, 0);
+        if (it->second.x != x || it->second.y != y) {
+            if (std::find(m_impl->pendingDraggedEntityIds.begin(), m_impl->pendingDraggedEntityIds.end(), pointId) ==
+                m_impl->pendingDraggedEntityIds.end()) {
+                m_impl->pendingDraggedEntityIds.push_back(pointId);
+            }
+        }
+        it->second.x = x;
+        it->second.y = y;
     }
-    return Geometry::Point3::origin();
 }
 
-double SketchSolver::getRadius(int circleId) const {
+double SketchSolver::getRadius(int circleId) const
+{
     auto it = m_impl->entities.find(circleId);
-    if (it != m_impl->entities.end() &&
-        (it->second.type == EntityType::Circle || it->second.type == EntityType::Arc)) {
-        return it->second.radius;
+    return (it != m_impl->entities.end() && (it->second.type == EntityType::Circle || it->second.type == EntityType::Arc))
+        ? it->second.radius
+        : 0.0;
+}
+
+void SketchSolver::setRadius(int circleId, double radius)
+{
+    auto it = m_impl->entities.find(circleId);
+    if (it != m_impl->entities.end() && (it->second.type == EntityType::Circle || it->second.type == EntityType::Arc) &&
+        std::isfinite(radius) && radius > 0.0) {
+        if (it->second.radius != radius) {
+            if (std::find(m_impl->pendingDraggedEntityIds.begin(), m_impl->pendingDraggedEntityIds.end(), circleId) ==
+                m_impl->pendingDraggedEntityIds.end()) {
+                m_impl->pendingDraggedEntityIds.push_back(circleId);
+            }
+        }
+        it->second.radius = radius;
     }
-    return 0.0;
 }
 
-int SketchSolver::degreesOfFreedom() const {
-    return m_impl->dof;
-}
-
-bool SketchSolver::hasSolveSpaceBackend() const {
+int SketchSolver::degreesOfFreedom() const { return m_impl->dof; }
+bool SketchSolver::hasSolveSpaceBackend() const
+{
 #ifdef TUBECAD_HAS_SOLVESPACE
     return true;
 #else
@@ -400,24 +373,16 @@ bool SketchSolver::hasSolveSpaceBackend() const {
 #endif
 }
 
-void SketchSolver::clear() {
+void SketchSolver::clear()
+{
     m_impl->entities.clear();
     m_impl->constraints.clear();
-    m_impl->nextEntityId = 1;
-    m_impl->nextConstraintId = 1;
+    m_impl->pendingDraggedEntityIds.clear();
+    m_impl->nextEntityId = m_impl->nextConstraintId = 1;
     m_impl->dof = 0;
-
-#ifdef TUBECAD_HAS_SOLVESPACE
-    m_impl->clearSlvsState();
-#endif
 }
 
-int SketchSolver::entityCount() const {
-    return static_cast<int>(m_impl->entities.size());
-}
-
-int SketchSolver::constraintCount() const {
-    return static_cast<int>(m_impl->constraints.size());
-}
+int SketchSolver::entityCount() const { return static_cast<int>(m_impl->entities.size()); }
+int SketchSolver::constraintCount() const { return static_cast<int>(m_impl->constraints.size()); }
 
 } // namespace TubeCAD::Solver

@@ -1,0 +1,20 @@
+[
+  {
+    "id": "D01",
+    "label": "EdgeFlangeSpec",
+    "meaning": "Tham số đầy đủ Edge Flange (edgeRefs[], angleDeg, endCondition, lengthMm, upToStlGapMm, lengthDatum, flangePosition, autoMiterGapMm, trimSideBends, customProfileSketchId, localOverride)",
+    "source": "TubeCAD.Model::EdgeFlangeFeature",
+    "units": "mm / deg",
+    "direction": "read/write",
+    "validity": "1 <= angleDeg <= 179, lengthMm > 0"
+  },
+  {
+    "id": "D02",
+    "label": "HemJogSketchedSpec",
+    "meaning": "Cấu trúc tham số hợp nhất cho Hem (4 types), MiterFlange (profile+chain), Jog (offset+fixProjLen) và SketchedBend (fixedFace+lines)",
+    "source": "TubeCAD.Model::SheetBendFeatures",
+    "units": "mm / deg",
+    "direction": "read/write",
+    "validity": "non-self-intersecting geometry"
+  }
+]

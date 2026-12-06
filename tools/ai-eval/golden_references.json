@@ -1,0 +1,602 @@
+{
+  "L1_01_sym_flange_4bolt": {
+    "expected_volume_mm3": 55192.208,
+    "expected_bbox_mm": {
+      "min": [
+        -60.0,
+        -40.0,
+        -0.0
+      ],
+      "max": [
+        60.0,
+        40.0,
+        6.0
+      ]
+    }
+  },
+  "L1_02_slotted_motor_plate": {
+    "expected_volume_mm3": 87664.3282,
+    "expected_bbox_mm": {
+      "min": [
+        -70.0,
+        -45.0,
+        -0.0
+      ],
+      "max": [
+        70.0,
+        45.0,
+        8.0
+      ]
+    }
+  },
+  "L1_03_hex_sensor_boss_plate": {
+    "expected_volume_mm3": 13818.3662,
+    "expected_bbox_mm": {
+      "min": [
+        -34.641,
+        -30.0,
+        -0.0
+      ],
+      "max": [
+        34.641,
+        30.0,
+        5.0
+      ]
+    }
+  },
+  "L1_04_weld_relief_mousehole_tab": {
+    "expected_volume_mm3": 44017.4669,
+    "expected_bbox_mm": {
+      "min": [
+        -0.0,
+        -0.0,
+        -0.0
+      ],
+      "max": [
+        100.0,
+        75.0,
+        6.0
+      ]
+    }
+  },
+  "L1_05_clevis_lug_profile": {
+    "expected_volume_mm3": 48604.0085,
+    "expected_bbox_mm": {
+      "min": [
+        -35.0,
+        -5.0,
+        -80.0
+      ],
+      "max": [
+        35.0,
+        5.0,
+        0.0
+      ]
+    }
+  },
+  "L1_06_tri_bolted_collector_flange": {
+    "expected_volume_mm3": 79752.4711,
+    "expected_bbox_mm": {
+      "min": [
+        -62.0,
+        -62.0,
+        -0.0
+      ],
+      "max": [
+        62.0,
+        62.0,
+        8.0
+      ]
+    }
+  },
+  "L1_07_frame_tie_strap_slots": {
+    "expected_volume_mm3": 36924.6211,
+    "expected_bbox_mm": {
+      "min": [
+        -90.0,
+        -22.5,
+        -0.0
+      ],
+      "max": [
+        90.0,
+        22.5,
+        5.0
+      ]
+    }
+  },
+  "L1_08_l_shaped_flat_shim": {
+    "expected_volume_mm3": 18583.0598,
+    "expected_bbox_mm": {
+      "min": [
+        -0.0,
+        -0.0,
+        -0.0
+      ],
+      "max": [
+        110.0,
+        90.0,
+        4.0
+      ]
+    }
+  },
+  "L1_09_lightened_bulkhead_plate": {
+    "expected_volume_mm3": 54691.6202,
+    "expected_bbox_mm": {
+      "min": [
+        -80.0,
+        -50.0,
+        -0.0
+      ],
+      "max": [
+        80.0,
+        50.0,
+        4.0
+      ]
+    }
+  },
+  "L1_10_symmetric_shock_tab": {
+    "expected_volume_mm3": 31423.6892,
+    "expected_bbox_mm": {
+      "min": [
+        -45.0,
+        -0.0,
+        -0.0
+      ],
+      "max": [
+        45.0,
+        80.0,
+        6.0
+      ]
+    }
+  },
+  "L2_01_flange_plane_fit_uptostl": {
+    "expected_volume_mm3": 75952.7459,
+    "expected_bbox_mm": {
+      "min": [
+        -4.0,
+        -24.0,
+        16.5
+      ],
+      "max": [
+        74.0,
+        44.0,
+        42.0
+      ]
+    }
+  },
+  "L2_02_stud_m10_clearance_boss": {
+    "expected_volume_mm3": 11380.4194,
+    "expected_bbox_mm": {
+      "min": [
+        -47.0,
+        3.0,
+        40.0
+      ],
+      "max": [
+        -13.0,
+        37.0,
+        54.0
+      ]
+    }
+  },
+  "L2_03_split_two_piece_tube_clamp": {
+    "expected_volume_mm3": 131235.5493,
+    "expected_bbox_mm": {
+      "min": [
+        -20.0001,
+        -86.0001,
+        20.9999
+      ],
+      "max": [
+        20.0001,
+        -3.9999,
+        89.0001
+      ]
+    }
+  },
+  "L2_04_scan_pad_and_m8_hole_din3124": {
+    "expected_volume_mm3": 49637.0509,
+    "expected_bbox_mm": {
+      "min": [
+        6.9,
+        9.9,
+        16.2
+      ],
+      "max": [
+        77.1,
+        74.1,
+        36.0
+      ]
+    }
+  },
+  "L2_05_scan_crop_and_raycast_boss": {
+    "expected_volume_mm3": 54320.1414,
+    "expected_bbox_mm": {
+      "min": [
+        20.0,
+        20.0,
+        17.5
+      ],
+      "max": [
+        70.0,
+        70.0,
+        39.5
+      ]
+    }
+  },
+  "L2_06_counterbore_m10_wrench_clear": {
+    "expected_volume_mm3": 81303.52,
+    "expected_bbox_mm": {
+      "min": [
+        8.0,
+        7.0,
+        18.0
+      ],
+      "max": [
+        72.0,
+        63.0,
+        42.0
+      ]
+    }
+  },
+  "L2_07_live_section_matched_saddle": {
+    "expected_volume_mm3": 35649.3042,
+    "expected_bbox_mm": {
+      "min": [
+        -25.0,
+        -72.0,
+        82.0
+      ],
+      "max": [
+        25.0,
+        -18.0,
+        96.0
+      ]
+    }
+  },
+  "L2_08_slotted_scan_bridge_uptostl": {
+    "expected_volume_mm3": 63514.5293,
+    "expected_bbox_mm": {
+      "min": [
+        -17.0,
+        14.0,
+        17.0
+      ],
+      "max": [
+        87.0,
+        82.0,
+        38.0
+      ]
+    }
+  },
+  "L2_09_tapped_standoff_uptostl": {
+    "expected_volume_mm3": 42624.56,
+    "expected_bbox_mm": {
+      "min": [
+        21.4,
+        -13.6,
+        17.0
+      ],
+      "max": [
+        78.6,
+        43.6,
+        46.0
+      ]
+    }
+  },
+  "L2_10_split_pillow_block_mount": {
+    "expected_volume_mm3": 115579.7079,
+    "expected_bbox_mm": {
+      "min": [
+        14.9999,
+        -89.0001,
+        20.9999
+      ],
+      "max": [
+        47.0001,
+        -0.9999,
+        89.0001
+      ]
+    }
+  },
+  "L3_01_lbracket_fillet_upstream_coedit": {
+    "expected_volume_mm3": 108706.7633,
+    "expected_bbox_mm": {
+      "min": [
+        -0.0,
+        -0.0,
+        -0.0
+      ],
+      "max": [
+        80.0,
+        65.0,
+        68.0
+      ]
+    }
+  },
+  "L3_02_hollow_shell_enclosure": {
+    "expected_volume_mm3": 56641.8581,
+    "expected_bbox_mm": {
+      "min": [
+        -45.0,
+        -35.0,
+        -0.0
+      ],
+      "max": [
+        45.0,
+        35.0,
+        45.0
+      ]
+    }
+  },
+  "L3_03_host_face_pocket_coedit": {
+    "expected_volume_mm3": 335104.0,
+    "expected_bbox_mm": {
+      "min": [
+        -50.0,
+        -40.0,
+        -0.0
+      ],
+      "max": [
+        50.0,
+        40.0,
+        44.0
+      ]
+    }
+  },
+  "L3_04_revolve_flanged_bushing": {
+    "expected_volume_mm3": 72508.3511,
+    "expected_bbox_mm": {
+      "min": [
+        -36.0,
+        -0.0,
+        -36.0
+      ],
+      "max": [
+        36.0,
+        42.0,
+        36.0
+      ]
+    }
+  },
+  "L3_05_loft_transition_duct_shell": {
+    "expected_volume_mm3": 32567.032,
+    "expected_bbox_mm": {
+      "min": [
+        -42.0,
+        -32.0,
+        -0.0
+      ],
+      "max": [
+        42.0,
+        32.0,
+        55.0
+      ]
+    }
+  },
+  "L3_06_sweep_bar_and_offset_face": {
+    "expected_volume_mm3": 26719.2455,
+    "expected_bbox_mm": {
+      "min": [
+        -0.0,
+        -9.0,
+        -9.0
+      ],
+      "max": [
+        105.0,
+        9.0,
+        9.0
+      ]
+    }
+  },
+  "L3_07_merged_fin_and_dual_holes": {
+    "expected_volume_mm3": 72803.7611,
+    "expected_bbox_mm": {
+      "min": [
+        -55.0,
+        -30.0,
+        -0.0
+      ],
+      "max": [
+        55.0,
+        30.0,
+        28.0
+      ]
+    }
+  },
+  "L3_08_asymmetric_chamfer_and_csk": {
+    "expected_volume_mm3": 147877.6129,
+    "expected_bbox_mm": {
+      "min": [
+        -45.0,
+        -32.5,
+        -0.0
+      ],
+      "max": [
+        45.0,
+        32.5,
+        26.0
+      ]
+    }
+  },
+  "L3_09_fillet_and_offset_face_survival": {
+    "expected_volume_mm3": 133791.1504,
+    "expected_bbox_mm": {
+      "min": [
+        -37.5,
+        -27.5,
+        -0.0
+      ],
+      "max": [
+        49.5,
+        27.5,
+        28.0
+      ]
+    }
+  },
+  "L3_10_symmetric_lframe_diagonal_rib": {
+    "expected_volume_mm3": 63644.0,
+    "expected_bbox_mm": {
+      "min": [
+        -0.0001,
+        -0.0001,
+        -20.0001
+      ],
+      "max": [
+        65.0001,
+        55.0001,
+        20.0001
+      ]
+    }
+  },
+  "L4_01_main_hoop_clr_valid": {
+    "expected_volume_mm3": 886132.245,
+    "expected_bbox_mm": {
+      "min": [
+        -488.0866,
+        -24.15,
+        -0.0
+      ],
+      "max": [
+        488.0866,
+        24.15,
+        688.0866
+      ]
+    }
+  },
+  "L4_02_t_junction_laser_id_notch": {
+    "expected_volume_mm3": 328334.56,
+    "expected_bbox_mm": {
+      "min": [
+        -300.0,
+        -24.15,
+        -24.15
+      ],
+      "max": [
+        300.0,
+        280.0,
+        24.15
+      ]
+    }
+  },
+  "L4_03_oblique_60deg_brace_and_gusset": {
+    "expected_volume_mm3": 366768.9437,
+    "expected_bbox_mm": {
+      "min": [
+        -320.0001,
+        -24.1501,
+        -24.1501
+      ],
+      "max": [
+        320.0001,
+        286.6281,
+        24.1501
+      ]
+    }
+  },
+  "L4_04_gusset_with_tab_and_slot": {
+    "expected_volume_mm3": 323512.1451,
+    "expected_bbox_mm": {
+      "min": [
+        -100.0001,
+        -24.1501,
+        -29.1618
+      ],
+      "max": [
+        320.0001,
+        320.0001,
+        29.1618
+      ]
+    }
+  },
+  "L4_05_bent_halo_and_mirror_bars": {
+    "expected_volume_mm3": 921067.2227,
+    "expected_bbox_mm": {
+      "min": [
+        -374.15,
+        -36.8508,
+        -0.0
+      ],
+      "max": [
+        374.15,
+        420.0,
+        536.8508
+      ]
+    }
+  },
+  "L4_06_miter_corner_and_end_caps": {
+    "expected_volume_mm3": 181352.3487,
+    "expected_bbox_mm": {
+      "min": [
+        -21.2005,
+        -21.2005,
+        -21.2005
+      ],
+      "max": [
+        283.0005,
+        280.0005,
+        21.2005
+      ]
+    }
+  },
+  "L4_07_auto_notch_tri_node_frame": {
+    "expected_volume_mm3": 456525.0174,
+    "expected_bbox_mm": {
+      "min": [
+        -24.15,
+        -26.2105,
+        -50.0
+      ],
+      "max": [
+        380.0,
+        320.0,
+        550.0
+      ]
+    }
+  },
+  "L4_08_scan_cleared_roll_bar_strut": {
+    "expected_volume_mm3": 454954.4829,
+    "expected_bbox_mm": {
+      "min": [
+        -215.2029,
+        -24.15,
+        120.0
+      ],
+      "max": [
+        215.2029,
+        271.5845,
+        455.2029
+      ]
+    }
+  },
+  "L4_09_u_bend_hoop_with_dual_caps": {
+    "expected_volume_mm3": 472083.4651,
+    "expected_bbox_mm": {
+      "min": [
+        -318.0866,
+        -4.0,
+        -24.15
+      ],
+      "max": [
+        318.0866,
+        358.0866,
+        24.15
+      ]
+    }
+  },
+  "L4_10_full_cage_bay_bracket_combo": {
+    "expected_volume_mm3": 1152106.0451,
+    "expected_bbox_mm": {
+      "min": [
+        -460.0001,
+        -60.0001,
+        -8.0001
+      ],
+      "max": [
+        438.0867,
+        60.0001,
+        658.0867
+      ]
+    }
+  }
+}

@@ -1,0 +1,34 @@
+[
+  {
+    "id": "AC01",
+    "rule": "ViewCube góc trên-trái viewport hiển thị rõ nhãn mặt (FRONT/TOP/RIGHT...), nút ISO, nút xoay 90°, không che khuất ViewportHudOverlay hay FloatingCommandCard ở độ phân giải 1366×768 trong cả 2 theme Photo Booth & Dark Sky."
+  },
+  {
+    "id": "AC02",
+    "rule": "Click mặt/cạnh/góc trên ViewCube hoặc chọn hướng trong bảng Spacebar xoay chính xác camera về 6 hướng chính và các hướng xiên (26 hướng chuẩn)."
+  },
+  {
+    "id": "AC03",
+    "rule": "Khi chọn một Reference Plane nghiêng (ví dụ 3-Point Plane) hoặc Planar Solid Face: bấm Normal To (Ctrl+8) lần 1 nhìn trực diện +Normal (trục ngang khớp XAxis); bấm liên tiếp lần 2 lật đúng 180° sang -Normal mà không làm lộn ngược chiều trên-dưới."
+  },
+  {
+    "id": "AC04",
+    "rule": "Nhấn phím Spacebar (ngoài ô nhập liệu) bật bảng Orientation kèm lớp phủ khối hộp 3D View Selector (có cả 3 cánh mặt khuất); nhấn Esc hoặc chọn xong 1 mặt thì đóng gọn nếu chưa Pin."
+  },
+  {
+    "id": "AC05",
+    "rule": "Nhấn phím S bật bảng Shortcut Bar ngay tại vị trí con trỏ chuột với đúng bộ công cụ của chế độ hiện tại (Datum STL / Sketch 2D / 3D Part / Tube Frame); gõ từ khóa vào ô Search All Commands lọc đúng lệnh trong CommandRegistry và nhấn Enter kích hoạt được ngay."
+  },
+  {
+    "id": "AC06",
+    "rule": "Khi đang mở lệnh có FloatingCommandCard (ví dụ Extrude / Plane / Point), nhấn phím D đưa pill [✓ OK | ✕ Cancel] tới ngay con trỏ chuột và bấm ✓ OK chốt lệnh thành công giống hệt nút OK trên thẻ."
+  },
+  {
+    "id": "AC07",
+    "rule": "Khi click chọn một khối/mặt 3D ở trạng thái nhàn rỗi, thanh Selection Breadcrumb hiện đúng chuỗi 'Body ▸ Feature ▸ Sketch ▸ Plane', nhấn D dời thanh về con trỏ chuột và click vào Sketch mở ngay chế độ Edit Sketch."
+  },
+  {
+    "id": "AC08",
+    "rule": "Toàn bộ CTest hiện hữu + bài test mới cho INS-SW-01 PASS 100%, 0 vi phạm check_guardrails.ps1, và kiểm thử thực tế trên TubeCAD.exe bằng Windows Computer Use PASS đủ các thao tác trên."
+  }
+]

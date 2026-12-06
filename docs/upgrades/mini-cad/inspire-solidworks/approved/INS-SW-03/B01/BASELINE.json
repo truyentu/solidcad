@@ -1,0 +1,301 @@
+{
+  "schema_version": "inspire-1",
+  "screen_id": "INS-SW-03",
+  "baseline_id": "B01",
+  "created_utc": "2026-11-25T11:41:39.662922+00:00",
+  "review_sha256": "1706ef6b7c51e79f4fac95fc8c888bbe5a9640b278a10a57468864b253b98877",
+  "dimensions": {
+    "layout": [
+      "v1-extrude-contours-merge-uptobody",
+      "v2-fillet-3d-edge-tangent",
+      "v3-hole-wizard-multi-face",
+      "v4-mirror-arbitrary-plane"
+    ],
+    "functions": [
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F05",
+      "F06",
+      "F07",
+      "F08",
+      "F09-EXCLUDED"
+    ],
+    "data": [
+      "D01",
+      "D02",
+      "D03",
+      "D04",
+      "D05"
+    ],
+    "navigation": [
+      "N01",
+      "N02",
+      "N03",
+      "N04"
+    ],
+    "children": [],
+    "acceptance": [
+      "AC01",
+      "AC02",
+      "AC03",
+      "AC04",
+      "AC05"
+    ]
+  },
+  "inventory": {
+    "layout": [
+      "v1-extrude-contours-merge-uptobody",
+      "v2-fillet-3d-edge-tangent",
+      "v3-hole-wizard-multi-face",
+      "v4-mirror-arbitrary-plane"
+    ],
+    "functions": [
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F05",
+      "F06",
+      "F07",
+      "F08",
+      "F09-EXCLUDED"
+    ],
+    "data": [
+      "D01",
+      "D02",
+      "D03",
+      "D04",
+      "D05"
+    ],
+    "navigation": [
+      "N01",
+      "N02",
+      "N03",
+      "N04"
+    ],
+    "children": [],
+    "acceptance": [
+      "AC01",
+      "AC02",
+      "AC03",
+      "AC04",
+      "AC05"
+    ]
+  },
+  "fingerprints": {
+    "layout": {
+      "v1-extrude-contours-merge-uptobody": "7213245177dd7d46f4cee7a72025abec3a17310f13e9c1b73521ba928c5faa7e",
+      "v2-fillet-3d-edge-tangent": "0982bec6fbfd4008aa62f504d3753e5a0eab0fc835db8fa5a6db4f605d420d4a",
+      "v3-hole-wizard-multi-face": "5cdcc67f1bd9b6fbb5071452585fea5d4c1f8e77ac127fde23023a195deccacc",
+      "v4-mirror-arbitrary-plane": "8f81aaada20ad459e49d348c75d7efc713f5c774485f3484684ede359139f10c"
+    },
+    "functions": {
+      "F01": "404f92fbcd84f0409438ee0c19ee57e3843e6ff7dbdafd2eb5ba7a76de66cc8e",
+      "F02": "3f48fcb9921fff7d1ef5a1595be926d51582dd21771306939a810dad65429541",
+      "F03": "ff42a7890eb294285c83e50c559fa4a6443d5d818261abc8c8d2d40f7cd2f7a9",
+      "F04": "091e8147fef64c93ae459cec3751125c1371831d03fb864c0d7da2d8cb1424bf",
+      "F05": "27d0e2afbf8d7d59421ca5c28e8a9a4058237fd05faab371bdd873f63d456ec8",
+      "F06": "bcfc47d182590c9d1015e718474bbf364e8f429c13352f94adad69e05c465578",
+      "F07": "ce84fe325536482dc9aa6aee7744819c14103b9f983bbf6956bd5b47ffc0e5b1",
+      "F08": "fb9a7be685345ed3271bad6f16a42c31187cdc571f6600b3ea64197375621e28",
+      "F09-EXCLUDED": "16bb52b0ed572b49c9e20a308efae2a137a2691fe35748190d22d57e7a91b54f"
+    },
+    "data": {
+      "D01": "1d356bf92293badc924a5016daed1ebf08965ca2ffe1092167d4f252fd14a9cf",
+      "D02": "a797ae77382e10644c4173616f1a979051def214d6d75ed14b5c759746a9f11d",
+      "D03": "238f32f4881a4ed8d753be5697dad05979e463d8a2f1f93fcd3317fc60091dd5",
+      "D04": "6203720c240a0fc1c4d33a7a24f277c80f26ae7de30081fae014115b11fd22fa",
+      "D05": "6d701bb008a09ed8b535525b4537af8f97aa349f1be1726e82606a7595721452"
+    },
+    "navigation": {
+      "N01": "68198c0e818b162067d37d238f22cdc442ba24628d1388986950f6510dc36380",
+      "N02": "075e2ee582089025c30e218b487bf79f676223057255366ad0cf0603127b8ec6",
+      "N03": "f546b0e16c4f7362e40cd05b30833b3b82fbb1c273c3158813e2180b26342be0",
+      "N04": "4ead7c3aa6e3fbea29c09d26fb1857fe36d9f3c6bb88ea30e9c189add2f681c5"
+    },
+    "children": {},
+    "acceptance": {
+      "AC01": "92aa756ea91134ae40ec43e6a0f14aecd6c18de6477967220d48d39f18901816",
+      "AC02": "44e068d906b0f5751dc577feeea6c81548c5018b0fe7ef3c1ac80217f0982f31",
+      "AC03": "776984c62009d80989488c4a4888a418c665c488eacabde3cae0aea4c253992c",
+      "AC04": "79585f1f845a7ae50a161dd4a0f6f0588aca038fd1663e1f34fa49cc2e70de5d",
+      "AC05": "9bf3853be56d1d2279ab9852015542a10fdfb6ea9850540dda05308332545f54"
+    }
+  },
+  "statuses": {
+    "layout": "APPROVED",
+    "functions": "APPROVED",
+    "data": "APPROVED",
+    "navigation": "APPROVED",
+    "children": "NOT_REVIEWED",
+    "acceptance": "APPROVED"
+  },
+  "implementation_verified": false,
+  "destination_layouts_approved": false,
+  "supersedes": null,
+  "sources": [
+    {
+      "id": "R09",
+      "path": "sources/R09_SW2025_Direct_3D_Features_Compendium.pdf",
+      "sha256": "5ed124f74cf8d4e4515a11d09b1fac0f6656865df74718d56e3bcac853ff6279",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2025 / 2026 (English)",
+      "role": "supplementary-behavior-compendium-pdf (verbatim vendor text + unmodified vendor figures; primary visual shell remains TubeCAD Fusion 360 5-Zone UI per DEC-SC-019)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/Sldworks/r_extrude_propertymanager.htm"
+    },
+    {
+      "id": "R19",
+      "path": "sources/raw/sw_pkg3_extrude_pm.html",
+      "sha256": "827397f72b0b9ef85c382eba5838a539db1421e27ce2eb22c5981fe07fd87afa",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026",
+      "role": "unchanged-vendor-html (sldworks/r_extrude_propertymanager.htm — Extrude PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/Sldworks/r_extrude_propertymanager.htm"
+    },
+    {
+      "id": "R20",
+      "path": "sources/raw/sw_pkg3_fillet_pm.html",
+      "sha256": "ab206ede585fd01265bbabe52cf4320425ddea616453ad6e2d1c640771b9c6b1",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2019/2025",
+      "role": "unchanged-vendor-html (sldworks/c_fillet_propertymanager.htm — Fillet PropertyManager)",
+      "url": "https://help.solidworks.com/2019/english/SolidWorks/sldworks/c_fillet_propertymanager.htm"
+    },
+    {
+      "id": "R21",
+      "path": "sources/raw/sw_pkg3_hole_wizard_positions.html",
+      "sha256": "017523d5d1aae28dd6cdca7edc66b577f0027af71a08a683f63958b3c3baec46",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2023/2025",
+      "role": "unchanged-vendor-html (sldworks/c_Hole_Wizard_Overview.htm — Hole Wizard Overview)",
+      "url": "https://help.solidworks.com/2023/English/solidworks/sldworks/c_Hole_Wizard_Overview.htm"
+    },
+    {
+      "id": "R22",
+      "path": "sources/raw/sw_pkg3_hole_wizard_overview.html",
+      "sha256": "0588d4f6842f2f504415902a01569c5f63c108a9104dd50fd2a3efa560b174e4",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2024/2025",
+      "role": "unchanged-vendor-html (sldworks/r_HIDD_DVE_HW_HOLE_SPEC.htm — Hole Wizard Type PropertyManager)",
+      "url": "https://help.solidworks.com/2024/english/SWConnected/swdotworks/r_HIDD_DVE_HW_HOLE_SPEC.htm"
+    },
+    {
+      "id": "R23",
+      "path": "sources/raw/sw_pkg3_mirror_pm.html",
+      "sha256": "44ae6bb6c7ee174a758eff2faba60920b8acd62707a1add23901e0f517848e87",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2020/2025",
+      "role": "unchanged-vendor-html (sldworks/t_mirroring_features_general.htm — Mirroring Features)",
+      "url": "https://help.solidworks.com/2020/English/solidworks/sldworks/t_mirroring_features_general.htm"
+    }
+  ],
+  "approval_records": [
+    {
+      "schema_version": 1,
+      "decision_id": "DEC-INS-SW-03-B01",
+      "screen_id": "INS-SW-03",
+      "baseline_id": "B01",
+      "review_sha256": "1706ef6b7c51e79f4fac95fc8c888bbe5a9640b278a10a57468864b253b98877",
+      "user_statement": "đồng ý thiết kế",
+      "dimensions": {
+        "layout": [
+          "v1-extrude-contours-merge-uptobody",
+          "v2-fillet-3d-edge-tangent",
+          "v3-hole-wizard-multi-face",
+          "v4-mirror-arbitrary-plane"
+        ],
+        "functions": [
+          "F01",
+          "F02",
+          "F03",
+          "F04",
+          "F05",
+          "F06",
+          "F07",
+          "F08",
+          "F09-EXCLUDED"
+        ],
+        "data": [
+          "D01",
+          "D02",
+          "D03",
+          "D04",
+          "D05"
+        ],
+        "navigation": [
+          "N01",
+          "N02",
+          "N03",
+          "N04"
+        ],
+        "acceptance": [
+          "AC01",
+          "AC02",
+          "AC03",
+          "AC04",
+          "AC05"
+        ]
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "ACCEPTANCE.json",
+      "sha256": "565bf1d8b1d77c8a292729c876da09805d9bc7a61b6555efff1d4b7419eabc0b"
+    },
+    {
+      "path": "DATA_SOURCES.json",
+      "sha256": "27e865833fea8a718ced135e995ee503db55d91e8f2f58f9e70c5039d76641e7"
+    },
+    {
+      "path": "FUNCTIONS.json",
+      "sha256": "ecacc8c3250dc9080ebb806d0b73fcbc1e4b5f21f7e3903f6d3aa5bd92db0d0a"
+    },
+    {
+      "path": "NAVIGATION.json",
+      "sha256": "407b4f30fab936f2d7024711b9763044a94eeacd98232eb5e3fc93a6134598d9"
+    },
+    {
+      "path": "REVIEW.json",
+      "sha256": "73db3d2ddc3bf7bd3fde75a6becd0847d47bea2bab11d0a36e5b0b551c43b896"
+    },
+    {
+      "path": "sources/v1-extrude-contours-merge-uptobody.png",
+      "sha256": "45d1692e8c4b59cd936e71ec5a493a3bd6fb8a5ed1679aea05c4eb068f0750d2"
+    },
+    {
+      "path": "sources/v2-fillet-3d-edge-tangent.png",
+      "sha256": "175150eb15aa26169d372f3496834f09f199526854efd7b4392840f3db59e7d8"
+    },
+    {
+      "path": "sources/v3-hole-wizard-multi-face.png",
+      "sha256": "c7acd8faad6558ef16e87469363aa8c59163e5ec23828ca8a2858b121ffad32e"
+    },
+    {
+      "path": "sources/v4-mirror-arbitrary-plane.png",
+      "sha256": "19d2684488ad48dda3d9fce81c4a0a847338e4fd48efcc3cca13590054680220"
+    },
+    {
+      "path": "SPEC.md",
+      "sha256": "dc1d423bfbb6a23262a01ccf3e2ba01efbf28313d3f77942a5f594678b407a97"
+    },
+    {
+      "path": "ui/v1-extrude-contours-merge-uptobody.png",
+      "sha256": "56b8c13af67292b90c68eae8a475af615e8c2639f5db8e277ced417c9de7cdb3"
+    },
+    {
+      "path": "ui/v2-fillet-3d-edge-tangent.png",
+      "sha256": "4fe1370e01240d27937ed2153b7859215287154aeead72fbae6ee871b5b427eb"
+    },
+    {
+      "path": "ui/v3-hole-wizard-multi-face.png",
+      "sha256": "d5fff2e1f8b888c97f0f85ebbe0ae42444804f1b739f22ce97aa50a4256ec34a"
+    },
+    {
+      "path": "ui/v4-mirror-arbitrary-plane.png",
+      "sha256": "c708b4b09308f9e9d7f8324c1629098b0662ac9cdbb8f7a62a0e58ed9ea2929d"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "sourceSet": "C:/Users/brand/source/repos/readstep/Documentation",
+  "fixtures": [
+    {
+      "name": "test-3d",
+      "file": "test_3d.STEP",
+      "sourcePath": "C:/Users/brand/source/repos/readstep/Documentation/test_3d.STEP",
+      "sha256": "2ef9708c2e10022e23297455dff61be6ca4804359f9c41df0ab59b4221730df4",
+      "origin": "copied from readstep Documentation; reference inventory only",
+      "inventory": {"bytes": 127106, "cylindricalSurfaceCount": 13, "toroidalSurfaceCount": 6, "advancedFaceCount": 22},
+      "expectedStatus": "not-comparable",
+      "expected": {"outerDiameterMm": null, "bendCount": null, "clrMm": [], "bendAngleDeg": [], "cDeg": [], "featureCount": null, "featureIds": []}
+    },
+    {
+      "name": "t3",
+      "file": "t3.STEP",
+      "sourcePath": "C:/Users/brand/source/repos/readstep/Documentation/t3.STEP",
+      "sha256": "32282d8b951d0959b9e35c2c25c1b08d22ac7921934e24f83707f2689864db4b",
+      "origin": "copied from readstep Documentation; reference inventory only",
+      "inventory": {"bytes": 381707, "cylindricalSurfaceCount": 24, "toroidalSurfaceCount": 8, "advancedFaceCount": 38},
+      "expectedStatus": "not-comparable",
+      "expected": {"outerDiameterMm": null, "bendCount": null, "clrMm": [], "bendAngleDeg": [], "cDeg": [], "featureCount": null, "featureIds": []}
+    },
+    {
+      "name": "t4",
+      "file": "t4.STEP",
+      "sourcePath": "C:/Users/brand/source/repos/readstep/Documentation/t4.STEP",
+      "sha256": "ddc9d3c4d5bf6164918d4c8c6ff443006fee9b3458f7fcab6d70df85b51f5a84",
+      "origin": "copied from readstep Documentation; reference inventory only",
+      "inventory": {"bytes": 409863, "cylindricalSurfaceCount": 24, "toroidalSurfaceCount": 8, "advancedFaceCount": 39},
+      "expectedStatus": "not-comparable",
+      "expected": {"outerDiameterMm": null, "bendCount": null, "clrMm": [], "bendAngleDeg": [], "cDeg": [], "featureCount": null, "featureIds": []}
+    },
+    {
+      "name": "t6",
+      "file": "t6.STEP",
+      "sourcePath": "C:/Users/brand/source/repos/readstep/Documentation/t6.STEP",
+      "sha256": "91073dc09ca673aab32d171795e55122afb8815bb038842aa8db7c385d91d744",
+      "origin": "copied from readstep Documentation; reference inventory only",
+      "inventory": {"bytes": 306166, "cylindricalSurfaceCount": 22, "toroidalSurfaceCount": 8, "advancedFaceCount": 33},
+      "expectedStatus": "not-comparable",
+      "expected": {"outerDiameterMm": null, "bendCount": null, "clrMm": [], "bendAngleDeg": [], "cDeg": [], "featureCount": null, "featureIds": []}
+    },
+    {
+      "name": "test-lo-and-fitting",
+      "file": "test_lo_and_fitting.STEP",
+      "sourcePath": "C:/Users/brand/source/repos/readstep/Documentation/test_lo_and_fitting.STEP",
+      "sha256": "f5485d7fe6e747ca47bf1798fbdb5776fcc352d118a4ca5275ad8f1ee4eb0ded",
+      "origin": "copied from readstep Documentation; reference inventory only",
+      "inventory": {"bytes": 66165, "cylindricalSurfaceCount": 4, "toroidalSurfaceCount": 1, "advancedFaceCount": 12},
+      "expectedStatus": "not-comparable",
+      "expected": {"outerDiameterMm": null, "bendCount": null, "clrMm": [], "bendAngleDeg": [], "cDeg": [], "featureCount": null, "featureIds": []}
+    }
+  ]
+}

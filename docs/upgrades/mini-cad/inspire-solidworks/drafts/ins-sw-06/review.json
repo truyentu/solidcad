@@ -1,0 +1,313 @@
+{
+  "schema_version": 1,
+  "project": "TubeCAD × SOLIDWORKS Selective Inspire — INS-SW-06 (Hoàn Thiện 2D Sketcher: Fillet/Chamfer (Virtual Sharp), Mirror, Linear/Circular Pattern, Polygon & Rect Flyout)",
+  "sources": [
+    {
+      "id": "R31",
+      "path": "sources/R31_SW2025_Sketch_Modify_Patterns_Polygons.pdf",
+      "sha256": "2bf8ae21737aa926b0505740400f45ced18864a037847b1ca9fa8aa81974d15b",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2023–2026 (English)",
+      "role": "supplementary-behavior-compendium-pdf (verbatim vendor text + unmodified vendor figures; primary UI shell remains TubeCAD Fusion 360 5-Zone UI per DEC-SC-019)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_DVE_SKETCH_FILLET.htm?ref=solidsworks.com"
+    },
+    {
+      "id": "R34",
+      "path": "sources/R34_SW2025_Supplement_Shell_Chamfer_CircPat_MoveFace_Mass.pdf",
+      "sha256": "aa9ce36297a29b9fd164af10d9a6e9097e0d10aaa6ac70a3ff33ccfed3d697a0",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2023–2026 (English)",
+      "role": "supplementary-behavior-compendium-pdf (verbatim vendor text + unmodified vendor figures; primary UI shell remains TubeCAD Fusion 360 5-Zone UI per DEC-SC-019)",
+      "url": "https://help.solidworks.com/2023/English/SolidWorks/sldworks/hidd_dve_sketch_pattern_circular.htm"
+    },
+    {
+      "id": "R41",
+      "path": "sources/raw/sw_w2_sketch_fillet_pm.html",
+      "sha256": "efb8f80fdff1d43a5332769d95456a652d127f9473f9614706a9f8a9c506b0df",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2024",
+      "role": "unchanged-vendor-html (c_Sketch_Fillets.htm — Sketch Fillets)",
+      "url": "https://help.solidworks.com/2024/English/solidworks/sldworks/c_Sketch_Fillets.htm"
+    },
+    {
+      "id": "R42",
+      "path": "sources/raw/sw_w2_sketch_fillet_task.html",
+      "sha256": "108883b5543c52a1ea07647c7dedfe4fce1addcb455c45430f9946e7c2e3f24c",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026",
+      "role": "unchanged-vendor-html (HIDD_DVE_SKETCH_FILLET.htm?ref=solidsworks.com — Sketch Fillet PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_DVE_SKETCH_FILLET.htm?ref=solidsworks.com"
+    },
+    {
+      "id": "R43",
+      "path": "sources/raw/sw_w2_sketch_chamfer_task2.html",
+      "sha256": "f73065a8eb0825da63018850db63e18c1bebfb7b6baeeecfb411173646a9543f",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2025/2027",
+      "role": "unchanged-vendor-html (t_Sketching_Sketch_Chamfers.htm — Sketching Sketch Chamfers)",
+      "url": "https://help.solidworks.com/2027/english/SolidWorks/sldworks/t_Sketching_Sketch_Chamfers.htm"
+    },
+    {
+      "id": "R44",
+      "path": "sources/raw/sw_w2_sketch_mirror_pm.html",
+      "sha256": "e5e882c9e64463715dd993491c1fa9ad233ed8c037470e71cb15d1c3c5acd3a2",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2021/2025",
+      "role": "unchanged-vendor-html (c_Mirror_Entities.htm — Mirror Entities)",
+      "url": "https://help.solidworks.com/2021/english/solidworks/sldworks/c_Mirror_Entities.htm"
+    },
+    {
+      "id": "R45",
+      "path": "sources/raw/sw_w2_sketch_mirror_task.html",
+      "sha256": "843caa68c4639acef14c3b345c6c207b375a40827622832d195ef93510107421",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2022/2025",
+      "role": "unchanged-vendor-html (HIDD_DVE_SKETCH_MIRRORING.htm — Mirror PropertyManager)",
+      "url": "https://help.solidworks.com/2022/english/solidworks/sldworks/HIDD_DVE_SKETCH_MIRRORING.htm"
+    },
+    {
+      "id": "R46",
+      "path": "sources/raw/sw_w2_linear_sketch_pat_task.html",
+      "sha256": "750d24f01285cdc34ee57b275a6f00ce25929aec8eabbc23feac22c69943baa2",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2023/2025",
+      "role": "unchanged-vendor-html (hidd_dve_sketch_pattern_linear.htm — Linear Sketch Pattern PropertyManager)",
+      "url": "https://help.solidworks.com/2023/English/SolidWorks/sldworks/hidd_dve_sketch_pattern_linear.htm"
+    },
+    {
+      "id": "R47",
+      "path": "sources/raw/sw_w2_circ_sketch_pat_hidd.html",
+      "sha256": "a59a3ba224c11dd3b0c35adf492ab11d645219d24449d8d96793bffbede77fa9",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2023/2025",
+      "role": "unchanged-vendor-html (hidd_dve_sketch_pattern_circular.htm — Circular Sketch Pattern PropertyManager)",
+      "url": "https://help.solidworks.com/2023/English/SolidWorks/sldworks/hidd_dve_sketch_pattern_circular.htm"
+    },
+    {
+      "id": "R48",
+      "path": "sources/raw/sw_w2_polygons.html",
+      "sha256": "781cf77ab7d60d026068afc53743e2f62acfef86f45f2a46fb93a22450b86197",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2025",
+      "role": "unchanged-vendor-html (t_sketching_polygons.htm — Sketching Polygons)",
+      "url": "https://help.solidworks.com/2025/english/SolidWorks/sldworks/t_sketching_polygons.htm"
+    }
+  ],
+  "screens": [
+    {
+      "id": "INS-SW-06",
+      "title": "Hoàn Thiện 2D Sketcher: Fillet/Chamfer (Virtual Sharp), Mirror, Linear/Circular Pattern, Polygon & Rect Flyout",
+      "viewport": [
+        1366,
+        768
+      ],
+      "prototype": "drafts/ins-sw-06/prototype.html",
+      "variants": [
+        {
+          "id": "v1-sketch-fillet-chamfer",
+          "label": "v1 · Sketch Fillet & Chamfer 2D: Keep Constrained Corners (Virtual Sharp +) & Equal Series (Photo Booth)",
+          "preview": "drafts/ins-sw-06/captures/v1-sketch-fillet-chamfer.png",
+          "preview_sha256": "6673b1a1b9aedea43903d6d860693e074a377010619179ea7916cbf4cd24013a",
+          "source_image": "sources/render-r31/pdf-001.png",
+          "source_image_sha256": "145f8d154987173617722b1fa03001f4ef68474a5937b78d6141258ccd91dbc8",
+          "source_id": "R31",
+          "pdf_page": 1,
+          "printed_label": null,
+          "language": "en/vi",
+          "profile": "Photo Booth",
+          "state": "sketch-fillet-chamfer-virtual-sharp",
+          "crop": [
+            36,
+            28,
+            1578,
+            980
+          ],
+          "source_limit": "ADOPT: Giữ trọn vẹn tùy chọn Keep Constrained Corners (điểm giao ảo bảo toàn kích thước tổng W×H), Equal Radius và Chamfer Distance-Distance / Angle-Distance."
+        },
+        {
+          "id": "v2-mirror-and-linear-pattern",
+          "label": "v2 · Mirror Entities (Copy + Symmetric ⫿) & Linear Sketch Pattern Kèm Instances to Skip (Dark Sky)",
+          "preview": "drafts/ins-sw-06/captures/v2-mirror-and-linear-pattern.png",
+          "preview_sha256": "23c65487e595ca6428e8b8620538f356da8cfb8bcea7a9c39d968d61270b8656",
+          "source_image": "sources/render-r31/pdf-002.png",
+          "source_image_sha256": "cf20e8d17355fdf9c6dd62e4ff2192875b47cdcea0ecba74962d59f337d65f7c",
+          "source_id": "R31",
+          "pdf_page": 2,
+          "printed_label": null,
+          "language": "en/vi",
+          "profile": "Dark Sky",
+          "state": "sketch-mirror-and-linear-pattern",
+          "crop": [
+            36,
+            28,
+            1578,
+            1020
+          ],
+          "source_limit": "ADOPT: Tận dụng SketchFabOps::mirrorEntities2D & linearPattern2D, bổ sung khóa Symmetric trong SolveSpace và bỏ qua phần tử lẻ Instances to Skip."
+        },
+        {
+          "id": "v3-circular-pattern-polygon-rect",
+          "label": "v3 · Circular Sketch Pattern, Polygon Nội/Ngoại Tiếp (M10 Hex Flats) & Menu Gộp Rect ▾ (Photo Booth)",
+          "preview": "drafts/ins-sw-06/captures/v3-circular-pattern-polygon-rect.png",
+          "preview_sha256": "8967539d07ccb998f44b5d976b2d5ead001b239e309b643a4157a8d14cf28f11",
+          "source_image": "sources/render-r34/pdf-001.png",
+          "source_image_sha256": "12c5207734ab5537456b18471e7cd94c80fbd28fd724a061063233393babfebe",
+          "source_id": "R34",
+          "pdf_page": 1,
+          "printed_label": null,
+          "language": "en/vi",
+          "profile": "Photo Booth",
+          "state": "sketch-circular-pattern-polygon-rect-flyout",
+          "crop": [
+            36,
+            28,
+            1578,
+            920
+          ],
+          "source_limit": "ADOPT + ADAPT: Gộp Center/Corner/3-Point Rect vào menu thả gọn 'Rect ▾' để toàn bộ thanh SKETCH 2D hiển thị sắc nét không cắt chữ ở độ phân giải 1366×768."
+        }
+      ],
+      "functions": [
+        {
+          "id": "F01",
+          "label": "Sketch Fillet & Sketch Chamfer 2D kèm Keep Constrained Corners (Virtual Sharp)",
+          "rule": "ADOPT (R42 HIDD_DVE_SKETCH_FILLET.htm, R43 t_Sketching_Sketch_Chamfers.htm): Cho phép click đỉnh góc (Vertex) hoặc 2 đoạn Sketch để bo cung tiếp tuyến (Fillet) hoặc vát góc (Chamfer: Distance-Distance Equal/Asymmetric & Angle-Distance). Khi bật 'Keep Constrained Corners', bảo toàn điểm giao ảo để không làm mất kích thước tổng của hình chữ nhật.",
+          "source": "R31 PDF1 + R34 PDF1 (R42, R43)",
+          "trigger": "Click nút Fillet2D / Chamf2D trên Ribbon SKETCH 2D -> click đỉnh hoặc 2 cạnh.",
+          "preconditions": "2 cạnh không song song và bán kính/khoảng vát nhỏ hơn chiều dài cạnh.",
+          "data_effect": "Cắt xén góc, chèn cung tiếp tuyến / đoạn vát, giữ điểm giao ảo construction nếu có ràng buộc và gắn Equal cho chuỗi góc cùng bán kính.",
+          "cancel_or_failure": "Báo rõ nếu bán kính vượt quá chiều dài đoạn ngắn nhất; Ctrl+Z hoàn tác từng góc.",
+          "gate": "ADOPT_APPROVED_CANDIDATE",
+          "bbox": [
+            515,
+            295,
+            410,
+            310
+          ],
+          "variant_ids": [
+            "v1-sketch-fillet-chamfer"
+          ]
+        },
+        {
+          "id": "F02",
+          "label": "Mirror Entities 2D (Copy Toggle & Ràng buộc Symmetric tự động)",
+          "rule": "ADOPT (R44/R45 HIDD_DVE_SKETCH_MIRRORING.htm): Chọn các thực thể cần đối xứng và đường trục gương (Centerline hoặc Line bất kỳ); checkbox 'Copy' giữ hoặc xóa bản gốc; tự gắn ràng buộc Symmetric trong SolveSpace.",
+          "source": "R31 PDF2 (R44, R45)",
+          "trigger": "Click nút Mirror trên SKETCH 2D.",
+          "preconditions": "Có ít nhất 1 thực thể và 1 đường thẳng làm trục đối xứng.",
+          "data_effect": "Gọi SketchFabOps::mirrorEntities2D + thêm ràng buộc Symmetric giữa các cặp điểm.",
+          "cancel_or_failure": "Esc hủy không thay đổi Sketch.",
+          "gate": "ADOPT_APPROVED_CANDIDATE",
+          "bbox": [
+            485,
+            270,
+            430,
+            305
+          ],
+          "variant_ids": [
+            "v2-mirror-and-linear-pattern"
+          ]
+        },
+        {
+          "id": "F03",
+          "label": "Linear & Circular Sketch Pattern kèm Instances to Skip",
+          "rule": "ADOPT (R46/R47 hidd_dve_sketch_pattern_linear/circular.htm): Hỗ trợ mảng thẳng 2 phương (Spacing, Count, Angle, Reverse) và mảng tròn quanh Origin hoặc điểm bất kỳ (360° Equal Spacing, Count) kèm danh sách chỉ số bỏ qua 'Instances to Skip'.",
+          "source": "R31 PDF2 + R34 PDF1 (R46, R47)",
+          "trigger": "Click nút Pattern trên SKETCH 2D -> chọn chế độ Linear 2D hoặc Circular 2D.",
+          "preconditions": "Có thực thể hạt giống (seed) được chọn hoặc miền kín cuối cùng.",
+          "data_effect": "Sinh các bản sao chính xác trong 1 bước QUndoCommand và cập nhật ClosedProfileFinder.",
+          "cancel_or_failure": "Count < 2 báo lỗi xác thực nhẹ trên thẻ lệnh.",
+          "gate": "ADOPT_APPROVED_CANDIDATE",
+          "bbox": [
+            1060,
+            224,
+            292,
+            275
+          ]
+        },
+        {
+          "id": "F04",
+          "label": "Polygon (3..40 cạnh Nội/Ngoại tiếp) & Menu gộp Rect ▾ trên Ribbon",
+          "rule": "ADOPT + ADAPT (R48 t_sketching_polygons.htm): Bổ sung công cụ Polygon (chọn số cạnh 3..40, đường tròn nội tiếp Inscribed cho cỡ cờ-lê đai ốc hoặc ngoại tiếp Circumscribed) và menu thả 'Rect ▾' (Center Rect / Corner Rect / 3-Point Skew Rect) giữ trọn dải SKETCH 2D gọn trong 1366 px.",
+          "source": "R31 PDF3 (R48 t_sketching_polygons.htm)",
+          "trigger": "Click Polygon hoặc Rect ▾ trên nhóm DRAW.",
+          "preconditions": "Đang ở chế độ SKETCH 2D.",
+          "data_effect": "Tạo đa giác đều kèm vòng tròn construction nội/ngoại tiếp hoặc hình chữ nhật đúng kiểu chọn.",
+          "cancel_or_failure": "Esc hủy thao tác đang kéo.",
+          "gate": "ADAPT_APPROVED_CANDIDATE",
+          "bbox": [
+            14,
+            90,
+            690,
+            72
+          ]
+        },
+        {
+          "id": "F05-EXCLUDED",
+          "label": "Danh mục Chủ động Loại bỏ (EXCLUDE) khỏi Gói INS-SW-06",
+          "rule": "EXCLUDE (intentional-difference): Loại bỏ Dynamic Mirror tự nhân đôi mọi nét về sau dễ gây rối, Parallelogram hiếm dùng và Sketch Driven Pattern trong 2D.",
+          "source": "R31 PDF1..3 (selective Inspire scope)",
+          "gate": "EXPLICIT_EXCLUDE"
+        }
+      ],
+      "data": [
+        {
+          "id": "D01",
+          "label": "keepConstrainedCorners",
+          "meaning": "Cờ giữ điểm giao ảo khi bo/vát góc 2D",
+          "source": "SketchFilletChamferTool",
+          "units": "bool",
+          "direction": "read/write",
+          "validity": "true/false"
+        },
+        {
+          "id": "D02",
+          "label": "skippedInstanceIndices",
+          "meaning": "Tập chỉ số phần tử bị bỏ qua trong Linear/Circular Sketch Pattern",
+          "source": "SketchPatternTool",
+          "units": "0-based indices",
+          "direction": "read/write",
+          "validity": "1 <= idx < totalInstances"
+        },
+        {
+          "id": "D03",
+          "label": "polygonInscribed",
+          "meaning": "Chế độ đường tròn nội tiếp (Across Flats) hay ngoại tiếp của đa giác",
+          "source": "SketchPolygonTool",
+          "units": "enum",
+          "direction": "read/write",
+          "validity": "3 <= sides <= 40, radius > 0"
+        }
+      ],
+      "navigation": [
+        {
+          "id": "N01",
+          "label": "SKETCH 2D Ribbon -> Rect ▾ Flyout & Pattern/Fillet Cards",
+          "rule": "Chọn kiểu Rect đổi ngay công cụ vẽ; chọn Fillet2D/Chamf2D/Mirror/Pattern/Polygon mở FloatingCommandCard bên phải không che tâm Sketch.",
+          "destination": "Active 2D Sketch Tool",
+          "return_context": "SKETCH 2D",
+          "cancel": "Esc / Cancel"
+        }
+      ],
+      "children": [],
+      "acceptance": [
+        {
+          "id": "AC01",
+          "rule": "Bo tròn 4 góc hình chữ nhật có kích thước 140×90 mm với Keep Constrained Corners = ON giữ nguyên kích thước 140×90 và DOF không bị báo lỗi.",
+          "expected": "ClosedProfileFinder nhận đúng 1 miền kín bo tròn 4 góc hợp lệ để Extrude."
+        },
+        {
+          "id": "AC02",
+          "rule": "Mirror, Linear Pattern và Circular Pattern (kể cả có Instances to Skip) hoạt động mượt, hỗ trợ Undo/Redo nguyên tử.",
+          "expected": "Sinh đúng số lỗ/biên dạng mong muốn."
+        },
+        {
+          "id": "AC03",
+          "rule": "Toàn bộ thanh Ribbon SKETCH 2D ở 1366×768 không có bất kỳ nhãn nào bị cắt '...'.",
+          "expected": "0 nhãn bị cắt chữ ở 1366×768."
+        }
+      ],
+      "open_items": []
+    }
+  ]
+}

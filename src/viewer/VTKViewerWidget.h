@@ -16,6 +16,14 @@
 
 #ifdef TUBECAD_NEW_MODEL
 #include <TopoDS_Shape.hxx>
+#include <TopoDS_Face.hxx>
+#include <gp_Pln.hxx>
+#include <gp_Trsf.hxx>
+#include <gp_Vec.hxx>
+#include <gp_Pnt.hxx>
+#include <core/tube/TubeConversionOverlay.h>
+#include <core/import/step/OdBoundaryMapper.h>
+#include <vector>
 #endif
 
 // Forward declarations
@@ -67,6 +75,8 @@ public:
     // Picking
     void setPickingEnabled(bool enabled);
     bool isPickingEnabled() const { return m_pickingEnabled; }
+    void setRawRayPickMode(bool enabled);
+    bool isRawRayPickMode() const { return m_rawRayPickMode; }
 
     // Actor picking (for picking plane/axis actors)
     void setActorPickingEnabled(bool enabled);
@@ -108,26 +118,10 @@ public:
     CustomInteractorStyle* interactorStyle() const;
     vtkActor* meshActor() const { return vtkActor::SafeDownCast(m_meshActor); }
 
-    /**
-     * @brief Set mesh visibility
-     * @param visible true to show, false to hide
-     */
+    // Mesh visibility and custom interactor style
     void setMeshVisible(bool visible);
-
-    /**
-     * @brief Check if mesh is visible
-     */
     bool isMeshVisible() const;
-
-    /**
-     * @brief Set a custom interactor style (for drawing mode)
-     * @param style The new style to use, or nullptr to restore default
-     */
     void setCustomInteractorStyle(vtkInteractorObserver* style);
-
-    /**
-     * @brief Restore the default interactor style
-     */
     void restoreDefaultInteractorStyle();
 
     // === View Orientation ===
@@ -151,10 +145,84 @@ public:
      * @param shape The OCCT shape to visualize
      */
     void setPartDocumentShape(const TopoDS_Shape& shape);
+    void setPreviewSourceShape(const TopoDS_Shape& shape);
+    void setPreviewStraightShape(const TopoDS_Shape& shape,
+                                 const gp_Trsf& previewTransform = gp_Trsf());
+    void setFeatureCorrespondence(
+        const std::vector<TubeCAD::Import::MappedBoundaryFeature>& features,
+        const gp_Trsf& straightTransform = gp_Trsf());
+    void highlightFeature(const QString& featureId);
+    void clearSolidWorksPayloadPreview();
+
+    // Tube conversion overlays (Spec 05 §4). Separate actors, never written
+    // back into any shape.
+    void setCenterlineOverlay(const std::vector<gp_Pnt>& polyline);
+    void setBendMarkers(const std::vector<TubeCAD::Tube::BendMarker>& markers,
+                        double outerRadiusMm);
+    void setDatumOverlay(const TubeCAD::Tube::TubeDatum& datum,
+                         const std::vector<gp_Pnt>& thetaZeroLine,
+                         double outerRadiusMm);
+    void clearTubeOverlays();
+
+    /**
+     * @brief Set visibility of the feature shape actor
+     * @param visible true to show, false to hide
+     *
+     * Used to hide 3D features when entering sketch edit mode
+     */
+    void setFeatureShapeVisible(bool visible);
+    bool isFeatureShapeVisible() const;
+    vtkActor* featureShapeActor() const { return m_featureShapeActor; }
+
+    // === Face Picking ===
+
+    /**
+     * @brief Information about a picked face
+     */
+    struct PickedFaceInfo {
+        TopoDS_Face face;       ///< The picked face (may be null)
+        gp_Pln plane;           ///< Plane geometry (valid only if isPlanar)
+        bool isPlanar = false;  ///< True if face is a flat plane
+        bool isValid = false;   ///< True if a face was actually picked
+    };
+
+    /**
+     * @brief Pick a face at the given screen coordinates
+     * @param screenX, screenY Screen coordinates
+     * @return Information about the picked face
+     */
+    PickedFaceInfo pickFaceAtScreenPos(int screenX, int screenY) const;
+
+    /**
+     * @brief Get face at VTK cell index
+     * @param cellIndex The VTK cell (triangle) index
+     * @return Face index (0-based) or -1 if not found
+     */
+    int getFaceIndexAtCell(vtkIdType cellIndex) const;
+
+    /**
+     * @brief Get TopoDS_Face by index
+     * @param faceIndex 0-based face index
+     * @return The face, or null face if invalid
+     */
+    TopoDS_Face getFaceByIndex(int faceIndex) const;
+
+    /**
+     * @brief Get number of faces in current shape
+     */
+    int faceCount() const { return static_cast<int>(m_faceList.size()); }
+
+    /**
+     * @brief Enable/disable face selection mode
+     * When enabled, clicking on feature shape will emit faceClicked signal
+     */
+    void setFaceSelectionModeEnabled(bool enabled);
+    bool isFaceSelectionModeEnabled() const { return m_faceSelectionMode; }
 #endif
 
 signals:
     void pointPicked(double x, double y, double z);
+    void viewportRayPicked(double ox, double oy, double oz, double dx, double dy, double dz);
     void cellPicked(vtkIdType cellId);
     void centerlinePicked(double x, double y, double z,
                           double axisX, double axisY, double axisZ,
@@ -162,6 +230,10 @@ signals:
     void actorPicked(vtkActor* actor, double x, double y, double z);
     void planeOrientRequested(double normalX, double normalY, double normalZ,
                                double centerX, double centerY, double centerZ);
+#ifdef TUBECAD_NEW_MODEL
+    void facePicked(int faceIndex, bool isPlanar);
+    void faceClicked(int screenX, int screenY);  ///< Emitted when face is clicked during selection mode
+#endif
 
     // Segment mode signals
     void segmentPointAdded(int index, double x, double y, double z);
@@ -193,6 +265,7 @@ private:
     // State
     bool m_xrayEnabled;
     bool m_pickingEnabled;
+    bool m_rawRayPickMode = false;
     bool m_actorPickingEnabled;
     bool m_snapEnabled;
     bool m_segmentModeEnabled;
@@ -216,5 +289,40 @@ private:
 #ifdef TUBECAD_NEW_MODEL
     // Actor for displaying OCCT feature shapes
     vtkSmartPointer<vtkActor> m_featureShapeActor;
+    vtkSmartPointer<vtkActor> m_previewSourceActor;
+    vtkSmartPointer<vtkActor> m_previewStraightActor;
+
+    // Overlay props grouped by kind so each setter replaces only its own.
+    std::vector<vtkSmartPointer<vtkProp>> m_centerlineOverlayProps;
+    std::vector<vtkSmartPointer<vtkProp>> m_bendOverlayProps;
+    std::vector<vtkSmartPointer<vtkProp>> m_datumOverlayProps;
+    struct FeatureOverlayEntry {
+        QString id;
+        std::vector<vtkSmartPointer<vtkActor>> actors;
+    };
+    std::vector<FeatureOverlayEntry> m_featureOverlayEntries;
+    void replaceOverlayProps(std::vector<vtkSmartPointer<vtkProp>>& slot,
+                             std::vector<vtkSmartPointer<vtkProp>> props);
+
+    vtkSmartPointer<vtkActor> createShapeActor(const TopoDS_Shape& shape,
+                                               double red,
+                                               double green,
+                                               double blue,
+                                               double opacity,
+                                               const gp_Vec& offset,
+                                               bool pickable,
+                                               bool updateFaceMappings);
+
+    // Face picking support
+    struct FaceMapping {
+        TopoDS_Face face;
+        vtkIdType startCell;
+        vtkIdType endCell;  // exclusive
+    };
+    std::vector<FaceMapping> m_faceMappings;
+    std::vector<TopoDS_Face> m_faceList;  // All faces for quick access
+
+    // Face selection mode
+    bool m_faceSelectionMode = false;
 #endif
 };

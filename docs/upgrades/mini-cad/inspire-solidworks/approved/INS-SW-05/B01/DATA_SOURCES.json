@@ -1,0 +1,29 @@
+[
+  {
+    "id": "D01",
+    "label": "orderedRayCandidates",
+    "meaning": "Danh sách thực thể sắp theo khoảng cách tia t (mm) từ camera",
+    "source": "SelectionArbitrator + ScanBvh + SolidRaycastHelper",
+    "units": "mm",
+    "direction": "read",
+    "validity": "t > 0, hữu hạn"
+  },
+  {
+    "id": "D02",
+    "label": "gestureSectorIndex",
+    "meaning": "Chỉ số góc phần tám 0..7 tính từ vector kéo RMB",
+    "source": "MouseGestureOverlay",
+    "units": "sector (45°)",
+    "direction": "read/write",
+    "validity": "dragRadiusPx >= 14"
+  },
+  {
+    "id": "D03",
+    "label": "instant3dDragDepthMm",
+    "meaning": "Giá trị chiều sâu/offset kéo trên thước 3D có snap",
+    "source": "Instant3DManipulator <-> ExtrudeCutTool / OffsetFaceTool",
+    "units": "mm",
+    "direction": "read/write",
+    "validity": "finite, != 0 cho Extrude"
+  }
+]

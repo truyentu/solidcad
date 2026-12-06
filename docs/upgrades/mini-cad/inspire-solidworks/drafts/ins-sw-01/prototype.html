@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1366,initial-scale=1">
+<title>TubeCAD × SOLIDWORKS Inspire Prototype — INS-SW-01 (ViewCube, Spacebar, Normal To 180°, S/D Bars)</title>
+<style>
+  * { box-sizing: border-box; user-select: none; }
+  html, body { margin: 0; padding: 0; background: #111827; font-family: "Segoe UI", system-ui, sans-serif; }
+  /* Exact 1366x768 Native TubeCAD Viewport Frame */
+  #app {
+    position: relative;
+    width: 1366px;
+    height: 768px;
+    overflow: hidden;
+    background: #e9edf2;
+    color: #1e293b;
+  }
+  #app.dark {
+    background: #141b24;
+    color: #e2e8f0;
+  }
+
+  /* 1. Titlebar (0..28) & Menubar (28..50) */
+  .titlebar {
+    position: absolute; left: 0; top: 0; width: 1366px; height: 28px;
+    background: #f8fafc; border-bottom: 1px solid #cbd5e1;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 12px; font-size: 12px; color: #334155;
+  }
+  #app.dark .titlebar { background: #0f172a; border-color: #1e293b; color: #cbd5e1; }
+  .proto-tag {
+    background: #fef3c7; color: #92400e; border: 1px solid #f59e0b;
+    border-radius: 3px; padding: 1px 6px; font-size: 10.5px; font-weight: 600;
+  }
+  .menubar {
+    position: absolute; left: 0; top: 28px; width: 1366px; height: 22px;
+    background: #1e2530; color: #cbd5e1;
+    display: flex; align-items: center; gap: 18px; padding: 0 12px; font-size: 12px;
+  }
+
+  /* 2. Dark Header Strip (50..88) */
+  .header-strip {
+    position: absolute; left: 0; top: 50px; width: 1366px; height: 38px;
+    background: #222933; display: flex; align-items: center; padding: 0 12px; gap: 6px;
+  }
+  .ws-pill {
+    padding: 4px 10px; border-radius: 4px; font-size: 11.5px; font-weight: 700;
+    color: #94a3b8; background: #151a21;
+  }
+  .ws-pill.active { background: #0284c7; color: #ffffff; }
+  .tab-btn {
+    padding: 5px 12px; border-radius: 4px; font-size: 12px; color: #cbd5e1;
+    background: transparent; border: 1px solid transparent;
+  }
+  .tab-btn.active { background: #0f172a; color: #38bdf8; border-color: #0284c7; font-weight: 600; }
+  .tab-btn.sketch-active { background: #15803d; color: #ffffff; font-weight: 700; }
+  .finish-btn {
+    padding: 5px 12px; border-radius: 14px; font-size: 12px; font-weight: 700;
+    background: #22c55e; color: #ffffff; margin-left: 4px;
+  }
+  .theme-pill {
+    margin-left: auto; padding: 4px 11px; border-radius: 14px; font-size: 11.5px;
+    background: #334155; color: #f1f5f9; border: 1px solid #475569;
+  }
+
+  /* 3. Ribbon Tool Strip (88..164) */
+  .ribbon {
+    position: absolute; left: 0; top: 88px; width: 1366px; height: 76px;
+    background: #f8fafc; border-bottom: 1px solid #cbd5e1;
+    display: flex; align-items: stretch; padding: 6px 14px; gap: 14px;
+  }
+  #app.dark .ribbon { background: #1e293b; border-color: #334155; }
+  .r-group {
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding-right: 14px; border-right: 1px solid #cbd5e1;
+  }
+  #app.dark .r-group { border-color: #334155; }
+  .r-btns { display: flex; gap: 8px; align-items: center; }
+  .r-btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-width: 50px; height: 44px; padding: 2px 6px; border-radius: 5px;
+    font-size: 11px; color: inherit;
+  }
+  .r-btn.active { background: rgba(2, 132, 199, 0.16); outline: 1px solid #0284c7; color: #0284c7; font-weight: 600; }
+  #app.dark .r-btn.active { color: #38bdf8; }
+  .r-ico {
+    width: 20px; height: 20px; border-radius: 4px; margin-bottom: 2px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(14, 165, 233, 0.15); color: #0284c7; font-weight: 700; font-size: 12px;
+  }
+  #app.dark .r-ico { background: rgba(56, 189, 248, 0.18); color: #38bdf8; }
+  .r-gtitle { font-size: 9.5px; text-align: center; letter-spacing: 0.6px; color: #64748b; font-weight: 600; }
+
+  /* 4. Scene Browser Left Dock (0..274, 164..710) */
+  .dock {
+    position: absolute; left: 0; top: 164px; width: 274px; height: 546px;
+    background: #ffffff; border-right: 1px solid #cbd5e1;
+    display: flex; flex-direction: column; font-size: 12px;
+  }
+  #app.dark .dock { background: #19222d; border-color: #334155; }
+  .dock-tabs {
+    display: flex; border-bottom: 1px solid #cbd5e1; background: #f1f5f9; padding: 4px 6px 0; gap: 4px;
+  }
+  #app.dark .dock-tabs { background: #0f172a; border-color: #334155; }
+  .dock-tab { padding: 5px 9px; font-size: 11.5px; border-bottom: 2px solid transparent; color: #64748b; }
+  .dock-tab.active { border-bottom-color: #0284c7; color: #0284c7; font-weight: 600; background: #ffffff; border-radius: 4px 4px 0 0; }
+  #app.dark .dock-tab.active { background: #19222d; color: #38bdf8; }
+  .tree { padding: 10px; display: flex; flex-direction: column; gap: 5px; }
+  .t-cat { font-weight: 700; color: #475569; margin-top: 4px; font-size: 11.5px; }
+  #app.dark .t-cat { color: #94a3b8; }
+  .t-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 3px 8px 3px 16px; border-radius: 4px; font-size: 11.5px;
+  }
+  .t-row.sel { background: rgba(2, 132, 199, 0.18); color: #0369a1; font-weight: 600; border-left: 3px solid #0284c7; }
+  #app.dark .t-row.sel { color: #7dd3fc; }
+  .dfm-pill {
+    margin: auto 10px 10px; padding: 6px 10px; border-radius: 5px;
+    background: #f0f9ff; border: 1px solid #bae6fd; color: #0369a1; font-size: 11.5px; font-weight: 600;
+  }
+  #app.dark .dfm-pill { background: #0c2d48; border-color: #0284c7; color: #7dd3fc; }
+
+  /* 5. 3D Viewport Canvas (274..1366, 164..710) */
+  .viewport {
+    position: absolute; left: 274px; top: 164px; width: 1092px; height: 546px;
+    background: linear-gradient(180deg, #dde4ec 0%, #eef2f6 100%);
+    overflow: hidden;
+  }
+  #app.dark .viewport {
+    background: radial-gradient(circle at 55% 48%, #223042 0%, #131b25 85%);
+  }
+
+  /* Viewport Top HUD Pill: x=452..1116 (abs) => left=178px inside viewport, top=14px (y=178) */
+  .hud-bar {
+    position: absolute; left: 178px; top: 14px; width: 664px; height: 38px;
+    background: rgba(255,255,255,0.94); border: 1px solid #cbd5e1; border-radius: 8px;
+    box-shadow: 0 3px 10px rgba(15,23,42,0.08);
+    display: flex; align-items: center; padding: 0 12px; gap: 10px; font-size: 11.5px;
+  }
+  #app.dark .hud-bar { background: rgba(25,34,45,0.94); border-color: #334155; color: #e2e8f0; }
+  .hud-sep { width: 1px; height: 18px; background: #cbd5e1; }
+  #app.dark .hud-sep { background: #475569; }
+  .hud-chip { padding: 4px 8px; border-radius: 5px; font-size: 11px; }
+  .hud-chip.on { background: rgba(2,132,199,0.16); color: #0284c7; border: 1px solid #38bdf8; font-weight: 600; }
+  /* F01 Hotspot: [936, 182, 170, 30] abs => inside hud-bar at right end */
+  .hud-sw-group {
+    margin-left: auto; display: flex; gap: 6px; align-items: center;
+    width: 170px; height: 30px; justify-content: flex-end;
+  }
+  .hud-sw-btn {
+    padding: 4px 8px; border-radius: 5px; font-size: 11px; font-weight: 600;
+    background: #0284c7; color: #ffffff; white-space: nowrap;
+  }
+  .hud-sw-btn.sec { background: #e2e8f0; color: #1e293b; }
+  #app.dark .hud-sw-btn.sec { background: #334155; color: #f1f5f9; }
+
+  /* F02 Hotspot: Persistent 3D ViewCube (Cubebox) at Top-Left of Viewport
+     abs [288, 178, 148, 154] => viewport left=14px, top=14px, w=148px, h=154px */
+  .viewcube-card {
+    position: absolute; left: 14px; top: 14px; width: 148px; height: 154px;
+    background: rgba(255,255,255,0.90); border: 1px solid #cbd5e1; border-radius: 10px;
+    box-shadow: 0 4px 14px rgba(15,23,42,0.10);
+    display: flex; flex-direction: column; align-items: center; padding: 6px;
+  }
+  #app.dark .viewcube-card { background: rgba(20,28,38,0.92); border-color: #334155; }
+  .vc-top-row {
+    width: 100%; display: flex; justify-content: space-between; align-items: center;
+    font-size: 10px; font-weight: 700; color: #475569; padding: 0 2px;
+  }
+  #app.dark .vc-top-row { color: #94a3b8; }
+  .vc-pill {
+    padding: 1px 6px; border-radius: 4px; background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc;
+  }
+  #app.dark .vc-pill { background: #0c4a6e; color: #7dd3fc; border-color: #0284c7; }
+
+  /* F03 Hotspot: Dedicated Normal To / Flip 180° Quick Pill right below ViewCube
+     abs [288, 336, 148, 30] => viewport left=14px, top=172px, w=148px, h=30px */
+  .normal-to-pill {
+    position: absolute; left: 14px; top: 172px; width: 148px; height: 30px;
+    background: #0f3a5d; color: #ffffff; border: 1.5px solid #38bdf8; border-radius: 7px;
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    font-size: 11px; font-weight: 700; box-shadow: 0 3px 10px rgba(2,132,199,0.25);
+  }
+  .flip-tag {
+    background: #f59e0b; color: #111827; border-radius: 3px; padding: 0 4px; font-size: 9.5px; font-weight: 800;
+  }
+
+  /* F09 Hotspot: Selection Breadcrumb Bar (SOLIDWORKS Selection Breadcrumbs)
+     abs [452, 224, 446, 34] => viewport left=178px, top=60px, w=446px, h=34px */
+  .breadcrumb-bar {
+    position: absolute; left: 178px; top: 60px; width: 446px; height: 34px;
+    background: rgba(15, 23, 42, 0.88); color: #f8fafc; border: 1px solid #38bdf8;
+    border-radius: 7px; display: flex; align-items: center; padding: 0 10px; gap: 6px;
+    font-size: 11.5px; box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+  }
+  .bc-node {
+    padding: 2px 6px; border-radius: 4px; background: rgba(56,189,248,0.16); color: #bae6fd; font-weight: 600;
+  }
+  .bc-node.active { background: #0284c7; color: #ffffff; }
+  .bc-sep { color: #64748b; font-size: 11px; }
+  .bc-key { margin-left: auto; font-size: 10px; color: #94a3b8; border: 1px solid #475569; border-radius: 3px; padding: 1px 5px; }
+
+  /* F04 Hotspot: Spacebar Orientation Dialog Palette (Variant v2)
+     abs [452, 228, 286, 268] => viewport left=178px, top=64px, w=286px, h=268px */
+  .space-dialog {
+    position: absolute; left: 178px; top: 64px; width: 286px; height: 268px;
+    background: rgba(17, 24, 39, 0.95); color: #f8fafc; border: 1.5px solid #38bdf8;
+    border-radius: 10px; padding: 10px 12px; box-shadow: 0 12px 28px rgba(0,0,0,0.35);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .sd-hdr { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: #7dd3fc; }
+  .sd-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .sd-cell {
+    background: #1e293b; border: 1px solid #334155; border-radius: 5px; padding: 6px 4px;
+    text-align: center; font-size: 11px; color: #e2e8f0;
+  }
+  .sd-cell.active { background: #0284c7; border-color: #7dd3fc; font-weight: 700; color: #ffffff; }
+  .sd-sub { font-size: 9.5px; color: #94a3b8; display: block; }
+  .sd-cell.active .sd-sub { color: #e0f2fe; }
+  .sd-row { display: flex; gap: 6px; }
+  .sd-wide {
+    flex: 1; background: #0f3a5d; border: 1px solid #38bdf8; border-radius: 5px;
+    padding: 6px 8px; font-size: 11px; font-weight: 600; text-align: center; color: #f0f9ff;
+  }
+
+  /* F05 Hotspot: On-Model Translucent 26-Facet 3D View Selector Cube (Variant v2)
+     abs [764, 250, 380, 340] => viewport left=490px, top=86px, w=380px, h=340px */
+  .selector-cube-zone {
+    position: absolute; left: 490px; top: 86px; width: 380px; height: 340px;
+    pointer-events: none;
+  }
+
+  /* F06 Hotspot: S-Key Cursor Shortcut Bar (Variant v3)
+     abs [586, 304, 296, 198] => viewport left=312px, top=140px, w=296px, h=198px */
+  .s-shortcut-bar {
+    position: absolute; left: 312px; top: 140px; width: 296px; height: 198px;
+    background: rgba(15, 23, 42, 0.96); border: 1.5px solid #38bdf8; border-radius: 10px;
+    padding: 8px 12px 10px; box-shadow: 0 12px 30px rgba(0,0,0,0.45); color: #f8fafc;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .ss-hdr { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #7dd3fc; font-weight: 700; }
+  /* F07 Hotspot: Search All Commands inside S-Bar: abs [598, 340, 272, 32] => left=12px, top=36px inside s-shortcut-bar */
+  .ss-search {
+    width: 272px; height: 32px; background: #1e293b; border: 1px solid #0284c7;
+    border-radius: 6px; display: flex; align-items: center; padding: 0 10px;
+    font-size: 11.5px; color: #f1f5f9; justify-content: space-between;
+  }
+  .ss-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .ss-btn {
+    background: #1e293b; border: 1px solid #334155; border-radius: 6px; height: 50px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 10px; color: #e2e8f0; gap: 3px;
+  }
+  .ss-btn.sel { background: #0284c7; border-color: #7dd3fc; color: #ffffff; font-weight: 700; }
+
+  /* F08 Hotspot: D-Key Pointer Confirmation Pill [OK | Cancel] (Variant v4)
+     abs [576, 408, 168, 46] => viewport left=302px, top=244px, w=168px, h=46px */
+  .d-confirm-pill {
+    position: absolute; left: 302px; top: 244px; width: 168px; height: 46px;
+    background: rgba(15, 23, 42, 0.94); border: 1.5px solid #38bdf8; border-radius: 10px;
+    display: flex; align-items: center; justify-content: space-around; padding: 0 8px;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.32);
+  }
+  .dc-ok {
+    padding: 6px 12px; border-radius: 6px; background: #16a34a; color: #ffffff;
+    font-size: 12px; font-weight: 700;
+  }
+  .dc-cancel {
+    padding: 6px 10px; border-radius: 6px; background: #dc2626; color: #ffffff;
+    font-size: 12px; font-weight: 700;
+  }
+
+  /* Right-hand FloatingCommandCard (Variant v4 Extrude Active): abs [1074, 232, 278, 360] => viewport left=800px, top=68px */
+  .cmd-card {
+    position: absolute; left: 800px; top: 68px; width: 278px; height: 360px;
+    background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(15,23,42,0.14); padding: 12px 14px; font-size: 12px;
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .cc-title { font-weight: 700; font-size: 13px; display: flex; justify-content: space-between; }
+  .cc-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: #f1f5f9; padding: 3px; border-radius: 6px; }
+  .cc-seg span { text-align: center; padding: 4px; border-radius: 4px; font-size: 11.5px; }
+  .cc-seg span.on { background: #0284c7; color: #ffffff; font-weight: 600; }
+  .cc-field { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; }
+  .cc-inp { width: 130px; padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 4px; background: #f8fafc; }
+  .cc-banner { background: #f0f9ff; border: 1px solid #7dd3fc; color: #0369a1; border-radius: 6px; padding: 7px 9px; font-size: 11px; }
+  .cc-actions { margin-top: auto; display: flex; justify-content: flex-end; gap: 8px; }
+  .cc-btn { padding: 6px 12px; border-radius: 5px; border: 1px solid #cbd5e1; font-size: 11.5px; }
+  .cc-btn.pri { background: #0284c7; color: #ffffff; border-color: #0284c7; font-weight: 600; }
+
+  /* 6. Bottom Timeline & Status Bar (710..768) */
+  .timeline {
+    position: absolute; left: 0; top: 710px; width: 1366px; height: 32px;
+    background: #f8fafc; border-top: 1px solid #cbd5e1;
+    display: flex; align-items: center; padding: 0 12px; gap: 6px;
+  }
+  #app.dark .timeline { background: #19222d; border-color: #334155; }
+  .tl-node {
+    width: 24px; height: 24px; border-radius: 5px; border: 1px solid #94a3b8;
+    display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #0284c7;
+  }
+  .tl-node.sel { border-color: #0284c7; background: rgba(2,132,199,0.16); }
+  .statusbar {
+    position: absolute; left: 0; top: 742px; width: 1366px; height: 26px;
+    background: #f1f5f9; border-top: 1px solid #cbd5e1;
+    display: flex; align-items: center; padding: 0 12px; gap: 12px; font-size: 11.5px; color: #334155;
+  }
+  #app.dark .statusbar { background: #0f172a; border-color: #1e293b; color: #cbd5e1; }
+  .mode-badge {
+    padding: 2px 8px; border-radius: 4px; background: #e0f2fe; color: #0369a1; font-weight: 700; font-size: 11px;
+  }
+  .mode-badge.sketch { background: #dcfce7; color: #166534; }
+  .hidden { display: none !important; }
+
+  /* External review switcher BELOW 768px so 1366x768 capture has ZERO review chrome */
+  #review-bar {
+    width: 1366px; padding: 12px 18px; background: #0f172a; color: #e2e8f0;
+    border-top: 2px solid #38bdf8; display: flex; gap: 10px; align-items: center; font-size: 13px;
+  }
+  #review-bar button {
+    padding: 6px 12px; border-radius: 5px; border: 1px solid #475569;
+    background: #1e293b; color: #f8fafc; cursor: pointer; font-size: 12.5px;
+  }
+  #review-bar button.on { background: #0284c7; border-color: #7dd3fc; font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Title & Menu -->
+  <div class="titlebar">
+    <span>TubeCAD — Scan-Referenced Fabrication CAD — PG1_aligned.stl *</span>
+    <span class="proto-tag">SIMULATED PROTOTYPE FIXTURE · INS-SW-01</span>
+  </div>
+  <div class="menubar">
+    <span>File</span><span>Edit</span><span>View</span><span>Tools</span><span>Features</span><span>Help</span>
+  </div>
+
+  <!-- Header Strip -->
+  <div class="header-strip">
+    <span class="ws-pill active">DESIGN</span>
+    <span class="ws-pill">FABRICATE</span>
+    <span class="tab-btn" id="tab-scan">1. Scan &amp; Prep</span>
+    <span class="tab-btn" id="tab-datum">2. Datum (STL)</span>
+    <span class="tab-btn active" id="tab-part">3. 3D Part</span>
+    <span class="tab-btn" id="tab-tube">4. Tube Frame</span>
+    <span class="tab-btn" id="tab-exp">5. Inspect &amp; Export</span>
+    <span class="tab-btn sketch-active hidden" id="tab-sketch">SKETCH 2D</span>
+    <span class="finish-btn hidden" id="btn-finish">✓ Finish Sketch</span>
+    <span class="theme-pill" id="theme-pill">◐ Photo Booth</span>
+  </div>
+
+  <!-- Ribbon -->
+  <div class="ribbon" id="ribbon-3d">
+    <div class="r-group">
+      <div class="r-btns">
+        <div class="r-btn" id="rb-extrude"><div class="r-ico">⬡</div>Extrude</div>
+        <div class="r-btn"><div class="r-ico">◰</div>Cut</div>
+        <div class="r-btn"><div class="r-ico">↻</div>Revolve</div>
+        <div class="r-btn"><div class="r-ico">⌇</div>Sweep</div>
+        <div class="r-btn"><div class="r-ico">⏢</div>Loft</div>
+      </div>
+      <div class="r-gtitle">CREATE</div>
+    </div>
+    <div class="r-group">
+      <div class="r-btns">
+        <div class="r-btn"><div class="r-ico">◎</div>Hole</div>
+        <div class="r-btn"><div class="r-ico">⇄</div>Offset</div>
+        <div class="r-btn"><div class="r-ico">▣</div>Shell</div>
+        <div class="r-btn"><div class="r-ico">✂</div>Split</div>
+        <div class="r-btn"><div class="r-ico">⊞</div>Pattern</div>
+        <div class="r-btn"><div class="r-ico">╭</div>Fillet</div>
+        <div class="r-btn"><div class="r-ico">╱</div>Chamfer</div>
+      </div>
+      <div class="r-gtitle">MODIFY</div>
+    </div>
+    <div class="r-group" style="border-right:none">
+      <div class="r-btns">
+        <div class="r-btn"><div class="r-ico">↶</div>Undo</div>
+        <div class="r-btn"><div class="r-ico">↷</div>Redo</div>
+      </div>
+      <div class="r-gtitle">HISTORY</div>
+    </div>
+  </div>
+
+  <!-- Scene Browser -->
+  <div class="dock">
+    <div class="dock-tabs">
+      <div class="dock-tab active">Scene Browser</div>
+      <div class="dock-tab">Feature Tree</div>
+      <div class="dock-tab">Roll Cage</div>
+    </div>
+    <div class="tree">
+      <div class="t-cat">▾ Scans</div>
+      <div class="t-row"><span>PG1_aligned.stl (7.33M)</span><span>☑</span></div>
+      <div class="t-cat">▾ Reference Datums</div>
+      <div class="t-row"><span>XY Plane (Front)</span><span>☑</span></div>
+      <div class="t-row"><span>XZ Plane (Top)</span><span>☑</span></div>
+      <div class="t-row"><span>YZ Plane (Right)</span><span>☑</span></div>
+      <div class="t-row sel"><span>3-Point Plane 1</span><span>☑</span></div>
+      <div class="t-row"><span>Datum Point 1</span><span>☑</span></div>
+      <div class="t-cat">▾ Sketches</div>
+      <div class="t-row"><span>Sketch2</span><span>☑</span></div>
+      <div class="t-row"><span>Sketch4</span><span>☑</span></div>
+      <div class="t-cat">▾ Solid Bodies</div>
+      <div class="t-row"><span>CutExtrude5</span><span>☑</span></div>
+    </div>
+    <div class="dfm-pill">DFM: Ready · Clearances OK</div>
+  </div>
+
+  <!-- 3D Viewport -->
+  <div class="viewport">
+    <!-- Simulated 3D Scene SVG (STL Motorcycle Silhouette + 3-Point Plane 1 + Bracket Solid) -->
+    <svg width="1092" height="546" viewBox="0 0 1092 546" style="position:absolute;left:0;top:0">
+      <!-- Oblique 3-Point Plane 1 -->
+      <polygon points="560,185 735,145 760,295 585,335" fill="rgba(14,165,233,0.18)" stroke="#0ea5e9" stroke-width="2" stroke-dasharray="5,3"/>
+      <text x="572" y="177" fill="#0284c7" font-size="11.5" font-weight="700">3-Point Plane 1 (Selected)</text>
+
+      <!-- Stylized STL Scan Reference Silhouette + Orange Live Slice -->
+      <g transform="translate(625,130)">
+        <path d="M40,40 C75,20 115,45 120,90 L105,175 L145,255 L110,275 L72,195 L32,185 L18,110 Z" fill="#3b4d5e" opacity="0.88"/>
+        <circle cx="96" cy="58" r="42" fill="none" stroke="#2c3b49" stroke-width="12"/>
+        <circle cx="116" cy="258" r="44" fill="none" stroke="#2c3b49" stroke-width="12"/>
+        <!-- Live Slice Orange Polylines -->
+        <path d="M32,82 L94,68 M28,136 L104,122 M66,192 L124,238" stroke="#f97316" stroke-width="3" stroke-linecap="round"/>
+      </g>
+
+      <!-- 3D Bracket Solid (CutExtrude5) or Live Cyan Extrude Preview in v4 -->
+      <g id="svg-solid-normal">
+        <polygon points="245,245 385,288 362,354 222,311" fill="#6d7891" stroke="#475569" stroke-width="2"/>
+        <polygon points="245,245 260,230 400,273 385,288" fill="#8592ad" stroke="#475569" stroke-width="1.5"/>
+        <circle cx="304" cy="302" r="24" fill="#e4eaf1" stroke="#475569" stroke-width="2"/>
+      </g>
+      <g id="svg-solid-preview" class="hidden">
+        <polygon points="235,215 395,262 368,342 208,295" fill="rgba(14,165,233,0.42)" stroke="#00e5ff" stroke-width="2.5"/>
+        <polygon points="235,215 258,192 418,239 395,262" fill="rgba(56,189,248,0.52)" stroke="#00e5ff" stroke-width="2"/>
+        <!-- Instant3D Drag Arrow -->
+        <line x1="312" y1="268" x2="352" y2="195" stroke="#f59e0b" stroke-width="3.5"/>
+        <polygon points="352,185 341,202 360,206" fill="#f59e0b"/>
+      </g>
+
+      <!-- F05: On-Model Translucent 26-Facet 3D View Selector Cube (Variant v2) -->
+      <g id="svg-selector-cube" class="hidden" transform="translate(490,86)">
+        <!-- Exploded Back / Left / Bottom paddles (SOLIDWORKS Alt / auto-exploded back planes) -->
+        <polygon points="32,48 98,14 114,88 48,122" fill="rgba(148,163,184,0.34)" stroke="#64748b" stroke-width="1.5"/>
+        <text x="50" y="72" fill="#334155" font-size="10.5" font-weight="700">LEFT</text>
+        <polygon points="248,14 318,48 302,122 232,88" fill="rgba(148,163,184,0.34)" stroke="#64748b" stroke-width="1.5"/>
+        <text x="258" y="72" fill="#334155" font-size="10.5" font-weight="700">BACK</text>
+        <polygon points="118,282 190,316 262,282 190,250" fill="rgba(148,163,184,0.34)" stroke="#64748b" stroke-width="1.5"/>
+        <text x="166" y="290" fill="#334155" font-size="10.5" font-weight="700">BOTTOM</text>
+
+        <!-- Main Translucent Beveled Cube around Model -->
+        <polygon points="190,40 278,82 190,124 102,82" fill="rgba(226,232,240,0.52)" stroke="#475569" stroke-width="1.8"/>
+        <text x="176" y="87" fill="#0f172a" font-size="12" font-weight="800">TOP</text>
+        <polygon points="102,82 190,124 190,232 102,190" fill="rgba(203,213,225,0.50)" stroke="#475569" stroke-width="1.8"/>
+        <text x="124" y="164" fill="#0f172a" font-size="12" font-weight="800">FRONT</text>
+        <!-- Highlighted Hovered Face: RIGHT -->
+        <polygon points="190,124 278,82 278,190 190,232" fill="rgba(14,165,233,0.44)" stroke="#0284c7" stroke-width="2.6"/>
+        <text x="214" y="164" fill="#0c4a6e" font-size="12.5" font-weight="800">RIGHT</text>
+        <!-- Bevel Corner Highlight Badge -->
+        <circle cx="190" cy="124" r="9" fill="#f59e0b" stroke="#ffffff" stroke-width="1.5"/>
+        <rect x="252" y="218" width="122" height="44" rx="6" fill="rgba(15,23,42,0.9)" stroke="#38bdf8"/>
+        <text x="262" y="236" fill="#7dd3fc" font-size="10.5" font-weight="700">Preview: Right View</text>
+        <text x="262" y="252" fill="#cbd5e1" font-size="9.5">Click face/edge/corner</text>
+      </g>
+    </svg>
+
+    <!-- F02: Persistent 3D ViewCube (Cubebox) [288, 178, 148, 154] -->
+    <div class="viewcube-card">
+      <div class="vc-top-row">
+        <span>↺ 90°</span>
+        <span class="vc-pill">ISO (Ctrl+7)</span>
+        <span>↻ 90°</span>
+      </div>
+      <svg width="120" height="104" viewBox="0 0 120 104" style="margin-top:4px">
+        <!-- Isometric Beveled Cubebox with FRONT / TOP / RIGHT + Corner Facets -->
+        <polygon points="60,8 106,30 60,52 14,30" fill="#dbeafe" stroke="#0284c7" stroke-width="1.6"/>
+        <text x="47" y="34" fill="#0c4a6e" font-size="10.5" font-weight="800">TOP</text>
+        <polygon points="14,30 60,52 60,96 14,74" fill="#bfdbfe" stroke="#0284c7" stroke-width="1.6"/>
+        <text x="19" y="67" fill="#0c4a6e" font-size="9.5" font-weight="800">FRONT</text>
+        <polygon points="60,52 106,30 106,74 60,96" fill="#93c5fd" stroke="#0284c7" stroke-width="1.6"/>
+        <text x="66" y="67" fill="#0c4a6e" font-size="9.5" font-weight="800">RIGHT</text>
+        <!-- Corner Isometric Hotspot -->
+        <polygon points="52,48 60,44 68,48 60,53" fill="#f59e0b"/>
+      </svg>
+      <div style="font-size:9.5px;color:#64748b;font-weight:600">26-View Cube · Spacebar</div>
+    </div>
+
+    <!-- F03: Dedicated Normal To / Flip 180° Quick Pill [288, 336, 148, 30] -->
+    <div class="normal-to-pill" id="pill-normal-to">
+      <span>⌖ Normal To</span>
+      <span class="flip-tag" id="flip-badge">-N 180°</span>
+    </div>
+
+    <!-- Top Viewport HUD Bar -->
+    <div class="hud-bar">
+      <span>STL 100%</span>
+      <span class="hud-sep"></span>
+      <span class="hud-chip">Lock STL</span>
+      <span class="hud-chip">Crop Box</span>
+      <span class="hud-chip on">Live Slice</span>
+      <span class="hud-chip">Auto-Clip</span>
+      <span class="hud-sep"></span>
+      <!-- F01: HUD Orientation & Normal To Buttons [936, 182, 170, 30] -->
+      <div class="hud-sw-group">
+        <span class="hud-sw-btn sec">Orient [Space]</span>
+        <span class="hud-sw-btn">⌖ Normal</span>
+      </div>
+    </div>
+
+    <!-- F09: Selection Breadcrumb Bar [452, 224, 446, 34] -->
+    <div class="breadcrumb-bar" id="breadcrumb-bar">
+      <span class="bc-node">CutExtrude5</span>
+      <span class="bc-sep">▸</span>
+      <span class="bc-node">Extrude3</span>
+      <span class="bc-sep">▸</span>
+      <span class="bc-node">Sketch2</span>
+      <span class="bc-sep">▸</span>
+      <span class="bc-node active">3-Point Plane 1</span>
+      <span class="bc-key">D → Cursor</span>
+    </div>
+
+    <!-- F04: Spacebar Orientation Dialog [452, 228, 286, 268] -->
+    <div class="space-dialog hidden" id="space-dialog">
+      <div class="sd-hdr">
+        <span>⊞ Orientation &amp; View Selector [Space]</span>
+        <span>📌 &nbsp; ✕</span>
+      </div>
+      <div class="sd-grid">
+        <div class="sd-cell">Front<span class="sd-sub">Ctrl+1</span></div>
+        <div class="sd-cell">Back<span class="sd-sub">Ctrl+2</span></div>
+        <div class="sd-cell">Left<span class="sd-sub">Ctrl+3</span></div>
+        <div class="sd-cell active">Right<span class="sd-sub">Ctrl+4</span></div>
+        <div class="sd-cell">Top<span class="sd-sub">Ctrl+5</span></div>
+        <div class="sd-cell">Bottom<span class="sd-sub">Ctrl+6</span></div>
+      </div>
+      <div class="sd-row">
+        <div class="sd-cell active" style="flex:1">Isometric (Ctrl+7)</div>
+        <div class="sd-cell" style="flex:1">Dimetric</div>
+        <div class="sd-cell" style="flex:1">Trimetric</div>
+      </div>
+      <div class="sd-row">
+        <div class="sd-wide">⌖ Normal To / Flip 180° (Ctrl+8)</div>
+      </div>
+      <div class="sd-row">
+        <div class="sd-cell" style="flex:1">↶ Prev View</div>
+        <div class="sd-cell" style="flex:1">+ Save View</div>
+      </div>
+    </div>
+
+    <!-- F05 Bounding Anchor -->
+    <div class="selector-cube-zone hidden" id="selector-cube-zone"></div>
+
+    <!-- F06: S-Key Cursor Shortcut Bar [586, 304, 296, 198] -->
+    <div class="s-shortcut-bar hidden" id="s-shortcut-bar">
+      <div class="ss-hdr">
+        <span>⚡ Shortcut Bar [S] · SKETCH 2D</span>
+        <span>Esc</span>
+      </div>
+      <!-- F07: Search All Commands [598, 340, 272, 32] -->
+      <div class="ss-search">
+        <span>🔍 Search All Commands: <b>extr|</b></span>
+        <span style="color:#38bdf8;font-weight:700">+ Pin</span>
+      </div>
+      <div class="ss-grid">
+        <div class="ss-btn"><span>╱</span>Line</div>
+        <div class="ss-btn"><span>▭</span>Rect</div>
+        <div class="ss-btn"><span>◯</span>Circle</div>
+        <div class="ss-btn"><span>⏥</span>Slot</div>
+        <div class="ss-btn"><span>✂</span>Trim</div>
+        <div class="ss-btn"><span>↔</span>Dim</div>
+        <div class="ss-btn"><span>⤓</span>Proj 3D</div>
+        <div class="ss-btn"><span>⊟</span>Slice</div>
+        <div class="ss-btn sel"><span>⬡</span>Extrude</div>
+        <div class="ss-btn"><span>◰</span>Cut</div>
+      </div>
+    </div>
+
+    <!-- F08: D-Key Pointer Confirmation Pill [576, 408, 168, 46] -->
+    <div class="d-confirm-pill hidden" id="d-confirm-pill">
+      <span class="dc-ok">✓ OK</span>
+      <span class="dc-cancel">✕ Cancel</span>
+    </div>
+
+    <!-- FloatingCommandCard (Extrude Preview in Variant v4) -->
+    <div class="cmd-card hidden" id="extrude-card">
+      <div class="cc-title"><span>Extrude</span><span>✕</span></div>
+      <div class="cc-seg"><span class="on">Boss</span><span>Cut</span></div>
+      <div class="cc-field"><span>Direction</span><span class="cc-inp">Normal ▾</span></div>
+      <div class="cc-field"><span>Depth (mm)</span><span class="cc-inp">25.0</span></div>
+      <div class="cc-field"><span>Weld Gap (mm)</span><span class="cc-inp">1.5</span></div>
+      <div class="cc-banner">Preview: Boss 25.0 mm on Sketch2 · Press <b>D</b> to bring [OK / Cancel] to cursor.</div>
+      <div class="cc-actions">
+        <span class="cc-btn">Cancel (Esc)</span>
+        <span class="cc-btn pri">OK (Enter)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Timeline & Statusbar -->
+  <div class="timeline">
+    <div class="tl-node">⊞</div>
+    <div class="tl-node">◫</div>
+    <div class="tl-node">✎</div>
+    <div class="tl-node">⬡</div>
+    <div class="tl-node sel">◰</div>
+  </div>
+  <div class="statusbar">
+    <span class="mode-badge" id="status-badge">DESIGN</span>
+    <span id="status-text">Normal To: 3-Point Plane 1 (-N Backside · Flipped 180° via 2nd Ctrl+8 press; local XAxis locked)</span>
+    <span style="margin-left:auto">7.33M raw / 327k LOD</span>
+  </div>
+</div>
+
+<!-- External Review Controls (OUTSIDE 1366x768 native viewport) -->
+<div id="review-bar">
+  <b>INS-SW-01 Interactive Prototype:</b>
+  <button onclick="setVariant('v1-viewcube-hud')" id="btn-v1">v1 · ViewCube + Normal To Flip 180°</button>
+  <button onclick="setVariant('v2-spacebar-selector')" id="btn-v2">v2 · Spacebar + 26-View Selector Cube</button>
+  <button onclick="setVariant('v3-s-key-shortcut-bar')" id="btn-v3">v3 · [S] Shortcut Bar + Search (Dark Sky)</button>
+  <button onclick="setVariant('v4-d-key-pointer-confirm')" id="btn-v4">v4 · [D] OK/Cancel at Cursor</button>
+  <span style="margin-left:auto;color:#94a3b8">Keys: Space · S · D · Ctrl+8</span>
+</div>
+
+<script>
+function setVariant(v) {
+  const app = document.getElementById('app');
+  const dark = (v === 'v3-s-key-shortcut-bar');
+  app.classList.toggle('dark', dark);
+  document.getElementById('theme-pill').textContent = dark ? '☾ Dark Sky' : '◐ Photo Booth';
+
+  const isV1 = (v === 'v1-viewcube-hud');
+  const isV2 = (v === 'v2-spacebar-selector');
+  const isV3 = (v === 'v3-s-key-shortcut-bar');
+  const isV4 = (v === 'v4-d-key-pointer-confirm');
+
+  document.getElementById('breadcrumb-bar').classList.toggle('hidden', !isV1);
+  document.getElementById('space-dialog').classList.toggle('hidden', !isV2);
+  document.getElementById('selector-cube-zone').classList.toggle('hidden', !isV2);
+  document.getElementById('svg-selector-cube').classList.toggle('hidden', !isV2);
+  document.getElementById('s-shortcut-bar').classList.toggle('hidden', !isV3);
+  document.getElementById('tab-sketch').classList.toggle('hidden', !isV3);
+  document.getElementById('btn-finish').classList.toggle('hidden', !isV3);
+  document.getElementById('tab-part').classList.toggle('active', !isV3);
+
+  document.getElementById('d-confirm-pill').classList.toggle('hidden', !isV4);
+  document.getElementById('extrude-card').classList.toggle('hidden', !isV4);
+  document.getElementById('svg-solid-normal').classList.toggle('hidden', isV4);
+  document.getElementById('svg-solid-preview').classList.toggle('hidden', !isV4);
+  document.getElementById('rb-extrude').classList.toggle('active', isV4);
+
+  const badge = document.getElementById('status-badge');
+  const text = document.getElementById('status-text');
+  badge.classList.toggle('sketch', isV3);
+  if (isV1) {
+    badge.textContent = 'DESIGN';
+    text.textContent = 'Normal To: 3-Point Plane 1 (-N Backside · Flipped 180° on 2nd Ctrl+8 press; local XAxis locked)';
+  } else if (isV2) {
+    badge.textContent = 'ORIENTATION';
+    text.textContent = 'View Selector active (Spacebar) — click any of 26 cube faces/edges/corners or exploded back paddles';
+  } else if (isV3) {
+    badge.textContent = 'SKETCH 2D';
+    text.textContent = 'Shortcut Bar [S] open at cursor — type to filter commands, Arrow/Enter to launch, Esc to close';
+  } else if (isV4) {
+    badge.textContent = 'EXTRUDE PREVIEW';
+    text.textContent = 'Confirmation Corner moved to cursor via [D] key — click ✓ OK or ✕ Cancel without leaving the 3D model';
+  }
+
+  for (const [id, match] of [['btn-v1', isV1], ['btn-v2', isV2], ['btn-v3', isV3], ['btn-v4', isV4]]) {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('on', match);
+  }
+}
+
+const params = new URLSearchParams(location.search);
+const rawHash = location.hash ? decodeURIComponent(location.hash.slice(1)) : '';
+const isHashCapture = rawHash.startsWith('capture:');
+const initialVariant = isHashCapture ? rawHash.slice(8) : (rawHash || params.get('variant') || 'v1-viewcube-hud');
+if (isHashCapture || params.get('capture') === '1') {
+  document.getElementById('review-bar').style.display = 'none';
+}
+setVariant(initialVariant);
+
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Space') { e.preventDefault(); setVariant('v2-spacebar-selector'); }
+  else if (e.key === 's' || e.key === 'S') { setVariant('v3-s-key-shortcut-bar'); }
+  else if (e.key === 'd' || e.key === 'D') { setVariant('v4-d-key-pointer-confirm'); }
+  else if (e.key === '8' && e.ctrlKey) { e.preventDefault(); setVariant('v1-viewcube-hud'); }
+});
+</script>
+</body>
+</html>

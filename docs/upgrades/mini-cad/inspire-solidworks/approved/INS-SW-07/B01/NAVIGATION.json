@@ -1,0 +1,10 @@
+[
+  {
+    "id": "N01",
+    "label": "Tab 3 (Revolve / Rib / Shell / Offset) & Tab 4 (End Cap)",
+    "rule": "Mở thẻ lệnh bên phải kèm chọn trực tiếp trục/mặt/đầu ống trên Viewport và khối Preview mờ.",
+    "destination": "FloatingCommandCard + Live 3D Preview",
+    "return_context": "Tab 3 / Tab 4",
+    "cancel": "Esc / Cancel"
+  }
+]

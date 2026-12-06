@@ -31,6 +31,9 @@ CMakeFiles/
 cmake_install.cmake
 Makefile
 *.cmake
+!/cmake/*.cmake
+!/tests/CMake/*.cmake
+!/tests/SurfaceTests.cmake
 
 # Package managers
 vcpkg_installed/
@@ -61,3 +64,23 @@ qrc_*.cpp
 # Tool build output
 tools/**/bin/
 tools/**/obj/
+
+# Large local scan assets (keep on disk, never commit >100MB scans)
+PG1_aligned.stl
+
+# Web Lite dependencies, build & E2E artifacts
+apps/web-lite/node_modules/
+apps/web-lite/dist/
+apps/web-lite/playwright-report/
+apps/web-lite/test-results/
+
+# Python caches & virtualenvs
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.venv/
+
+# Local environment secrets
+.env
+.env.local

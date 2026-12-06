@@ -1,0 +1,38 @@
+[
+  {
+    "id": "D01",
+    "label": "FeatureEditSnapshot",
+    "meaning": "Bản chụp tham số JSON/struct nguyên gốc của Feature trước lúc người dùng mở Edit Feature, dùng để preview so sánh trước-sau, hoàn tác tức thì khi bấm Cancel và tạo lệnh Undo/Redo nguyên tử khi bấm Update.",
+    "source": "IFeature::serializeParams() + FeatureEditController",
+    "units": "structured feature parameter payload",
+    "direction": "read on open -> write on commit / restore on cancel",
+    "validity": "Khớp đúng featureId và kiểu động của IFeature trong PartDocument."
+  },
+  {
+    "id": "D02",
+    "label": "RollbackIndex & SuppressedFlags",
+    "meaning": "Vị trí con trỏ Rollback hiện hành trong danh sách tuần tự các Feature của PartDocument (mặc định = features.size()) và cờ bool isSuppressed riêng cho từng Feature.",
+    "source": "PartDocument + ProjectSerializerV2 (.tcproj schema v2)",
+    "units": "0 <= rollbackIndex <= featureCount + per-feature bool",
+    "direction": "read/write",
+    "validity": "recompute() chỉ thực thi các Feature có index < rollbackIndex và !isSuppressed."
+  },
+  {
+    "id": "D03",
+    "label": "DependencyGraphHighlight (Parents & Children)",
+    "meaning": "Tập ID các phần tử Cha trực tiếp/gián tiếp (Plane, Sketch, Target Body) và các Feature Con phụ thuộc vào nút đang chọn, phục vụ tô màu trên Tree và kiểm tra an toàn trước khi Edit Sketch Plane hoặc Delete.",
+    "source": "DAG phụ thuộc trong PartDocument (đã có Kahn topological check)",
+    "units": "pair<set<NodeId>, set<NodeId>>",
+    "direction": "read",
+    "validity": "Đồ thị có hướng không chu trình (DAG)."
+  },
+  {
+    "id": "D04",
+    "label": "FeatureRebuildDiagnostic",
+    "meaning": "Bản ghi trạng thái tái tạo của từng Feature sau recompute(): {Ok, Warning, Error}, mã chẩn đoán (ví dụ WARN_MISSING_TOPOREF, ERR_SELF_INTERSECTING_WIRE, ERR_FILLET_RADIUS_TOO_LARGE), thông điệp tiếng Anh/Việt và danh sách TopoRef bị đứt.",
+    "source": "PartDocument::recompute() -> What's Wrong dialog & Tree/Timeline badges",
+    "units": "structured diagnostic list",
+    "direction": "write during recompute -> read by UI",
+    "validity": "Cập nhật đồng bộ sau mỗi lần recompute(), Undo hoặc Redo."
+  }
+]

@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-11-24",
+  "policy": "Ratchet-only baseline: listed legacy files may stay equal or shrink, never grow. New files must strictly obey limits.excludedPaths skips vendored thirdparty trees.",
+  "limits": {
+    "maxCppLines": 550,
+    "maxHeaderLines": 220
+  },
+  "excludedSubpaths": [
+    "/thirdparty/"
+  ],
+  "strictNoGuiOrVtkPrefixes": [
+    "libs/TubeCAD.Geometry/",
+    "libs/TubeCAD.Solver/",
+    "libs/TubeCAD.Parametric/",
+    "libs/TubeCAD.Model/",
+    "libs/TubeCAD.Scan/",
+    "libs/TubeCAD.Kernel/",
+    "libs/TubeCAD.TubeCore/",
+    "libs/TubeCAD.SheetMetalCore/",
+    "libs/TubeCAD.Workspace/",
+    "libs/TubeCAD.SubDCore/",
+    "libs/TubeCAD.SurfaceBRep/"
+  ],
+  "strictNoQtWidgetsPrefixes": [
+    "src/core/"
+  ],
+  "legacyCoreVtkAllowlist": [],
+  "oversizedFileRatchet": {
+    "src/viewer/SegmentManager.cpp": 2592,
+    "src/ui/RollCageDock.cpp": 2122,
+    "src/core/export/OuterSurfaceCamSafeCylinderBuilder.cpp": 1815,
+    "src/core/tube/TubeCenterline.cpp": 1409,
+    "src/viewer/SketchVisualizer.cpp": 1352,
+    "src/core/occt/RollCageProject.cpp": 1252,
+    "src/ui/DatumPanel.cpp": 1216,
+    "src/viewer/VTKViewerWidget.cpp": 1185,
+    "src/core/export/StraightNotchedTubeExporter.cpp": 1175,
+    "src/core/export/CutterContourSectionBuilder.cpp": 1040,
+    "src/viewer/DatumVisualizer.cpp": 949,
+    "src/core/datum/DatumManager.cpp": 932,
+    "src/viewer/SketchInteractorStyle.cpp": 734,
+    "src/viewer/CustomInteractorStyle.cpp": 841,
+    "src/viewer/PointDragInteractorStyle.cpp": 803,
+    "src/core/export/ParametricEndCopeBuilder.cpp": 780,
+    "src/core/occt/TubeBuilder.cpp": 776,
+    "src/viewer/CenterlineVisualizer.cpp": 762,
+    "src/viewer/MultiTubeManager.cpp": 642,
+    "src/core/occt/RollCageProject.h": 602,
+    "src/viewer/SegmentManager.h": 464,
+    "src/core/tube/TubeCenterline.h": 421,
+    "src/commands/TubeCommands.h": 398,
+    "src/viewer/SketchVisualizer.h": 391,
+    "src/viewer/VTKViewerWidget.h": 331,
+    "src/ui/RollCageDock.h": 336,
+    "src/ui/DatumPanel.h": 326,
+    "src/viewer/MultiTubeManager.h": 298,
+    "src/viewer/DatumVisualizer.h": 286,
+    "src/core/export/StraightExportTypes.h": 284,
+    "src/core/datum/DatumManager.h": 262,
+    "src/core/occt/TubeIntersection.h": 226
+  },
+  "stubCheckPrefixes": [
+    "libs/TubeCAD.App/tools/",
+    "libs/TubeCAD.Model/src/Features/"
+  ]
+}

@@ -2,10 +2,11 @@
 #pragma once
 
 #include <QObject>
+#include <cstdint>
 #include <memory>
-#include <vector>
+#include <set>
 #include <unordered_map>
-#include <unordered_set>
+#include <vector>
 
 namespace TubeCAD::Parametric {
 
@@ -76,6 +77,16 @@ public:
     bool hasCircularDependency() const;
 
     /**
+     * @brief Assign explicit deterministic timeline rank for tie-breaking independent nodes
+     */
+    void setObjectOrderRank(int objectId, std::uint64_t rank);
+
+    /**
+     * @brief Synchronize deterministic timeline order ranks (1..N) across ordered object IDs
+     */
+    void syncTimelineOrder(const std::vector<int>& orderedObjectIds);
+
+    /**
      * @brief Clear all objects
      */
     void clear();
@@ -91,8 +102,12 @@ signals:
     void dependenciesChanged(int objectId);
 
 private:
+    std::uint64_t rankOf(int objectId) const;
+
     std::unordered_map<int, IParametricObject*> m_objects;
-    std::unordered_map<int, std::unordered_set<int>> m_dependents; // who depends on key
+    std::unordered_map<int, std::set<int>> m_dependents; // who depends on key (sorted)
+    std::unordered_map<int, std::uint64_t> m_orderRanks;
+    std::uint64_t m_nextOrderRank = 1;
 };
 
 } // namespace TubeCAD::Parametric

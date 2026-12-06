@@ -1,0 +1,29 @@
+[
+  {
+    "id": "D01",
+    "label": "CornerAndCutSpecs",
+    "meaning": "Tham số ClosedCorner, WeldedCorner, BreakCorner, CornerRelief (gồm BendBulge), NormalCut, BendNotch và LaserEtch",
+    "source": "TubeCAD.Model::SheetCornerCutFeatures",
+    "units": "mm / deg",
+    "direction": "read/write",
+    "validity": "finite, non-negative gap/radius"
+  },
+  {
+    "id": "D02",
+    "label": "TubeSheetTabSlotSpec",
+    "meaning": "Liên kết Tab & Slot hai miền (sheetBodyId, tabEdgeRef, targetId [sheet hoặc tubeMemberId], count, tabL, tabH, clearanceMm)",
+    "source": "TubeCAD.Model + TubeCAD.TubeCore",
+    "units": "mm",
+    "direction": "read/write",
+    "validity": "clearanceMm >= 0.05"
+  },
+  {
+    "id": "D03",
+    "label": "StepBendGraphResult",
+    "meaning": "Đồ thị mặt song song & cầu trụ uốn từ BendGraphUnfolder (detectedThicknessMm, thicknessSpreadMm, fixedFaceIdx, bendEdges[], ripEdges[], valid)",
+    "source": "TubeCAD.SheetMetalCore::BendGraphUnfolder",
+    "units": "mm",
+    "direction": "read",
+    "validity": "thicknessSpreadMm <= 0.05"
+  }
+]

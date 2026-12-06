@@ -76,6 +76,17 @@ public:
     int addConstraint(ConstraintType type, int entity1, int entity2 = -1, double value = 0.0);
 
     /**
+     * @brief Add a 3-entity or flagged constraint (e.g. Symmetric across axis, Min/Max rim distance)
+     */
+    int addConstraint3(ConstraintType type, int entity1, int entity2 = -1,
+                       int entity3 = -1, double value = 0.0, int flags = 0);
+
+    /**
+     * @brief Inject a raw SolveSpace constraint type code (for process-safety / fatal-error tests)
+     */
+    int addRawSlvsConstraintForTest(int rawSlvsType, int entity1, int entity2 = -1, double value = 0.0);
+
+    /**
      * @brief Remove a constraint
      * @param constraintId ID of constraint to remove
      */
@@ -103,6 +114,7 @@ public:
      * @return Point coordinates (z = 0 for 2D)
      */
     Geometry::Point3 getPoint(int pointId) const;
+    void setPoint(int pointId, double x, double y);
 
     /**
      * @brief Get radius after solving
@@ -110,6 +122,8 @@ public:
      * @return Radius value
      */
     double getRadius(int circleId) const;
+    double getCircleRadius(int circleId) const { return getRadius(circleId); }
+    void setRadius(int circleId, double radius);
 
     // === State ===
 

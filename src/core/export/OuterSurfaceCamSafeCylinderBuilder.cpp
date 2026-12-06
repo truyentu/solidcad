@@ -222,6 +222,64 @@ bool equivalentOpenSlots(const OuterSurfaceLaserPathStats& a,
     return averageDistance <= 1.0;
 }
 
+double nearestDevelopedDistance(const MaterialPoint& point,
+                                const std::vector<MaterialPoint>& candidates,
+                                double radiusMm) {
+    double best = std::numeric_limits<double>::max();
+    for (const MaterialPoint& candidate : candidates) {
+        best = std::min(best, developedDistance(point, candidate, radiusMm));
+    }
+    return best;
+}
+
+bool equivalentSideNotches(const OuterSurfaceLaserPathStats& a,
+                           const OuterSurfaceLaserPathStats& b,
+                           double radiusMm) {
+    if (a.developedPoints.size() < 4 || b.developedPoints.size() < 4) {
+        return false;
+    }
+
+    auto sRange = [](const std::vector<MaterialPoint>& points) {
+        std::pair<double, double> range{
+            std::numeric_limits<double>::max(),
+            -std::numeric_limits<double>::max()
+        };
+        for (const MaterialPoint& point : points) {
+            if (!std::isfinite(point.sMm)) {
+                continue;
+            }
+            range.first = std::min(range.first, point.sMm);
+            range.second = std::max(range.second, point.sMm);
+        }
+        return range;
+    };
+
+    const auto aRange = sRange(a.developedPoints);
+    const auto bRange = sRange(b.developedPoints);
+    if (aRange.first > aRange.second || bRange.first > bRange.second ||
+        std::abs(aRange.first - bRange.first) > 1.0 ||
+        std::abs(aRange.second - bRange.second) > 1.0) {
+        return false;
+    }
+
+    auto averageNearestDistance = [&](const std::vector<MaterialPoint>& source,
+                                      const std::vector<MaterialPoint>& target) {
+        const size_t sampleCount = std::min<size_t>(32, source.size());
+        double sum = 0.0;
+        for (size_t i = 0; i < sampleCount; ++i) {
+            const size_t index = i * (source.size() - 1) / (sampleCount - 1);
+            sum += nearestDevelopedDistance(source[index], target, radiusMm);
+        }
+        return sum / static_cast<double>(sampleCount);
+    };
+
+    // Closed loop start vertices can differ, so compare by nearest developed
+    // distance instead of direct point order.
+    const double forward = averageNearestDistance(a.developedPoints, b.developedPoints);
+    const double reverse = averageNearestDistance(b.developedPoints, a.developedPoints);
+    return std::max(forward, reverse) <= 0.5;
+}
+
 bool pointInsideOpenSlotUv(const MaterialPoint& point,
                            const OuterSurfaceLaserPathStats& openSlot,
                            double radiusMm,
@@ -332,6 +390,23 @@ void deduplicateOpenSlots(std::vector<OuterSurfaceLaserPathStats>& openSlotList,
     openSlotList = std::move(unique);
 }
 
+void deduplicateSideNotches(std::vector<OuterSurfaceLaserPathStats>& sideNotches, double radiusMm) {
+    std::vector<OuterSurfaceLaserPathStats> unique;
+    for (const OuterSurfaceLaserPathStats& sideNotch : sideNotches) {
+        bool duplicate = false;
+        for (const OuterSurfaceLaserPathStats& existing : unique) {
+            if (equivalentSideNotches(existing, sideNotch, radiusMm)) {
+                duplicate = true;
+                break;
+            }
+        }
+        if (!duplicate) {
+            unique.push_back(sideNotch);
+        }
+    }
+    sideNotches = std::move(unique);
+}
+
 bool hasTwoEndTouchClusters(const OuterSurfaceLaserPathStats& slot,
                             double endS,
                             double radiusMm) {
@@ -386,7 +461,48 @@ OuterSurfaceCamSafeCylinderInput normalizedInput(const OuterSurfaceCamSafeCylind
     out.startOpenSlots = std::move(startOpenSlots);
     out.endOpenSlots = std::move(endOpenSlots);
     out.sideNotches = std::move(sideNotches);
+    deduplicateSideNotches(out.sideNotches, input.outerRadiusMm);
     return out;
+}
+
+bool isCopeSingleValuedInTheta(const OuterSurfaceLaserPathStats& path,
+                               double toleranceRad) {
+    if (path.developedPoints.size() < 3) {
+        return true;
+    }
+
+    double previous = path.developedPoints.front().thetaRad;
+    int sign = 0;
+    for (size_t i = 1; i < path.developedPoints.size(); ++i) {
+        const double current = unwrapNear(path.developedPoints[i].thetaRad, previous);
+        const double delta = current - previous;
+        if (std::abs(delta) > toleranceRad) {
+            const int currentSign = delta > 0.0 ? 1 : -1;
+            if (sign != 0 && currentSign != sign) {
+                return false;
+            }
+            sign = currentSign;
+        }
+        previous = current;
+    }
+    return true;
+}
+
+bool validateCopePaths(const OuterSurfaceCamSafeCylinderInput& input,
+                       QStringList& warnings) {
+    const double thetaTolerance = input.tolerances.clockingDeg * M_PI / 180.0;
+    for (const auto& cope : {input.startCope, input.endCope}) {
+        if (!cope.has_value() || isCopeSingleValuedInTheta(*cope, thetaTolerance)) {
+            continue;
+        }
+        warnings << QStringLiteral(
+            "Cope path %1 is not single-valued in theta; the CAM-safe builder "
+            "sorts cope points by theta and would reshape this boundary. "
+            "Classify as unsupported instead.")
+            .arg(cope->id.isEmpty() ? QStringLiteral("(unnamed)") : cope->id);
+        return false;
+    }
+    return true;
 }
 
 gp_Pnt2d uvPoint(const MaterialPoint& point, double seamOffset) {
@@ -396,6 +512,7 @@ gp_Pnt2d uvPoint(const MaterialPoint& point, double seamOffset) {
 std::vector<gp_Pnt2d> seamSafeUvPath(const OuterSurfaceLaserPathStats& slot,
                                      double seamOffset,
                                      double developedLengthMm,
+                                     double snapToleranceMm,
                                      QStringList& warnings,
                                      const QString& context) {
     std::vector<gp_Pnt2d> path;
@@ -413,6 +530,17 @@ std::vector<gp_Pnt2d> seamSafeUvPath(const OuterSurfaceLaserPathStats& slot,
                 u += kTwoPi;
             }
             uv.SetX(u);
+        }
+        if (uv.Y() < -snapToleranceMm ||
+            uv.Y() > developedLengthMm + snapToleranceMm) {
+            warnings << QStringLiteral(
+                "%1 has an OD path point at s=%2 mm outside [0, %3] beyond the %4 mm "
+                "snap tolerance; point left unresolved instead of clamped.")
+                .arg(context)
+                .arg(uv.Y(), 0, 'f', 4)
+                .arg(developedLengthMm, 0, 'f', 4)
+                .arg(snapToleranceMm, 0, 'f', 4);
+            return {};
         }
         uv.SetY(std::max(0.0, std::min(developedLengthMm, uv.Y())));
         path.push_back(uv);
@@ -769,6 +897,7 @@ TopoDS_Wire makeBandOuterBoundaryWire(const OuterSurfaceCamSafeCylinderInput& in
             slot,
             seamOffset,
             input.developedLengthMm,
+            input.tolerances.endpointJoinMm,
             warnings,
             context);
         if (path.empty()) {
@@ -982,6 +1111,16 @@ TopoDS_Shape makeThroughSlotCompound(const OuterSurfaceCamSafeCylinderInput& inp
     std::vector<gp_Pnt2d> slot;
     for (const MaterialPoint& point : input.throughSlots.front().developedPoints) {
         gp_Pnt2d uv = uvPoint(point, seamOffset);
+        if (uv.Y() < -input.tolerances.endpointJoinMm ||
+            uv.Y() > input.developedLengthMm + input.tolerances.endpointJoinMm) {
+            warnings << QStringLiteral(
+                "Through slot has an OD path point at s=%1 mm outside [0, %2] "
+                "beyond the %3 mm snap tolerance; point left unresolved instead of clamped.")
+                .arg(uv.Y(), 0, 'f', 4)
+                .arg(input.developedLengthMm, 0, 'f', 4)
+                .arg(input.tolerances.endpointJoinMm, 0, 'f', 4);
+            return TopoDS_Shape();
+        }
         uv.SetY(std::max(0.0, std::min(input.developedLengthMm, uv.Y())));
         slot.push_back(uv);
     }
@@ -1262,6 +1401,168 @@ TopoDS_Shape makeSideHoleBandCompound(
     return validShape(compound) ? TopoDS_Shape(compound) : TopoDS_Shape();
 }
 
+struct SideHoleBandGroup {
+    double low=0.0;
+    double high=0.0;
+    std::vector<int> indices;
+};
+
+std::vector<SideHoleBandGroup> makeSideHoleBandGroups(const OuterSurfaceCamSafeCylinderInput& input,
+                                                      const std::vector<SideHoleUvRange>& sideInfos) {
+    std::vector<SideHoleBandGroup> groups;
+    for (int i = 0; i < static_cast<int>(sideInfos.size()); ++i) {
+        const SideHoleUvRange& info = sideInfos[static_cast<size_t>(i)];
+        if (!info.valid) {
+            continue;
+        }
+        SideHoleBandGroup group;
+        group.low = std::max(0.0, info.sMin - 1.0);
+        group.high = std::min(input.developedLengthMm, info.sMax + 1.0);
+        group.indices.push_back(i);
+        groups.push_back(std::move(group));
+    }
+    std::sort(groups.begin(), groups.end(), [](const SideHoleBandGroup& a, const SideHoleBandGroup& b) {
+        return a.low < b.low;
+    });
+
+    std::vector<SideHoleBandGroup> merged;
+    for (const SideHoleBandGroup& group : groups) {
+        if (merged.empty() || group.low > merged.back().high + kEndTouchToleranceMm) {
+            merged.push_back(group);
+            continue;
+        }
+        merged.back().high = std::max(merged.back().high, group.high);
+        merged.back().indices.insert(merged.back().indices.end(), group.indices.begin(), group.indices.end());
+    }
+
+    for (SideHoleBandGroup& group : merged) {
+        for (const OuterSurfaceLaserPathStats& slot : input.startOpenSlots) {
+            const PathRange range = materialPathRange(slot);
+            if (range.valid && rangesOverlap(range, group.low, group.high, kEndTouchToleranceMm)) {
+                group.low = 0.0;
+            }
+        }
+        for (const OuterSurfaceLaserPathStats& slot : input.endOpenSlots) {
+            const PathRange range = materialPathRange(slot);
+            if (range.valid && rangesOverlap(range, group.low, group.high, kEndTouchToleranceMm)) {
+                group.high = input.developedLengthMm;
+            }
+        }
+    }
+
+    std::sort(merged.begin(), merged.end(), [](const SideHoleBandGroup& a, const SideHoleBandGroup& b) {
+        return a.low < b.low;
+    });
+    std::vector<SideHoleBandGroup> remapped;
+    for (const SideHoleBandGroup& group : merged) {
+        if (remapped.empty() || group.low > remapped.back().high + kEndTouchToleranceMm) {
+            remapped.push_back(group);
+            continue;
+        }
+        remapped.back().high = std::max(remapped.back().high, group.high);
+        remapped.back().indices.insert(remapped.back().indices.end(), group.indices.begin(), group.indices.end());
+    }
+    return remapped;
+}
+
+TopoDS_Shape makeSplitSideHoleBandCompound(const OuterSurfaceCamSafeCylinderInput& input,
+                                           double baseSeamOffset,
+                                           const std::vector<SideHoleUvRange>& sideInfos,
+                                           QStringList& warnings,
+                                           std::vector<int>& acceptedSideHoleIndices) {
+    const std::vector<SideHoleBandGroup> groups = makeSideHoleBandGroups(input, sideInfos);
+    if (groups.empty()) {
+        return TopoDS_Shape();
+    }
+
+    BRep_Builder compoundBuilder;
+    TopoDS_Compound compound;
+    compoundBuilder.MakeCompound(compound);
+    double cursor = 0.0;
+    bool addedFace = false;
+
+    auto addBand = [&](double low,
+                       double high,
+                       const std::vector<OuterSurfaceLaserPathStats>& sideNotches,
+                       double seamOffset,
+                       const QString& context) -> bool {
+        if (high - low <= 1.0e-6) {
+            return true;
+        }
+        const TopoDS_Shape face = makeBandFaceWithSideHoles(
+            input,
+            low,
+            high,
+            sideNotches,
+            seamOffset,
+            warnings,
+            context);
+        if (face.IsNull()) {
+            return false;
+        }
+        compoundBuilder.Add(compound, face);
+        addedFace = true;
+        return true;
+    };
+
+    for (const SideHoleBandGroup& rawGroup : groups) {
+        SideHoleBandGroup group = rawGroup;
+        group.low = std::max(cursor, group.low);
+        if (group.high - group.low <= 1.0e-6) {
+            continue;
+        }
+        if (!addBand(cursor, group.low, {}, baseSeamOffset, QStringLiteral("split side-hole gap"))) {
+            return TopoDS_Shape();
+        }
+
+        std::vector<OuterSurfaceLaserPathStats> bandSideNotches;
+        bandSideNotches.reserve(group.indices.size());
+        for (int index : group.indices) {
+            if (index >= 0 && index < static_cast<int>(input.sideNotches.size())) {
+                bandSideNotches.push_back(input.sideNotches[static_cast<size_t>(index)]);
+            }
+        }
+        if (bandSideNotches.empty()) {
+            cursor = group.high;
+            continue;
+        }
+
+        OuterSurfaceCamSafeCylinderInput seamInput;
+        seamInput.developedLengthMm = input.developedLengthMm;
+        seamInput.outerRadiusMm = input.outerRadiusMm;
+        seamInput.sideNotches = bandSideNotches;
+        for (const OuterSurfaceLaserPathStats& slot : input.startOpenSlots) {
+            const PathRange range = materialPathRange(slot);
+            if (range.valid && rangesOverlap(range, group.low, group.high, kEndTouchToleranceMm)) {
+                seamInput.startOpenSlots.push_back(slot);
+            }
+        }
+        for (const OuterSurfaceLaserPathStats& slot : input.endOpenSlots) {
+            const PathRange range = materialPathRange(slot);
+            if (range.valid && rangesOverlap(range, group.low, group.high, kEndTouchToleranceMm)) {
+                seamInput.endOpenSlots.push_back(slot);
+            }
+        }
+
+        const double bandSeamOffset = chooseAllPathSeamOffset(seamInput);
+        if (!addBand(group.low,
+                     group.high,
+                     bandSideNotches,
+                     bandSeamOffset,
+                     QStringLiteral("split side-hole band"))) {
+            return TopoDS_Shape();
+        }
+        acceptedSideHoleIndices.insert(acceptedSideHoleIndices.end(), group.indices.begin(), group.indices.end());
+        cursor = group.high;
+    }
+
+    if (!addBand(cursor, input.developedLengthMm, {}, baseSeamOffset, QStringLiteral("split side-hole tail"))) {
+        return TopoDS_Shape();
+    }
+
+    return addedFace && validShape(compound) ? TopoDS_Shape(compound) : TopoDS_Shape();
+}
+
 int countShapeFaces(const TopoDS_Shape& shape) {
     int count = 0;
     for (TopExp_Explorer ex(shape, TopAbs_FACE); ex.More(); ex.Next()) {
@@ -1294,6 +1595,9 @@ OuterSurfaceCamSafeCylinderResult OuterSurfaceCamSafeCylinderBuilder::build(
     }
 
     const OuterSurfaceCamSafeCylinderInput input = normalizedInput(rawInput);
+    if (!validateCopePaths(input, result.warnings)) {
+        return result;
+    }
     const double seamOffset = chooseSeamOffset(input);
     const Handle(Geom_CylindricalSurface) surface = makeCylinderSurface(input.outerRadiusMm, seamOffset);
     TopoDS_Shape candidate;
@@ -1309,21 +1613,36 @@ OuterSurfaceCamSafeCylinderResult OuterSurfaceCamSafeCylinderBuilder::build(
             result.warnings << QStringLiteral("Failed to build CAM-safe outer boundary wire.");
             return result;
         }
-        std::vector<std::pair<QString, TopoDS_Wire>> sideHoleWires;
         std::vector<SideHoleUvRange> sideHoleInfos;
-        sideHoleWires.reserve(input.sideNotches.size());
         sideHoleInfos.reserve(input.sideNotches.size());
+        std::vector<std::pair<QString, TopoDS_Wire>> sideHoleWires;
+        std::vector<int> sideHoleWireInputIndices;
+        std::vector<OuterSurfaceCamSafeHoleDiagnostic> sideHoleDiagnostics;
+        sideHoleWires.reserve(input.sideNotches.size());
+        sideHoleWireInputIndices.reserve(input.sideNotches.size());
+        sideHoleDiagnostics.reserve(input.sideNotches.size());
         bool sideHoleWireFailed = false;
         for (int i = 0; i < static_cast<int>(input.sideNotches.size()); ++i) {
             const OuterSurfaceLaserPathStats& sideNotch = input.sideNotches[static_cast<size_t>(i)];
             const QString label = pathLabel(sideNotch, i + 1);
-            sideHoleInfos.push_back(sideHoleUvRange(sideNotch, seamOffset));
+            const SideHoleUvRange uvRange = sideHoleUvRange(sideNotch, seamOffset);
+            sideHoleInfos.push_back(uvRange);
+            OuterSurfaceCamSafeHoleDiagnostic diagnostic;
+            diagnostic.id = label;
+            diagnostic.pointCount = static_cast<int>(sideNotch.developedPoints.size());
+            diagnostic.seamCrossing = uvRange.crossesDomainSeam;
             const TopoDS_Wire holeWire = makeSideHoleWire(sideNotch, label, surface, seamOffset, result.warnings);
             if (holeWire.IsNull()) {
                 sideHoleWireFailed = true;
-                break;
+                diagnostic.accepted = false;
+                diagnostic.reason = QStringLiteral("wire-build-failed");
+                sideHoleDiagnostics.push_back(diagnostic);
+                continue;
             }
+            diagnostic.reason = QStringLiteral("wire-built");
+            sideHoleDiagnostics.push_back(diagnostic);
             sideHoleWires.emplace_back(label, holeWire);
+            sideHoleWireInputIndices.push_back(i);
         }
 
         if (sideHoleWireFailed) {
@@ -1332,13 +1651,33 @@ OuterSurfaceCamSafeCylinderResult OuterSurfaceCamSafeCylinderBuilder::build(
                 candidate = makeSideHoleBandCompound(input, seamOffset, sideHoleInfos, result.warnings, false);
             }
             if (candidate.IsNull()) {
-                return result;
+                if (!sideHoleWires.empty()) {
+                    candidate.Nullify();
+                } else {
+                    candidate = makeTrimmedFaceWithSideHoles(surface, outerWire, {});
+                }
+                if (sideHoleWires.empty() && !validShape(candidate)) {
+                    return result;
+                }
+            } else {
+                for (int i = 0; i < static_cast<int>(sideHoleDiagnostics.size()); ++i) {
+                    if (sideHoleInfos[static_cast<size_t>(i)].valid) {
+                        sideHoleDiagnostics[static_cast<size_t>(i)].accepted = true;
+                        sideHoleDiagnostics[static_cast<size_t>(i)].reason = QStringLiteral("accepted-via-band-compound");
+                    }
+                }
             }
         } else {
             candidate = makeTrimmedFaceWithSideHoles(surface, outerWire, sideHoleWires);
             if (candidate.IsNull()) {
                 result.warnings << QStringLiteral("Failed to build CAM-safe trimmed cylinder face.");
                 return result;
+            }
+            if (validShape(candidate)) {
+                for (OuterSurfaceCamSafeHoleDiagnostic& diagnostic : sideHoleDiagnostics) {
+                    diagnostic.accepted = true;
+                    diagnostic.reason = QStringLiteral("accepted");
+                }
             }
         }
 
@@ -1347,6 +1686,12 @@ OuterSurfaceCamSafeCylinderResult OuterSurfaceCamSafeCylinderBuilder::build(
                 makeSideHoleBandCompound(input, seamOffset, sideHoleInfos, result.warnings, true);
             if (validShape(bandCandidate)) {
                 candidate = bandCandidate;
+                for (int i = 0; i < static_cast<int>(sideHoleDiagnostics.size()); ++i) {
+                    if (sideHoleInfos[static_cast<size_t>(i)].valid) {
+                        sideHoleDiagnostics[static_cast<size_t>(i)].accepted = true;
+                        sideHoleDiagnostics[static_cast<size_t>(i)].reason = QStringLiteral("accepted-via-band-compound");
+                    }
+                }
             }
         }
 
@@ -1356,55 +1701,82 @@ OuterSurfaceCamSafeCylinderResult OuterSurfaceCamSafeCylinderBuilder::build(
                 makeSideHoleBandCompound(input, seamOffset, sideHoleInfos, result.warnings, false);
             if (validShape(bandCandidate)) {
                 candidate = bandCandidate;
+                for (int i = 0; i < static_cast<int>(sideHoleDiagnostics.size()); ++i) {
+                    if (sideHoleInfos[static_cast<size_t>(i)].valid) {
+                        sideHoleDiagnostics[static_cast<size_t>(i)].accepted = true;
+                        sideHoleDiagnostics[static_cast<size_t>(i)].reason = QStringLiteral("accepted-via-band-compound");
+                    }
+                }
+            }
+        }
+
+        if (!validShape(candidate) && !sideHoleInfos.empty()) {
+            std::vector<int> acceptedSplitBandIndices;
+            const TopoDS_Shape splitBandCandidate = makeSplitSideHoleBandCompound(
+                input,
+                seamOffset,
+                sideHoleInfos,
+                result.warnings,
+                acceptedSplitBandIndices);
+            if (validShape(splitBandCandidate)) {
+                candidate = splitBandCandidate;
+                for (int index : acceptedSplitBandIndices) {
+                    if (index >= 0 && index < static_cast<int>(sideHoleDiagnostics.size())) {
+                        sideHoleDiagnostics[static_cast<size_t>(index)].accepted = true;
+                        sideHoleDiagnostics[static_cast<size_t>(index)].reason =
+                            QStringLiteral("accepted-via-split-band-compound");
+                    }
+                }
             }
         }
 
         if (!validShape(candidate) && !sideHoleWires.empty()) {
+            std::vector<std::pair<QString, TopoDS_Wire>> acceptedHoles;
             bool repaired = false;
             for (int i = 0; i < static_cast<int>(sideHoleWires.size()); ++i) {
-                const TopoDS_Shape candidateWithoutHole =
-                    makeTrimmedFaceWithSideHoles(surface, outerWire, sideHoleWires, {i});
-                if (validShape(candidateWithoutHole)) {
+                std::vector<std::pair<QString, TopoDS_Wire>> trialHoles = acceptedHoles;
+                trialHoles.push_back(sideHoleWires[static_cast<size_t>(i)]);
+                const TopoDS_Shape trial = makeTrimmedFaceWithSideHoles(surface, outerWire, trialHoles);
+                const int diagnosticIndex = sideHoleWireInputIndices[static_cast<size_t>(i)];
+                if (validShape(trial)) {
+                    acceptedHoles = std::move(trialHoles);
+                    candidate = trial;
+                    sideHoleDiagnostics[static_cast<size_t>(diagnosticIndex)].accepted = true;
+                    sideHoleDiagnostics[static_cast<size_t>(diagnosticIndex)].reason = QStringLiteral("accepted");
+                } else {
+                    sideHoleDiagnostics[static_cast<size_t>(diagnosticIndex)].accepted = false;
+                    sideHoleDiagnostics[static_cast<size_t>(diagnosticIndex)].reason = QStringLiteral("invalid-trimmed-face");
                     result.warnings << QStringLiteral(
-                        "CAM-safe side notch %1 made the cylinder face invalid; omitted this side-hole from CAM-safe preview.")
+                        "CAM-safe side notch %1 invalid as side-hole; omitted only this hole.")
                         .arg(sideHoleWires[static_cast<size_t>(i)].first);
-                    candidate = candidateWithoutHole;
                     repaired = true;
-                    break;
                 }
             }
 
-            if (!repaired) {
-                std::vector<std::pair<QString, TopoDS_Wire>> acceptedHoles;
-                for (int i = 0; i < static_cast<int>(sideHoleWires.size()); ++i) {
-                    std::vector<std::pair<QString, TopoDS_Wire>> trialHoles = acceptedHoles;
-                    trialHoles.push_back(sideHoleWires[static_cast<size_t>(i)]);
-                    const TopoDS_Shape trial = makeTrimmedFaceWithSideHoles(surface, outerWire, trialHoles);
-                    if (validShape(trial)) {
-                        acceptedHoles = std::move(trialHoles);
-                        candidate = trial;
-                    } else {
-                        result.warnings << QStringLiteral(
-                            "CAM-safe side notch %1 made the cylinder face invalid; omitted this side-hole from CAM-safe preview.")
-                            .arg(sideHoleWires[static_cast<size_t>(i)].first);
-                        repaired = true;
-                    }
+            if (!acceptedHoles.empty()) {
+                const TopoDS_Shape acceptedCandidate =
+                    makeTrimmedFaceWithSideHoles(surface, outerWire, acceptedHoles);
+                if (validShape(acceptedCandidate)) {
+                    candidate = acceptedCandidate;
                 }
-                if (!acceptedHoles.empty()) {
-                    const TopoDS_Shape acceptedCandidate =
-                        makeTrimmedFaceWithSideHoles(surface, outerWire, acceptedHoles);
-                    if (validShape(acceptedCandidate)) {
-                        candidate = acceptedCandidate;
-                    }
-                } else if (repaired) {
-                    const TopoDS_Shape baseCandidate =
-                        makeTrimmedFaceWithSideHoles(surface, outerWire, {});
-                    if (validShape(baseCandidate)) {
-                        candidate = baseCandidate;
-                    }
+            } else if (repaired) {
+                const TopoDS_Shape baseCandidate =
+                    makeTrimmedFaceWithSideHoles(surface, outerWire, {});
+                if (validShape(baseCandidate)) {
+                    candidate = baseCandidate;
                 }
             }
         }
+
+        for (OuterSurfaceCamSafeHoleDiagnostic& diagnostic : sideHoleDiagnostics) {
+            if (!diagnostic.accepted &&
+                diagnostic.reason == QStringLiteral("wire-build-failed")) {
+                result.warnings << QStringLiteral(
+                    "CAM-safe side notch %1 invalid as side-hole; omitted only this hole.")
+                    .arg(diagnostic.id);
+            }
+        }
+        result.sideHoleDiagnostics = sideHoleDiagnostics;
     } else {
         BRepBuilderAPI_MakeFace faceMaker(
             surface,

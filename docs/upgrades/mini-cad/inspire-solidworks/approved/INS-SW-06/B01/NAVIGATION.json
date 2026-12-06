@@ -1,0 +1,10 @@
+[
+  {
+    "id": "N01",
+    "label": "SKETCH 2D Ribbon -> Rect ▾ Flyout & Pattern/Fillet Cards",
+    "rule": "Chọn kiểu Rect đổi ngay công cụ vẽ; chọn Fillet2D/Chamf2D/Mirror/Pattern/Polygon mở FloatingCommandCard bên phải không che tâm Sketch.",
+    "destination": "Active 2D Sketch Tool",
+    "return_context": "SKETCH 2D",
+    "cancel": "Esc / Cancel"
+  }
+]

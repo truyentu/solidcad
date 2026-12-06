@@ -177,6 +177,8 @@ struct OuterSurfaceCutStats {
     int sourcePointCount=0;
     int outerCandidatePointCount=0;
     int droppedPointCount=0;
+    double droppedPointRatio=0.0;
+    bool classificationRejected=false;
     int chainCount=0;
     double sMinMm=0.0;
     double sMaxMm=0.0;

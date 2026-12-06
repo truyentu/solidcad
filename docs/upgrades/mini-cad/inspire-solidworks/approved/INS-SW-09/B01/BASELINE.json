@@ -1,0 +1,260 @@
+{
+  "schema_version": "inspire-1",
+  "screen_id": "INS-SW-09",
+  "baseline_id": "B01",
+  "created_utc": "2026-12-04T02:10:15.771456+00:00",
+  "review_sha256": "1a6a6f840777ce30b76aa8f9253a62ae7237d092f64c978ea5d4745acd914bf1",
+  "dimensions": {
+    "layout": [
+      "v1-sm-ribbon-base-flange-light",
+      "v2-shop-rules-kfactor-dark"
+    ],
+    "functions": [
+      "F01",
+      "F02",
+      "F03",
+      "F04"
+    ],
+    "data": [
+      "D01",
+      "D02",
+      "D03"
+    ],
+    "navigation": [
+      "N01",
+      "N02"
+    ],
+    "children": [],
+    "acceptance": [
+      "AC01",
+      "AC02",
+      "AC03"
+    ]
+  },
+  "inventory": {
+    "layout": [
+      "v1-sm-ribbon-base-flange-light",
+      "v2-shop-rules-kfactor-dark"
+    ],
+    "functions": [
+      "F01",
+      "F02",
+      "F03",
+      "F04"
+    ],
+    "data": [
+      "D01",
+      "D02",
+      "D03"
+    ],
+    "navigation": [
+      "N01",
+      "N02"
+    ],
+    "children": [],
+    "acceptance": [
+      "AC01",
+      "AC02",
+      "AC03"
+    ]
+  },
+  "fingerprints": {
+    "layout": {
+      "v1-sm-ribbon-base-flange-light": "c385df669162c94067e8e72b983cad8efc97a7a99aae5d052a0ee3391590f68f",
+      "v2-shop-rules-kfactor-dark": "6112a78e2d6ea9fe0e1cf47c8ce23a103fba928cdd17d967bc10948766edbce8"
+    },
+    "functions": {
+      "F01": "f26ee84caa615bbe9883f134b50ee9d8418e796f2df6149b9a66d9bf9d1449a9",
+      "F02": "5782e52880f473b40447660760b7528dcff8d493d905efb383a907ff4690d7a9",
+      "F03": "0004c3e9421e215da3942df0097e85595453905436300726de8d7f6d22e2d22c",
+      "F04": "a4751486be0b2e2bd2dc951dea531190777eba7afe995b6d1d7fe670fd0f7d92"
+    },
+    "data": {
+      "D01": "1304a1c4f457abac52c89205d3fee2c19380ec4ed9d7d8117d12d146575ac8aa",
+      "D02": "20b308cfbe3e404ad663d046d965e020c55e8541616f8e5d487f4f5312ad57e7",
+      "D03": "e64b4e8bee5506eefd02076bf66035c9036940eafa41654a2e0cd5e552ce1d0d"
+    },
+    "navigation": {
+      "N01": "1b4350243393056f2cfa3b2c1d3d4f7b8d44a2673fe4b3276b273098b3e61da0",
+      "N02": "591e290b4ddb3e7d5c756de6ef5d1f9dd0a3cbfeca8cd8e353e0d6045cc72f46"
+    },
+    "children": {},
+    "acceptance": {
+      "AC01": "2b09e5159f3dcd0cf1b96603b3fb27ccdec7138af04f862e11e9625859f7488e",
+      "AC02": "a1b4d87405db577ee37cb0ea256f8d0e31b34252ab98bf4d6f15726cf9966d3c",
+      "AC03": "4a709e2aeb40c5e851bd27d610c0d1dcac405beb124476d073334a0b8a80073a"
+    }
+  },
+  "statuses": {
+    "layout": "APPROVED",
+    "functions": "APPROVED",
+    "data": "APPROVED",
+    "navigation": "APPROVED",
+    "children": "NOT_REVIEWED",
+    "acceptance": "APPROVED"
+  },
+  "implementation_verified": false,
+  "destination_layouts_approved": false,
+  "supersedes": null,
+  "sources": [
+    {
+      "id": "R60",
+      "path": "sources/R60_SW2026_SheetMetal_Toolbar_Rules_BaseFlange.pdf",
+      "sha256": "8e9e32f10d4c9f4468ad092fa3e19a62861e4f3db5039a4ad41fd7d5949cfb3e",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "supplementary-behavior-compendium-pdf (verbatim Dassault Systemes SOLIDWORKS 2026 text + unmodified official vendor figures; primary UI shell remains TubeCAD Desktop UI v2.0 Photo Booth / Dark Sky)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/r_sheet_metal_toolbar.htm"
+    },
+    {
+      "id": "R64",
+      "path": "sources/raw/sw_sm_toolbar.html",
+      "sha256": "5e28dfa24c5afeaea8fc6bb0607d637bd32769c6062d8c7e60968303c286c1cc",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (r_sheet_metal_toolbar.htm — Sheet Metal Toolbar)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/r_sheet_metal_toolbar.htm"
+    },
+    {
+      "id": "R65",
+      "path": "sources/raw/sw_sm_sheet_metal_pm.html",
+      "sha256": "07fefc28faeb51e5c64bdf38587f273be7446d333d23047bc446da598840934e",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (HIDD_SHEET_METAL_FEATURE.htm — Editing the Default Bend Radius, Bend Allowance, Bend Deduction, or Relief Type)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_SHEET_METAL_FEATURE.htm"
+    },
+    {
+      "id": "R66",
+      "path": "sources/raw/sw_sm_base_flange_pm.html",
+      "sha256": "43f146b3b959a12107af2815e634df00e13588c5d5cf96db1ae4a5feb6fd2188",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (r_base_flange_propertymanager.htm — Base Flange PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/r_base_flange_propertymanager.htm"
+    },
+    {
+      "id": "R67",
+      "path": "sources/raw/sw_sm_bend_allowance.html",
+      "sha256": "b08f3225f2790fef7b885675243deb7fff01ab67f7afd054c04413a9afd9ee81",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (c_bend_allowance_and_bend_deduction.htm — Bend Allowance and Bend Deduction)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_bend_allowance_and_bend_deduction.htm"
+    },
+    {
+      "id": "R68",
+      "path": "sources/raw/sw_sm_k_factor.html",
+      "sha256": "8913b9d75e0b137390c61fd868cfa5b0a213e6369125a594bbbdaa0e4af65e88",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (c_K_Factor.htm — K-Factor)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_K_Factor.htm"
+    },
+    {
+      "id": "R69",
+      "path": "sources/raw/sw_sm_gauge_tables.html",
+      "sha256": "dc3a34e82ef496616f4f3b314ee46e75f3709828c7d6fb89fc926decdd56c26d",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (c_Sheet_Metal_Gauge_Tables.htm — Sheet Metal Gauge Tables)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_Sheet_Metal_Gauge_Tables.htm"
+    },
+    {
+      "id": "R70",
+      "path": "sources/raw/sw_sm_bend_calc_tables.html",
+      "sha256": "a9f927478fa5f1a3abc8825ec76b136bfa54c23ad4fe3fde3c06e337e46a0103",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (c_bend_calculation_tables.htm — Bend Calculation Tables)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_bend_calculation_tables.htm"
+    },
+    {
+      "id": "R71",
+      "path": "sources/raw/sw_sm_bend_positions.html",
+      "sha256": "e977b09fa38f3fe81f89f788e793aaf1c1a07a92116f71ab0c4ec82cee076274",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (c_Bend_Positions.htm — Bend Positions)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_Bend_Positions.htm"
+    }
+  ],
+  "approval_records": [
+    {
+      "schema_version": 1,
+      "screen_id": "INS-SW-09",
+      "baseline_id": "B01",
+      "review_sha256": "1a6a6f840777ce30b76aa8f9253a62ae7237d092f64c978ea5d4745acd914bf1",
+      "decision_id": "DEC-INS-SW-09-B01",
+      "user_statement": "duyệt",
+      "dimensions": {
+        "layout": [
+          "v1-sm-ribbon-base-flange-light",
+          "v2-shop-rules-kfactor-dark"
+        ],
+        "functions": [
+          "F01",
+          "F02",
+          "F03",
+          "F04"
+        ],
+        "data": [
+          "D01",
+          "D02",
+          "D03"
+        ],
+        "navigation": [
+          "N01",
+          "N02"
+        ],
+        "acceptance": [
+          "AC01",
+          "AC02",
+          "AC03"
+        ]
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "ACCEPTANCE.json",
+      "sha256": "7adda074fc8c85e16dab7b6b66cb81c073ac3976d74d784e124d7ccf6592f638"
+    },
+    {
+      "path": "DATA_SOURCES.json",
+      "sha256": "2324605b29aad3e1a7c0f6491f5d882885fbb57df22f1e4a5a2f7ecd86cc4dac"
+    },
+    {
+      "path": "FUNCTIONS.json",
+      "sha256": "370890554877430162b8618f445a1c3bd55ff033b5bb1f9fb5014a6cfb832d32"
+    },
+    {
+      "path": "NAVIGATION.json",
+      "sha256": "a8ad667c8500a5af6c7c04b510c9435a7eefdb47e65d3f760a047f135e372b1d"
+    },
+    {
+      "path": "REVIEW.json",
+      "sha256": "7b164dc43e2f2203b893d259b959ca0113ec7385a5b8c54da68eaf91e384de6b"
+    },
+    {
+      "path": "sources/v1-sm-ribbon-base-flange-light.png",
+      "sha256": "1cd7ae8eed5733c0f3c3d00c3be7f78b550b889e7708fd2ab40f3caf8e85b042"
+    },
+    {
+      "path": "sources/v2-shop-rules-kfactor-dark.png",
+      "sha256": "cb018e51c78cf78dc841344509750b613d5ce3d020ce0355b3512c4538d6a7a6"
+    },
+    {
+      "path": "SPEC.md",
+      "sha256": "e8da24fb3fd2ac36b5d68ef55280f16b908479a0982b775a9d49c19042cbe048"
+    },
+    {
+      "path": "ui/v1-sm-ribbon-base-flange-light.png",
+      "sha256": "c518e2fefcbc1ad7eb0fcce3240f2d4991504effb7bb1ab98244a771d6a1b814"
+    },
+    {
+      "path": "ui/v2-shop-rules-kfactor-dark.png",
+      "sha256": "8582e89a443830e2d5fc6b118de2d5f20ff69a11e4eb770598bf7149698891f2"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "fixtureCandidateId": "pg1-aligned",
+  "sourceFile": "PG1_aligned.stl",
+  "sourceSha256": "30af652d8223afa25539d6be36426701df440cdff24114c140155d2c6a40cc1e",
+  "observationReport": "debug_output/mini-cad-g0-01/20261109_g001_01/real-scan-intake.json",
+  "units": "mm",
+  "measurementPurposes": ["mặt gá bracket", "khung ống"],
+  "confirmation": {
+    "source": "user",
+    "dateLocal": "2026-11-09",
+    "timezone": "Asia/Bangkok",
+    "statement": "đơn vị mm,mục đích là mặt gá bracket,khung ống"
+  },
+  "coordinateFrame": null,
+  "coverageRoi": null,
+  "toleranceMm": null,
+  "independentExpectedDimensionsMm": null,
+  "acquisitionDevice": null,
+  "acquisitionDate": null,
+  "alignmentTransform": null,
+  "status": "FULL_RESOLUTION_PRODUCT_READ_VERIFIED_UI_OUTCOME_PENDING",
+  "productImport": "PASS_FULL_RESOLUTION_PRODUCT_LOADER",
+  "productReadEvidence": "debug_output/mini-cad-g0-01/20261109_g001_01/product-import-full-resolution.json",
+  "productImportOptions": "Original defaults except enableDecimation=false; no production source change",
+  "verificationCoverage": "Entire supplied mesh; 7328641 polygons and byte-intake bounds verified; no cropped measurement ROI",
+  "defaultPipeline": "TIMEOUT_180_SECONDS_NOT_VERIFIED",
+  "mainWindowImport": "NOT_OBSERVED_AUTOMATION_CAPTURE_TIMEOUT",
+  "notes": "Purpose categories do not identify exact scan faces, tube members or spatial ROI. Observed bounds are not independent expected dimensions. Original byte-read evidence and synthetic fixtures remain unchanged. Headless product read is separate from actual MainWindow render/menu acceptance."
+}

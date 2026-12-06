@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "screen_id": "INS-SF-03",
+  "baseline_id": "B01",
+  "review_sha256": "0e246f0596a80fbe6c7da71410cd156ae4f26a236198c7a0cb3eaacad1bf565a",
+  "decision_id": "DEC-INS-SF-03-B01",
+  "user_statement": "duyệt",
+  "dimensions": {
+    "layout": [
+      "v1-keepout-wheelarch-pushout-light",
+      "v2-shrinkwrap-heatmap-zebra-draft-dark"
+    ],
+    "functions": [
+      "F01",
+      "F02",
+      "F03",
+      "F04"
+    ],
+    "data": [
+      "D01",
+      "D02",
+      "D03"
+    ],
+    "navigation": [
+      "N01"
+    ],
+    "acceptance": [
+      "AC01",
+      "AC02",
+      "AC03"
+    ]
+  }
+}

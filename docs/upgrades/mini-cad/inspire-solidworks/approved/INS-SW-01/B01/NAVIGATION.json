@@ -1,0 +1,34 @@
+[
+  {
+    "id": "N01",
+    "label": "Spacebar / Ctrl+Spacebar <-> Orientation Palette & 26-View Selector Cube",
+    "rule": "Từ bất kỳ chế độ 3D/Sketch nào (ngoài ô gõ chữ), nhấn Spacebar mở đồng thời bảng Orientation và khối hộp 3D View Selector. Chọn 1 hướng nhìn sẽ xoay camera và tự đóng cả hai (trừ khi nút Pin 📌 đang bật). Nhấn Esc đóng ngay không đổi hướng.",
+    "destination": "Overlay Orientation Palette + View Selector Cube ngay trên Viewport hiện tại",
+    "return_context": "Giữ nguyên công cụ đang mở, lựa chọn hiện tại và chế độ DESIGN / SKETCH 2D.",
+    "cancellation": "Esc hoặc nhấn lại Spacebar / click ra vùng trống."
+  },
+  {
+    "id": "N02",
+    "label": "Chuỗi nhấn Normal To (Ctrl+8) Lần 1 (+N) -> Lần 2 (-N Flip 180°)",
+    "rule": "Nhấn Ctrl+8 (hoặc nút Normal To dưới ViewCube / trên HUD): nếu góc nhìn hiện tại chưa vuông góc với đối tượng đích -> xoay về +Normal; nếu đã ở +Normal của cùng đối tượng -> lật 180° sang -Normal; nhấn lần 3 quay lại +Normal.",
+    "destination": "Góc nhìn trực diện +Normal hoặc mặt sau -Normal trên cùng Viewport",
+    "return_context": "Có thể nhấn 'Prev View' trong bảng Spacebar để lùi về góc 3D nghiêng trước đó.",
+    "cancellation": "Xoay MMB Orbit tự do bất kỳ lúc nào."
+  },
+  {
+    "id": "N03",
+    "label": "Phím S -> Bảng Shortcut Bar tại Chuột -> Chạy Lệnh & Đóng",
+    "rule": "Nhấn S đặt bảng Shortcut Bar tại tọa độ chuột hiện tại (tự dịch vào trong nếu sát mép cửa sổ), nạp bộ nút ứng với mode hiện hành và đặt con trỏ gõ vào ô Search All Commands. Chọn nút hoặc nhấn Enter chạy lệnh ngay.",
+    "destination": "Kích hoạt công cụ đích (FloatingCommandCard hoặc công cụ vẽ Sketch)",
+    "return_context": "Tự đóng bảng S ngay khi lệnh bắt đầu hoặc khi nhấn Esc.",
+    "cancellation": "Esc hoặc click bên ngoài bảng S."
+  },
+  {
+    "id": "N04",
+    "label": "Phím D -> Điều phối Thông minh [OK/Cancel tại Chuột] vs [Breadcrumb tại Chuột]",
+    "rule": "Nhấn D kiểm tra ngữ cảnh: (a) Nếu có lệnh FloatingCommandCard đang mở hoặc đang vẽ Sketch 2D -> đặt pill [✓ OK | ✕ Cancel] ngay cạnh con trỏ chuột; (b) Ngược lại nếu đang chọn thực thể 3D -> dời thanh Selection Breadcrumb từ góc trên-trái về ngay con trỏ chuột.",
+    "destination": "Commit/Cancel lệnh hiện hành hoặc nhảy tới phần tử cha qua Breadcrumb",
+    "return_context": "Sau khi OK/Cancel hoặc Esc, pill tự biến mất và trả quyền điều khiển về Viewport.",
+    "cancellation": "Nhấn D lần nữa hoặc Esc."
+  }
+]

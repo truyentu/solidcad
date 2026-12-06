@@ -52,7 +52,7 @@ const TubeCenterlinePoint* TubeCenterline::getPoint(int index) const
     return nullptr;
 }
 
-int TubeCenterline::addAnchorPoint(const gp_Pnt& position, vtkIdType cellId,
+int TubeCenterline::addAnchorPoint(const gp_Pnt& position, MeshCellId cellId,
                                     double baryU, double baryV, double baryW)
 {
     // Only allow one anchor point (must be first)

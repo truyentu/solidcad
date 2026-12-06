@@ -1,0 +1,29 @@
+[
+  {
+    "id": "D01",
+    "label": "SubDCageEditState",
+    "meaning": "Trạng thái phiên chỉnh sửa (selectFilter 4/5/6/7, triadFrame N/W/S, softSelR, magnetMode, localUndoStack[100])",
+    "source": "TubeCAD.Viewer::SubDTriadGizmo & SubDCore",
+    "units": "mm / deg / index",
+    "direction": "read/write",
+    "validity": "nonManifold == 0, 1-ring flip == 0"
+  },
+  {
+    "id": "D02",
+    "label": "CreaseAndSymmetryMap",
+    "meaning": "Map độ sắc cạnh edgeCreases (0..10, Auto-Fade Dart) và SymmetrySpec (ICP plane, weldTol 0.5 mm, lockG1)",
+    "source": "TubeCAD.SubDCore::SubDSymmetryOps",
+    "units": "sharpness / mm / deg",
+    "direction": "read/write",
+    "validity": "0 <= sharpness <= 10, |x| <= 1e-6 on plane"
+  },
+  {
+    "id": "D03",
+    "label": "HybridZoneAndFlangeTags",
+    "meaning": "Tập đỉnh pinnedVertices (ω=2), freePullVertices (ω=0), composite faceBoundaryGroup (SubDFlatPad / SubDFlange) & CAD Match TopoRef",
+    "source": "TubeCAD.SubDCore::SubDCage & OcctCadBoundaryMatcher",
+    "units": "mm / deg / bitmask",
+    "direction": "read/write",
+    "validity": "Pin ∩ FreePull == ∅, FlatPad <= 0.01 mm"
+  }
+]

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "decision_id": "DEC-INS-SW-05-B01",
+  "screen_id": "INS-SW-05",
+  "baseline_id": "B01",
+  "review_sha256": "fc0da089015308474a614d04c4614cedbf018b32d65b9e78022015267706814a",
+  "user_statement": "đồng ý",
+  "dimensions": {
+    "layout": [
+      "v1-select-other-ray",
+      "v2-mouse-gestures-8way",
+      "v3-instant3d-live-ruler"
+    ],
+    "functions": [
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F05-EXCLUDED"
+    ],
+    "data": [
+      "D01",
+      "D02",
+      "D03"
+    ],
+    "navigation": [
+      "N01",
+      "N02"
+    ],
+    "acceptance": [
+      "AC01",
+      "AC02",
+      "AC03"
+    ]
+  }
+}

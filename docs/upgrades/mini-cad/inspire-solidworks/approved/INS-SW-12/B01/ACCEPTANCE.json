@@ -1,0 +1,17 @@
+[
+  {
+    "id": "AC01",
+    "rule": "Simultaneous Tri-View đồng bộ 2 chiều 3D ↔ 2D ↔ Bend Table; sửa trực tiếp R/K/Order#/Bend↔Rip cập nhật sống < 40 ms và bắt tức thì ERR_FLAT_SELF_INTERSECTION.",
+    "expected": "Chiều dài triển khai 2D khớp lý thuyết <= 0.01 mm."
+  },
+  {
+    "id": "AC02",
+    "rule": "Live Press-Brake DFM bắt chuẩn 100% 4 lỗi âm tính (tự giao phẳng, cánh < 4T+R/0.7V, lỗ < 2.5T+R / rãnh < 4T+R, thiếu Relief < T+R) và thanh trượt Fold Sim 0%..100% phát hiện va chạm dao trên.",
+    "expected": "0 false negative trên toàn bộ Golden Negative Benchmarks."
+  },
+  {
+    "id": "AC03",
+    "rule": "Xuất DXF 5 layer (CUT_OUTER, CUT_INNER, BEND_UP, BEND_DOWN, ETCH) + Bend_Tables.csv trong Unified Shop Pack và chạy khớp 1:1 cùng kịch bản TubeScript trên cả Desktop CTest & Web WASM Vitest.",
+    "expected": "0 nét trùng, $INSUNITS=4, sai số Desktop vs WASM <= 0.01 mm."
+  }
+]

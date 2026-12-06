@@ -1,0 +1,17 @@
+[
+  {
+    "id": "AC01",
+    "rule": "Closed Corner đóng khít góc 90° và góc nghiêng 115° (Butt/Overlap/Underlap); Corner Relief & Bend Bulge tạo rãnh thoát đạt chuẩn >= T+R.",
+    "expected": "0 lỗi self-intersection khi trải phẳng."
+  },
+  {
+    "id": "AC02",
+    "rule": "Laser Etch hiển thị nét tím Magenta trên 3D & 2D và xuất đúng lớp ETCH trong DXF; Bend Notch tạo khía V/Tròn/Vuông trên 2D Flat Pattern.",
+    "expected": "DXF tách lớp chuẩn 100%, không cắt nhầm nét Etch vào CUT_OUTER."
+  },
+  {
+    "id": "AC03",
+    "rule": "Tab & Slot nối cánh tôn chấn với ống RHS 60x40x3 đạt sai số khe hở <= ±0.05 mm; Recognize & Unfold STEP trải phẳng đúng hộp 4 cánh nhập từ .step trung tính.",
+    "expected": "Tự nhận diện đúng 4 bends + 4 rips với sai số bề dày <= 0.01 mm."
+  }
+]

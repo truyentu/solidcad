@@ -1,0 +1,17 @@
+[
+  {
+    "id": "AC01",
+    "rule": "Edit Cage + SubDTriadGizmo (Normal/World/Slide + ô mm + [A] Additive) cập nhật lưới 1,200 quads < 8 ms (mục tiêu < 4 ms) với sai số <= 1e-6 mm.",
+    "expected": "Đạt GB-SF-02 và 0 rò phím tắt GB-SF-NEG-04."
+  },
+  {
+    "id": "AC02",
+    "rule": "Crease Brush Auto-Fade Dart Tips đạt dart maxSmoothG1 <= 1.5°; Live Symmetry đạt |x|<=1e-6 mm, G¹<=0.1°, freeEdges==0.",
+    "expected": "Đạt GB-SF-03 và GB-SF-04."
+  },
+  {
+    "id": "AC03",
+    "rule": "Widebody Pin (tím) vs Free-Pull (cyan) + Return Flange 20 mm + SubDFlatPad <= 0.01 mm hiển thị rõ ràng Dual-Theme và bảo toàn TopoRef v2.",
+    "expected": "Đạt GB-SF-05, GB-SF-08, GB-SF-09."
+  }
+]

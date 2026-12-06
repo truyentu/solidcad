@@ -1,0 +1,17 @@
+[
+  {
+    "id": "AC01",
+    "rule": "Đổi mặt phẳng của Sketch1 từ Front Plane sang mặt phẳng nghiêng 3-Point Plane tự động xoay cả khối Extrude + Fillet con theo mặt mới và hỗ trợ Ctrl+Z.",
+    "expected": "0 lỗi gãy ràng buộc nội bộ 2D."
+  },
+  {
+    "id": "AC02",
+    "rule": "Bật Section 3D cắt xuyên qua cả khối Solid có lỗ và ống Roll Cage theo thời gian thực; tắt Section 3D trả nguyên khối đặc không đổi ID/thể tích.",
+    "expected": "Tốc độ kéo thanh trượt mượt >= 30 FPS."
+  },
+  {
+    "id": "AC03",
+    "rule": "Mass Properties tính khối lượng hộp thép 100×50×10 mm (7.85 g/cm³) đúng 0.3925 kg (sai số <= 1e-4) và hiển thị đúng tâm COM tại trung điểm khối.",
+    "expected": "Khớp công thức giải tích 100%, không cộng nhầm lưới STL."
+  }
+]

@@ -189,7 +189,11 @@ namespace TubeCAD.SolidWorksAddin.Forms
                 AppendStatus("Payload metadata: " + payload.MetadataPath);
                 AppendStatus("Running TubeCAD worker...");
                 System.Windows.Forms.Application.DoEvents();
-                WorkerResult worker = await Task.Run(() => _workerService.Run(_config.WorkerExePath, payload.OutputFolder, workerFolder));
+                WorkerResult worker = await Task.Run(() => _workerService.Run(
+                    _config.WorkerExePath,
+                    payload.OutputFolder,
+                    workerFolder,
+                    _config.WorkerDependencyPaths));
                 ShowWorkerResult(worker);
 
                 if (!worker.Success)

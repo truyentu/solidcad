@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "source_id": "R32",
+  "pdf_name": "R32_SW2025_Revolve_Shell_MoveFace_Rib_EndCap.pdf",
+  "pdf_sha256": "8bd052b4b7703c857b123b8811ec8a00d3034bc678eb4469a4e8870d3d21cc1b",
+  "physical_pages": 2,
+  "dpi": 150,
+  "visually_reviewed": false,
+  "pages": [
+    {
+      "pdf_page": 1,
+      "printed_label": null,
+      "image": "pdf-001.png",
+      "sha256": "89f465f3110b589d1897610dc5dcbe48e95cea93fe5f13ab8f5d58d0fd449ec5",
+      "width": 1650,
+      "height": 2125
+    },
+    {
+      "pdf_page": 2,
+      "printed_label": null,
+      "image": "pdf-002.png",
+      "sha256": "fbaf2b38665ede8ea9e14202674019aab2950bfe43a55d50250871329a74c6b8",
+      "width": 1650,
+      "height": 2125
+    }
+  ]
+}

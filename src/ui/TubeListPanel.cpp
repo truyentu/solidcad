@@ -168,6 +168,29 @@ void TubeListPanel::createContextMenu()
 
     m_contextMenu->addSeparator();
 
+    // Export submenu
+    QMenu* exportMenu = m_contextMenu->addMenu(tr("Export"));
+
+    QAction* exportStepAction = exportMenu->addAction(tr("Export as STEP..."));
+    connect(exportStepAction, &QAction::triggered, [this]() {
+        int id = selectedTubeId();
+        if (id >= 0) emit exportTubeSTEPRequested(id);
+    });
+
+    QAction* exportStlAction = exportMenu->addAction(tr("Export as STL..."));
+    connect(exportStlAction, &QAction::triggered, [this]() {
+        int id = selectedTubeId();
+        if (id >= 0) emit exportTubeSTLRequested(id);
+    });
+
+    QAction* exportIgesAction = exportMenu->addAction(tr("Export as IGES..."));
+    connect(exportIgesAction, &QAction::triggered, [this]() {
+        int id = selectedTubeId();
+        if (id >= 0) emit exportTubeIGESRequested(id);
+    });
+
+    m_contextMenu->addSeparator();
+
     QAction* visibilityAction = m_contextMenu->addAction(tr("Toggle Visibility"));
     connect(visibilityAction, &QAction::triggered, [this]() {
         int id = selectedTubeId();

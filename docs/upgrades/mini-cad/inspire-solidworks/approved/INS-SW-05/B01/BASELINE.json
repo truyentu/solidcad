@@ -1,0 +1,267 @@
+{
+  "schema_version": "inspire-1",
+  "screen_id": "INS-SW-05",
+  "baseline_id": "B01",
+  "created_utc": "2026-11-25T15:50:20.577758+00:00",
+  "review_sha256": "fc0da089015308474a614d04c4614cedbf018b32d65b9e78022015267706814a",
+  "dimensions": {
+    "layout": [
+      "v1-select-other-ray",
+      "v2-mouse-gestures-8way",
+      "v3-instant3d-live-ruler"
+    ],
+    "functions": [
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F05-EXCLUDED"
+    ],
+    "data": [
+      "D01",
+      "D02",
+      "D03"
+    ],
+    "navigation": [
+      "N01",
+      "N02"
+    ],
+    "children": [],
+    "acceptance": [
+      "AC01",
+      "AC02",
+      "AC03"
+    ]
+  },
+  "inventory": {
+    "layout": [
+      "v1-select-other-ray",
+      "v2-mouse-gestures-8way",
+      "v3-instant3d-live-ruler"
+    ],
+    "functions": [
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F05-EXCLUDED"
+    ],
+    "data": [
+      "D01",
+      "D02",
+      "D03"
+    ],
+    "navigation": [
+      "N01",
+      "N02"
+    ],
+    "children": [],
+    "acceptance": [
+      "AC01",
+      "AC02",
+      "AC03"
+    ]
+  },
+  "fingerprints": {
+    "layout": {
+      "v1-select-other-ray": "246561da4b2434025bbe33a988d0ed536d9f3feef763eebc62653e093b2afe03",
+      "v2-mouse-gestures-8way": "0958e9859fa11c0885135254509ded47e22cb39c2ab60f55967bff6e10a7274f",
+      "v3-instant3d-live-ruler": "cc731d5a16014546c1d6bf29f707330606cf76d6557fc4d1560a3a8c1757fe0b"
+    },
+    "functions": {
+      "F01": "2720bd409f7dd9b35ad8cfbea75be40781b1a6d4a03338a88d8763d03cbe034e",
+      "F02": "27c9ff6ae0a30d9b0316464f970e66fab2db380e714bd50b3f391b0f88572f02",
+      "F03": "2f57945eb007b4cbcc431d839b8c8ebfd31200c8a8aa91f0d987ae27b97af5db",
+      "F04": "b9194576b00c899f166adc54cd8462a8a8f6d15e2dcea6c8ebfb985bfb5785cb",
+      "F05-EXCLUDED": "08d541b856975d531780298298990981d0af2db25fe78ce101144395a440b073"
+    },
+    "data": {
+      "D01": "a3aa503cefa477311559b86ab5678bb05fc8e4a172ad272c972330e466792ef3",
+      "D02": "bb130436559938f97dc24295c4a10233e2b2b084ebf92116c1930bc586e65f93",
+      "D03": "96e590f16a68b4fa9876e48fe275bad7403295abb9d9f53a21477c1b99203fbb"
+    },
+    "navigation": {
+      "N01": "6f5a7bd626caf17cf3ee778b24ab98953f445e47b6c2e4229a102ab62801a4e9",
+      "N02": "cab4381b24075ef5f24340cd631cdde0a753baa4de775dd7dc7e609b7aa9feb7"
+    },
+    "children": {},
+    "acceptance": {
+      "AC01": "1751971a5bc757a06c7171ded46804b2a8f0b322e3f1d115a800ecbcc7f2e64d",
+      "AC02": "41f84bac3bc1a40570d83548dcc9badcdda0b49e19ade1037e3255bdbfc05b6b",
+      "AC03": "3edc2ee744b5ea8d9dfa56bd04718d0b4821b62b2da1d6936252483ff83d5cf0"
+    }
+  },
+  "statuses": {
+    "layout": "APPROVED",
+    "functions": "APPROVED",
+    "data": "APPROVED",
+    "navigation": "APPROVED",
+    "children": "NOT_REVIEWED",
+    "acceptance": "APPROVED"
+  },
+  "implementation_verified": false,
+  "destination_layouts_approved": false,
+  "supersedes": null,
+  "sources": [
+    {
+      "id": "R30",
+      "path": "sources/R30_SW2025_Selection_Gestures_Instant3D.pdf",
+      "sha256": "10ecd3d89521fd88fef3045f040ab815a8d1e1fedfef61ab9f538598c1719f1f",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2023–2026 (English)",
+      "role": "supplementary-behavior-compendium-pdf (verbatim vendor text + unmodified vendor figures; primary UI shell remains TubeCAD Fusion 360 5-Zone UI per DEC-SC-019)",
+      "url": "https://help.solidworks.com/2018/english/SolidWorks/sldworks/hidd_selectother_dlg.htm"
+    },
+    {
+      "id": "R34",
+      "path": "sources/R34_SW2025_Supplement_Shell_Chamfer_CircPat_MoveFace_Mass.pdf",
+      "sha256": "aa9ce36297a29b9fd164af10d9a6e9097e0d10aaa6ac70a3ff33ccfed3d697a0",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2023–2026 (English)",
+      "role": "supplementary-behavior-compendium-pdf (verbatim vendor text + unmodified vendor figures; primary UI shell remains TubeCAD Fusion 360 5-Zone UI per DEC-SC-019)",
+      "url": "https://help.solidworks.com/2023/English/SolidWorks/sldworks/HIDD_DVE_FEAT_SHELL.htm"
+    },
+    {
+      "id": "R35",
+      "path": "sources/raw/sw_w2_select_other_1.html",
+      "sha256": "e4718b6a5ca298471c8730109f9b027105b3aca8731c4fea0f7bc7f5e7473186",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2018/2025",
+      "role": "unchanged-vendor-html (hidd_selectother_dlg.htm — Select Other)",
+      "url": "https://help.solidworks.com/2018/english/SolidWorks/sldworks/hidd_selectother_dlg.htm"
+    },
+    {
+      "id": "R36",
+      "path": "sources/raw/sw_w2_select_other_2.html",
+      "sha256": "0fe9fc7104bee5dbf8447eb8210e28e5a8781068f92a3ca3feb78972ad17735d",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2025/2027",
+      "role": "unchanged-vendor-html (c_moving2d3d_selection.htm — Selection Methods)",
+      "url": "https://help.solidworks.com/2027/english/SolidWorks/acadhelp/c_moving2d3d_selection.htm"
+    },
+    {
+      "id": "R37",
+      "path": "sources/raw/sw_w2_mouse_gestures_1.html",
+      "sha256": "562c31c2752c9e704dd17f5a8d0b964e7778e9d48275a42cb3931c7a8eb273be",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2024/2025",
+      "role": "unchanged-vendor-html (c_mouse_sestures.htm — Mouse Gestures)",
+      "url": "https://help.solidworks.com/2024/English/SolidWorks/sldworks/c_mouse_sestures.htm"
+    },
+    {
+      "id": "R38",
+      "path": "sources/raw/sw_w2_mouse_gestures_2.html",
+      "sha256": "0226d11572e0e556a16f4e76729a285a9a419832ef587df8fe4fa83ed875c102",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2024",
+      "role": "unchanged-vendor-html (t_Customizing_Mouse_Gestures.htm — Customizing Mouse Gestures)",
+      "url": "https://help.solidworks.com/2024/English/swconntutorial/t_Customizing_Mouse_Gestures.htm"
+    },
+    {
+      "id": "R39",
+      "path": "sources/raw/sw_w2_instant3d_1.html",
+      "sha256": "9f6f3aa454a78e8e5f7ae824d649559769dcdd7cafa6b184d11434923cbb6661",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2021/2025",
+      "role": "unchanged-vendor-html (c_instant3d.htm — Instant3D)",
+      "url": "https://help.solidworks.com/2021/english/Solidworks/sldworks/c_instant3d.htm"
+    },
+    {
+      "id": "R40",
+      "path": "sources/raw/sw_w2_instant3d_2.html",
+      "sha256": "e4449ff8e5a92ff0a8a75baed7fb393d3bc01b2628c6a663ee2c18c64d9526c9",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2017/2025",
+      "role": "unchanged-vendor-html (c_instant3d_functionality.htm — Overview of Instant3D Functionality)",
+      "url": "https://help.solidworks.com/2017/english/SolidWorks/sldworks/c_instant3d_functionality.htm"
+    }
+  ],
+  "approval_records": [
+    {
+      "schema_version": 1,
+      "decision_id": "DEC-INS-SW-05-B01",
+      "screen_id": "INS-SW-05",
+      "baseline_id": "B01",
+      "review_sha256": "fc0da089015308474a614d04c4614cedbf018b32d65b9e78022015267706814a",
+      "user_statement": "đồng ý",
+      "dimensions": {
+        "layout": [
+          "v1-select-other-ray",
+          "v2-mouse-gestures-8way",
+          "v3-instant3d-live-ruler"
+        ],
+        "functions": [
+          "F01",
+          "F02",
+          "F03",
+          "F04",
+          "F05-EXCLUDED"
+        ],
+        "data": [
+          "D01",
+          "D02",
+          "D03"
+        ],
+        "navigation": [
+          "N01",
+          "N02"
+        ],
+        "acceptance": [
+          "AC01",
+          "AC02",
+          "AC03"
+        ]
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "ACCEPTANCE.json",
+      "sha256": "26a49f949ce336a7d06070918676c5822738d09ae46e7a49a8dab1ee197bfb09"
+    },
+    {
+      "path": "DATA_SOURCES.json",
+      "sha256": "b0fd94bd119fb0e7784403b287d236048b75a5820575f77c4a64c0e209843ae1"
+    },
+    {
+      "path": "FUNCTIONS.json",
+      "sha256": "d79826e923cbc41e1e934f352efc24adaa82d00a8ccaf6bfdedc423e2d14c47d"
+    },
+    {
+      "path": "NAVIGATION.json",
+      "sha256": "19becb090ae327d796280a2319e9143126d3d26e7a407b8b4b270ae080ca96a4"
+    },
+    {
+      "path": "REVIEW.json",
+      "sha256": "aa3eb727c7fa6dad8209b8be1a50be4cef8027193e4799d31970197182db8f94"
+    },
+    {
+      "path": "sources/v1-select-other-ray.png",
+      "sha256": "a21fc0660ccd6255d4dcff46745a0a39645646190ee08ec1dc699cee369d9358"
+    },
+    {
+      "path": "sources/v2-mouse-gestures-8way.png",
+      "sha256": "88378e338e8c2b4a4651a430351d08e2e9a69cfc435eedfb842d7a4d0510e9e6"
+    },
+    {
+      "path": "sources/v3-instant3d-live-ruler.png",
+      "sha256": "a21fc0660ccd6255d4dcff46745a0a39645646190ee08ec1dc699cee369d9358"
+    },
+    {
+      "path": "SPEC.md",
+      "sha256": "68b16643044459efe71e1aac8c3d5f55d96058ea12ab66ca8eedc6c0a324de34"
+    },
+    {
+      "path": "ui/v1-select-other-ray.png",
+      "sha256": "bbacd64e63a74b553bfc3cb0a5d8ac9c2bfeaaa115d020a81bc64de1dc511d3f"
+    },
+    {
+      "path": "ui/v2-mouse-gestures-8way.png",
+      "sha256": "c8e59c2d9c086c1e237dd24c87f30312ee8c9587f7a92a6d33d90915747bdbf1"
+    },
+    {
+      "path": "ui/v3-instant3d-live-ruler.png",
+      "sha256": "551f35b422b8cd2b4d37be0fe5dd56edec92f36a9c297173c1417b3bd5c4fb5b"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "decision_id": "DEC-INS-SW-02-B01",
+  "screen_id": "INS-SW-02",
+  "baseline_id": "B01",
+  "review_sha256": "915a11e40f6fe6864b523978c4afd05f32c1bc579894a50105951c428ed70f8c",
+  "user_statement": "đồng ý thiết kế",
+  "dimensions": {
+    "layout": [
+      "v1-auto-relations-numeric",
+      "v2-center-rect-power-trim",
+      "v3-convert-intersection-curve"
+    ],
+    "functions": [
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F05",
+      "F06",
+      "F07",
+      "F08",
+      "F09",
+      "F10",
+      "F11-EXCLUDED"
+    ],
+    "data": [
+      "D01",
+      "D02",
+      "D03",
+      "D04"
+    ],
+    "navigation": [
+      "N01",
+      "N02",
+      "N03"
+    ],
+    "acceptance": [
+      "AC01",
+      "AC02",
+      "AC03",
+      "AC04",
+      "AC05",
+      "AC06"
+    ]
+  }
+}

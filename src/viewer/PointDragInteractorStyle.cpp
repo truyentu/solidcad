@@ -598,11 +598,7 @@ void PointDragInteractorStyle::OnKeyPress()
         // Space/Enter in Phase 2 - do nothing (no flexible points)
         if (key == "Return" || key == "space" || key == "KP_Enter") {
             qDebug() << "Phase2: Space/Enter ignored (no flexible points)";
-            return;
         }
-
-        // Other keys - pass to base
-        vtkInteractorStyleTrackballCamera::OnKeyPress();
         return;
     }
 
@@ -664,10 +660,7 @@ void PointDragInteractorStyle::OnKeyPress()
             qDebug() << "Finishing centerline";
             m_centerline->finish();
         }
-        return;
     }
-
-    vtkInteractorStyleTrackballCamera::OnKeyPress();
 }
 
 void PointDragInteractorStyle::handleDoubleClick(int x, int y)

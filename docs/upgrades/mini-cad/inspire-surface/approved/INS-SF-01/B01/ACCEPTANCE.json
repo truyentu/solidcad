@@ -1,0 +1,17 @@
+[
+  {
+    "id": "AC01",
+    "rule": "Tab #7 hiển thị chính xác 17 nút (6 Hero + 3 SplitHero + 8 CompactStack), 17/17 SVG duy nhất, 0 emoji, 0 double \"▾ ▾\", rộng 1,026 px <= 1,366 px trên cả Photo Booth & Dark Sky.",
+    "expected": "Khớp 1:1 ảnh INS-SF-01, MainWindow.cpp == 380, SheetMetal == 2 bất biến."
+  },
+  {
+    "id": "AC02",
+    "rule": "DualZoneSidebarPanel hiển thị đủ 5 folder (gồm SurfaceBodies = 4) + cột Keep-Out Shield + Header Sub-D Pill.",
+    "expected": "0 cắt chữ/elide đè icon ở 1366x768."
+  },
+  {
+    "id": "AC03",
+    "rule": "Smart Scan ROI (Curved Wand planarityTol=∞ + Keep Holes) -> Auto-Quad Wrap đạt 100% pure quad, 0 non-manifold, < 2.5 s, khử >=85% crease giả trên PG1.",
+    "expected": "Đạt GB-SF-01 và GB-SF-12."
+  }
+]

@@ -2,6 +2,8 @@
 
 #include <BRepMesh_IncrementalMesh.hxx>
 #include <IFSelect_ReturnStatus.hxx>
+#include <Interface_Static.hxx>
+#include <STEPControl_Controller.hxx>
 #include <STEPControl_StepModelType.hxx>
 #include <STEPControl_Writer.hxx>
 #include <StlAPI_Writer.hxx>
@@ -162,6 +164,15 @@ QJsonObject outerSurfaceCutStatsToJson(const OuterSurfaceCutStats& stats) {
 }
 }
 
+QJsonObject StepWriteSettings::toJson() const {
+    QJsonObject object;
+    object.insert(QStringLiteral("schema"), schema);
+    object.insert(QStringLiteral("unit"), unit);
+    object.insert(QStringLiteral("precisionMode"), precisionMode);
+    object.insert(QStringLiteral("precisionValue"), precisionValue);
+    return object;
+}
+
 QJsonObject StraightTubeReport::toJson() const {
     QJsonArray bendZoneArray;
     for (const BendZone& zone : bendZones) {
@@ -236,8 +247,34 @@ bool StraightTubeStepWriter::writeStep(const TopoDS_Shape& tubeShape,
                                        const QString& path,
                                        bool includeAnnotations,
                                        QStringList& warnings) const {
+    return writeStep(tubeShape, markerShapes, path, includeAnnotations,
+                     StepWriteSettings{}, warnings);
+}
+
+bool StraightTubeStepWriter::writeStep(const TopoDS_Shape& tubeShape,
+                                       const std::vector<TopoDS_Shape>& markerShapes,
+                                       const QString& path,
+                                       bool includeAnnotations,
+                                       const StepWriteSettings& settings,
+                                       QStringList& warnings) const {
     if (tubeShape.IsNull()) {
         warnings << QStringLiteral("Cannot write STEP: tube shape is null.");
+        return false;
+    }
+
+    if (!STEPControl_Controller::Init()) {
+        warnings << QStringLiteral("Failed to initialize OCCT STEP controller.");
+        return false;
+    }
+
+    const QByteArray schema = settings.schema.toLatin1();
+    const QByteArray unit = settings.unit.toLatin1();
+    if (!Interface_Static::SetCVal("write.step.schema", schema.constData()) ||
+        !Interface_Static::SetCVal("write.step.unit", unit.constData()) ||
+        !Interface_Static::SetIVal("write.precision.mode", settings.precisionMode) ||
+        !Interface_Static::SetRVal("write.precision.val", settings.precisionValue) ||
+        !Interface_Static::SetIVal("write.surfacecurve.mode", 0)) {
+        warnings << QStringLiteral("Failed to set one or more OCCT STEP writer parameters.");
         return false;
     }
 

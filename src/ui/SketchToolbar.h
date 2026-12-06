@@ -6,6 +6,7 @@
 #pragma once
 
 #include <QToolBar>
+#include <vector>
 
 class QAction;
 class QLabel;
@@ -28,6 +29,7 @@ public:
     ~SketchToolbar() override;
 
     void updateDOF(int dof);
+    void updateConflictDiagnostics(const std::vector<int>& conflictingIds);
 
 signals:
     // Drawing tools
@@ -37,6 +39,7 @@ signals:
     void arcToolActivated();
     void trimToolActivated();
     void offsetToolActivated();
+    void smartDimensionToolActivated();
 
     // Constraint tools
     void coincidentConstraint();
@@ -45,6 +48,7 @@ signals:
     void parallelConstraint();
     void perpendicularConstraint();
     void equalConstraint();
+    void tangentConstraint();
     void distanceConstraint();
     void angleConstraint();
     void radiusConstraint();
@@ -65,6 +69,7 @@ private:
     QAction* m_arcAction;
     QAction* m_trimAction;
     QAction* m_offsetAction;
+    QAction* m_smartDimensionAction;
 
     // Constraint tools
     QAction* m_coincidentAction;
@@ -73,6 +78,7 @@ private:
     QAction* m_parallelAction;
     QAction* m_perpendicularAction;
     QAction* m_equalAction;
+    QAction* m_tangentAction;
     QAction* m_distanceAction;
     QAction* m_angleAction;
     QAction* m_radiusAction;

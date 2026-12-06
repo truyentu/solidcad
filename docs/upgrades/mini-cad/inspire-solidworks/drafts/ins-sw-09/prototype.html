@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1366,initial-scale=1">
+<title>TubeCAD Desktop UI v2.0 × SOLIDWORKS Sheet Metal — INS-SW-09</title>
+<style>
+* { box-sizing: border-box; user-select: none; }
+html, body { margin: 0; padding: 0; background: #0b1120; font-family: "Segoe UI", "Inter", system-ui, sans-serif; }
+:root {
+  --bg-app: #E5E7EB;
+  --bg-header: #F5F6F8;
+  --bg-ribbon: #FFFFFF;
+  --bg-tabs: #F1F3F6;
+  --bg-sidebar: #FFFFFF;
+  --bg-sidebar-head: #F3F4F6;
+  --bg-viewport: radial-gradient(circle at 52% 45%, #E7ECF2 0%, #D4DCE5 100%);
+  --bg-card: rgba(255, 255, 255, 0.97);
+  --bg-input: #FFFFFF;
+  --bg-pill: rgba(255, 255, 255, 0.94);
+  --bg-status: #F3F4F6;
+  --border: #D1D5DB;
+  --border-soft: #E5E7EB;
+  --text: #1F2937;
+  --text-muted: #6B7280;
+  --accent: #0696D7;
+  --accent-strong: #0369A1;
+  --accent-bg: rgba(6, 150, 215, 0.13);
+  --emerald: #0D9488;
+  --amber: #D97706;
+  --danger: #DC2626;
+  --etch: #C026D3;
+}
+#app.dark {
+  --bg-app: #181C22;
+  --bg-header: #1B2028;
+  --bg-ribbon: #232830;
+  --bg-tabs: #1B2028;
+  --bg-sidebar: #1D222A;
+  --bg-sidebar-head: #181C23;
+  --bg-viewport: radial-gradient(circle at 50% 45%, #242C37 0%, #161B22 100%);
+  --bg-card: rgba(30, 36, 45, 0.96);
+  --bg-input: #171C23;
+  --bg-pill: rgba(28, 34, 43, 0.94);
+  --bg-status: #1B2028;
+  --border: #374151;
+  --border-soft: #2B3340;
+  --text: #E6E8EC;
+  --text-muted: #9CA3AF;
+  --accent: #38BDF8;
+  --accent-strong: #7DD3FC;
+  --accent-bg: rgba(56, 189, 248, 0.16);
+  --emerald: #10B981;
+  --amber: #F59E0B;
+  --danger: #F87171;
+  --etch: #E879F9;
+}
+#app { position: relative; width: 1366px; height: 768px; overflow: hidden; background: var(--bg-app); color: var(--text); font-size: 11.5px; }
+
+.header-bar { position: absolute; left: 0; top: 0; width: 1366px; height: 34px; background: var(--bg-header); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 10px; gap: 8px; }
+.app-menu { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 12px; padding: 3px 8px; border-radius: 5px; border-right: 1px solid var(--border); padding-right: 10px; }
+.app-menu svg { width: 14px; height: 14px; }
+.qa-bar { display: flex; align-items: center; gap: 4px; }
+.qa-btn { width: 24px; height: 24px; border-radius: 4px; display: flex; align-items: center; justify-content: center; }
+.qa-btn svg { width: 15px; height: 15px; }
+.doc-title { margin: 0 auto; display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 12px; }
+.proto-pill { font-size: 9.5px; font-weight: 700; padding: 2px 7px; border-radius: 10px; background: rgba(245,158,11,0.16); color: var(--amber); border: 1px solid rgba(245,158,11,0.45); letter-spacing: 0.2px; }
+.cmd-finder { width: 204px; height: 24px; border-radius: 5px; background: var(--bg-input); border: 1px solid var(--border); display: flex; align-items: center; padding: 0 8px; gap: 6px; color: var(--text-muted); font-size: 11px; }
+.cmd-finder svg { width: 13px; height: 13px; }
+.copilot-btn { height: 24px; padding: 0 10px; border-radius: 5px; background: #0D9488; color: #FFFFFF; font-weight: 700; font-size: 11px; display: flex; align-items: center; gap: 5px; }
+.copilot-btn svg { width: 12px; height: 12px; }
+.theme-btn { height: 24px; padding: 0 9px; border-radius: 5px; border: 1px solid var(--border); background: var(--bg-input); display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 500; }
+.theme-btn svg { width: 13px; height: 13px; }
+
+.ribbon-tools { position: absolute; left: 0; top: 34px; width: 1366px; height: 74px; background: var(--bg-ribbon); border-bottom: 1px solid var(--border-soft); display: flex; align-items: stretch; padding: 4px 10px 2px; gap: 10px; }
+.r-group { display: flex; flex-direction: column; justify-content: space-between; padding-right: 10px; border-right: 1px solid var(--border-soft); }
+.r-group:last-child { border-right: none; }
+.r-row { display: flex; align-items: center; gap: 4px; height: 55px; }
+.r-hero { min-width: 56px; height: 54px; padding: 3px 6px; border-radius: 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 2px; font-size: 10px; line-height: 1.15; font-weight: 500; }
+.r-hero svg { width: 22px; height: 22px; flex-shrink: 0; }
+.r-hero.active { background: var(--accent-bg); border: 1.2px solid var(--accent); color: var(--accent-strong); font-weight: 700; }
+.r-stack { display: flex; flex-direction: column; justify-content: space-between; height: 54px; gap: 1px; }
+.r-mini { height: 17px; padding: 0 6px; border-radius: 4px; display: flex; align-items: center; gap: 5px; font-size: 10.2px; white-space: nowrap; }
+.r-mini svg { width: 13px; height: 13px; flex-shrink: 0; }
+.r-mini.active { background: var(--accent-bg); color: var(--accent-strong); font-weight: 700; border: 1px solid var(--accent); }
+.r-glabel { font-size: 8.8px; font-weight: 700; letter-spacing: 0.55px; text-transform: uppercase; color: var(--text-muted); text-align: center; line-height: 1; }
+
+.domain-tabs { position: absolute; left: 0; top: 108px; width: 1366px; height: 28px; background: var(--bg-tabs); border-bottom: 1px solid var(--border); display: flex; align-items: flex-end; padding: 0 10px; gap: 2px; }
+.d-tab { height: 24px; padding: 0 12px; display: flex; align-items: center; font-size: 11px; color: var(--text-muted); border-radius: 4px 4px 0 0; font-weight: 500; }
+.d-tab.active { background: var(--bg-ribbon); color: var(--accent-strong); font-weight: 700; border: 1px solid var(--border); border-bottom: 2.5px solid var(--accent); margin-bottom: -1px; }
+
+.sidebar { position: absolute; left: 0; top: 136px; width: 244px; height: 606px; background: var(--bg-sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; }
+.sb-filter { padding: 6px 8px; border-bottom: 1px solid var(--border-soft); }
+.sb-filter-box { height: 24px; border-radius: 4px; background: var(--bg-input); border: 1px solid var(--border); display: flex; align-items: center; padding: 0 7px; gap: 5px; color: var(--text-muted); font-size: 10.5px; }
+.sb-filter-box svg { width: 12px; height: 12px; }
+.sb-head { height: 24px; padding: 0 8px; background: var(--bg-sidebar-head); border-bottom: 1px solid var(--border-soft); display: flex; align-items: center; justify-content: space-between; font-size: 9.8px; font-weight: 700; letter-spacing: 0.4px; color: var(--text-muted); }
+.sb-tree { flex: 1; padding: 5px 6px; overflow: hidden; display: flex; flex-direction: column; gap: 2px; }
+.t-item { height: 21px; padding: 0 6px; border-radius: 4px; display: flex; align-items: center; justify-content: space-between; font-size: 10.8px; white-space: nowrap; }
+.t-item.indent { padding-left: 20px; color: var(--text-muted); font-size: 10.3px; }
+.t-item.sel { background: var(--accent-bg); color: var(--accent-strong); font-weight: 700; border-left: 2.5px solid var(--accent); }
+.t-item.sm-root { background: rgba(14,165,233,0.09); border: 1px solid rgba(14,165,233,0.28); font-weight: 700; color: var(--accent-strong); }
+.t-item.warn { background: rgba(239,68,68,0.12); color: var(--danger); font-weight: 600; }
+.t-badge { font-size: 9.2px; padding: 1px 5px; border-radius: 8px; background: var(--bg-sidebar-head); color: var(--text-muted); font-weight: 600; }
+.t-badge.ok { background: rgba(16,185,129,0.16); color: #059669; }
+#app.dark .t-badge.ok { color: #34D399; }
+.t-badge.err { background: rgba(239,68,68,0.18); color: var(--danger); }
+.rollback-bar { height: 20px; background: linear-gradient(90deg, #F59E0B 0%, #FBBF24 100%); color: #451A03; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; border-top: 1px solid #D97706; border-bottom: 1px solid #D97706; }
+.sb-lower { height: 176px; border-top: 1px solid var(--border); display: flex; flex-direction: column; }
+.dfm-pill { padding: 1px 7px; border-radius: 10px; font-size: 9.2px; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+.dfm-pill.ok { background: rgba(16,185,129,0.16); color: #059669; border: 1px solid rgba(16,185,129,0.4); }
+#app.dark .dfm-pill.ok { color: #34D399; }
+.dfm-pill.alert { background: rgba(239,68,68,0.18); color: #DC2626; border: 1px solid rgba(239,68,68,0.5); }
+#app.dark .dfm-pill.alert { color: #FCA5A5; }
+.sb-entities { padding: 5px 6px; display: flex; flex-direction: column; gap: 3px; }
+.e-row { height: 21px; padding: 0 6px; border-radius: 4px; display: flex; align-items: center; justify-content: space-between; font-size: 10.6px; }
+.e-row.sel { background: var(--accent-bg); color: var(--accent-strong); font-weight: 600; }
+
+.viewport { position: absolute; left: 244px; top: 136px; width: 1122px; height: 606px; background: var(--bg-viewport); overflow: hidden; }
+.hud-pill { position: absolute; left: 420px; top: 10px; height: 32px; background: var(--bg-pill); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 3px 10px rgba(0,0,0,0.12); display: flex; align-items: center; padding: 0 8px; gap: 6px; z-index: 20; }
+.hud-btn { width: 24px; height: 24px; border-radius: 5px; display: flex; align-items: center; justify-content: center; color: var(--text); }
+.hud-btn svg { width: 15px; height: 15px; }
+.hud-btn.on { background: var(--accent-bg); color: var(--accent-strong); border: 1px solid var(--accent); width: auto; padding: 0 7px; gap: 4px; font-size: 10.5px; font-weight: 700; }
+.hud-sep { width: 1px; height: 16px; background: var(--border); }
+
+.cmd-card { position: absolute; left: 12px; top: 12px; width: 256px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 24px rgba(15,23,42,0.18); padding: 9px 10px; display: flex; flex-direction: column; gap: 6px; z-index: 25; }
+.cc-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 5px; border-bottom: 1px solid var(--border-soft); }
+.cc-title { font-weight: 700; font-size: 12px; display: flex; align-items: center; gap: 5px; }
+.cc-grip { color: var(--text-muted); font-size: 11px; letter-spacing: -1px; }
+.cc-head-btns { display: flex; gap: 4px; }
+.cc-hbtn { width: 22px; height: 22px; border-radius: 4px; border: 1px solid var(--border); background: var(--bg-input); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 11px; }
+.cc-hbtn.ok { background: #0284C7; color: #FFFFFF; border-color: #0284C7; }
+.cc-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 10.8px; }
+.cc-lbl { color: var(--text-muted); white-space: nowrap; }
+.cc-val { width: 118px; height: 22px; border-radius: 4px; border: 1px solid var(--border); background: var(--bg-input); color: var(--text); padding: 0 7px; display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-size: 10.5px; }
+.cc-val.focus { border-color: var(--accent); box-shadow: 0 0 0 1.5px var(--accent-bg); }
+.cc-chips { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 5px; border-radius: 5px; border: 1.2px solid var(--accent); background: var(--accent-bg); }
+.cc-chips.slot2 { border-color: #8B5CF6; background: rgba(139,92,246,0.12); }
+.chip { font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 4px; background: var(--bg-input); border: 1px solid var(--border); display: flex; align-items: center; gap: 4px; }
+.chip b { color: var(--text-muted); }
+.cc-seg { display: flex; border: 1px solid var(--border); border-radius: 5px; overflow: hidden; }
+.cc-seg span { flex: 1; text-align: center; padding: 3px 4px; font-size: 10px; background: var(--bg-input); border-right: 1px solid var(--border-soft); font-weight: 500; white-space: nowrap; }
+.cc-seg.five span { font-size: 9.1px; padding: 3px 2px; }
+.cc-seg span:last-child { border-right: none; }
+.cc-seg span.on { background: #0284C7; color: #FFFFFF; font-weight: 700; }
+.cc-chk { display: flex; align-items: center; gap: 6px; font-size: 10.5px; }
+.cc-chk-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 10.4px; }
+.cc-action-btn { padding: 2px 7px; border-radius: 4px; border: 1px solid var(--accent); background: var(--accent-bg); color: var(--accent-strong); font-size: 9.8px; font-weight: 700; white-space: nowrap; }
+.chk-box { width: 13px; height: 13px; border-radius: 3px; border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 800; background: var(--bg-input); flex-shrink: 0; }
+.chk-box.on { background: #0284C7; border-color: #0284C7; color: #FFFFFF; }
+.cc-fold { font-size: 10px; font-weight: 700; color: var(--accent-strong); padding: 3px 5px; border-radius: 4px; background: var(--bg-sidebar-head); display: flex; justify-content: space-between; }
+.cc-banner { padding: 5px 7px; border-radius: 5px; font-size: 10px; line-height: 1.35; border: 1px solid rgba(6,150,215,0.4); background: rgba(6,150,215,0.09); color: var(--accent-strong); }
+.cc-banner.ok { border-color: rgba(16,185,129,0.45); background: rgba(16,185,129,0.1); color: #047857; }
+#app.dark .cc-banner.ok { color: #6EE7B7; }
+.cc-banner.warn { border-color: rgba(239,68,68,0.5); background: rgba(239,68,68,0.12); color: #B91C1C; }
+#app.dark .cc-banner.warn { color: #FCA5A5; }
+
+.triad { position: absolute; left: 12px; bottom: 12px; width: 60px; height: 60px; background: var(--bg-pill); border: 1px solid var(--border); border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 15; }
+.mini-bar { position: absolute; background: rgba(15, 23, 42, 0.94); color: #F8FAFC; border: 1.2px solid #38BDF8; border-radius: 8px; padding: 5px 9px; display: flex; align-items: center; gap: 7px; font-size: 10.5px; box-shadow: 0 8px 20px rgba(0,0,0,0.3); z-index: 26; }
+.mb-btn { padding: 3px 8px; border-radius: 5px; background: #1E293B; border: 1px solid #475569; color: #E2E8F0; font-weight: 600; font-size: 10.2px; }
+.mb-btn.pri { background: #0284C7; border-color: #38BDF8; color: #FFFFFF; }
+.gizmo-tag { position: absolute; background: rgba(15, 23, 42, 0.92); color: #F8FAFC; border: 1px solid #F59E0B; border-radius: 5px; padding: 2px 8px; font-size: 10.5px; font-weight: 600; font-family: "Segoe UI", system-ui, sans-serif; font-variant-numeric: tabular-nums; z-index: 22; white-space: nowrap; }
+
+.triview-drawer { position: absolute; right: 0; top: 0; width: 472px; height: 606px; background: var(--bg-sidebar); border-left: 2px solid var(--accent); display: flex; flex-direction: column; z-index: 24; box-shadow: -6px 0 20px rgba(0,0,0,0.14); }
+.tv-bar { height: 28px; padding: 0 10px; background: var(--bg-sidebar-head); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; font-size: 10.5px; font-weight: 700; }
+.tv-2d { height: 320px; position: relative; background: #F8FAFC; border-bottom: 1px solid var(--border); overflow: hidden; }
+#app.dark .tv-2d { background: #111827; }
+.tv-legend { position: absolute; left: 8px; bottom: 6px; display: flex; gap: 7px; font-size: 9.2px; font-weight: 700; background: var(--bg-pill); padding: 3px 7px; border-radius: 5px; border: 1px solid var(--border); }
+.tv-table-wrap { flex: 1; padding: 6px 8px; overflow: hidden; display: flex; flex-direction: column; gap: 5px; }
+table.bend-tbl { width: 100%; border-collapse: collapse; font-size: 10px; }
+table.bend-tbl th { background: var(--bg-sidebar-head); color: var(--text-muted); padding: 4px 5px; border-bottom: 1px solid var(--border); text-align: left; font-weight: 700; }
+table.bend-tbl td { padding: 4px 5px; border-bottom: 1px solid var(--border-soft); font-family: "Segoe UI", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+table.bend-tbl tr.sel { background: var(--accent-bg); color: var(--accent-strong); font-weight: 700; }
+.pill-up { color: #16A34A; font-weight: 700; }
+.pill-dn { color: #D97706; font-weight: 700; }
+.inline-edit { display: inline-block; padding: 1px 4px; border: 1px solid var(--accent); border-radius: 3px; background: var(--bg-input); }
+
+.fold-sim-bar { position: absolute; left: 286px; bottom: 68px; width: 560px; background: var(--bg-card); border: 1.2px solid var(--accent); border-radius: 8px; padding: 8px 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.28); z-index: 25; display: flex; flex-direction: column; gap: 6px; }
+.slider-track { height: 6px; border-radius: 3px; background: var(--border); position: relative; margin: 4px 0; }
+.slider-fill { position: absolute; left: 0; top: 0; height: 6px; width: 65%; border-radius: 3px; background: linear-gradient(90deg, #0696D7, #10B981); }
+.slider-thumb { position: absolute; left: 65%; top: -5px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #FFFFFF; border: 2.5px solid #0696D7; box-shadow: 0 2px 6px rgba(0,0,0,0.3); }
+.copilot-ghost-bar { position: absolute; left: 286px; bottom: 12px; width: 820px; height: 42px; background: var(--bg-card); border: 1.5px solid #0D9488; border-radius: 8px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; z-index: 25; box-shadow: 0 6px 20px rgba(0,0,0,0.22); }
+
+.statusbar { position: absolute; left: 0; top: 742px; width: 1366px; height: 26px; background: var(--bg-status); border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 10px; font-size: 10.6px; }
+.sb-right { display: flex; align-items: center; gap: 8px; }
+.sb-filter-pills { display: flex; gap: 2px; }
+.sb-fp { padding: 1px 6px; border-radius: 3px; font-size: 10px; color: var(--text-muted); }
+.sb-fp.on { background: var(--accent-bg); color: var(--accent-strong); font-weight: 700; border: 1px solid var(--accent); }
+.sb-measure { color: var(--accent-strong); font-weight: 600; font-family: "Segoe UI", system-ui, sans-serif; font-variant-numeric: tabular-nums; font-size: 10.4px; }
+
+#review-bar { width: 1366px; padding: 10px 16px; background: #0F172A; color: #E2E8F0; border-top: 2px solid #0696D7; display: flex; gap: 10px; align-items: center; font-size: 12px; }
+#review-bar button { padding: 5px 12px; border-radius: 5px; border: 1px solid #475569; background: #1E293B; color: #F8FAFC; cursor: pointer; font-size: 11.5px; }
+#review-bar button.on { background: #0284C7; border-color: #7DD3FC; font-weight: 700; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="header-bar">
+    <div class="app-menu"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 5h14M3 10h14M3 15h14"/></svg><span>TubeCAD ▾</span></div>
+    <div class="qa-bar">
+      <div class="qa-btn"><svg viewBox="0 0 20 20" fill="none" stroke="#d97706" stroke-width="1.6"><path d="M3 6h5l2 2h7v8H3V6z"/></svg></div>
+      <div class="qa-btn"><svg viewBox="0 0 20 20" fill="none" stroke="#0284c7" stroke-width="1.6"><path d="M4 3h10l3 3v11H4V3z"/><path d="M7 3v5h6V3M7 13h6"/></svg></div>
+      <div class="qa-btn"><svg viewBox="0 0 20 20" fill="none" stroke="#0284c7" stroke-width="1.7"><path d="M7 6L3 10l4 4"/><path d="M3 10h9a4 4 0 010 8H9"/></svg></div>
+      <div class="qa-btn"><svg viewBox="0 0 20 20" fill="none" stroke="#0284c7" stroke-width="1.7"><path d="M13 6l4 4-4 4"/><path d="M17 10H8a4 4 0 000 8h3"/></svg></div>
+      <div class="qa-btn"><svg viewBox="0 0 20 20" fill="none" stroke="#16a34a" stroke-width="1.7"><path d="M16 10a6 6 0 11-1.8-4.3"/><path d="M16 4v3h-3"/></svg></div>
+    </div>
+    <div class="doc-title">
+      <span>Chassis_Bracket_SM.tcproj *</span>
+      <span class="proto-pill">DRAFT PROTOTYPE · INS-SW-09 · SIMULATED DATA</span>
+    </div>
+    <div class="cmd-finder"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="9" r="5.5"/><path d="M13.5 13.5L17 17"/></svg><span>Search commands... [S]</span></div>
+    <div class="copilot-btn"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 2l1.8 5.2L17 9l-5.2 1.8L10 16l-1.8-5.2L3 9l5.2-1.8L10 2z"/></svg><span>Co-Pilot L3 ▾</span></div>
+    <div class="theme-btn" id="theme-indicator"><svg viewBox="0 0 20 20" fill="none" stroke="#0ea5e9" stroke-width="1.7"><circle cx="10" cy="10" r="6"/><path d="M10 4a6 6 0 000 12V4z" fill="#0ea5e9"/></svg><span id="theme-name">Photo Booth</span></div>
+  </div>
+
+  
+    <div class="ribbon-tools" data-region="sm-ribbon">
+      <div class="r-group">
+        <div class="r-row">
+          <div class="r-hero active" data-cmd="sm.base_flange"><svg viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="1.8"><path d="M3 16l7-4 11 4-7 4-11-4z" fill="rgba(6,150,215,0.22)"/><path d="M10 12V5l11 4v7" stroke="#0369a1"/><path d="M3 16v3l11 4 7-4v-3" stroke="#0284c7"/></svg><span>Base Flange<br>/ Tab</span></div>
+          <div class="r-hero" data-cmd="sm.shop_rules"><svg viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2.5" fill="rgba(14,165,233,0.14)"/><path d="M7 9h10M7 13h6M7 17h4"/><circle cx="16.5" cy="15" r="2.5" fill="#f59e0b" stroke="#b45309"/></svg><span>Shop<br>Rules</span></div>
+          <div class="r-stack">
+            <div class="r-mini" data-cmd="sm.convert"><svg viewBox="0 0 20 20" fill="none" stroke="#0284c7" stroke-width="1.6"><rect x="2.5" y="4" width="6.5" height="12" rx="1" fill="rgba(148,163,184,0.25)"/><path d="M10.5 10h3m-1.5-2l2 2-2 2" stroke="#f59e0b"/><path d="M15 4v12h3" stroke="#0284c7" stroke-width="2"/></svg><span>Convert to Sheet Metal</span></div>
+            <div class="r-mini" data-cmd="sm.step_unfold"><svg viewBox="0 0 20 20" fill="none" stroke="#10b981" stroke-width="1.6"><path d="M3 13l5-7h9l-5 7H3z" fill="rgba(16,185,129,0.2)"/><path d="M8 6v7" stroke-dasharray="2 1.5" stroke="#0284c7"/><path d="M13 15l3 2 2-3" stroke="#10b981"/></svg><span>Recognize STEP</span></div>
+            <div class="r-mini" data-cmd="sm.rip"><svg viewBox="0 0 20 20" fill="none" stroke="#f59e0b" stroke-width="1.6"><path d="M3 5h5v10H3M17 5h-5v10h5"/><path d="M10 3v14" stroke="#ef4444" stroke-dasharray="2 2"/></svg><span>Insert Bends / Rip</span></div>
+          </div>
+        </div>
+        <div class="r-glabel">BASE &amp; RULES</div>
+      </div>
+      <div class="r-group">
+        <div class="r-row">
+          <div class="r-hero" data-cmd="sm.edge_flange"><svg viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="1.8"><path d="M3 17h12a3 3 0 003-3V4" stroke-width="2.4"/><path d="M18 4l3 3M18 4l-3 3" stroke="#f59e0b" stroke-width="1.8"/><path d="M3 17l3-3h9" stroke="#38bdf8" stroke-dasharray="2 2"/></svg><span>Edge<br>Flange</span></div>
+          <div class="r-hero" data-cmd="sm.miter_flange"><svg viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="1.8"><path d="M4 18V7l8-3 8 3v11" fill="rgba(6,150,215,0.16)"/><path d="M4 18h16M12 4v14" stroke="#0369a1"/><path d="M4 7l8 4 8-4" stroke="#f59e0b"/></svg><span>Miter<br>Flange</span></div>
+          <div class="r-hero" data-cmd="sm.hem"><svg viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2"><path d="M4 17h13a3.5 3.5 0 000-7H9"/><circle cx="17" cy="13.5" r="1.5" fill="#f59e0b" stroke="none"/></svg><span>Hem ▾</span></div>
+          <div class="r-stack">
+            <div class="r-mini" data-cmd="sm.sketched_bend"><svg viewBox="0 0 20 20" fill="none" stroke="#0284c7" stroke-width="1.6"><path d="M2 14h8l6-7"/><path d="M10 4v12" stroke="#16a34a" stroke-dasharray="2 1.5"/></svg><span>Sketched Bend</span></div>
+            <div class="r-mini" data-cmd="sm.jog"><svg viewBox="0 0 20 20" fill="none" stroke="#0284c7" stroke-width="1.8"><path d="M2 14h5l3-8h8"/></svg><span>Jog</span></div>
+            <div class="r-mini" data-cmd="sm.unfold_fold"><svg viewBox="0 0 20 20" fill="none" stroke="#0ea5e9" stroke-width="1.6"><path d="M2 13h7l5-6"/><path d="M10 13h8" stroke="#16a34a" stroke-dasharray="2 1.5"/><path d="M15 8a5 5 0 012 4" stroke="#f59e0b"/></svg><span>Unfold / Fold</span></div>
+          </div>
+        </div>
+        <div class="r-glabel">FLANGES &amp; BENDS</div>
+      </div>
+      <div class="r-group">
+        <div class="r-row">
+          <div class="r-hero" data-cmd="sm.corners"><svg viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="1.8"><path d="M4 18V6h7v5h9v7H4z" fill="rgba(6,150,215,0.16)"/><path d="M11 6l5 5" stroke="#f59e0b" stroke-width="2"/></svg><span>Corners ▾</span></div>
+          <div class="r-hero" data-cmd="sm.normal_cut"><svg viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="1.8"><path d="M4 16l6-8h10l-6 8H4z" fill="rgba(6,150,215,0.16)" stroke="#0284c7"/><circle cx="12" cy="12" r="2.8" fill="#fef2f2" stroke="#dc2626"/><path d="M12 4v5" stroke="#dc2626"/></svg><span>Normal<br>Cut</span></div>
+          <div class="r-stack">
+            <div class="r-mini" data-cmd="sm.etch"><svg viewBox="0 0 20 20" fill="none" stroke="#d946ef" stroke-width="1.6"><rect x="2.5" y="4" width="15" height="12" rx="1.5" stroke="#64748b"/><path d="M5 10h10M8 7l4 6" stroke="#d946ef" stroke-dasharray="2 1.5"/></svg><span>Laser Etch</span></div>
+            <div class="r-mini" data-cmd="sm.bend_notch"><svg viewBox="0 0 20 20" fill="none" stroke="#0284c7" stroke-width="1.6"><path d="M2 5h6l2 3 2-3h6v10h-6l-2-3-2 3H2V5z" fill="rgba(6,150,215,0.15)"/><path d="M10 8v4" stroke="#16a34a" stroke-dasharray="1.5 1.5"/></svg><span>Bend Notch</span></div>
+            <div class="r-mini" data-cmd="sm.tab_slot"><svg viewBox="0 0 20 20" fill="none" stroke="#0284c7" stroke-width="1.6"><path d="M2 10h4v3h4v-3h8" stroke-width="1.8"/><rect x="6" y="13.5" width="4" height="3" fill="#f59e0b" stroke="#b45309"/></svg><span>Tab &amp; Slot</span></div>
+          </div>
+        </div>
+        <div class="r-glabel">CORNERS &amp; CUTS</div>
+      </div>
+      <div class="r-group">
+        <div class="r-row">
+          <div class="r-hero" data-cmd="sm.triview"><svg viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="1.8"><rect x="3" y="4" width="8" height="16" rx="1.5" fill="rgba(6,150,215,0.2)"/><rect x="13" y="4" width="8" height="8" rx="1.5" fill="rgba(16,185,129,0.2)" stroke="#10b981"/><rect x="13" y="14" width="8" height="6" rx="1.5" fill="rgba(245,158,11,0.2)" stroke="#f59e0b"/></svg><span>Tri-View<br>Flat 2D</span></div>
+          <div class="r-hero" data-cmd="sm.fold_sim"><svg viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" stroke-width="1.8"><path d="M4 17h8l7-9" stroke-width="2"/><path d="M12 17h9" stroke="#94a3b8" stroke-dasharray="2 2"/><path d="M15 9a7 7 0 014 8" stroke="#f59e0b"/></svg><span>Fold Sim<br>0..100%</span></div>
+          <div class="r-stack">
+            <div class="r-mini" data-cmd="sm.flatten"><svg viewBox="0 0 20 20" fill="none" stroke="#16a34a" stroke-width="1.6"><rect x="2.5" y="5" width="15" height="10" rx="1" fill="rgba(22,163,74,0.16)"/><path d="M7 5v10M13 5v10" stroke-dasharray="2 1.5"/></svg><span>Flatten / No Bends</span></div>
+            <div class="r-mini" data-cmd="sm.dfm"><svg viewBox="0 0 20 20" fill="none" stroke="#ef4444" stroke-width="1.6"><path d="M10 2.5L2.5 16.5h15L10 2.5z" fill="rgba(239,68,68,0.14)"/><path d="M10 8v4M10 14.2v.6"/></svg><span>Press-Brake DFM</span></div>
+            <div class="r-mini" data-cmd="sm.dxf_pack"><svg viewBox="0 0 20 20" fill="none" stroke="#0284c7" stroke-width="1.6"><rect x="3" y="3" width="14" height="14" rx="2"/><path d="M6 8h8M6 12h5" stroke="#d946ef"/><path d="M14 11v5m-2-2l2 2 2-2" stroke="#16a34a"/></svg><span>DXF 5-Layer Pack</span></div>
+          </div>
+        </div>
+        <div class="r-glabel">FLAT, DFM &amp; EXPORT</div>
+      </div>
+    </div>
+    
+  <div class="domain-tabs">
+    <div class="d-tab">Features</div>
+    <div class="d-tab">Sketch</div>
+    <div class="d-tab active">Sheet Metal</div>
+    <div class="d-tab">Tube &amp; Weldments</div>
+    <div class="d-tab">3D Scan</div>
+    <div class="d-tab">Evaluate &amp; Export</div>
+  </div>
+
+  <div class="sidebar">
+    <div class="sb-filter">
+      <div class="sb-filter-box"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="9" r="5.5"/><path d="M13.5 13.5L17 17"/></svg><span>Filter (:sheet, :bend, :dfm, name...)</span></div>
+    </div>
+    <div class="sb-head"><span>FEATURE HISTORY</span><span>PART STUDIO</span></div>
+    <div class="sb-tree">
+<div class="t-item"><span>▸ Origin &amp; Base Planes (4)</span></div>
+<div class="t-item"><span>◆ FitPlane1 (STL Chassis)</span><span class="t-badge">RMS 0.14</span></div>
+<div class="t-item sm-root" data-tree-id="sm_root"><span>▾ Sheet-Metal</span><span class="t-badge ok">SS400 2mm</span></div>
+<div class="t-item sel" data-tree-id="base_flange1"><span>▾ Base-Flange1 (Contour)</span><span class="t-badge">T2.0 R2.0</span></div>
+<div class="t-item indent"><span>└─ Sketch1 (Open U-Profile)</span><span class="t-badge ok">0 DOF</span></div>
+<div class="t-item"><span>▸ Flat-Pattern1</span><span class="t-badge">Suppressed</span></div>
+</div>
+    <div class="rollback-bar">Rollback Bar (End)</div>
+    <div class="sb-lower">
+      <div class="sb-head"><span>ENTITIES &amp; BOM</span><span class="dfm-pill ok">DFM: Brake OK</span></div>
+      <div class="sb-entities">
+<div class="e-row"><span>▸ Scans (1) · PG1_aligned.stl</span><span class="t-badge">65%</span></div>
+<div class="e-row sel"><span>▾ Sheet-Metal Bodies (1)</span><span class="t-badge ok">2 Bends</span></div>
+<div class="e-row" style="padding-left:16px;color:var(--text-muted)"><span>Bracket_SM1 · 162.9×80×2.0 mm</span></div>
+<div class="e-row"><span>▸ Tube Cut-List (2) · RHS 60×40</span></div>
+</div>
+    </div>
+  </div>
+
+  <div class="viewport">
+    <div class="hud-pill" id="hud-pill">
+      <div class="hud-btn"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 6V3h3M12 3h3v3M15 12v3h-3M6 15H3v-3"/><circle cx="9" cy="9" r="1.5" fill="currentColor"/></svg></div>
+      <div class="hud-btn"><svg viewBox="0 0 18 18" fill="none" stroke="#ef4444" stroke-width="1.6"><path d="M4 5l5-2 5 2v8l-5 2-5-2V5z" stroke="currentColor"/><path d="M9 2v14" stroke="#ef4444"/></svg></div>
+      <div class="hud-sep"></div>
+      <div class="hud-btn on"><svg viewBox="0 0 18 18" fill="none" stroke="#0ea5e9" stroke-width="1.6"><rect x="3" y="3" width="12" height="12" rx="2"/><path d="M3 9h12M9 3v12" stroke-dasharray="2 1.5"/></svg><span>65% ▾</span></div>
+      <div class="hud-sep"></div>
+      <div class="hud-btn"><svg viewBox="0 0 18 18" fill="none" stroke="#0284c7" stroke-width="1.5"><path d="M9 2l6 3.5v7L9 16l-6-3.5v-7L9 2z"/><path d="M9 9l6-3.5M9 9L3 5.5M9 9v7"/></svg></div>
+      <div class="hud-btn"><svg viewBox="0 0 18 18" fill="none" stroke="#0284c7" stroke-width="1.6"><rect x="4" y="4" width="10" height="10" rx="1.5" fill="rgba(6,150,215,0.22)"/><circle cx="9" cy="9" r="1.6" fill="#0284c7"/></svg></div>
+      <div class="hud-btn"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 2l5.5 3.2v6.4L9 14.8l-5.5-3.2V5.2L9 2z" fill="rgba(14,165,233,0.18)"/></svg></div>
+    </div>
+    
+<div data-variant="v1-sm-ribbon-base-flange-light" data-ribbon-for="v1-sm-ribbon-base-flange-light" data-active-cmd="sm.base_flange" data-active-tree="base_flange1" data-hud-left="420px" data-status-left="Base Flange / Tab: Open Contour U-Profile (35+100+35) on FitPlane1 STL — Rule SS400 2.0mm" data-status-measure="T=2.0mm | R=2.0mm | K=0.42 | V16 | Blank 162.9mm">
+  <div class="cmd-card" data-hs="F03">
+    <div class="cc-head">
+      <div class="cc-title"><span class="cc-grip">⋮⋮</span><span>Base Flange / Tab</span></div>
+      <div class="cc-head-btns"><div class="cc-hbtn">–</div><div class="cc-hbtn ok">✓</div><div class="cc-hbtn">✕</div></div>
+    </div>
+    <div class="cc-row"><span class="cc-lbl">Shop Rule (UP-02)</span><div class="cc-val focus"><span>SS400 2.0mm V16</span><span>▾</span></div></div>
+    <div class="cc-chips"><span class="chip">Sketch1 (Open U · 3 segs) <b>×</b></span><span class="chip">Host: FitPlane1 (STL)</span></div>
+    <div class="cc-row"><span class="cc-lbl">Direction 1</span><div class="cc-val"><span>Mid-Plane</span><span>▾</span></div></div>
+    <div class="cc-row"><span class="cc-lbl">Extrude Depth (D1)</span><div class="cc-val"><span>80.0 mm</span></div></div>
+    <div class="cc-row"><span class="cc-lbl">Thickness (T)</span><div class="cc-val"><span>2.00 mm (Rule)</span></div></div>
+    <div class="cc-row"><span class="cc-lbl">Inside Radius (R)</span><div class="cc-val"><span>2.00 mm (Rule)</span></div></div>
+    <div class="cc-chk"><span class="chk-box on">✓</span><span>Reverse Thickness Side</span></div>
+    <div class="cc-chk"><span class="chk-box"></span><span>Override Local K-Factor / Relief</span></div>
+    <div class="cc-fold"><span>▸ Bend Allowance (K=0.42 · Obround 0.5T)</span><span>▾</span></div>
+    <div class="cc-banner ok">✓ Open Sketch → Contour Flange (2 Bends · BA = 4.46 mm each). Min Flange 35.0 ≥ 11.2 mm (0.7×V16) OK.</div>
+  </div>
+  <svg viewBox="0 0 1122 606" style="position:absolute;inset:0;width:1122px;height:606px">
+    <defs>
+      <linearGradient id="stlGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#94a3b8" stop-opacity="0.32"/><stop offset="100%" stop-color="#64748b" stop-opacity="0.16"/></linearGradient>
+      <linearGradient id="smFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.72"/><stop offset="100%" stop-color="#0284c7" stop-opacity="0.88"/></linearGradient>
+      <linearGradient id="smBend" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fbbf24" stop-opacity="0.88"/><stop offset="100%" stop-color="#d97706" stop-opacity="0.92"/></linearGradient>
+    </defs>
+    <g stroke="rgba(100,116,139,0.16)" stroke-width="1">
+      <line x1="300" y1="450" x2="1050" y2="330"/><line x1="340" y1="490" x2="1080" y2="370"/><line x1="380" y1="530" x2="1090" y2="415"/>
+      <line x1="420" y1="300" x2="620" y2="540"/><line x1="560" y1="275" x2="770" y2="515"/><line x1="700" y1="255" x2="910" y2="490"/>
+    </g>
+    <polygon points="340,390 880,270 1010,330 470,455" fill="url(#stlGrad)" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <polygon points="340,390 470,455 470,515 340,450" fill="rgba(100,116,139,0.22)" stroke="#64748b" stroke-width="1"/>
+    <polygon points="470,455 1010,330 1010,390 470,515" fill="rgba(100,116,139,0.16)" stroke="#64748b" stroke-width="1"/>
+    <text x="860" y="395" fill="#475569" font-size="11" font-weight="700">PG1_aligned.stl (Locked 65%)</text>
+    <polygon points="435,345 815,260 915,310 535,395" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="1.6"/>
+    <text x="438" y="336" fill="#059669" font-size="11" font-weight="700">FitPlane1 (STL IRLS)</text>
+    <polygon points="560,210 730,172 730,282 560,320" fill="url(#smFace)" stroke="#0369a1" stroke-width="1.8"/>
+    <path d="M560,320 L730,282 Q736,294 748,298 L578,336 Q566,332 560,320 Z" fill="url(#smBend)" stroke="#b45309" stroke-width="1.5"/>
+    <polygon points="578,336 748,298 852,348 682,386" fill="url(#smFace)" stroke="#0369a1" stroke-width="1.8"/>
+    <path d="M682,386 L852,348 Q865,342 868,328 L698,366 Q694,380 682,386 Z" fill="url(#smBend)" stroke="#b45309" stroke-width="1.5"/>
+    <polygon points="698,366 868,328 868,224 698,262" fill="url(#smFace)" stroke="#0369a1" stroke-width="1.8"/>
+    <polyline points="560,210 560,324 578,336 682,386 698,366 698,262" fill="none" stroke="#1d4ed8" stroke-width="3"/>
+    <line x1="730" y1="172" x2="788" y2="159" stroke="#f59e0b" stroke-width="3.2"/>
+    <polygon points="798,157 782,152 785,166" fill="#f59e0b"/>
+    <text x="720" y="148" fill="#b45309" font-size="11.5" font-weight="700">Mid-Plane D1 = 80.0 mm</text>
+    <g font-size="10.5" font-weight="700">
+      <rect x="880" y="218" width="194" height="40" rx="6" fill="rgba(15,23,42,0.9)" stroke="#38bdf8"/>
+      <text x="890" y="234" fill="#38bdf8">Auto-Bend #1 &amp; #2 (90°)</text>
+      <text x="890" y="249" fill="#e2e8f0" font-family="Consolas">R=2.0 · K=0.42 · BA=4.46</text>
+    </g>
+  </svg>
+  <div class="gizmo-tag" style="left:500px;top:174px">⇄ Flip Thickness (T = 2.00 mm)</div>
+</div>
+
+<div data-variant="v2-shop-rules-kfactor-dark" class="hidden" data-ribbon-for="v2-shop-rules-kfactor-dark" data-active-cmd="sm.shop_rules" data-active-tree="sm_root" data-hud-left="420px" data-status-left="Shop Sheet-Metal Rules (UP-02): 1-Click Material + Thickness + Inside R + K-Factor + V-Die + Auto-Relief" data-status-measure="BA = π(R+KT)A/180 = 4.461 mm | BD = 2·OSSB - BA = 3.539 mm">
+  <div class="cmd-card" data-hs="F02" style="width:274px">
+    <div class="cc-head">
+      <div class="cc-title"><span class="cc-grip">⋮⋮</span><span>Shop Sheet-Metal Rules</span></div>
+      <div class="cc-head-btns"><div class="cc-hbtn">–</div><div class="cc-hbtn ok">✓</div><div class="cc-hbtn">✕</div></div>
+    </div>
+    <div class="cc-row"><span class="cc-lbl">Active Preset</span><div class="cc-val focus" style="width:142px"><span>SS400 · 2.0mm · V16</span><span>▾</span></div></div>
+    <div class="cc-seg"><span class="on">SS400</span><span>Inox 304</span><span>Al 5052</span><span>Custom</span></div>
+    <div class="cc-row"><span class="cc-lbl">Thickness (T)</span><div class="cc-val" style="width:130px"><span>2.00 mm (Metric)</span></div></div>
+    <div class="cc-row"><span class="cc-lbl">Inside Radius (R)</span><div class="cc-val" style="width:130px"><span>2.00 mm (1.0×T)</span></div></div>
+    <div class="cc-row"><span class="cc-lbl">Press-Brake V-Die</span><div class="cc-val" style="width:130px"><span>V16 (8×T · Lmin 11.2)</span></div></div>
+    <div class="cc-row"><span class="cc-lbl">Allowance Method</span><div class="cc-val" style="width:130px"><span>K-Factor</span><span>▾</span></div></div>
+    <div class="cc-row"><span class="cc-lbl">K-Factor (t / T)</span><div class="cc-val" style="width:130px"><span>0.420 (Air Bend)</span></div></div>
+    <div class="cc-row"><span class="cc-lbl">Auto-Relief Shape</span><div class="cc-val" style="width:130px"><span>Obround · 0.5×T</span><span>▾</span></div></div>
+    <div class="cc-row"><span class="cc-lbl">Default Corner Gap</span><div class="cc-val" style="width:130px"><span>0.50 mm</span></div></div>
+    <div class="cc-chk"><span class="chk-box on">✓</span><span>Sync All Bends (Keep Local Overrides)</span></div>
+    <div class="cc-banner ok">Rule Locked · Changing Rule updates T, R, K, V-Die DFM &amp; 2D Flat Pattern simultaneously.</div>
+  </div>
+  <div style="position:absolute;left:316px;top:62px;width:778px;display:flex;flex-direction:column;gap:14px">
+    <div style="background:rgba(24,30,40,0.92);border:1px solid #374151;border-radius:10px;padding:14px 16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <strong style="color:#38bdf8;font-size:13px">VN Shop Sheet-Metal Presets Library (UP-02 · Fusion/Inventor Unified Rule Pattern)</strong>
+        <span style="font-size:10.5px;color:#9ca3af">Synced to Desktop C++ · WASM · TubeScript</span>
+      </div>
+      <table class="bend-tbl">
+        <tr><th>Rule Preset</th><th>Material</th><th>T (mm)</th><th>Inside R</th><th>V-Die</th><th>K-Factor</th><th>Lmin (DFM)</th><th>Relief</th></tr>
+        <tr><td>SS400-1.5-V12</td><td>SS400 Steel</td><td>1.50</td><td>1.50</td><td>V12</td><td>0.40</td><td>8.4 mm</td><td>Obround 0.5T</td></tr>
+        <tr class="sel"><td>★ SS400-2.0-V16</td><td>SS400 Steel</td><td>2.00</td><td>2.00</td><td>V16</td><td>0.42</td><td>11.2 mm</td><td>Obround 0.5T</td></tr>
+        <tr><td>SS400-3.0-V24</td><td>SS400 Steel</td><td>3.00</td><td>3.00</td><td>V24</td><td>0.43</td><td>16.8 mm</td><td>Obround 0.5T</td></tr>
+        <tr><td>SUS304-2.0-V16</td><td>Inox 304</td><td>2.00</td><td>2.50</td><td>V16</td><td>0.44</td><td>11.2 mm</td><td>Rect 0.5T</td></tr>
+        <tr><td>AL5052-2.0-V16</td><td>Al 5052-H32</td><td>2.00</td><td>2.00</td><td>V16</td><td>0.38</td><td>11.2 mm</td><td>Circular T</td></tr>
+        <tr><td>SS400-5.0-V40</td><td>SS400 Plate</td><td>5.00</td><td>6.00</td><td>V40</td><td>0.45</td><td>28.0 mm</td><td>Obround 0.5T</td></tr>
+      </table>
+    </div>
+    <div style="background:rgba(24,30,40,0.92);border:1px solid #374151;border-radius:10px;padding:14px 16px;display:flex;gap:18px;align-items:center">
+      <svg viewBox="0 0 280 185" width="280" height="185" style="flex-shrink:0">
+        <path d="M55,22 L55,105 A32,32 0 0,0 87,137 L235,137 L235,163 L87,163 A58,58 0 0,1 29,105 L29,22 Z" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="2"/>
+        <path d="M44,22 L44,105 A43,43 0 0,0 87,148 L235,148" fill="none" stroke="#34d399" stroke-width="2.2" stroke-dasharray="5 3"/>
+        <line x1="29" y1="105" x2="29" y2="163" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="3 3"/>
+        <line x1="29" y1="163" x2="87" y2="163" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="3 3"/>
+        <circle cx="29" cy="163" r="3.5" fill="#f59e0b"/>
+        <text x="92" y="102" fill="#38bdf8" font-size="11" font-weight="700">R = 2.00</text>
+        <text x="155" y="130" fill="#34d399" font-size="10.2" font-weight="700">Neutral Axis (t = K·T)</text>
+        <text x="239" y="154" fill="#e2e8f0" font-size="11" font-weight="700">T=2.0</text>
+        <text x="12" y="178" fill="#fbbf24" font-size="10.2" font-weight="700">Outer Virtual Sharp (OSSB = 4.00)</text>
+        <text x="64" y="45" fill="#94a3b8" font-size="10.5">A = 90.0°</text>
+      </svg>
+      <div style="display:flex;flex-direction:column;gap:8px;font-family:Consolas,monospace;font-size:11.5px;color:#e2e8f0">
+        <div style="color:#38bdf8;font-family:'Segoe UI',sans-serif;font-weight:700;font-size:12.5px">Live SOLIDWORKS / OCCT Bend Math Verification (90° Sample)</div>
+        <div>1. Neutral Offset: <span style="color:#34d399">t = K × T = 0.42 × 2.00 = 0.840 mm</span></div>
+        <div>2. Bend Allowance: <span style="color:#38bdf8">BA = π × (R + K·T) × (A / 180°) = 4.461 mm</span></div>
+        <div>3. Outside Setback: <span style="color:#fbbf24">OSSB = tan(A/2) × (R + T) = 4.000 mm</span></div>
+        <div>4. Bend Deduction: <span style="color:#f472b6">BD = 2 × OSSB − BA = 3.539 mm</span></div>
+        <div>5. Flat (50+50 OVS): <span style="color:#34d399;font-weight:700">L_flat = 100 − 3.539 = 96.461 mm</span></div>
+        <div style="font-size:10.5px;color:#94a3b8;font-family:'Segoe UI',sans-serif">Contract Tolerance: Developed length &amp; B-Rep face deviation ≤ 0.01 mm (OCCT 7.9.0).</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+    <div class="triad">
+      <svg viewBox="0 0 48 42" width="46" height="40">
+        <line x1="22" y1="24" x2="22" y2="6" stroke="#16a34a" stroke-width="2"/><text x="20" y="5" fill="#16a34a" font-size="8" font-weight="700">Y</text>
+        <line x1="22" y1="24" x2="39" y2="31" stroke="#dc2626" stroke-width="2"/><text x="39" y="34" fill="#dc2626" font-size="8" font-weight="700">X</text>
+        <line x1="22" y1="24" x2="7" y2="32" stroke="#2563eb" stroke-width="2"/><text x="2" y="36" fill="#2563eb" font-size="8" font-weight="700">Z</text>
+        <circle cx="22" cy="24" r="2.2" fill="#64748b"/>
+      </svg>
+      <span style="font-size:8.5px;color:var(--text-muted);margin-top:-4px">*Iso</span>
+    </div>
+    
+  </div>
+
+  <div class="statusbar">
+    <span id="status-left">Base Flange / Tab: Open Contour U-Profile (35+100+35) on FitPlane1 STL</span>
+    <div class="sb-right">
+      <span class="sb-measure" id="status-measure">T=2.0mm | R=2.0mm | K=0.42 | V16 | Blank 162.9mm</span>
+      <span>|</span>
+      <div class="sb-filter-pills">
+        <span class="sb-fp on">All</span><span class="sb-fp">Face</span><span class="sb-fp">Edge</span><span class="sb-fp">Bend</span>
+      </div>
+      <span>| X 142.4 Y 68.0 Z 24.0 | MMGS</span>
+    </div>
+  </div>
+</div>
+
+<div id="review-bar">
+  <strong>INS-SW-09 — Sheet Metal CommandManager, Unified Shop Rules & Base Flange/Tab:</strong>
+  <button id="btn-v1-sm-ribbon-base-flange-light" onclick="setVariant('v1-sm-ribbon-base-flange-light')">v1 · Photo Booth (Base Flange + STL)</button><button id="btn-v2-shop-rules-kfactor-dark" onclick="setVariant('v2-shop-rules-kfactor-dark')">v2 · Dark Sky (Shop Rules & K-Factor Math)</button>
+  <span style="margin-left:auto;color:#94a3b8">Offline Prototype · 1366×768 Native Viewport · Desktop UI v2.0</span>
+</div>
+<script>
+const VARIANTS = { 'v1-sm-ribbon-base-flange-light': {dark: false, themeLabel: 'Photo Booth'}, 'v2-shop-rules-kfactor-dark': {dark: true, themeLabel: 'Dark Sky'} };
+function setVariant(vid) {
+  const cfg = VARIANTS[vid] || VARIANTS['v1-sm-ribbon-base-flange-light'];
+  const app = document.getElementById('app');
+  app.classList.toggle('dark', cfg.dark);
+  document.getElementById('theme-name').textContent = cfg.themeLabel;
+  document.querySelectorAll('[data-variant]').forEach(el => {
+    el.classList.toggle('hidden', el.getAttribute('data-variant') !== vid);
+  });
+  document.querySelectorAll('#review-bar button').forEach(b => b.classList.remove('on'));
+  const btn = document.getElementById('btn-' + vid);
+  if (btn) btn.classList.add('on');
+  document.querySelectorAll('[data-ribbon-for]').forEach(el => {
+    if (el.getAttribute('data-ribbon-for') === vid) {
+      const cmd = el.getAttribute('data-active-cmd');
+      document.querySelectorAll('.r-hero, .r-mini').forEach(r => r.classList.toggle('active', r.getAttribute('data-cmd') === cmd));
+      const treeSel = el.getAttribute('data-active-tree');
+      if (treeSel !== null) {
+        document.querySelectorAll('.sb-tree .t-item').forEach(t => t.classList.toggle('sel', treeSel !== '' && t.getAttribute('data-tree-id') === treeSel));
+      }
+      const hud = document.getElementById('hud-pill');
+      if (hud) hud.style.left = el.getAttribute('data-hud-left') || '420px';
+      const sl = el.getAttribute('data-status-left');
+      const sm = el.getAttribute('data-status-measure');
+      if (sl) document.getElementById('status-left').textContent = sl;
+      if (sm) document.getElementById('status-measure').textContent = sm;
+    }
+  });
+}
+const q = new URLSearchParams(location.search).get('variant');
+setVariant(q && VARIANTS[q] ? q : 'v1-sm-ribbon-base-flange-light');
+</script>
+</body>
+</html>

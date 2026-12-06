@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "source_id": "R103",
+  "pdf_name": "R103_PS4_ShrinkWrap_Checker_Zebra_Distance.pdf",
+  "pdf_sha256": "658f5128c4b97a65ad727aaa3bccfb7c31aa8d5d3ae4c5973d9036b20e99f90e",
+  "physical_pages": 15,
+  "dpi": 144,
+  "visually_reviewed": false,
+  "pages": [
+    {
+      "pdf_page": 3,
+      "printed_label": null,
+      "image": "pdf-003.png",
+      "sha256": "66e496b1da7cef3b8e62239cb860b7609e2fa28db5d622c6b8d80878c9f56de5",
+      "width": 1224,
+      "height": 1584
+    },
+    {
+      "pdf_page": 4,
+      "printed_label": null,
+      "image": "pdf-004.png",
+      "sha256": "fc6d3bc6c4bf65e8b4c0024d304994c4b1ccaadf7dd457b56db7609029f9a8cb",
+      "width": 1224,
+      "height": 1584
+    },
+    {
+      "pdf_page": 12,
+      "printed_label": null,
+      "image": "pdf-012.png",
+      "sha256": "6c8b2d98003c96a333d1e0962736d5414d239e7f64eeda4a976f6b5c68881be3",
+      "width": 1224,
+      "height": 1584
+    },
+    {
+      "pdf_page": 13,
+      "printed_label": null,
+      "image": "pdf-013.png",
+      "sha256": "1a35f3dca6e6e60bfb8a9473809c0cb79bf532a90c0f30d4e5a4229dd458dd6f",
+      "width": 1224,
+      "height": 1584
+    }
+  ]
+}

@@ -7,8 +7,6 @@
 namespace TubeCAD::Export {
 namespace {
 
-constexpr double kOuterRadiusToleranceMm = 0.75;
-constexpr double kEndTouchToleranceMm = 2.0;
 constexpr double kPi = 3.14159265358979323846;
 constexpr double kTwoPi = 2.0 * kPi;
 
@@ -78,7 +76,7 @@ OuterSurfaceCutResult OuterSurfaceCutClassifier::classify(const OuterSurfaceCutI
     }
 
     for (MaterialPoint p : input.sourceLoop.materialPoints) {
-        if (std::abs(p.radiusMm - input.outerRadiusMm) <= kOuterRadiusToleranceMm) {
+        if (std::abs(p.radiusMm - input.outerRadiusMm) <= input.tolerances.outerRadiusBandMm) {
             p.radiusMm = input.outerRadiusMm;
             p.thetaRad = normalizeTheta(p.thetaRad);
             result.outerChain.materialPoints.push_back(p);
@@ -90,6 +88,25 @@ OuterSurfaceCutResult OuterSurfaceCutClassifier::classify(const OuterSurfaceCutI
     result.stats.outerCandidatePointCount = static_cast<int>(result.outerChain.materialPoints.size());
     result.stats.droppedPointCount = result.stats.sourcePointCount - result.stats.outerCandidatePointCount;
     result.stats.chainCount = result.outerChain.materialPoints.empty() ? 0 : 1;
+    result.stats.droppedPointRatio = result.stats.sourcePointCount > 0
+        ? static_cast<double>(result.stats.droppedPointCount) /
+          static_cast<double>(result.stats.sourcePointCount)
+        : 0.0;
+    if (result.stats.droppedPointRatio > input.tolerances.maxDroppedPointRatio) {
+        result.stats.classificationRejected = true;
+        result.stats.kind = OuterSurfaceCutKind::Unknown;
+        result.stats.isClosed = false;
+        result.stats.warnings << QStringLiteral(
+            "OD-only cut classifier dropped %1 of %2 points (ratio %3 > %4); "
+            "classification rejected instead of proceeding on survivors.")
+            .arg(result.stats.droppedPointCount)
+            .arg(result.stats.sourcePointCount)
+            .arg(result.stats.droppedPointRatio, 0, 'f', 4)
+            .arg(input.tolerances.maxDroppedPointRatio, 0, 'f', 4);
+        return result;
+    }
+
+
     result.outerChain.mappingFailureCount = result.stats.droppedPointCount;
     result.outerChain.radiusAverageMm = input.outerRadiusMm;
     updateBounds(result, input.outerRadiusMm);
@@ -100,14 +117,15 @@ OuterSurfaceCutResult OuterSurfaceCutClassifier::classify(const OuterSurfaceCutI
     result.outerChain.thetaSpanRad = result.stats.thetaSpanRad;
 
     result.stats.touchesStart = result.stats.outerCandidatePointCount > 0 &&
-        result.stats.sMinMm <= kEndTouchToleranceMm;
+        result.stats.sMinMm <= input.tolerances.endTouchMm;
     result.stats.touchesEnd = result.stats.outerCandidatePointCount > 0 &&
-        input.developedLengthMm - result.stats.sMaxMm <= kEndTouchToleranceMm;
+        input.developedLengthMm - result.stats.sMaxMm <= input.tolerances.endTouchMm;
     result.stats.isClosed = !result.stats.touchesStart && !result.stats.touchesEnd;
 
     const double axialSpanMm = result.stats.sMaxMm - result.stats.sMinMm;
-    const bool fullWrapCandidate = result.stats.thetaSpanRad >= 4.5 &&
-        axialSpanMm <= input.outerRadiusMm * 3.0;
+    const bool fullWrapCandidate =
+        result.stats.thetaSpanRad >= input.tolerances.fullWrapThetaSpanRad &&
+        axialSpanMm <= input.outerRadiusMm * input.tolerances.fullWrapAxialSpanRadiusFactor;
 
     if (result.stats.touchesStart && !result.stats.touchesEnd && fullWrapCandidate) {
         result.stats.kind = OuterSurfaceCutKind::FullWrapStartCope;

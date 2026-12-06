@@ -8,6 +8,7 @@
 #include <QAction>
 #include <QLabel>
 #include <QActionGroup>
+#include <QStringList>
 
 SketchToolbar::SketchToolbar(QWidget* parent)
     : QToolBar(tr("Sketch Tools"), parent)
@@ -17,12 +18,14 @@ SketchToolbar::SketchToolbar(QWidget* parent)
     , m_arcAction(nullptr)
     , m_trimAction(nullptr)
     , m_offsetAction(nullptr)
+    , m_smartDimensionAction(nullptr)
     , m_coincidentAction(nullptr)
     , m_horizontalAction(nullptr)
     , m_verticalAction(nullptr)
     , m_parallelAction(nullptr)
     , m_perpendicularAction(nullptr)
     , m_equalAction(nullptr)
+    , m_tangentAction(nullptr)
     , m_distanceAction(nullptr)
     , m_angleAction(nullptr)
     , m_radiusAction(nullptr)
@@ -99,6 +102,15 @@ void SketchToolbar::setupDrawingTools()
     drawingGroup->addAction(m_offsetAction);
     addAction(m_offsetAction);
     connect(m_offsetAction, &QAction::triggered, this, &SketchToolbar::offsetToolActivated);
+
+    // Smart Dimension tool
+    m_smartDimensionAction = new QAction(tr("Dimension"), this);
+    m_smartDimensionAction->setToolTip(tr("Smart Dimension - add dimensional constraints (D)"));
+    m_smartDimensionAction->setShortcut(QKeySequence(Qt::SHIFT | Qt::Key_D));
+    m_smartDimensionAction->setCheckable(true);
+    drawingGroup->addAction(m_smartDimensionAction);
+    addAction(m_smartDimensionAction);
+    connect(m_smartDimensionAction, &QAction::triggered, this, &SketchToolbar::smartDimensionToolActivated);
 }
 
 void SketchToolbar::setupConstraintTools()
@@ -141,6 +153,12 @@ void SketchToolbar::setupConstraintTools()
     m_equalAction->setShortcut(QKeySequence(Qt::Key_E));
     addAction(m_equalAction);
     connect(m_equalAction, &QAction::triggered, this, &SketchToolbar::equalConstraint);
+
+    // Tangent
+    m_tangentAction = new QAction(tr("Tangent"), this);
+    m_tangentAction->setToolTip(tr("Tangent constraint (Line-Circle, Line-Arc, Circle-Circle)"));
+    addAction(m_tangentAction);
+    connect(m_tangentAction, &QAction::triggered, this, &SketchToolbar::tangentConstraint);
 
     // Distance
     m_distanceAction = new QAction(tr("Dist"), this);
@@ -200,4 +218,17 @@ void SketchToolbar::updateDOF(int dof)
             m_dofLabel->setStyleSheet("QLabel { font-weight: bold; padding: 0 8px; color: orange; }");
         }
     }
+}
+
+void SketchToolbar::updateConflictDiagnostics(const std::vector<int>& conflictingIds)
+{
+    if (!m_dofLabel || conflictingIds.empty()) {
+        return;
+    }
+    QStringList ids;
+    for (int id : conflictingIds) {
+        ids << QStringLiteral("#%1").arg(id);
+    }
+    m_dofLabel->setText(tr("Conflict: %1").arg(ids.join(QStringLiteral(", "))));
+    m_dofLabel->setStyleSheet("QLabel { font-weight: bold; padding: 0 8px; color: #ff4d4f; }");
 }

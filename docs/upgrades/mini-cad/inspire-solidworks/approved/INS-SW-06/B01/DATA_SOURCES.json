@@ -1,0 +1,29 @@
+[
+  {
+    "id": "D01",
+    "label": "keepConstrainedCorners",
+    "meaning": "Cờ giữ điểm giao ảo khi bo/vát góc 2D",
+    "source": "SketchFilletChamferTool",
+    "units": "bool",
+    "direction": "read/write",
+    "validity": "true/false"
+  },
+  {
+    "id": "D02",
+    "label": "skippedInstanceIndices",
+    "meaning": "Tập chỉ số phần tử bị bỏ qua trong Linear/Circular Sketch Pattern",
+    "source": "SketchPatternTool",
+    "units": "0-based indices",
+    "direction": "read/write",
+    "validity": "1 <= idx < totalInstances"
+  },
+  {
+    "id": "D03",
+    "label": "polygonInscribed",
+    "meaning": "Chế độ đường tròn nội tiếp (Across Flats) hay ngoại tiếp của đa giác",
+    "source": "SketchPolygonTool",
+    "units": "enum",
+    "direction": "read/write",
+    "validity": "3 <= sides <= 40, radius > 0"
+  }
+]

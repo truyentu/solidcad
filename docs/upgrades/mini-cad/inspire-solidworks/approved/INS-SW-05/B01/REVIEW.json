@@ -1,0 +1,305 @@
+{
+  "schema_version": 1,
+  "project": "TubeCAD × SOLIDWORKS Selective Inspire — INS-SW-05 (Select Other (Chọn Xuyên Lớp), 8-Way Mouse Gestures & Thước Kéo Instant3D)",
+  "sources": [
+    {
+      "id": "R30",
+      "path": "sources/R30_SW2025_Selection_Gestures_Instant3D.pdf",
+      "sha256": "10ecd3d89521fd88fef3045f040ab815a8d1e1fedfef61ab9f538598c1719f1f",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2023–2026 (English)",
+      "role": "supplementary-behavior-compendium-pdf (verbatim vendor text + unmodified vendor figures; primary UI shell remains TubeCAD Fusion 360 5-Zone UI per DEC-SC-019)",
+      "url": "https://help.solidworks.com/2018/english/SolidWorks/sldworks/hidd_selectother_dlg.htm"
+    },
+    {
+      "id": "R34",
+      "path": "sources/R34_SW2025_Supplement_Shell_Chamfer_CircPat_MoveFace_Mass.pdf",
+      "sha256": "aa9ce36297a29b9fd164af10d9a6e9097e0d10aaa6ac70a3ff33ccfed3d697a0",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2023–2026 (English)",
+      "role": "supplementary-behavior-compendium-pdf (verbatim vendor text + unmodified vendor figures; primary UI shell remains TubeCAD Fusion 360 5-Zone UI per DEC-SC-019)",
+      "url": "https://help.solidworks.com/2023/English/SolidWorks/sldworks/HIDD_DVE_FEAT_SHELL.htm"
+    },
+    {
+      "id": "R35",
+      "path": "sources/raw/sw_w2_select_other_1.html",
+      "sha256": "e4718b6a5ca298471c8730109f9b027105b3aca8731c4fea0f7bc7f5e7473186",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2018/2025",
+      "role": "unchanged-vendor-html (hidd_selectother_dlg.htm — Select Other)",
+      "url": "https://help.solidworks.com/2018/english/SolidWorks/sldworks/hidd_selectother_dlg.htm"
+    },
+    {
+      "id": "R36",
+      "path": "sources/raw/sw_w2_select_other_2.html",
+      "sha256": "0fe9fc7104bee5dbf8447eb8210e28e5a8781068f92a3ca3feb78972ad17735d",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2025/2027",
+      "role": "unchanged-vendor-html (c_moving2d3d_selection.htm — Selection Methods)",
+      "url": "https://help.solidworks.com/2027/english/SolidWorks/acadhelp/c_moving2d3d_selection.htm"
+    },
+    {
+      "id": "R37",
+      "path": "sources/raw/sw_w2_mouse_gestures_1.html",
+      "sha256": "562c31c2752c9e704dd17f5a8d0b964e7778e9d48275a42cb3931c7a8eb273be",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2024/2025",
+      "role": "unchanged-vendor-html (c_mouse_sestures.htm — Mouse Gestures)",
+      "url": "https://help.solidworks.com/2024/English/SolidWorks/sldworks/c_mouse_sestures.htm"
+    },
+    {
+      "id": "R38",
+      "path": "sources/raw/sw_w2_mouse_gestures_2.html",
+      "sha256": "0226d11572e0e556a16f4e76729a285a9a419832ef587df8fe4fa83ed875c102",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2024",
+      "role": "unchanged-vendor-html (t_Customizing_Mouse_Gestures.htm — Customizing Mouse Gestures)",
+      "url": "https://help.solidworks.com/2024/English/swconntutorial/t_Customizing_Mouse_Gestures.htm"
+    },
+    {
+      "id": "R39",
+      "path": "sources/raw/sw_w2_instant3d_1.html",
+      "sha256": "9f6f3aa454a78e8e5f7ae824d649559769dcdd7cafa6b184d11434923cbb6661",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2021/2025",
+      "role": "unchanged-vendor-html (c_instant3d.htm — Instant3D)",
+      "url": "https://help.solidworks.com/2021/english/Solidworks/sldworks/c_instant3d.htm"
+    },
+    {
+      "id": "R40",
+      "path": "sources/raw/sw_w2_instant3d_2.html",
+      "sha256": "e4449ff8e5a92ff0a8a75baed7fb393d3bc01b2628c6a663ee2c18c64d9526c9",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2017/2025",
+      "role": "unchanged-vendor-html (c_instant3d_functionality.htm — Overview of Instant3D Functionality)",
+      "url": "https://help.solidworks.com/2017/english/SolidWorks/sldworks/c_instant3d_functionality.htm"
+    }
+  ],
+  "screens": [
+    {
+      "id": "INS-SW-05",
+      "title": "Select Other (Chọn Xuyên Lớp), 8-Way Mouse Gestures & Thước Kéo Instant3D",
+      "viewport": [
+        1366,
+        768
+      ],
+      "variants": [
+        {
+          "id": "v1-select-other-ray",
+          "label": "v1 · Select Other: Danh sách Tia chiếu Xuyên lớp + RMB Tạm Ẩn Mặt Che Khuất (Photo Booth)",
+          "preview": "approved/INS-SW-05/B01/ui/v1-select-other-ray.png",
+          "preview_sha256": "bbacd64e63a74b553bfc3cb0a5d8ac9c2bfeaaa115d020a81bc64de1dc511d3f",
+          "source_image": "approved/INS-SW-05/B01/sources/v1-select-other-ray.png",
+          "source_image_sha256": "a21fc0660ccd6255d4dcff46745a0a39645646190ee08ec1dc699cee369d9358",
+          "source_id": "R34",
+          "pdf_page": 4,
+          "printed_label": null,
+          "language": "en/vi",
+          "profile": "Photo Booth",
+          "state": "select-other-popup-active",
+          "crop": [
+            28,
+            790,
+            740,
+            420
+          ],
+          "source_limit": "ADOPT + ADAPT: Áp dụng đúng hộp nổi Select Other của SOLIDWORKS (cje1450448879739.image) nối vào SelectionArbitrator::selectOtherCandidates(), bổ sung xuyên qua cả lưới STL ScanMesh & ReferencePlane."
+        },
+        {
+          "id": "v2-mouse-gestures-8way",
+          "label": "v2 · Mouse Gestures: Vòng Bánh Xe 8 Hướng Chuột Phải Theo Ngữ Cảnh (Dark Sky)",
+          "preview": "approved/INS-SW-05/B01/ui/v2-mouse-gestures-8way.png",
+          "preview_sha256": "c8e59c2d9c086c1e237dd24c87f30312ee8c9587f7a92a6d33d90915747bdbf1",
+          "source_image": "approved/INS-SW-05/B01/sources/v2-mouse-gestures-8way.png",
+          "source_image_sha256": "88378e338e8c2b4a4651a430351d08e2e9a69cfc435eedfb842d7a4d0510e9e6",
+          "source_id": "R30",
+          "pdf_page": 2,
+          "printed_label": null,
+          "language": "en/vi",
+          "profile": "Dark Sky",
+          "state": "mouse-gestures-8way-wheel-active",
+          "crop": [
+            36,
+            28,
+            1578,
+            1550
+          ],
+          "source_limit": "ADOPT + EXCLUDE: Giữ đúng quy tắc RMB-drag > 14 px bung vòng 8 hướng (Sketch Ring / 3D Part Ring) và đưa về tâm để hủy; chủ động EXCLUDE trình kéo-thả 12 hướng & Settings Wizard rời."
+        },
+        {
+          "id": "v3-instant3d-live-ruler",
+          "label": "v3 · Instant3D: Mũi Tên Kéo 3D + Cây Thước Vạch Chia Độ Snap Chẵn mm (Photo Booth)",
+          "preview": "approved/INS-SW-05/B01/ui/v3-instant3d-live-ruler.png",
+          "preview_sha256": "551f35b422b8cd2b4d37be0fe5dd56edec92f36a9c297173c1417b3bd5c4fb5b",
+          "source_image": "approved/INS-SW-05/B01/sources/v3-instant3d-live-ruler.png",
+          "source_image_sha256": "a21fc0660ccd6255d4dcff46745a0a39645646190ee08ec1dc699cee369d9358",
+          "source_id": "R34",
+          "pdf_page": 4,
+          "printed_label": null,
+          "language": "en/vi",
+          "profile": "Photo Booth",
+          "state": "instant3d-drag-ruler-active",
+          "crop": [
+            28,
+            1790,
+            560,
+            290
+          ],
+          "source_limit": "ADAPTATION: Kết hợp thước kéo trực tiếp Instant3D (vpk1450448427758.image) đồng bộ hai chiều với FloatingCommandCard của Extrude / Cut / Offset Face."
+        }
+      ],
+      "functions": [
+        {
+          "id": "F01",
+          "label": "Hộp nổi Select Other xếp theo độ sâu tia nhìn & RMB tạm ẩn mặt cản",
+          "rule": "ADOPT + ADAPT (R35 hidd_selectother_dlg.htm): Chuột phải trên vùng chồng lấp -> chọn 'Select Other' (hoặc nút Sel Other trên Ribbon) bật hộp danh sách thực thể dọc tia chiếu từ gần ra xa (STL Mesh, Solid Face, Solid Edge, Tube, Reference Plane). Rê chuột / lăn MMB / nhấn Tab để highlight thử trên 3D; nhấn RMB vào dòng Face/STL để tạm ẩn lớp che khuất; nhấn LMB để chọn.",
+          "source": "R30 PDF1 + R34 PDF4 (R35 hidd_selectother_dlg.htm)",
+          "trigger": "RMB trên Viewport -> Select Other (hoặc phím tắt Alt+RMB / nút Ribbon).",
+          "preconditions": "Có >= 1 thực thể dưới tia chiếu con trỏ.",
+          "data_effect": "Chuyển thực thể được chọn vào công cụ đang mở hoặc vùng chọn hiện hành; tự khôi phục các mặt tạm ẩn khi đóng hộp.",
+          "cancel_or_failure": "Nhấn Esc hoặc click ra ngoài đóng hộp và khôi phục hiển thị các mặt tạm ẩn.",
+          "gate": "ADOPT_APPROVED_CANDIDATE",
+          "bbox": [
+            624,
+            349,
+            324,
+            196
+          ],
+          "variant_ids": [
+            "v1-select-other-ray"
+          ]
+        },
+        {
+          "id": "F02",
+          "label": "Bánh xe cử chỉ Chuột phải 8 hướng theo ngữ cảnh (Mouse Gestures)",
+          "rule": "ADOPT (R37 c_mouse_sestures.htm): Giữ chuột phải và kéo vượt ngưỡng 14 px hiện vòng bánh xe 8 ô quạt ngay tâm nhấn chuột; tự đổi bộ lệnh giữa 'SKETCH 2D Ring' (Line, CLine, CRect, Circle, Dim, Offset, Mirror, PTrim) và '3D PART Ring' (Sketch, Cut, Extrude, Hole, Fillet, Section, Measure, Normal To). Kéo xuyên qua ô rồi nhả chuột sẽ kích hoạt lệnh; kéo lùi về vòng tâm (< 44 px) rồi nhả sẽ hủy.",
+          "source": "R30 PDF2 (R37 c_mouse_sestures.htm)",
+          "trigger": "RMB press + drag >= 14 px trong vùng Viewport.",
+          "preconditions": "Cờ Mouse Gestures đang bật trên HUD (mặc định ON); click RMB nhả tại chỗ (< 14 px) vẫn mở menu ngữ cảnh RMB bình thường.",
+          "data_effect": "Gọi đúng Command ID tương ứng với ô hướng được chọn.",
+          "cancel_or_failure": "Nhả chuột trong vòng tròn tâm hoặc nhấn Esc hủy cử chỉ, không đổi công cụ hiện tại.",
+          "gate": "ADOPT_APPROVED_CANDIDATE",
+          "bbox": [
+            614,
+            289,
+            290,
+            290
+          ],
+          "variant_ids": [
+            "v2-mouse-gestures-8way"
+          ]
+        },
+        {
+          "id": "F03",
+          "label": "Mũi tên kéo 3D & Thước chia độ trực quan Instant3D",
+          "rule": "ADAPT (R39/R40 c_instant3d_functionality.htm): Khi mở Extrude / Cut / Offset Face hoặc chọn một feature đùn trên 3D khi bật Instant3D, hiển thị mũi tên kéo dọc pháp tuyến kèm vạch thước mm trực tiếp trên màn hình (snap chẵn 5.0 mm, giữ Shift = 0.5 mm) đồng bộ hai chiều với ô Depth / Offset.",
+          "source": "R30 PDF3 + R34 PDF4 (R40 c_instant3d_functionality.htm)",
+          "trigger": "LMB nhấn-kéo đầu mũi tên Instant3D trong Viewport.",
+          "preconditions": "Instant3D đang ON và có Sketch kín hoặc feature Extrude/Cut/Offset đang chọn.",
+          "data_effect": "Cập nhật trực tiếp chiều sâu/khoảng dời + khối Live Preview 3D; nhả chuột ghi 1 bước QUndoCommand khi chỉnh sửa trực tiếp.",
+          "cancel_or_failure": "Nhấn Esc khi đang kéo trả về kích thước ban đầu trước khi nhấn chuột.",
+          "gate": "ADAPT_APPROVED_CANDIDATE",
+          "bbox": [
+            634,
+            254,
+            335,
+            165
+          ],
+          "variant_ids": [
+            "v3-instant3d-live-ruler"
+          ]
+        },
+        {
+          "id": "F04",
+          "label": "Nút bật/tắt nhanh Instant3D & Gestures trên Ribbon / HUD",
+          "rule": "ADAPT (R39 c_instant3d.htm): Bổ sung nút 'Instant3D' & 'Sel Other' trên Tab 3. 3D Part và chip trạng thái trên HUD để bật/tắt tức thì.",
+          "source": "R30 PDF3 (R39 c_instant3d.htm)",
+          "gate": "ADAPT_APPROVED_CANDIDATE",
+          "bbox": [
+            712,
+            90,
+            156,
+            72
+          ]
+        },
+        {
+          "id": "F05-EXCLUDED",
+          "label": "Danh mục Chủ động Loại bỏ (EXCLUDE) khỏi Gói INS-SW-05",
+          "rule": "EXCLUDE (intentional-difference): Không đưa vào vòng 12 hướng Drawings, hộp thoại kéo-thả tùy biến phức tạp, SOLIDWORKS Settings Wizard (.sldreg) và kéo sửa lắp ghép Assembly Mates trong Instant3D.",
+          "source": "R30 PDF2..3 (selective Inspire scope)",
+          "gate": "EXPLICIT_EXCLUDE"
+        }
+      ],
+      "data": [
+        {
+          "id": "D01",
+          "label": "orderedRayCandidates",
+          "meaning": "Danh sách thực thể sắp theo khoảng cách tia t (mm) từ camera",
+          "source": "SelectionArbitrator + ScanBvh + SolidRaycastHelper",
+          "units": "mm",
+          "direction": "read",
+          "validity": "t > 0, hữu hạn"
+        },
+        {
+          "id": "D02",
+          "label": "gestureSectorIndex",
+          "meaning": "Chỉ số góc phần tám 0..7 tính từ vector kéo RMB",
+          "source": "MouseGestureOverlay",
+          "units": "sector (45°)",
+          "direction": "read/write",
+          "validity": "dragRadiusPx >= 14"
+        },
+        {
+          "id": "D03",
+          "label": "instant3dDragDepthMm",
+          "meaning": "Giá trị chiều sâu/offset kéo trên thước 3D có snap",
+          "source": "Instant3DManipulator <-> ExtrudeCutTool / OffsetFaceTool",
+          "units": "mm",
+          "direction": "read/write",
+          "validity": "finite, != 0 cho Extrude"
+        }
+      ],
+      "navigation": [
+        {
+          "id": "N01",
+          "label": "RMB -> Select Other",
+          "rule": "Mở danh sách chọn xuyên lớp tại con trỏ; chọn xong đóng hộp và giữ nguyên Tab/Tool hiện hành.",
+          "destination": "SelectOtherPopup",
+          "return_context": "Active 3D/Sketch Tool",
+          "cancel": "Esc / Click outside"
+        },
+        {
+          "id": "N02",
+          "label": "RMB Drag -> 8-Way Gesture",
+          "rule": "Kéo RMB >= 14 px mở bánh xe cử chỉ; nhả ở ô lệnh chuyển ngay sang công cụ đích.",
+          "destination": "Selected Command Tool",
+          "return_context": "Viewport",
+          "cancel": "Return to center (< 44 px) / Esc"
+        }
+      ],
+      "children": [],
+      "acceptance": [
+        {
+          "id": "AC01",
+          "rule": "Khi STL che mặt phẳng/mặt khối phía sau, RMB -> Select Other liệt kê đúng thứ tự gần->xa, cho RMB ẩn tạm lớp che và LMB chọn trúng mặt khuất.",
+          "expected": "Chọn được mặt/plane bị che 100% không cần xoay lật camera."
+        },
+        {
+          "id": "AC02",
+          "rule": "Click RMB ngắn (< 14 px) vẫn mở menu chuột phải; giữ RMB kéo >= 14 px hiện vòng 8 hướng đúng ngữ cảnh Sketch vs 3D Part và hủy sạch khi trả về tâm.",
+          "expected": "0 xung đột với RMB context menu hiện có."
+        },
+        {
+          "id": "AC03",
+          "rule": "Kéo mũi tên Instant3D cập nhật mượt thước chia vạch mm, khối Preview 3D và ô số trên FloatingCommandCard.",
+          "expected": "Đồng bộ chính xác hai chiều + hỗ trợ Ctrl+Z."
+        }
+      ],
+      "open_items": [
+        "DEFERRED PER USER INSTRUCTION: Module chấn tôn Sheet Metal (Base Flange / Edge Flange / Flat Pattern) được hoãn sang giai đoạn riêng sau."
+      ]
+    }
+  ],
+  "mode": "approved",
+  "baseline_id": "B01"
+}

@@ -5,13 +5,16 @@
 
 #pragma once
 
-#include <QTreeWidget>
 #include <QMap>
+#include <QTreeWidget>
+#include <vector>
 
 // Forward declarations
 namespace TubeCAD::Model {
     class IFeature;
+    class PartDocument;
     class Sketch;
+    struct ReferencePlane;
 }
 
 /**
@@ -40,21 +43,38 @@ public:
 
     void clear();
     void addOriginItem();
+    void syncReferencePlanes(const std::vector<TubeCAD::Model::ReferencePlane>& planes);
     void addSketch(TubeCAD::Model::Sketch* sketch);
     void removeSketch(TubeCAD::Model::Sketch* sketch);
     void addFeature(TubeCAD::Model::IFeature* feature);
     void removeFeature(int featureId);
     void updateFeature(int featureId);
     void setFeatureError(int featureId, const QString& error);
+    void setRollbackVisualState(const TubeCAD::Model::PartDocument* doc);
+    void highlightDependencyChain(const std::vector<int>& parentIds, const std::vector<int>& childIds);
+    void selectPlaneItem(int planeId);
+    void selectSketchItem(int sketchId);
+    void selectFeatureItem(int featureId);
+    void clearTreeSelection();
 
 signals:
+    void sketchSelected(TubeCAD::Model::Sketch* sketch);
     void sketchDoubleClicked(TubeCAD::Model::Sketch* sketch);
+    void editSketchPlaneRequested(TubeCAD::Model::Sketch* sketch);
+    void sketchToggleVisibilityRequested(TubeCAD::Model::Sketch* sketch);
     void deleteSketchRequested(TubeCAD::Model::Sketch* sketch);
     void featureSelected(TubeCAD::Model::IFeature* feature);
     void featureDoubleClicked(TubeCAD::Model::IFeature* feature);
     void suppressFeature(int featureId, bool suppress);
     void deleteFeatureRequested(int featureId);
     void editFeatureRequested(int featureId);
+    void rollbackToFeatureRequested(int featureId);
+    void rollToEndRequested();
+    void whatsWrongRequested(int featureId);
+    void planeSelected(int planeId);
+    void planeDoubleClicked(int planeId);  // Emitted when reference plane is double-clicked
+    void planeNormalToRequested(int planeId);
+    void planeToggleVisibilityRequested(int planeId);
 
 protected:
     void contextMenuEvent(QContextMenuEvent* event) override;

@@ -1,0 +1,1714 @@
+{
+  "schema_version": 1,
+  "project": "TubeCAD × SOLIDWORKS Sheet Metal Inspire — Wave 3 Complete Draft Suite (INS-SW-09..12 + UP-01..UP-06)",
+  "sources": [
+    {
+      "id": "R60",
+      "path": "sources/R60_SW2026_SheetMetal_Toolbar_Rules_BaseFlange.pdf",
+      "sha256": "8e9e32f10d4c9f4468ad092fa3e19a62861e4f3db5039a4ad41fd7d5949cfb3e",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "supplementary-behavior-compendium-pdf (verbatim Dassault Systemes SOLIDWORKS 2026 text + unmodified official vendor figures; primary UI shell remains TubeCAD Desktop UI v2.0 Photo Booth / Dark Sky)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_Bend_Positions.htm"
+    },
+    {
+      "id": "R61",
+      "path": "sources/R61_SW2026_Edge_Miter_Hem_Jog_SketchedBend.pdf",
+      "sha256": "14b835bd6219122fdc3f29b9b1dc19f7907e26e44ed89cc921f171647a807bb8",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "supplementary-behavior-compendium-pdf (verbatim Dassault Systemes SOLIDWORKS 2026 text + unmodified official vendor figures; primary UI shell remains TubeCAD Desktop UI v2.0 Photo Booth / Dark Sky)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_FEAT_SM_EDGE_FLANGE.htm"
+    },
+    {
+      "id": "R62",
+      "path": "sources/R62_SW2026_Corners_Relief_Cuts_TabSlot_Convert_Rip.pdf",
+      "sha256": "bad9251391d2959f1d8e8394bb6173163fff4fa3bf76969dd2ee12c0342fc3b3",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "supplementary-behavior-compendium-pdf (verbatim Dassault Systemes SOLIDWORKS 2026 text + unmodified official vendor figures; primary UI shell remains TubeCAD Desktop UI v2.0 Photo Booth / Dark Sky)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_closed_corners.htm"
+    },
+    {
+      "id": "R63",
+      "path": "sources/R63_SW2026_FlatPattern_DXF_Forming_Advanced_Audit.pdf",
+      "sha256": "978323e9e075d9dd65f0e2026f3ea8abf238f2d4c5a837264ec42f5936338ddc",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "supplementary-behavior-compendium-pdf (verbatim Dassault Systemes SOLIDWORKS 2026 text + unmodified official vendor figures; primary UI shell remains TubeCAD Desktop UI v2.0 Photo Booth / Dark Sky)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/r_flat_pattern_propertymanager.htm"
+    },
+    {
+      "id": "R64",
+      "path": "sources/raw/sw_sm_toolbar.html",
+      "sha256": "5e28dfa24c5afeaea8fc6bb0607d637bd32769c6062d8c7e60968303c286c1cc",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (r_sheet_metal_toolbar.htm — Sheet Metal Toolbar)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/r_sheet_metal_toolbar.htm"
+    },
+    {
+      "id": "R65",
+      "path": "sources/raw/sw_sm_sheet_metal_pm.html",
+      "sha256": "07fefc28faeb51e5c64bdf38587f273be7446d333d23047bc446da598840934e",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (HIDD_SHEET_METAL_FEATURE.htm — Editing the Default Bend Radius, Bend Allowance, Bend Deduction, or Relief Type)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_SHEET_METAL_FEATURE.htm"
+    },
+    {
+      "id": "R66",
+      "path": "sources/raw/sw_sm_base_flange_pm.html",
+      "sha256": "43f146b3b959a12107af2815e634df00e13588c5d5cf96db1ae4a5feb6fd2188",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (r_base_flange_propertymanager.htm — Base Flange PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/r_base_flange_propertymanager.htm"
+    },
+    {
+      "id": "R67",
+      "path": "sources/raw/sw_sm_bend_allowance.html",
+      "sha256": "b08f3225f2790fef7b885675243deb7fff01ab67f7afd054c04413a9afd9ee81",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (c_bend_allowance_and_bend_deduction.htm — Bend Allowance and Bend Deduction)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_bend_allowance_and_bend_deduction.htm"
+    },
+    {
+      "id": "R68",
+      "path": "sources/raw/sw_sm_k_factor.html",
+      "sha256": "8913b9d75e0b137390c61fd868cfa5b0a213e6369125a594bbbdaa0e4af65e88",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (c_K_Factor.htm — K-Factor)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_K_Factor.htm"
+    },
+    {
+      "id": "R69",
+      "path": "sources/raw/sw_sm_gauge_tables.html",
+      "sha256": "dc3a34e82ef496616f4f3b314ee46e75f3709828c7d6fb89fc926decdd56c26d",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (c_Sheet_Metal_Gauge_Tables.htm — Sheet Metal Gauge Tables)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_Sheet_Metal_Gauge_Tables.htm"
+    },
+    {
+      "id": "R70",
+      "path": "sources/raw/sw_sm_bend_calc_tables.html",
+      "sha256": "a9f927478fa5f1a3abc8825ec76b136bfa54c23ad4fe3fde3c06e337e46a0103",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (c_bend_calculation_tables.htm — Bend Calculation Tables)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_bend_calculation_tables.htm"
+    },
+    {
+      "id": "R71",
+      "path": "sources/raw/sw_sm_bend_positions.html",
+      "sha256": "e977b09fa38f3fe81f89f788e793aaf1c1a07a92116f71ab0c4ec82cee076274",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (c_Bend_Positions.htm — Bend Positions)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_Bend_Positions.htm"
+    },
+    {
+      "id": "R72",
+      "path": "sources/raw/sw_sm_edge_flange_pm.html",
+      "sha256": "7216cc883abea64a5955260869f362b977aa913c594dbe3df1457d1a9f6473e1",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (HIDD_FEAT_SM_EDGE_FLANGE.htm — Edge-Flange PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_FEAT_SM_EDGE_FLANGE.htm"
+    },
+    {
+      "id": "R73",
+      "path": "sources/raw/sw_sm_miter_flange_pm.html",
+      "sha256": "c8028d23d54d810dfd4031695638f8a2decfb26af426790fd95e7399cdd2791c",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (HIDD_SHEET_METAL_DVE_MITERED_FLANGE.htm — Miter Flange PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_SHEET_METAL_DVE_MITERED_FLANGE.htm"
+    },
+    {
+      "id": "R74",
+      "path": "sources/raw/sw_sm_hem_pm.html",
+      "sha256": "d1278eed22af692b149ec9f6c1232b0078c41b15227dd1180e4629081b1ed163",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (HIDD_SM_HEM.htm — Hem PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_SM_HEM.htm"
+    },
+    {
+      "id": "R75",
+      "path": "sources/raw/sw_sm_jogs.html",
+      "sha256": "09b7aedf638b899187ed1e3eb9f76b8ce89359b0ccebf16a2ce294f98290d7e7",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (c_Jogs.htm — Jogs)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_Jogs.htm"
+    },
+    {
+      "id": "R76",
+      "path": "sources/raw/sw_sm_sketched_bend_pm.html",
+      "sha256": "d9be1419b548a11b7e623f8a71dc04159508d8d58eb7f5ccc122751e1da4b1e9",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (HIDD_SHEET_METAL_DVE_3D_BEND.htm — Sketched Bend PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_SHEET_METAL_DVE_3D_BEND.htm"
+    },
+    {
+      "id": "R77",
+      "path": "sources/raw/sw_sm_closed_corners.html",
+      "sha256": "125f4f9252b1968a1d87d6df1286fc4cdb03ad1d4d93af32589dbdb4a9d994a3",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (c_closed_corners.htm — Closed Corners and the Closed Corner PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_closed_corners.htm"
+    },
+    {
+      "id": "R78",
+      "path": "sources/raw/sw_sm_welded_corner_pm.html",
+      "sha256": "7ecfa3af642ff4a501f70a96f38ee689bc42039910dd26f896621d97d49c538e",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (HIDD_SHEET_METAL_WELD_BEAD.htm — Welded Corner PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_SHEET_METAL_WELD_BEAD.htm"
+    },
+    {
+      "id": "R79",
+      "path": "sources/raw/sw_sm_break_corner_pm.html",
+      "sha256": "b46716930b55701506090caedc6c121bac370d2d69cc10e9e7a82677d44ae054",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (HIDD_SHEET_METAL_BREAK_CORNER.htm — Break Corner/Corner-Trim PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_SHEET_METAL_BREAK_CORNER.htm"
+    },
+    {
+      "id": "R80",
+      "path": "sources/raw/sw_sm_corner_relief_pm.html",
+      "sha256": "6630a4927425438173d582161743f2cc5c75225a34cc600d0ac861bf0bc8a48b",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (HIDD_SHEET_METAL_CORNER_RELIEF.htm — Corner Relief PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_SHEET_METAL_CORNER_RELIEF.htm"
+    },
+    {
+      "id": "R81",
+      "path": "sources/raw/sw_sm_normal_cut_pm.html",
+      "sha256": "1b9dc6bf4fc9dc5e403e20e7d5aa6d8696abd6a66efb2a623c2f1ca351672133",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (r_normal_cut_propertymanager.htm — Normal Cut PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/r_normal_cut_propertymanager.htm"
+    },
+    {
+      "id": "R82",
+      "path": "sources/raw/sw_sm_bend_notch_pm.html",
+      "sha256": "21094b0282970aa6398aeeb36b9edc025dc7a1fb8c197af429d8622359134f35",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (r_bend_notch_propertymanager.htm — Bend Notch PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/r_bend_notch_propertymanager.htm"
+    },
+    {
+      "id": "R83",
+      "path": "sources/raw/sw_sm_tab_slot_pm.html",
+      "sha256": "ca3d3f66f49af6697de56b20dcd8c97604ed8f78bf13fb872ebe30bb48350310",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (r_tab_slot_propertymanager.htm — Tab and Slot PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/r_tab_slot_propertymanager.htm"
+    },
+    {
+      "id": "R84",
+      "path": "sources/raw/sw_sm_convert_sm_pm.html",
+      "sha256": "7c1b625bf5ccd2e577ae94ec7aa7365c67da0e686c6dd3d58fc0f0a47296e99e",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (HIDD_DVE_CONVERT_TO_SM.htm — Convert To Sheet Metal PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_DVE_CONVERT_TO_SM.htm"
+    },
+    {
+      "id": "R85",
+      "path": "sources/raw/sw_sm_rip_pm.html",
+      "sha256": "9cc366e98c6fd15523d39ccb7e73939443fc3ae1beafff429653541b759d0bbd",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (r_rip_pm.htm — Rip PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/r_rip_pm.htm"
+    },
+    {
+      "id": "R86",
+      "path": "sources/raw/sw_sm_insert_bends.html",
+      "sha256": "bd62c4c88bb3d1b47cd1ad3b76a0961f00f74a73e135127093b7078350ab6073",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (c_Insert_Bends.htm — Insert Bends)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_Insert_Bends.htm"
+    },
+    {
+      "id": "R87",
+      "path": "sources/raw/sw_sm_unfold_fold.html",
+      "sha256": "8b641228bbaefaa53b7cb3dea3a48f786d4cf1979fc81490b7c91d2a544d2fa5",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (t_Flattening_Sheet_Metal_Bends.htm — Flattening Sheet Metal Bends)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/t_Flattening_Sheet_Metal_Bends.htm"
+    },
+    {
+      "id": "R88",
+      "path": "sources/raw/sw_sm_flat_pattern_pm.html",
+      "sha256": "8bf2db5cd87911aaf8c7d91895841398cb32e470eee020756bcaff6bd01e4054",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (r_flat_pattern_propertymanager.htm — Flat-Pattern PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/r_flat_pattern_propertymanager.htm"
+    },
+    {
+      "id": "R89",
+      "path": "sources/raw/sw_sm_dxf_export_pm.html",
+      "sha256": "f3a872c9465fcd275b5623b9c55642fbe5d0ecc38fe0b4b79afc5c2014f78837",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (HIDD_DVE_PART_EXPORT_OPTIONS.htm — DXF/DWG Output PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_DVE_PART_EXPORT_OPTIONS.htm"
+    },
+    {
+      "id": "R90",
+      "path": "sources/raw/sw_sm_dxf_saving.html",
+      "sha256": "5a282bbb0de5e950e15e0b07aec0a16168070614a02494056e79958f15cc9053",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (t_Saving_Sheet_Metal_Flat_Patterns_DXF_Files.htm — Saving Sheet Metal Flat Patterns as DXF Files)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/t_Saving_Sheet_Metal_Flat_Patterns_DXF_Files.htm"
+    },
+    {
+      "id": "R91",
+      "path": "sources/raw/sw_sm_bend_reorder.html",
+      "sha256": "04ab6a378345c649407bcaf1e590da2c3223a3f9cb9cd246855043de84e1882f",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (HIDD_BEND_REORDER.htm — Reordering Bends)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_BEND_REORDER.htm"
+    },
+    {
+      "id": "R92",
+      "path": "sources/raw/sw_sm_no_bends.html",
+      "sha256": "b61727d1b459d208ba5717163b9de5a47f3c6363bce3617cf9efa39f4754d21f",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (c_No_Bends.htm — No Bends)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_No_Bends.htm"
+    },
+    {
+      "id": "R93",
+      "path": "sources/raw/sw_sm_lofted_bends_pm.html",
+      "sha256": "9fc0c2cd5e617b407e4d608fe31085ba1a90ca303b39eb907ac9e4db9e3776cc",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (r_lofted_bends_pm.htm — Lofted Bends PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/r_lofted_bends_pm.htm"
+    },
+    {
+      "id": "R94",
+      "path": "sources/raw/sw_sm_swept_flange_pm.html",
+      "sha256": "8baf0fc180b7701711b8f5501c2052984da8c4dfa790c59ce19067b194b900f5",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (HIDD_SHEET_METAL_DVE_SWEPT_FLANGE.htm — Swept Flange PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_SHEET_METAL_DVE_SWEPT_FLANGE.htm"
+    },
+    {
+      "id": "R95",
+      "path": "sources/raw/sw_sm_forming_tool_pm.html",
+      "sha256": "6d50b87d46a47fcd6fdbd771f2b7c61035d19cce42928e54e9b79e4084b5aae9",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (HIDD_DVE_FORM_FEATURE.htm — Form Tool Feature PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_DVE_FORM_FEATURE.htm"
+    },
+    {
+      "id": "R96",
+      "path": "sources/raw/sw_sm_stamp_pm.html",
+      "sha256": "d43e2436345deb1034215de4b50ba9620fcb05e2d77b8de7a7bfc74bdacb2c8e",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (r_stamp_propertymanager_oh.htm — Stamp PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/r_stamp_propertymanager_oh.htm"
+    },
+    {
+      "id": "R97",
+      "path": "sources/raw/sw_sm_gusset_pm.html",
+      "sha256": "9050c0f8308b15e9c7f1191a5cd2266d6bf172b8cfa514d68e926669bf3d2661",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (r_sheet_metal_gusset_pm.htm — Sheet Metal Gusset PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/r_sheet_metal_gusset_pm.htm"
+    },
+    {
+      "id": "R98",
+      "path": "sources/raw/sw_sm_cross_break_pm.html",
+      "sha256": "a8f754aa51754ee13d6e5db09300e718d19ef6121322f0acea2920fc7943ff46",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (HIDD_SHEET_METAL_CROSS_BREAK.htm — Cross Break PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_SHEET_METAL_CROSS_BREAK.htm"
+    },
+    {
+      "id": "R99",
+      "path": "sources/raw/sw_sm_vent_pm.html",
+      "sha256": "c1f7470181233db9059134efe0f57598a9e81cf6b4a3050bf1599a2f1b99daa2",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (HIDD_DVE_VENT.htm — Vent PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_DVE_VENT.htm"
+    }
+  ],
+  "screens": [
+    {
+      "id": "INS-SW-09",
+      "title": "Sheet Metal Ribbon, Shop Rules (UP-02) & Base Flange + STL (UP-06)",
+      "viewport": [
+        1366,
+        768
+      ],
+      "prototype": "drafts/ins-sw-09/prototype.html",
+      "variants": [
+        {
+          "id": "v1-sm-ribbon-base-flange-light",
+          "label": "v1 · Sheet Metal Ribbon & Base Flange Contour trên FitPlane1 STL (Light)",
+          "preview": "drafts/ins-sw-09/captures/v1-sm-ribbon-base-flange-light.png",
+          "preview_sha256": "c518e2fefcbc1ad7eb0fcce3240f2d4991504effb7bb1ab98244a771d6a1b814",
+          "source_image": "sources/render-r60-v2/pdf-001.png",
+          "source_image_sha256": "1cd7ae8eed5733c0f3c3d00c3be7f78b550b889e7708fd2ab40f3caf8e85b042",
+          "source_id": "R60",
+          "pdf_page": 1,
+          "printed_label": null,
+          "language": "en/vi",
+          "profile": "Photo Booth",
+          "state": "base-flange-contour-stl-active",
+          "crop": [
+            42,
+            270,
+            1106,
+            860
+          ],
+          "source_limit": "ADAPT_INTENTIONAL + UPGRADE (UP-02, UP-06): Quy hoạch 27 lệnh SW 2026 Sheet Metal Toolbar (R64) vào Tab thứ 6 mới (\"Sheet Metal\", đặt tại vị trí #3 giữa Sketch và Tube & Weldments) trên CommandManagerBarV2 (4 nhóm, 3 cấp SVG, 0 trùng icon ở 1366x768); gắn Base Flange / Tab vào Shop Rule SS400 2.0mm V16 và cho phép dựng trực tiếp trên FitPlane1 / Live Section STL."
+        },
+        {
+          "id": "v2-shop-rules-kfactor-dark",
+          "label": "v2 · Unified Shop Rules (UP-02) & Live K-Factor / BA / BD Math (Dark)",
+          "preview": "drafts/ins-sw-09/captures/v2-shop-rules-kfactor-dark.png",
+          "preview_sha256": "8582e89a443830e2d5fc6b118de2d5f20ff69a11e4eb770598bf7149698891f2",
+          "source_image": "sources/render-r60-v2/pdf-005.png",
+          "source_image_sha256": "cb018e51c78cf78dc841344509750b613d5ce3d020ce0355b3512c4538d6a7a6",
+          "source_id": "R60",
+          "pdf_page": 5,
+          "printed_label": null,
+          "language": "en/vi",
+          "profile": "Dark Sky",
+          "state": "shop-rules-kfactor-math-active",
+          "crop": [
+            42,
+            70,
+            1106,
+            1380
+          ],
+          "source_limit": "UPGRADE (UP-02 Fusion/Inventor): Gộp vật liệu, Gauge/Thickness T, Inside Radius R, K-Factor/BA/BD, V-Die và Auto-Relief vào 1 Shop Rule preset duy nhất; giữ tương thích công thức BA = pi*(R+K*T)*A/180 và BD = 2*OSSB - BA của SOLIDWORKS (R67/R68)."
+        }
+      ],
+      "functions": [
+        {
+          "id": "F01",
+          "label": "Sheet Metal CommandManager Domain Tab #3 (3-Tier Vector Ribbon)",
+          "disposition": "ADAPT_INTENTIONAL",
+          "upgrade_source": "TubeCAD Desktop UI v2.0 CommandManagerBarV2 (SPEC_DESKTOP_UI_V2)",
+          "rule": "Thêm Domain Tab \"Sheet Metal\" sát đáy Ribbon giữa \"Sketch\" và \"Tube & Weldments\", phân tầng 3 cấp bằng 21 vector SVG riêng biệt (0 trùng lặp, 0 emoji, 0 cắt chữ ở 1366x768 trên cả Photo Booth & Dark Sky): BASE & RULES | FLANGES & BENDS | CORNERS & CUTS | FLAT, DFM & EXPORT; mọi lệnh đều tìm thấy qua Command Finder [S].",
+          "source": "R60 PDF1 (R64 r_sheet_metal_toolbar.htm) + SPEC_DESKTOP_UI_V2",
+          "trigger": "Click Tab \"Sheet Metal\" hoặc tìm lệnh qua Command Finder [S].",
+          "preconditions": "Tài liệu Part đang mở.",
+          "data_effect": "Chuyển dải Ribbon sang cụm công cụ Sheet Metal và phát tín hiệu QAbstractButton::toggled chuẩn UIA.",
+          "cancel_or_failure": "Esc trả về trạng thái rảnh; giữ nguyên Tab hiện hành.",
+          "gate": "DESIGN_REVIEW_PENDING",
+          "bbox": [
+            0,
+            34,
+            1366,
+            102
+          ],
+          "variant_ids": [
+            "v1-sm-ribbon-base-flange-light",
+            "v2-shop-rules-kfactor-dark"
+          ],
+          "behavior_contract": {
+            "selection_sync": "Chuyển Tab không làm mất đối tượng đang chọn trong Feature History / 3D Viewport / Instant Measure; bật sáng trạng thái active pill khi lệnh modal đang mở.",
+            "parameters_defaults": "6 Domain Tabs (Features | Sketch | Sheet Metal | Tube & Weldments | 3D Scan | Evaluate & Export); 4 nhóm lệnh: BASE & RULES, FLANGES & BENDS, CORNERS & CUTS, FLAT/DFM/EXPORT.",
+            "affordances": "100% Vector SVG sắc nét (FusionSvgRenderer), hover pill, active blue border #0696D7/#38BDF8, tooltip mô tả đầy đủ phím tắt và nhóm lệnh.",
+            "math_protocol": "N/A (UI Shell Layer 4; tuân thủ MainWindow.cpp <= 380 dòng qua ModernRibbonSpecs.cpp).",
+            "lifecycle": "Đồng bộ trạng thái enable/disable theo ngữ cảnh (vd lệnh Edge Flange/Flatten sáng khi có >= 1 Sheet-Metal Body; Bend Notch sáng khi đang xem Flat/Tri-View).",
+            "edge_cases": "Không tràn ngang ở 1366x768; hỗ trợ bộ gõ tiếng Việt IME và phím tắt [S] Command Finder."
+          },
+          "benchmark_ids": [
+            "GB-SM-UI-01"
+          ]
+        },
+        {
+          "id": "F02",
+          "label": "Unified Shop Sheet-Metal Rules (UP-02) & Root Sheet-Metal Bend Parameters",
+          "disposition": "UPGRADE",
+          "upgrade_source": "UP-02 (Autodesk Fusion 360 / Inventor Sheet Metal Rules)",
+          "rule": "Hợp nhất Material, Thickness T, Inside Bend Radius R, V-Die, Bend Allowance (K-Factor / BA / BD / Bend Calculation Table), Auto-Relief (Rectangular / Obround / Tear, Ratio) và Default Corner Gap vào 1 preset \"Shop Sheet-Metal Rule\" (sẵn bộ xưởng VN: SS400 / Inox 304 / Al 5052 x 1.0..6.0 mm x V8..V50). Đổi 1 Rule tự động cập nhật đồng bộ toàn bộ chi tiết trừ các đường chấn có Local Override; vẫn cho nhập/xuất SW Gauge Table CSV.",
+          "source": "R60 PDF2,5,7,8,10 (R65/R67/R68/R69/R70) + Benchmark UP-02",
+          "trigger": "Click \"Shop Rules\" trên Ribbon, Double-Click node \"Sheet-Metal\" trên Feature Tree, hoặc chọn Rule ngay trong thẻ Base Flange.",
+          "preconditions": "Luôn khả dụng; áp dụng cho Sheet-Metal Body hiện hành hoặc làm mặc định cho body mới.",
+          "data_effect": "Cập nhật SheetMetalRuleSpec trên PartDocument, tính lại toàn bộ Bend Tree 3D + Flat Pattern 2D + ngưỡng V-Die DFM trong 1 bước QUndoCommand.",
+          "cancel_or_failure": "Esc / Cancel khôi phục nguyên Rule cũ không làm bẩn cây lịch sử; từ chối T <= 0, R <= 0, K ngoài (0, 1).",
+          "gate": "DESIGN_REVIEW_PENDING",
+          "bbox": [
+            256,
+            148,
+            274,
+            362
+          ],
+          "variant_ids": [
+            "v2-shop-rules-kfactor-dark"
+          ],
+          "behavior_contract": {
+            "selection_sync": "Đổi Rule trong Card lập tức cập nhật huy hiệu cạnh node \"Sheet-Metal\" ở Feature History, bảng Bend Table và chỉ số BA/BD trên EngineeringStatusBarV2.",
+            "parameters_defaults": "Default: SS400-2.0-V16 (T=2.0 mm, R=2.0 mm, V-Die=V16, K=0.42, Auto-Relief=Obround 0.5*T, Corner Gap=0.50 mm). Modes allowance: K-Factor | Bend Allowance | Bend Deduction | Bend Table CSV.",
+            "affordances": "Segmented material switcher (SS400 | Inox 304 | Al 5052 | Custom), live equation verification panel (BA, OSSB, BD, L_flat), checkbox \"Sync All Bends (Keep Local Overrides)\".",
+            "math_protocol": "BA = pi*(R + K*T)*(A/180); OSSB = tan(A/2)*(R + T); BD = 2*OSSB - BA; L_flat(OVS) = L1 + L2 - BD; sai số chiều dài triển khai <= 0.01 mm; hỗ trợ bảng góc ISO/DIN Bend Calculation.",
+            "lifecycle": "Edit in-place trên node Sheet-Metal, QUndoCommand nguyên tử, lưu/nạp JSON .tcproj schema v3 (tương thích ngược v2), đồng bộ TubeScript sheet_rule(...) trên Desktop & WASM.",
+            "edge_cases": "Từ chối K <= 0 hoặc K >= 1, T <= 0.1 mm hoặc R < 0.05 mm; cảnh báo ngay nếu R < 0.8*T trên Inox/Nhôm cứng hoặc V-Die < 6*T."
+          },
+          "benchmark_ids": [
+            "GB-SM-01",
+            "GB-SM-02",
+            "GB-SM-NEG-05"
+          ]
+        },
+        {
+          "id": "F03",
+          "label": "Base Flange / Tab + Open-Sketch Contour Flange + STL Fit Plane Start (UP-06)",
+          "disposition": "UPGRADE",
+          "upgrade_source": "UP-02 (Shop Rules) + UP-03 (Solid Edge Contour Flange) + UP-06 (TubeCAD STL Fit Plane / Live Section)",
+          "rule": "Sketch kín trên Base Plane / FitPlane STL / Live Section -> đùn tấm phẳng độ dày T theo Shop Rule (nếu đồng phẳng & chạm Sheet-Metal Body sẵn có -> tự hành xử như \"Tab\" nối gộp Merge Result). Sketch hở đa đoạn (chữ L/U/Z) -> tự nhận diện Contour Flange đa đoạn chấn, tự bo góc bằng Inside Radius R tại mọi đỉnh nối, hỗ trợ Direction 1 & 2 (Blind / Mid-Plane / Up to Vertex / Up to Surface / Up to STL).",
+          "source": "R60 PDF3-4 (R66 r_base_flange_propertymanager.htm) + Benchmark UP-02, UP-06",
+          "trigger": "Click \"Base Flange / Tab\" trên Ribbon (hỗ trợ cả Pre-select Sketch/FitPlane lẫn Tool-First tự mở Sketch).",
+          "preconditions": "Có Sketch 2D hợp lệ (kín hoặc hở liên tục không tự cắt) hoặc chọn Plane/FitPlane STL để vẽ ngay.",
+          "data_effect": "Tạo node Root \"Sheet-Metal\" (nếu chưa có) + BaseFlangeFeature (gồm Bend Tree các cung trụ tự sinh nếu là Sketch hở) vào BodyRegistry.",
+          "cancel_or_failure": "Esc / Cancel hủy sạch Ghost Preview 3D, không tạo node Sheet-Metal mồ côi.",
+          "gate": "DESIGN_REVIEW_PENDING",
+          "bbox": [
+            256,
+            148,
+            256,
+            366
+          ],
+          "variant_ids": [
+            "v1-sm-ribbon-base-flange-light"
+          ],
+          "behavior_contract": {
+            "selection_sync": "Pre-select Sketch hoặc FitPlane1 từ Tree/3D điền ngay Selection Chip; hỗ trợ Tool-First (chưa có Sketch -> nhắc chọn mặt/FitPlane STL -> tự vào Sketch 2D -> Exit Sketch nhảy thẳng vào Base Flange).",
+            "parameters_defaults": "Shop Rule (default active preset), From (Sketch Plane / Offset / Surface), Direction 1/2 (Blind / Mid-Plane / Up to Vertex / Up to Surface / Up to STL, default Mid-Plane 80mm cho open contour), Thickness T (kế thừa Rule), Reverse Direction, Symmetric, Override K/Auto-Relief (collapsed).",
+            "affordances": "Live 3D B-Rep preview (thân xanh cyan, vùng trụ uốn tô vàng hổ phách), mũi tên kéo chiều sâu D1, nút nổi \"⇄ Flip Thickness\" trên canvas, 1 banner tổng hợp số bend & Min Flange DFM.",
+            "math_protocol": "OCCT 7.9.0: Closed wire -> Planar plate + BRepPrimAPI_MakePrism(T); Open polyline -> Offset 2D chính xác giữ tiếp tuyến G1 tại cung tròn R_in / R_out = R_in + T, sinh BendNode với góc A chính xác <= 0.001 deg & thể tích dương BRepCheck valid.",
+            "lifecycle": "Double-Click / RMB Edit Feature in-place (chuyển giữa Open/Closed Sketch an toàn), Rollback, Suppress, Undo/Redo, .tcproj roundtrip, TubeScript base_flange(...) trên Desktop & WASM.",
+            "edge_cases": "Từ chối sketch hở tự giao hoặc đoạn ngắn hơn R+T gây mất cạnh bo; báo ERR_SKETCH_SELF_INTERSECT không phá hỏng document."
+          },
+          "benchmark_ids": [
+            "GB-SM-01",
+            "GB-SM-03",
+            "GB-SM-13",
+            "GB-SM-NEG-01"
+          ]
+        },
+        {
+          "id": "F04",
+          "label": "Sheet-Metal Feature History Tree, Bend Tree & Entities DFM Pill",
+          "disposition": "ADAPT_INTENTIONAL",
+          "upgrade_source": "TubeCAD DualZoneSidebarPanel (SPEC_DESKTOP_UI_V2)",
+          "rule": "Hiển thị cây Feature History chuẩn SOLIDWORKS trên DualZoneSidebarPanel: node gốc \"Sheet-Metal\" gắn huy hiệu Rule, feature lồng Sketch con, node \"Flat-Pattern1\" ở đáy cây trên Rollback Bar hổ phách; ngăn dưới \"ENTITIES & BOM\" hiển thị Sheet-Metal Bodies (kèm kích thước phôi Blank LxW & số đường chấn) cùng nút \"DFM: Brake OK / Alert\".",
+          "source": "R60 PDF2 (R65 HIDD_SHEET_METAL_FEATURE.htm) + SPEC_DESKTOP_UI_V2",
+          "trigger": "Tự động cập nhật khi có Sheet-Metal Body; click/RMB trên từng node để Edit / Suppress / Rollback / Export DXF.",
+          "preconditions": "Có >= 1 Sheet-Metal Body trong PartDocument.",
+          "data_effect": "Đồng bộ 3 chiều Feature Tree <-> 3D Viewport <-> Tri-View 2D & Bend Table.",
+          "cancel_or_failure": "Filter box (:sheet, :bend, :dfm) lọc tức thì không làm mất dữ liệu.",
+          "gate": "DESIGN_REVIEW_PENDING",
+          "bbox": [
+            0,
+            136,
+            244,
+            606
+          ],
+          "variant_ids": [
+            "v1-sm-ribbon-base-flange-light",
+            "v2-shop-rules-kfactor-dark"
+          ],
+          "behavior_contract": {
+            "selection_sync": "Click bất kỳ node Sheet-Metal Feature hoặc Body nào sẽ đồng bộ highlight 3D face/bend, Tri-View 2D bend line, Selection Breadcrumb và Instant Measure.",
+            "parameters_defaults": "Mặc định thu gọn \"Origin & Base Planes (4)\", mở sẵn \"Sheet-Metal\" và ngăn \"Sheet-Metal Bodies (N)\"; Rollback Bar ở cuối cây.",
+            "affordances": "Huy hiệu màu (SS400 2mm xanh ngọc, ETCH tím magenta, DFM đỏ), thanh kéo Rollback Bar hổ phách, pill \"DFM: Brake OK / N Alert\" 1 dòng không gãy.",
+            "math_protocol": "Tính lại Bounding Box phôi phẳng (Blank L x W x T) và tổng số bend O(N_bends) sau mỗi recompute.",
+            "lifecycle": "Hỗ trợ đầy đủ RMB Edit Feature, Edit Sketch, Suppress/Unsuppress, Rollback to Here, Export Flat DXF 1:1 trực tiếp từ Body hoặc Flat-Pattern1.",
+            "edge_cases": "Đa thân Sheet-Metal (Multi-body Sheet Metal) hiển thị mỗi body với Rule/Blank/Bend Count độc lập không đè nhau."
+          },
+          "benchmark_ids": [
+            "GB-SM-UI-01"
+          ]
+        }
+      ],
+      "data": [
+        {
+          "id": "D01",
+          "label": "ShopSheetMetalRule",
+          "meaning": "Bộ quy chuẩn chấn tôn xưởng hợp nhất (Material, T, R_in, V-Die, AllowanceMode, K-Factor/BA/BD, ReliefType, ReliefRatio, DefaultCornerGap)",
+          "source": "TubeCAD.SheetMetalCore::ShopRuleCatalog",
+          "units": "mm / ratio / deg",
+          "direction": "read/write",
+          "validity": "T > 0.1, R >= 0.05, 0 < K < 1, V > 0"
+        },
+        {
+          "id": "D02",
+          "label": "BaseFlangeSpec",
+          "meaning": "Tham số Base Flange / Tab / Open Contour Flange (sketchId, hostPlaneRef, isOpenContour, dir1/2, depthMm, upToStlGapMm, reverseThickness, localOverride)",
+          "source": "TubeCAD.Model::BaseFlangeFeature",
+          "units": "mm",
+          "direction": "read/write",
+          "validity": "valid non-self-intersecting sketch"
+        },
+        {
+          "id": "D03",
+          "label": "BendCalculationReadout",
+          "meaning": "Kết quả toán học triển khai live (neutralOffsetMm, bendAllowanceMm, ossbMm, bendDeductionMm, blankWidthMm, blankLengthMm)",
+          "source": "TubeCAD.SheetMetalCore::BendMath",
+          "units": "mm",
+          "direction": "read",
+          "validity": "finite, error <= 0.01 mm"
+        }
+      ],
+      "navigation": [
+        {
+          "id": "N01",
+          "label": "Ribbon Sheet Metal -> Base Flange / Shop Rules",
+          "rule": "Mở FloatingCommandCard neo cạnh phải Sidebar (256px) không che Feature Tree; giữ nguyên HUD & Viewport 3D.",
+          "destination": "FloatingCommandCard",
+          "return_context": "Sheet Metal Tab Idle",
+          "cancel": "Esc / ✕"
+        },
+        {
+          "id": "N02",
+          "label": "Tool-First Base Flange -> Auto Sketch on FitPlane1",
+          "rule": "Khi chưa có Sketch, chọn Base Flange nhắc chọn mặt/FitPlane STL -> mở Sketch 2D -> Exit Sketch quay thẳng vào Base Flange Card.",
+          "destination": "Sketch 2D -> BaseFlangeCard",
+          "return_context": "Sheet Metal Tab",
+          "cancel": "Esc discards unsaved sketch"
+        }
+      ],
+      "children": [],
+      "acceptance": [
+        {
+          "id": "AC01",
+          "rule": "Tab \"Sheet Metal\" hiển thị đủ 4 nhóm công cụ với 21 icon SVG phân biệt (0 trùng, 0 emoji, 0 cắt chữ) ở 1366x768 trên cả Photo Booth & Dark Sky.",
+          "expected": "0 lỗi bố cục hoặc tương phản; MainWindow.cpp giữ nguyên <= 380 dòng."
+        },
+        {
+          "id": "AC02",
+          "rule": "Đổi 1 Shop Rule (vd SS400 2.0mm V16 -> SS400 3.0mm V24) cập nhật đồng bộ T, R, K-Factor, L_min V-Die DFM, hình học 3D và chiều dài phẳng trong 1 thao tác Undo được.",
+          "expected": "BA/BD/L_flat khớp công thức SOLIDWORKS với sai số <= 0.01 mm."
+        },
+        {
+          "id": "AC03",
+          "rule": "Base Flange tạo được cả tấm kín (Closed Sketch) lẫn Contour Flange 2 đường chấn từ Sketch chữ U hở trên FitPlane1 STL.",
+          "expected": "Khối B-Rep hợp lệ BRepCheck, 0 tự giao, lưu/mở .tcproj nguyên vẹn."
+        }
+      ],
+      "open_items": [
+        "DECISION GATE Q1: Xác nhận bộ preset mặc định \"Shop Sheet-Metal Rules\" cho xưởng VN (SS400 / Inox 304 / Al 5052, độ dày 1.0..6.0 mm, V-Die 8*T) và vị trí Tab \"Sheet Metal\" là Domain Tab #3 ngay sau \"Sketch\"."
+      ]
+    },
+    {
+      "id": "INS-SW-10",
+      "title": "Flanges, Bends & Direct Pull / Instant3D (UP-03, UP-04, UP-06)",
+      "viewport": [
+        1366,
+        768
+      ],
+      "prototype": "drafts/ins-sw-10/prototype.html",
+      "variants": [
+        {
+          "id": "v1-edge-flange-uptostl-pull-light",
+          "label": "v1 · Edge Flange Up-to-STL + Pull Edge Mini-Bar + Instant3D (Light)",
+          "preview": "drafts/ins-sw-10/captures/v1-edge-flange-uptostl-pull-light.png",
+          "preview_sha256": "2240dea6bcaa169fa466e2207a5c4d50ddc518455063d9cd36aa47ae0393419e",
+          "source_image": "sources/render-r61-v2/pdf-001.png",
+          "source_image_sha256": "1779ec5d12228f4380ec7819575f98f6d1683cc71914e82e72cab351fe755b7b",
+          "source_id": "R61",
+          "pdf_page": 1,
+          "printed_label": null,
+          "language": "en/vi",
+          "profile": "Photo Booth",
+          "state": "edge-flange-uptostl-instant3d-active",
+          "crop": [
+            42,
+            265,
+            1106,
+            1320
+          ],
+          "source_limit": "UPGRADE (UP-03, UP-04, UP-06): Đủ 100% tham số Edge-Flange PropertyManager SOLIDWORKS 2026 (R72: Multi-Edge Auto-Miter, 3 chuẩn Length OVS/IVS/Tangent, 5 Flange Positions R71, Edit Flange Profile, Offset, Trim Side Bends) + nâng cấp Up-to-STL + Weld Gap, Pull Edge Mini-Bar & thước kéo Instant3D Length/Angle."
+        },
+        {
+          "id": "v2-miter-hem-jog-sketched-dark",
+          "label": "v2 · Hem (4 Kiểu), Miter Flange, Jog & Sketched Bend (Dark Sky)",
+          "preview": "drafts/ins-sw-10/captures/v2-miter-hem-jog-sketched-dark.png",
+          "preview_sha256": "293c9860a26d97a292e68052421fea2c72dab7aae1c6ec82fd19f54496b45549",
+          "source_image": "sources/render-r61-v2/pdf-008.png",
+          "source_image_sha256": "c86cc67f597957d19d0eb00137867e7f3148f33bc5a37cbd905e69b6ce415104",
+          "source_id": "R61",
+          "pdf_page": 8,
+          "printed_label": null,
+          "language": "en/vi",
+          "profile": "Dark Sky",
+          "state": "hem-miter-jog-sketched-active",
+          "crop": [
+            42,
+            70,
+            1106,
+            1520
+          ],
+          "source_limit": "ADOPT (R73/R74/R75/R76): Hỗ trợ đầy đủ 4 kiểu gập mép Hem (Closed, Open, Tear Drop, Rolled + Miter Gap), Miter Flange quét chuỗi cạnh có Auto-Miter, Jog 2 đường chấn (Fix Projected Length) và Sketched Bend 4 vị trí đường chấn."
+        }
+      ],
+      "functions": [
+        {
+          "id": "F01",
+          "label": "Edge Flange (Multi-Edge Auto-Miter, 3 Length Datums, 5 Positions, Up-to-STL UP-06)",
+          "disposition": "UPGRADE",
+          "upgrade_source": "UP-06 (TubeCAD Up-to-STL + Weld Gap) + UP-03 (Instant3D)",
+          "rule": "Chọn 1 hoặc nhiều cạnh thẳng mép tấm tôn để bẻ cánh chấn; tự động cắt vát góc Auto-Miter với khe hở Gap Distance (mặc định 0.50 mm) khi chọn các cạnh liền kề. Hỗ trợ đủ 3 chuẩn đo chiều dài (Outer Virtual Sharp / Inner Virtual Sharp / Tangent Bend), 5 vị trí chấn (Material Inside / Material Outside / Bend Outside / Bend from Virtual Sharp / Tangent to Bend), chế độ End Condition (Blind / Up to Vertex / Up to Edge & Merge / Up to STL + Weld Gap), Offset, Trim Side Bends, Edit Flange Profile và override R/K/Auto-Relief.",
+          "source": "R61 PDF1-2 (R72 HIDD_FEAT_SM_EDGE_FLANGE.htm) + R60 PDF12 (R71 c_Bend_Positions.htm) + UP-06",
+          "trigger": "Click \"Edge Flange\" trên Ribbon hoặc nút \"↗ Pull Flange\" trên On-Canvas Mini-Bar.",
+          "preconditions": "Có >= 1 Sheet-Metal Body; chọn >= 1 cạnh phẳng hợp lệ trên mặt trên/dưới tấm tôn.",
+          "data_effect": "Thêm EdgeFlangeFeature vào Feature History + cập nhật Bend Tree (1 BendNode/cạnh) + tự tính góc vát Auto-Miter.",
+          "cancel_or_failure": "Esc / Cancel hủy Ghost Preview; nếu chiều dài < L_min V-Die hoặc giao cắt cánh kế -> báo DFM đỏ/vàng tức thì.",
+          "gate": "DESIGN_REVIEW_PENDING",
+          "bbox": [
+            256,
+            148,
+            256,
+            364
+          ],
+          "variant_ids": [
+            "v1-edge-flange-uptostl-pull-light"
+          ],
+          "behavior_contract": {
+            "selection_sync": "Pre/Post-select nhiều cạnh liên tiếp dạng Selection Chips (xóa lẻ từng cạnh bằng ×); đồng bộ highlight cạnh xanh dương, mạch Auto-Miter màu hổ phách và dòng Bend Table.",
+            "parameters_defaults": "Angle=90.0° (1..179°), EndCondition=Blind (default 45.0mm) | Up to Vertex | Up to Edge & Merge | Up to STL (Weld Gap 1.0mm), LengthDatum=Outer Virtual Sharp | Inner Virtual Sharp | Tangent Bend, FlangePosition=Material Inside (default) | Material Outside | Bend Outside | Bend from Virtual Sharp | Tangent to Bend, AutoMiterGap=0.50mm, TrimSideBends=ON, EditFlangeProfile, CustomR/K/Relief (collapsed).",
+            "affordances": "Live 3D translucent flange preview, đường đứt nét cam Auto-Miter Gap, mũi tên đổi chiều ⇄ Flip, tay kéo Instant3D chiều dài & cung kéo góc, kiểm soát biên dạng cắt xéo theo lưới STL khi chọn Up-to-STL.",
+            "math_protocol": "OCCT 7.9.0: Tính đúng dịch chuyển chân cánh theo từng Flange Position (Mat Inside không đổi kích thước phủ bì, Mat Outside cộng +T, Bend Outside cộng +R+T), tính chiều dài tiếp tuyến theo Outer/Inner Virtual Sharp chính xác <= 0.01 mm; Up-to-STL dùng BVH ray grid + detrended plane/contour trim giữ cạnh trên thẳng hoặc bám biên lưới cách đúng Weld Gap.",
+            "lifecycle": "Edit Feature in-place + Edit Flange Profile sketch (hỗ trợ thu hẹp/vát cánh), Rollback, Undo/Redo, .tcproj roundtrip, TubeScript edge_flange(...) trên Desktop & WASM.",
+            "edge_cases": "Tự sinh Auto-Relief (Obround/Rect/Tear) khi Edit Flange Profile thu hẹp cánh vào trong thân tấm; cảnh báo ngay nếu Angle <= 0° hoặc >= 180°, hoặc flange đâm xuyên chính tấm gốc."
+          },
+          "benchmark_ids": [
+            "GB-SM-04",
+            "GB-SM-05",
+            "GB-SM-13",
+            "GB-SM-NEG-02"
+          ]
+        },
+        {
+          "id": "F02",
+          "label": "Direct \"Pull Edge -> Flange\" Mini-Bar (UP-04) & Instant3D Flange Drag Handles (UP-03)",
+          "disposition": "UPGRADE",
+          "upgrade_source": "UP-04 (Ansys SpaceClaim Pull Edge -> Flange) + UP-03 (Siemens Solid Edge Synchronous / TubeCAD Instant3D)",
+          "rule": "Khi chọn cạnh mép tấm tôn ở trạng thái rảnh, bật On-Canvas Mini-Bar ngay cạnh con trỏ [↗ Pull Flange | ↻ Add Hem | ✂ Break Corner | ⇄ Flip] cho phép kéo thẳng chuột tạo cánh chấn trong 1 động tác không phải mở menu dài; trên mọi cánh chấn đã tạo, bật tay nắm Instant3D kéo trực tiếp chiều dài cánh (snap 5.0mm / Shift 0.5mm) và cung tròn xoay góc chấn (snap 5° / Shift 1°) kèm ô gõ số trực tiếp tại chỗ.",
+          "source": "Benchmark UP-03, UP-04 + INS-SW-05 Instant3DRulerOverlay",
+          "trigger": "Click cạnh mép tấm tôn ở chế độ rảnh (Mini-Bar) hoặc click mặt cánh chấn khi Instant3D ON (Drag handles).",
+          "preconditions": "Có Sheet-Metal Body hợp lệ; đối tượng chọn là cạnh mép tấm hoặc mặt cánh thuộc BendNode.",
+          "data_effect": "Tạo EdgeFlange mới (Pull) hoặc sửa trực tiếp lengthMm / angleDeg của EdgeFlangeFeature đang có kèm 1 bước QUndoCommand khi nhả chuột.",
+          "cancel_or_failure": "Esc giữa chừng khi kéo trả ngay về chiều dài/góc cũ; click ra ngoài ẩn Mini-Bar.",
+          "gate": "DESIGN_REVIEW_PENDING",
+          "bbox": [
+            688,
+            398,
+            640,
+            295
+          ],
+          "variant_ids": [
+            "v1-edge-flange-uptostl-pull-light"
+          ],
+          "behavior_contract": {
+            "selection_sync": "Kéo tay nắm Instant3D đồng bộ live số mm/độ về FloatingCommandCard, Bend Table, 2D Flat Pattern và Status Bar.",
+            "parameters_defaults": "Length snap=5.0 mm (Shift=0.5 mm), Angle snap=5.0° (Shift=1.0°), hỗ trợ nhập biểu thức toán (vd \"45+12.5\").",
+            "affordances": "Thanh On-Canvas Mini-Bar tối nổi sát cạnh chọn, thước vạch vàng Instant3D, cung xoay góc màu xanh ngọc, tag số monospace kẹp biên không đè HUD/Card.",
+            "math_protocol": "Tái chiếu tọa độ 3D->2D live theo vtkCamera::ModifiedEvent; khóa giới hạn góc [1°, 179°] và length > 0.",
+            "lifecycle": "Ghi nhận thành EdgeFlangeFeature tham số chuẩn (không phá hỏng lịch sử) + Undo/Redo nguyên tử.",
+            "edge_cases": "Kéo đảo chiều vượt qua 0 tự lật hướng bẻ cánh (Flip Direction) mượt mà; không kích hoạt khi đang mở Section View hoặc Measure."
+          },
+          "benchmark_ids": [
+            "GB-SM-04"
+          ]
+        },
+        {
+          "id": "F03",
+          "label": "Miter Flange (Biên dạng Sketch vuông góc quét quanh chuỗi cạnh có Auto-Miter)",
+          "disposition": "ADOPT",
+          "upgrade_source": null,
+          "rule": "Từ 1 Sketch hở đa đoạn vẽ trên mặt phẳng vuông góc với cạnh mép tấm tôn, quét đồng thời biên dạng cánh chấn dọc theo 1 hoặc nhiều cạnh liên tiếp (Propagate tiếp tuyến/kề nhau), tự động cắt vát góc Auto-Miter với Gap Distance, hỗ trợ Start/End Offset, 3 vị trí chấn và Trim Side Bends.",
+          "source": "R61 PDF6-7 (R73 HIDD_SHEET_METAL_DVE_MITERED_FLANGE.htm)",
+          "trigger": "Click \"Miter Flange\" trên Ribbon (Pre-select Sketch hở vuông góc cạnh hoặc Post-select cạnh rồi vẽ biên dạng).",
+          "preconditions": "Sketch hở gồm các đoạn Line/Arc liên tiếp nằm trong mặt phẳng vuông góc cạnh xuất phát của tấm tôn.",
+          "data_effect": "Tạo MiterFlangeFeature sinh nhiều BendNode nối tiếp dọc theo chuỗi cạnh và cắt góc vát tự động.",
+          "cancel_or_failure": "Esc / Cancel hủy preview; báo lỗi rõ nếu chuỗi cạnh bị gián đoạn không nối đỉnh hoặc biên dạng tự giao ở góc hẹp.",
+          "gate": "DESIGN_REVIEW_PENDING",
+          "bbox": [
+            946,
+            198,
+            396,
+            207
+          ],
+          "variant_ids": [
+            "v2-miter-hem-jog-sketched-dark"
+          ],
+          "behavior_contract": {
+            "selection_sync": "Chọn chuỗi cạnh bằng Selection Chips + nút \"Propagate\" tự gom chuỗi cạnh tiếp tuyến/kề nhau.",
+            "parameters_defaults": "FlangePosition=Material Inside (default) | Material Outside | Bend Outside, GapDistance=0.50mm, StartOffset=0mm, EndOffset=0mm, TrimSideBends=ON, UseDefaultRadius=ON.",
+            "affordances": "Live 3D preview toàn bộ chuỗi cánh chấn + vạch cam vị trí cắt góc Auto-Miter và mũi tên Start/End Offset.",
+            "math_protocol": "OCCT 7.9.0: Quét từng đoạn biên dạng trên mỗi cạnh, cắt giao phẳng phân giác góc nhị diện giữa 2 cạnh kề trừ 0.5*Gap mỗi phía, tạo BendNode cho cả đường chấn gốc lẫn các đường chấn phụ trong profile; dung sai <= 0.01 mm.",
+            "lifecycle": "Edit Feature & Edit Profile Sketch in-place, Rollback, Undo/Redo, .tcproj roundtrip, TubeScript miter_flange(...).",
+            "edge_cases": "Xử lý đúng góc nối khác 90° (vd 45°/135°); chặn khi GapDistance lớn hơn bề rộng cánh."
+          },
+          "benchmark_ids": [
+            "GB-SM-06"
+          ]
+        },
+        {
+          "id": "F04",
+          "label": "Hem — Đủ 4 Kiểu Gập Mép (Closed / Open / Tear Drop / Rolled)",
+          "disposition": "ADOPT",
+          "upgrade_source": null,
+          "rule": "Gập mép cạnh thẳng tấm tôn để tăng cứng và khử cạnh sắc bằng đủ 4 kiểu chuẩn SOLIDWORKS: (1) Closed (Length), (2) Open (Length + Gap Distance), (3) Tear Drop (Angle 180..270° + Radius), (4) Rolled (Angle 180..270° + Radius); hỗ trợ Material Inside vs Bend Outside, Reverse Direction, Miter Gap cho 2 mép gập giao nhau và Edit Hem Width.",
+          "source": "R61 PDF8-9 (R74 HIDD_SM_HEM.htm)",
+          "trigger": "Click \"Hem ▾\" trên Ribbon hoặc \"↻ Add Hem\" trên On-Canvas Mini-Bar.",
+          "preconditions": "Chọn >= 1 cạnh thẳng tự do trên tấm tôn.",
+          "data_effect": "Tạo HemFeature và thêm BendNode 180° (hoặc góc cuốn) vào Bend Tree; tính đúng triển khai trải phẳng theo độ dài cung mép gập.",
+          "cancel_or_failure": "Esc / Cancel hủy preview; cảnh báo DFM nếu chọn Closed Hem trên Nhôm cứng (Al 5052/6061) có nguy cơ nứt mép.",
+          "gate": "DESIGN_REVIEW_PENDING",
+          "bbox": [
+            256,
+            148,
+            256,
+            312
+          ],
+          "variant_ids": [
+            "v2-miter-hem-jog-sketched-dark"
+          ],
+          "behavior_contract": {
+            "selection_sync": "Chọn nhiều cạnh gập mép dạng Selection Chips; highlight mặt gập 3D và đường chấn Hem trên 2D Flat Pattern.",
+            "parameters_defaults": "Type=Open (default L=10.0mm, Gap=1.50mm) | Closed (L=10.0mm) | Tear Drop (Angle=210°, R=1.5mm) | Rolled (Angle=225°, R=2.0mm); Position=Material Inside | Bend Outside; MiterGap=0.50mm; EditHemWidth (Start/End offset).",
+            "affordances": "Segmented 4-kiểu Hem kèm sơ đồ mặt cắt minh họa, nút Flip Direction, nút tách biệt Edit Width…, banner cảnh báo bán kính gập an toàn theo vật liệu Rule.",
+            "math_protocol": "Theo chuẩn icon R74: Hem Length L đo từ đỉnh cung ngoài (R_out = R_in + T) tới đầu mút tự do của gờ gập, nên đoạn thẳng gờ L_hem_straight = L - R_out. Open Hem: R_in = Gap/2, BA_hem = pi*(R_in + K*T), L_flat(Mat Inside) = (L_base - R_out) + BA_hem + (L - R_out), L_flat(Bend Outside) = L_base + BA_hem + (L - R_out); Closed Hem chuẩn hóa R_in tối thiểu theo hệ số dập ép; TearDrop/Rolled dùng đúng cung A và R; sai số <= 0.01 mm.",
+            "lifecycle": "Edit Feature in-place (đổi qua lại 4 kiểu Hem không mất ID), Rollback, Undo/Redo, .tcproj, TubeScript hem(...).",
+            "edge_cases": "Từ chối Length <= R+T ở Open/Closed Hem hoặc Gap <= 0 ở Open Hem; tự cắt Miter Gap khi 2 Hem kề nhau chạm góc."
+          },
+          "benchmark_ids": [
+            "GB-SM-07"
+          ]
+        },
+        {
+          "id": "F05",
+          "label": "Jog (Bậc Chấn Kép từ 1 Đường Sketch)",
+          "disposition": "ADOPT",
+          "upgrade_source": null,
+          "rule": "Tạo bậc lệch song song gồm 2 đường chấn ngược chiều từ 1 đường thẳng Sketch trên mặt phẳng tấm tôn: chọn Fixed Face, nhập Offset Distance (3 chuẩn đo: Outside Offset / Inside Offset / Overall Dimension), chọn Jog Position (Bend Centerline / Material Inside / Material Outside / Bend Outside), bật/tắt Fix Projected Length và Jog Angle (mặc định 90°).",
+          "source": "R61 PDF10-11 (R75 c_Jogs.htm)",
+          "trigger": "Click \"Jog\" trên Ribbon (Pre-select Sketch chứa 1 đoạn thẳng trên mặt tấm tôn).",
+          "preconditions": "Sketch nằm trên mặt phẳng Sheet-Metal Body có 1 đoạn thẳng cắt ngang qua tấm.",
+          "data_effect": "Tạo JogFeature bổ sung cặp 2 BendNode ngược chiều (UP + DOWN) vào Bend Tree.",
+          "cancel_or_failure": "Esc / Cancel hủy; từ chối Offset quá nhỏ không đủ chứa 2 bán kính R+T.",
+          "gate": "DESIGN_REVIEW_PENDING",
+          "bbox": [
+            538,
+            417,
+            396,
+            207
+          ],
+          "variant_ids": [
+            "v2-miter-hem-jog-sketched-dark"
+          ],
+          "behavior_contract": {
+            "selection_sync": "Click chọn Fixed Face (tô xanh ngọc trên 3D), phía còn lại tự động dịch chuyển bậc kèm preview sống.",
+            "parameters_defaults": "OffsetDistance=12.0mm, DimensionRef=Outside Offset (default: mặt trên-tới-mặt trên = H_overall - T theo icon R75) | Inside Offset (H_overall - 2*T) | Overall Dimension (H_overall), FixProjectedLength=ON (bù thêm phôi giữ nguyên chiều dài hình chiếu 3D), JogPosition=Bend Centerline (default) | Material Inside | Material Outside | Bend Outside, JogAngle=90.0°.",
+            "affordances": "Highlight xanh lá Fixed Face, vạch đứt nét đường Sketch Jog, mũi tên vàng đổi chiều lên/xuống ⇄ Flip.",
+            "math_protocol": "OCCT 7.9.0 (2 góc chấn ngược chiều tạo bậc chữ Z): Điều kiện hình học tối thiểu không tự giao là H_overall >= T + (2*R + T)*(1 - cos(A)) [tương đương Outside Offset >= (2*R + T)*(1 - cos(A)) và Inside Offset >= (2*R + T)*(1 - cos(A)) - T; tại A=90°: H_overall >= 2*(R+T), Inside Offset >= 2*R]. Khi FixProjectedLength=ON tại A=90°, 2 nhánh ngang lệch nhau T nên L_flat = L_proj + H_overall - 4*R - 3*T + 2*BA = L_proj + H_outside_offset + 2*T - 2*BD (sai số <= 0.01 mm).",
+            "lifecycle": "Edit Feature & Edit Jog Sketch in-place, Rollback, Undo/Redo, .tcproj, TubeScript jog(...).",
+            "edge_cases": "Từ chối nếu đường Jog đi xuyên qua vùng trụ uốn đã có hoặc không cắt hết phần tách bậc."
+          },
+          "benchmark_ids": [
+            "GB-SM-08"
+          ]
+        },
+        {
+          "id": "F06",
+          "label": "Sketched Bend (Chấn Theo Đường Vẽ 2D Bất Kỳ Trên Mặt Tấm)",
+          "disposition": "ADOPT",
+          "upgrade_source": null,
+          "rule": "Bẻ cong 1 phần tấm tôn dọc theo 1 hoặc nhiều đường thẳng vẽ trên mặt phẳng tấm: chọn Fixed Face, chọn 1 trong 4 Bend Positions (Bend Centerline / Material Inside / Material Outside / Bend Outside), góc chấn Bend Angle (1..179°), Reverse Direction và bán kính/K-Factor tùy chọn.",
+          "source": "R61 PDF12 (R76 HIDD_SHEET_METAL_DVE_3D_BEND.htm) + R60 PDF12 (R71)",
+          "trigger": "Click \"Sketched Bend\" trên Ribbon (Pre/Post-select Sketch chứa >= 1 đường thẳng trên mặt tấm tôn).",
+          "preconditions": "Sketch nằm trên mặt phẳng tấm tôn chứa các đoạn thẳng không giao nhau.",
+          "data_effect": "Tạo SketchedBendFeature và sinh 1 BendNode/đường thẳng vào Bend Tree.",
+          "cancel_or_failure": "Esc / Cancel hủy; từ chối nếu 2 đường chấn cắt nhau trên cùng 1 mặt.",
+          "gate": "DESIGN_REVIEW_PENDING",
+          "bbox": [
+            946,
+            417,
+            396,
+            207
+          ],
+          "variant_ids": [
+            "v2-miter-hem-jog-sketched-dark"
+          ],
+          "behavior_contract": {
+            "selection_sync": "Click Fixed Face trên 3D (tô xanh lá); phần di động preview uốn sống theo góc kéo hoặc số nhập.",
+            "parameters_defaults": "BendPosition=Bend Centerline (default) | Material Inside | Material Outside | Bend Outside, BendAngle=90.0°, ReverseDirection=OFF, UseDefaultRadius=ON.",
+            "affordances": "Highlight Fixed Face xanh lá, đường chấn nét đứt hổ phách, mũi tên ⇄ Flip hướng uốn lên/xuống, cung hiển thị góc.",
+            "math_protocol": "OCCT 7.9.0: Tách vùng phẳng theo đường chấn (dịch biên tuyến tính theo BendPosition: -BA/2..+BA/2 cho Bend Centerline), dựng cung trụ bán kính R_in góc A và xoay cứng nhánh con quanh trục chấn; chiều dài triển khai bảo toàn <= 0.01 mm.",
+            "lifecycle": "Edit Feature & Edit Sketch in-place, Rollback, Undo/Redo, .tcproj, TubeScript sketched_bend(...).",
+            "edge_cases": "Từ chối đường chấn cắt nhau hoặc nằm hoàn toàn ngoài biên tấm tôn; tự cắt rãnh Relief nếu đường chấn chỉ kéo dài 1 phần bề rộng tấm."
+          },
+          "benchmark_ids": [
+            "GB-SM-08"
+          ]
+        }
+      ],
+      "data": [
+        {
+          "id": "D01",
+          "label": "EdgeFlangeSpec",
+          "meaning": "Tham số đầy đủ Edge Flange (edgeRefs[], angleDeg, endCondition, lengthMm, upToStlGapMm, lengthDatum, flangePosition, autoMiterGapMm, trimSideBends, customProfileSketchId, localOverride)",
+          "source": "TubeCAD.Model::EdgeFlangeFeature",
+          "units": "mm / deg",
+          "direction": "read/write",
+          "validity": "1 <= angleDeg <= 179, lengthMm > 0"
+        },
+        {
+          "id": "D02",
+          "label": "HemJogSketchedSpec",
+          "meaning": "Cấu trúc tham số hợp nhất cho Hem (4 types), MiterFlange (profile+chain), Jog (offset+fixProjLen) và SketchedBend (fixedFace+lines)",
+          "source": "TubeCAD.Model::SheetBendFeatures",
+          "units": "mm / deg",
+          "direction": "read/write",
+          "validity": "non-self-intersecting geometry"
+        }
+      ],
+      "navigation": [
+        {
+          "id": "N01",
+          "label": "Viewport Edge Click -> On-Canvas Pull Mini-Bar -> Edge Flange",
+          "rule": "Click cạnh mép tấm bật Mini-Bar; click \"↗ Pull Flange\" kéo ngay cánh mới và mở FloatingCommandCard đồng bộ.",
+          "destination": "EdgeFlangeCard + Instant3D",
+          "return_context": "Sheet Metal Tab",
+          "cancel": "Esc / Click outside"
+        }
+      ],
+      "children": [],
+      "acceptance": [
+        {
+          "id": "AC01",
+          "rule": "Edge Flange đa cạnh tạo chính xác góc vát Auto-Miter 0.50 mm, phân biệt đúng 3 Length Datums và 5 Flange Positions, và cắt biên dạng khớp Up-to-STL + 1.0 mm Weld Gap.",
+          "expected": "Sai số kích thước phủ bì 3D & phôi 2D <= 0.01 mm."
+        },
+        {
+          "id": "AC02",
+          "rule": "Kéo tay nắm Instant3D Length & Angle trên cánh chấn cập nhật mượt 3D, Card và 2D Flat Pattern kèm Ctrl+Z hoàn tác nguyên tử.",
+          "expected": "0 lệch đồng bộ giữa tay kéo 3D và số trên Card."
+        },
+        {
+          "id": "AC03",
+          "rule": "Miter Flange, đủ 4 kiểu Hem (Closed/Open/Tear Drop/Rolled), Jog (Fix Projected Length) và Sketched Bend đều trải phẳng hợp lệ sang 2D.",
+          "expected": "BRepCheck PASS và 0 tự giao phôi phẳng."
+        }
+      ],
+      "open_items": [
+        "DECISION GATE Q2: Xác nhận kích hoạt mặc định On-Canvas \"Pull Edge -> Flange\" Mini-Bar khi chọn cạnh mép tấm tôn ở chế độ rảnh (tắt được trong Settings nếu kỹ sư chỉ muốn dùng Ribbon)."
+      ]
+    },
+    {
+      "id": "INS-SW-11",
+      "title": "Corners, Cuts, Etch (UP-03), Tab & Slot (UP-06) & STEP Unfold (UP-04)",
+      "viewport": [
+        1366,
+        768
+      ],
+      "prototype": "drafts/ins-sw-11/prototype.html",
+      "variants": [
+        {
+          "id": "v1-corners-etch-tabslot-light",
+          "label": "v1 · Closed/Welded Corner, Bulge Relief, Etch & Tab-Slot Tube (Light)",
+          "preview": "drafts/ins-sw-11/captures/v1-corners-etch-tabslot-light.png",
+          "preview_sha256": "2bf26d287074cf11d789abde4e9085965f8a9f30126c647a4fd2d9c52468dd0a",
+          "source_image": "sources/render-r62-v2/pdf-002.png",
+          "source_image_sha256": "90ec9d963a4b3d40224bd1992d3298ec0a7ffa137325178b404887966877b460",
+          "source_id": "R62",
+          "pdf_page": 2,
+          "printed_label": null,
+          "language": "en/vi",
+          "profile": "Photo Booth",
+          "state": "corners-etch-tabslot-active",
+          "crop": [
+            42,
+            42,
+            1106,
+            1520
+          ],
+          "source_limit": "UPGRADE (UP-03, UP-06): Đầy đủ Closed Corner (Butt/Overlap/Underlap + góc nghiêng khác 90°), Welded Corner, Break-Corner/Corner-Trim, Corner Relief + Bend Bulge Relief, Normal Cut, SW 2025/2026 Bend Notch, Solid Edge Native Laser Etch (layer ETCH) và Tab & Slot nối thẳng Sheet <-> Tube RHS/SHS/Round."
+        },
+        {
+          "id": "v2-convert-rip-step-unfold-dark",
+          "label": "v2 · Convert Solid, Rip, Insert Bends & Recognize STEP Unfold (Dark)",
+          "preview": "drafts/ins-sw-11/captures/v2-convert-rip-step-unfold-dark.png",
+          "preview_sha256": "3185da96ece53d514bd11fa3e005ec6c507eee4fb59c69b8b1f93e6dd2dae3f3",
+          "source_image": "sources/render-r62-v2/pdf-018.png",
+          "source_image_sha256": "99af7c563117e5901e9c167e30fa7ec88278495d28554364a1172cc0af226259",
+          "source_id": "R62",
+          "pdf_page": 18,
+          "printed_label": null,
+          "language": "en/vi",
+          "profile": "Dark Sky",
+          "state": "convert-step-unfold-active",
+          "crop": [
+            42,
+            70,
+            1106,
+            1540
+          ],
+          "source_limit": "UPGRADE (UP-04 SpaceClaim): Bao phủ trọn vẹn Convert to Sheet Metal (R84), Rip (R85), Insert Bends (R86) và nâng cấp nhân hình học thuần BendGraphUnfolder tự nhận diện cặp mặt song song cách đều T + cung trụ uốn + đường cắt Rip tối thiểu để trải phẳng file .step nhập ngoài không có lịch sử."
+        }
+      ],
+      "functions": [
+        {
+          "id": "F01",
+          "label": "Closed Corner (Butt / Overlap / Underlap + Multi-Angle Non-90° UP-03)",
+          "disposition": "UPGRADE",
+          "upgrade_source": "UP-03 (Siemens Solid Edge Multi-Angle Close Corner)",
+          "rule": "Đóng kín khe hở giữa 2 cánh chấn giao góc: chọn Faces to Extend & Faces to Match (hỗ trợ Auto-Propagation), chọn loại góc Butt / Overlap / Underlap, Gap Distance (default 0.50 mm), Overlap/Underlap Ratio (0..1), Open Bend Region và Coplanar Faces; nâng cấp giải ổn định cả các góc nghiêng không vuông 90° (30°..150°).",
+          "source": "R62 PDF1-3 (R77 c_closed_corners.htm) + Benchmark UP-03",
+          "trigger": "Click \"Corners ▾ -> Closed Corner\" trên Ribbon.",
+          "preconditions": "Có >= 2 cánh chấn kề nhau tạo khe hở góc trên cùng Sheet-Metal Body.",
+          "data_effect": "Kéo dài mặt biên cánh theo kiểu Butt/Overlap/Underlap và tự cắt lại đường bao 2D Flat Pattern tương ứng.",
+          "cancel_or_failure": "Esc / Cancel hủy; báo lỗi không phá hủy nếu 2 mặt không giao nhau trong giới hạn hình học.",
+          "gate": "DESIGN_REVIEW_PENDING",
+          "bbox": [
+            540,
+            264,
+            206,
+            40
+          ],
+          "variant_ids": [
+            "v1-corners-etch-tabslot-light"
+          ],
+          "behavior_contract": {
+            "selection_sync": "Click 1 mặt cạnh bên cánh (Faces to Extend) tự nhận mặt đối diện (Faces to Match) khi Auto-Propagation ON.",
+            "parameters_defaults": "CornerType=Butt (default) | Overlap | Underlap, GapDistance=0.50mm, OverlapRatio=1.0, OpenBendRegion=OFF, CoplanarFaces=ON.",
+            "affordances": "Highlight xanh mặt kéo dài, tím mặt đối diện, đường vàng đậm đánh dấu khe hở Gap live trước khi OK.",
+            "math_protocol": "OCCT 7.9.0: Tính giao tuyến mặt phẳng bù trừ đúng 0.5*Gap (Butt) hoặc phủ chồng mặt đối diện theo tỷ lệ Ratio (Overlap/Underlap) cho mọi góc nhị diện 30°..150°; kiểm chứng 0 tự giao khi trải phẳng.",
+            "lifecycle": "Edit Feature in-place, Rollback, Undo/Redo, .tcproj, TubeScript closed_corner(...).",
+            "edge_cases": "Tự động ngăn chồng lấn vùng bán kính uốn (Open Bend Region) khi khe Gap < 0.2 mm."
+          },
+          "benchmark_ids": [
+            "GB-SM-09"
+          ]
+        },
+        {
+          "id": "F02",
+          "label": "Welded Corner (Mối Hàn Góc Tôn Chấn)",
+          "disposition": "ADOPT",
+          "upgrade_source": null,
+          "rule": "Đóng góc giao giữa 2 cánh chấn bằng mối hàn góc (Weld Bead) phục vụ mô phỏng TIG/MIG và bảng BOM hàn: chọn Side Face, bán kính/bề rộng đường hàn Fillet Radius, tùy chọn Stop at Bend và gắn siêu dữ liệu Weld Symbol.",
+          "source": "R62 PDF4-5 (R78 HIDD_SHEET_METAL_WELD_BEAD.htm)",
+          "trigger": "Click \"Corners ▾ -> Welded Corner\" trên Ribbon.",
+          "preconditions": "2 cánh tôn chấn cùng độ dày tạo góc khe hàn.",
+          "data_effect": "Thêm hình học mối hàn hiển thị ở trạng thái 3D gấp (tự ẩn khi trải phẳng 2D Flat Pattern để không làm sai biên cắt Laser!).",
+          "cancel_or_failure": "Esc / Cancel hủy.",
+          "gate": "DESIGN_REVIEW_PENDING",
+          "bbox": [
+            540,
+            316,
+            206,
+            38
+          ],
+          "variant_ids": [
+            "v1-corners-etch-tabslot-light"
+          ],
+          "behavior_contract": {
+            "selection_sync": "Chọn cạnh/mặt khe góc trên 3D; tự ghi chú vào Cut-List / Shop Pack.",
+            "parameters_defaults": "WeldRadius=2.0mm, StopAtBend=ON, AddWeldSymbol=ON.",
+            "affordances": "Preview mối hàn màu hổ phách-đồng tại góc ghép 3D.",
+            "math_protocol": "Tạo fillet/prism lấp khe 3D nhưng gắn cờ ExcludeFromFlatPattern=true để giữ nguyên khe cắt Laser 1:1.",
+            "lifecycle": "Edit Feature, Suppress, Undo/Redo, .tcproj.",
+            "edge_cases": "Bỏ qua an toàn khi trải phẳng Flat Pattern; tham gia kiểm tra TIG Torch Clearance."
+          },
+          "benchmark_ids": [
+            "GB-SM-09"
+          ]
+        },
+        {
+          "id": "F03",
+          "label": "Break-Corner / Corner-Trim (Vát/Bo Góc & Cắt Góc Thoát Khi Phẳng)",
+          "disposition": "ADOPT",
+          "upgrade_source": null,
+          "rule": "Ở trạng thái 3D gấp (\"Break-Corner\"): vát mép Chamfer hoặc bo tròn Fillet hàng loạt góc nhọn tấm tôn (chọn từng cạnh hoặc chọn cả mặt tấm để lấy toàn bộ góc ngoài/trong). Ở trạng thái trải phẳng (\"Corner-Trim\"): cắt góc thoát hình Circular / Square / Bend Waist tại các giao điểm đường chấn.",
+          "source": "R62 PDF6-8 (R79 HIDD_SHEET_METAL_BREAK_CORNER.htm)",
+          "trigger": "Click \"Corners ▾ -> Break-Corner / Corner-Trim\" hoặc nút \"✂ Break Corner\" trên On-Canvas Mini-Bar.",
+          "preconditions": "Có Sheet-Metal Body; Corner-Trim khả dụng ở trạng thái Flattened / Tri-View.",
+          "data_effect": "Bo/vát toàn bộ chiều dày tấm tôn luôn vuông góc mặt tấm để cắt Laser 2D sạch tuyệt đối.",
+          "cancel_or_failure": "Esc / Cancel hủy; từ chối bán kính/khoảng vát vượt quá chiều dài cạnh.",
+          "gate": "DESIGN_REVIEW_PENDING",
+          "bbox": [
+            587,
+            39,
+            58,
+            54
+          ],
+          "variant_ids": [
+            "v1-corners-etch-tabslot-light"
+          ],
+          "behavior_contract": {
+            "selection_sync": "Chọn nhiều cạnh đứng hoặc 1 mặt phẳng tấm (tự thu tập góc trong/ngoài); highlight xanh các góc xử lý.",
+            "parameters_defaults": "BreakType=Chamfer (default 3.0mm) | Fillet (R=3.0mm); InternalCornersOnly=OFF; CornerTrim=Circular/Square/BendWaist (Ratio=0.5*T).",
+            "affordances": "Preview 3D & 2D đồng thời đường vát/bo góc.",
+            "math_protocol": "OCCT 7.9.0: BRepFilletAPI_MakeFillet / MakeChamfer chỉ trên các cạnh vuông góc mặt tấm (đảm bảo thành cắt luôn Normal 90°).",
+            "lifecycle": "Edit Feature, Rollback, Undo/Redo, .tcproj, TubeScript break_corner(...).",
+            "edge_cases": "Từ chối cạnh nằm trên đường chấn trụ (chỉ áp dụng cạnh cắt xuyên chiều dày)."
+          },
+          "benchmark_ids": [
+            "GB-SM-09"
+          ]
+        },
+        {
+          "id": "F04",
+          "label": "Corner Relief (2-Bend / 3-Bend) + Solid Edge Bend Bulge Relief (UP-03)",
+          "disposition": "UPGRADE",
+          "upgrade_source": "UP-03 (Siemens Solid Edge Bend Bulge Relief)",
+          "rule": "Cắt góc thoát ứng suất tại giao điểm 2 đường chấn hoặc 3 đường chấn (hộp kín) bằng đủ 5 dạng chuẩn SOLIDWORKS: Rectangular, Circular, Tear, Obround, Constant Width (hỗ trợ Collect All Corners, Centered on Bend Lines, Ratio to Thickness); bổ sung chế độ \"Bend Bulge Relief\" (UP-03) khoét tròn/elip nhỏ tại đầu đường chấn để chống phình mép tôn khi dập máy chấn.",
+          "source": "R62 PDF9-12 (R80 HIDD_SHEET_METAL_CORNER_RELIEF.htm) + Benchmark UP-03",
+          "trigger": "Click \"Corners ▾ -> Corner Relief\".",
+          "preconditions": "Có >= 1 giao điểm 2-bend hoặc 3-bend trên Sheet-Metal Body.",
+          "data_effect": "Tạo lỗ/rãnh thoát ứng suất trong cả 3D lẫn 2D Flat Pattern và xóa cảnh báo WARN_MISSING_RELIEF.",
+          "cancel_or_failure": "Esc / Cancel hủy.",
+          "gate": "DESIGN_REVIEW_PENDING",
+          "bbox": [
+            700,
+            528,
+            128,
+            24
+          ],
+          "variant_ids": [
+            "v1-corners-etch-tabslot-light"
+          ],
+          "behavior_contract": {
+            "selection_sync": "Nút \"Collect All Corners\" tự quét toàn bộ nút giao 2-bend / 3-bend và gán chip chọn trên Card.",
+            "parameters_defaults": "CornerType=2-Bend | 3-Bend, ReliefType=Circular (default Ø=2*T=4.0mm) | Rectangular | Obround | Tear | Constant Width | Bend Bulge Relief (UP-03), RatioToThickness=ON (min depth >= T+R).",
+            "affordances": "Khoanh tròn vàng hổ phách vị trí cắt thoát góc ngay trên 3D và 2D Flat Pattern.",
+            "math_protocol": "Đảm bảo chiều sâu cắt thoát >= T + R theo luật Press-Brake DFM (UP-05), biên cắt kín không mảnh vỡ sliver.",
+            "lifecycle": "Edit Feature, Undo/Redo, .tcproj, TubeScript corner_relief(...).",
+            "edge_cases": "Cảnh báo nếu chọn kích thước lỗ thoát ăn chạm vào lỗ bắt bu-lông lân cận."
+          },
+          "benchmark_ids": [
+            "GB-SM-09",
+            "GB-SM-NEG-04"
+          ]
+        },
+        {
+          "id": "F05",
+          "label": "Normal Cut, Extruded Cut (Link to Thickness) & Hole Wizard trên Sheet Metal",
+          "disposition": "ADOPT",
+          "upgrade_source": null,
+          "rule": "Lệnh \"Normal Cut\" và tùy chọn \"Normal Cut + Link to Thickness\" trong Extruded Cut đảm bảo mọi vách lỗ/rãnh cắt trên tôn (kể cả cắt xiên qua vùng uốn trụ) luôn vuông góc 90° với mặt tấm khi trải phẳng (đúng vật lý tia Laser 2D, không tạo vách vát gây sai biên cắt). Hỗ trợ trọn vẹn Hole Wizard (ISO 273 + DIN 3124 Virtual Wrench) nối trực tiếp vào luật Hole-to-Bend DFM.",
+          "source": "R62 PDF13 (R81 r_normal_cut_propertymanager.htm)",
+          "trigger": "Click \"Normal Cut\" trên Ribbon Sheet Metal hoặc bật checkbox \"Normal Cut / Link to Thickness\" trong Extruded Cut.",
+          "preconditions": "Có Sketch cắt và Sheet-Metal Body.",
+          "data_effect": "Cắt xuyên chiều dày tấm với thành lỗ vuông góc bề mặt ngoài/trong (hỗ trợ Optimize Geometry gộp biên cắt gọn).",
+          "cancel_or_failure": "Esc / Cancel hủy; tự bật cảnh báo WARN_HOLE_TO_BEND nếu mép lỗ cách đường chấn < 2.5T+R (hoặc rãnh < 4T+R).",
+          "gate": "DESIGN_REVIEW_PENDING",
+          "bbox": [
+            649,
+            39,
+            56,
+            54
+          ],
+          "variant_ids": [
+            "v1-corners-etch-tabslot-light"
+          ],
+          "behavior_contract": {
+            "selection_sync": "Chọn Sketch hoặc các mặt cần chuẩn hóa vách cắt; highlight đỏ biên cắt trên 3D và lớp CUT_INNER trên 2D.",
+            "parameters_defaults": "LinkToThickness=ON (mặc định cắt đúng T không cần gõ chiều sâu), NormalCut=ON, OptimizeGeometry=ON, OffsetPlane=Auto.",
+            "affordances": "Preview lỗ cắt màu đỏ nhạt + kiểm tra live khoảng cách tới đường chấn gần nhất.",
+            "math_protocol": "OCCT 7.9.0: Chiếu biên Sketch lên mặt trung hòa/ngoài của vùng uốn, trải sang không gian phẳng 2D để cắt vuông góc rồi cuộn ngược về 3D (chính xác 100% đường cắt tia Laser 2D, sai số <= 0.01 mm).",
+            "lifecycle": "Edit Feature, Rollback, Undo/Redo, .tcproj, xuất lớp CUT_INNER chuẩn DXF.",
+            "edge_cases": "Phát hiện và cảnh báo nếu lỗ cắt cắt đứt hoàn toàn đường chấn làm tách rời thành 2 mảnh rời."
+          },
+          "benchmark_ids": [
+            "GB-SM-10",
+            "GB-SM-NEG-03"
+          ]
+        },
+        {
+          "id": "F06",
+          "label": "Bend Notch — Khía Định Vị Đường Chấn Chuẩn SOLIDWORKS 2025/2026",
+          "disposition": "ADOPT",
+          "upgrade_source": null,
+          "rule": "Cắt khía định vị cơ khí trực tiếp tại 2 đầu đường chấn ở trạng thái trải phẳng Flat Pattern (đủ 3 hình học SOLIDWORKS 2025/2026: Triangular W×D, Circular R, Rectangular W×D + nút Collect All Bends) để thợ vận hành máy chấn căn lưỡi dao chuẩn từng milimet.",
+          "source": "R62 PDF14 (R82 r_bend_notch_propertymanager.htm)",
+          "trigger": "Click \"Bend Notch\" trên Ribbon Sheet Metal (khả dụng khi mở Tri-View 2D hoặc Flatten).",
+          "preconditions": "Sheet-Metal Body có >= 1 đường chấn.",
+          "data_effect": "Gắn khía định vị vào Flat-Pattern (chỉ sinh hình học khi trải phẳng để không làm nặng rebuild 3D) và xuất thẳng ra lớp CUT_OUTER của DXF 1:1.",
+          "cancel_or_failure": "Esc / Cancel hủy; từ chối kích thước khía lớn hơn 0.4× chiều dài đường chấn.",
+          "gate": "DESIGN_REVIEW_PENDING",
+          "bbox": [
+            709,
+            57,
+            83,
+            17
+          ],
+          "variant_ids": [
+            "v1-corners-etch-tabslot-light"
+          ],
+          "behavior_contract": {
+            "selection_sync": "Click từng đường chấn trên 2D/Bend Table hoặc bấm \"Collect All Bends\".",
+            "parameters_defaults": "NotchType=Triangular (default Width=3.0mm, Depth=2.0mm) | Circular (R=1.5mm) | Rectangular (Width=2.5mm, Depth=2.0mm); ApplyToFlatOnly=ON.",
+            "affordances": "Preview khía chữ V/tròn/vuông tại 2 đầu đường chấn ngay trên cửa sổ 2D Flat Pattern.",
+            "math_protocol": "Boolean 2D cắt chính xác tại giao điểm đường tâm chấn và biên CUT_OUTER, giữ đường bao kín 1 vòng liên tục (0 cạnh trùng).",
+            "lifecycle": "Edit Feature, Suppress, Undo/Redo, .tcproj, xuất DXF CUT_OUTER.",
+            "edge_cases": "Bỏ qua khía tại đầu đường chấn đã có lỗ Corner Relief lớn hơn kích thước khía."
+          },
+          "benchmark_ids": [
+            "GB-SM-10"
+          ]
+        },
+        {
+          "id": "F07",
+          "label": "Native Laser Etch / Weld Marking (UP-03 Solid Edge)",
+          "disposition": "UPGRADE",
+          "upgrade_source": "UP-03 (Siemens Solid Edge Native Etch)",
+          "rule": "Công cụ chuyên dụng khắc vạch định vị hàn, dấu lắp ráp, tâm lỗ hoặc mã chi tiết chữ đơn nét (Single-Stroke Stick Font) trực tiếp lên mặt tấm tôn (không cần lách bằng Split Line hay Cut 0.01 mm). Giữ nguyên trên cả 3D gấp lẫn 2D trải phẳng (kể cả đi xuyên qua vùng uốn) và xuất thẳng vào lớp \"ETCH\" (màu Magenta) trong DXF 1:1.",
+          "source": "Benchmark UP-03 (Solid Edge Etch) + R63 PDF1 (R88 Retain Scribed Faces)",
+          "trigger": "Click \"Laser Etch\" trên Ribbon Sheet Metal.",
+          "preconditions": "Chọn mặt tấm tôn và 1 Sketch 2D (nét hở/kín) hoặc nhập chuỗi mã Part ID / vị trí dấu hàn.",
+          "data_effect": "Tạo LaserEtchFeature (non-cutting metadata + 3D/2D projected polylines) gắn vào Sheet-Metal Body.",
+          "cancel_or_failure": "Esc / Cancel hủy.",
+          "gate": "DESIGN_REVIEW_PENDING",
+          "bbox": [
+            1080,
+            318,
+            202,
+            42
+          ],
+          "variant_ids": [
+            "v1-corners-etch-tabslot-light"
+          ],
+          "behavior_contract": {
+            "selection_sync": "Tô nét đứt màu tím Magenta (#C026D3 / #E879F9) đồng bộ trên cả 3D Viewport và 2D Flat Pattern.",
+            "parameters_defaults": "Source=Sketch Entities | Part ID Text (Single-Stroke CNC Font, height=6.0mm) | Auto Weld Locator Ticks; TargetSide=Top Face | Bottom Face; LayerName=ETCH.",
+            "affordances": "Preview nét khắc tím Magenta trực tiếp trên mặt tấm tôn (không cắt thủng khối 3D).",
+            "math_protocol": "Chiếu và ánh xạ đẳng cự (isometric UV unfold) qua từng mặt phẳng/mặt trụ uốn về tọa độ phẳng 2D <= 0.01 mm; xuất DXF chỉ trên layer ETCH.",
+            "lifecycle": "Edit Feature, Suppress, Undo/Redo, .tcproj, TubeScript laser_etch(...).",
+            "edge_cases": "Cảnh báo nếu nét khắc vượt ra ngoài biên tấm tôn (tự cắt gọn theo biên phôi phẳng)."
+          },
+          "benchmark_ids": [
+            "GB-SM-10",
+            "GB-SM-15"
+          ]
+        },
+        {
+          "id": "F08",
+          "label": "Tab & Slot Hợp Nhất: Sheet-to-Sheet (SOLIDWORKS) + Tube-to-Sheet Round/SHS/RHS (UP-06)",
+          "disposition": "UPGRADE",
+          "upgrade_source": "UP-06 (TubeCAD Stage B-4 Tube-to-Sheet Tab & Slot)",
+          "rule": "Hỗ trợ trọn vẹn Tab and Slot chuẩn SOLIDWORKS giữa 2 tấm tôn (Group List, Link Groups, Equal Spacing / Spacing Length / Center Align, Start/End Offset, Tab Length/Height/Thickness, Instances to Skip, Tab/Slot Fillet/Chamfer, Slot Clearance) VÀ mở rộng độc quyền TubeCAD cho phép ngàm trực tiếp cánh tôn chấn vào ống tròn / SHS / RHS của TubeFrameAssembly — tự động đồng bộ lỗ cắt vào cả Flat DXF tấm tôn lẫn Straight Notched Tube STEP!",
+          "source": "R62 PDF15-17 (R83 r_tab_slot_propertymanager.htm) + Benchmark UP-06",
+          "trigger": "Click \"Tab & Slot\" trên Ribbon Sheet Metal (dùng chung nhân với Stage B-4 tube.tab_and_slot).",
+          "preconditions": "Chọn 1 Tab Edge trên Sheet-Metal Body và 1 Slot Face trên Sheet-Metal Body khác hoặc TubeMember (Round/SHS/RHS).",
+          "data_effect": "Thêm ngàm lồi (Tab) vào Sheet-Metal Body (hiện ngay trên Flat DXF 1:1) và cắt lỗ mộng (Slot) có khe hở Laser Clearance trên tấm đối diện hoặc ghi TubeSlotCutSpec lên ống TubeFrameAssembly.",
+          "cancel_or_failure": "Esc / Cancel hủy; từ chối nếu Tab Edge không tiếp giáp/giao với Slot Face trong dung sai.",
+          "gate": "DESIGN_REVIEW_PENDING",
+          "bbox": [
+            256,
+            148,
+            256,
+            370
+          ],
+          "variant_ids": [
+            "v1-corners-etch-tabslot-light"
+          ],
+          "behavior_contract": {
+            "selection_sync": "Slot 1 (xanh dương) = Tab Edge; Slot 2 (tím) = Slot Face (tấm tôn hoặc mặt ống RHS/SHS/Round); hỗ trợ nhiều Group liên kết.",
+            "parameters_defaults": "Spacing=Equal Spacing (default 3 instances) | Spacing Length | Center Align; Start/EndOffset=15.0mm; TabLength=15.0mm; TabHeight=Up to Surface / Blind 3.0mm; SlotClearance=0.10mm (Laser); TabEdgeTreat=Chamfer 1.0mm; SlotCorner=Fillet 0.5mm; SkipInstances list.",
+            "affordances": "Preview ngàm màu vàng cam cắm khớp vào rãnh trên ống/tấm + thông số khe hở hàn TIG ngay trên 3D.",
+            "math_protocol": "OCCT 7.9.0: Bảo đảm chiều dài & chiều rộng rãnh = Tab + 2*Clearance (sai số <= 0.05 mm); trên ống tròn/SHS/RHS sinh TubeSlotCutSpec đồng bộ trải phẳng Laser ống.",
+            "lifecycle": "Edit Feature in-place, Rollback, Undo/Redo, .tcproj v3, xuất đồng bộ trong Unified Shop Pack + TubeScript tab_and_slot(...).",
+            "edge_cases": "Từ chối khi Tab đâm xuyên vào vùng Bend Cylinder hoặc chồng lên lỗ bu-lông sẵn có; bảo toàn bất biến FeatureRegistry == 17 hoặc mở rộng có kiểm soát theo quyết định kiến trúc."
+          },
+          "benchmark_ids": [
+            "GB-SM-11",
+            "GB-SM-15"
+          ]
+        },
+        {
+          "id": "F09",
+          "label": "Convert to Sheet Metal, Rip, Insert Bends & Recognize & Unfold STEP (UP-04)",
+          "disposition": "UPGRADE",
+          "upgrade_source": "UP-04 (Ansys SpaceClaim Geometry-First BendGraphUnfolder)",
+          "rule": "Hỗ trợ đủ 3 lệnh chuyển đổi chuẩn SOLIDWORKS: (1) Convert to Sheet Metal (khối đặc -> vỏ tôn: chọn Fixed Face, Bend Edges / Collect All Bends, Rip Edges/Sketches tự động, Corner Defaults Butt/Overlap/Underlap, Keep Body), (2) Rip (xẻ đường rách cạnh/góc độc lập 1/2 phía với Gap), (3) Insert Bends (vỏ mỏng có sẵn góc bo -> Sheet Metal) — VÀ nâng cấp nhân hình học thuần \"BendGraphUnfolder\" (UP-04) tự nhận diện & trải phẳng trực tiếp file .step tôn chấn trung tính nhập ngoài (quét cặp mặt song song cách đều T, nhận diện mặt trụ uốn & tự cắt chu trình thành đường Rip hợp lệ)!",
+          "source": "R62 PDF18-22 (R84/R85/R86) + Benchmark UP-04",
+          "trigger": "Click \"Convert to Sheet Metal\", \"Recognize STEP\" hoặc \"Insert Bends / Rip\" trên nhóm BASE & RULES.",
+          "preconditions": "Có >= 1 Solid Body (tạo nội bộ hoặc Import STEP).",
+          "data_effect": "Chuyển đổi khối đặc/STEP thành SheetMetalBody hoàn chỉnh có Bend Tree & Flat Pattern sống (tùy chọn Keep Body giữ nguyên khối gốc).",
+          "cancel_or_failure": "Esc / Cancel hủy; nếu file STEP có bề dày biến thiên vượt dung sai (> ±0.05 mm) hoặc mặt cong tự do không khai triển được -> tô đỏ đúng các mặt lỗi và giải thích rõ.",
+          "gate": "DESIGN_REVIEW_PENDING",
+          "bbox": [
+            256,
+            148,
+            264,
+            345
+          ],
+          "variant_ids": [
+            "v2-convert-rip-step-unfold-dark"
+          ],
+          "behavior_contract": {
+            "selection_sync": "Click Fixed Face (tô xanh lá); chế độ Auto STEP Unfold tự tô xanh cyan toàn bộ Bend Cylinders và nét đứt cam toàn bộ Rip Seams kèm nhãn callout trên 3D (click vào từng cạnh cho phép đổi qua lại Bend <-> Rip).",
+            "parameters_defaults": "Mode=Auto STEP Unfold (UP-04) | Convert Solid | Rip; Thickness=Auto-detected (STEP) hoặc theo Shop Rule; CornerDefault=Open Butt (Gap=0.50mm) | Overlap | Underlap; KeepOriginalBody=OFF; ShowCallouts=ON.",
+            "affordances": "Tô màu phân vai trực quan (Fixed=Xanh lá, Bends=Cyan, Rips=Cam nét đứt), callout pill trên từng góc, banner xác nhận \"Uniform wall T ± delta · Spanning tree valid\".",
+            "math_protocol": "OCCT 7.9.0 + BendGraphUnfolder: Xây đồ thị kề giữa các cặp mặt phẳng song song (khoảng cách d = T ± 0.02 mm, pháp tuyến ngược nhau) nối bởi mặt trụ đồng trục (R_out - R_in = T ± 0.02 mm); tìm cây khung tối ưu (Spanning Tree) từ Fixed Face, tự đánh dấu cạnh thừa chu trình thành Rip; kiểm nghiệm sai số độ dày & diện tích trải phẳng <= 0.01 mm.",
+            "lifecycle": "Edit Feature in-place (đổi Fixed Face / Bend <-> Rip / Rule), Undo/Redo, .tcproj, TubeScript unfold_step(...) trên Desktop & WASM.",
+            "edge_cases": "Từ chối sạch khối đúc biến thiên bề dày (ERR_NON_UNIFORM_THICKNESS) hoặc hình hộp kín không chọn Rip (tự đề xuất 4 cạnh Rip tối ưu thay vì treo)."
+          },
+          "benchmark_ids": [
+            "GB-SM-12",
+            "GB-SM-NEG-06"
+          ]
+        },
+        {
+          "id": "F10",
+          "label": "Unfold / Fold Feature Pair & No Bends",
+          "disposition": "ADOPT",
+          "upgrade_source": null,
+          "rule": "Cặp lệnh tham số trên Feature History \"Unfold\" (chọn Fixed Face + Bends to Unfold / Collect All Bends) để trải tạm các đường chấn được chọn, vẽ cắt lỗ/khắc Etch xuyên qua vùng uốn, rồi dùng \"Fold\" gập trả lại thành 3D chính xác; kèm lệnh \"No Bends\" lùi tạm cây lịch sử về trước các đường chấn để chỉnh sửa gốc.",
+          "source": "R62 PDF23 (R87 t_Flattening_Sheet_Metal_Bends.htm) + R63 PDF8-9 (R92 c_No_Bends.htm)",
+          "trigger": "Click \"Unfold / Fold\" hoặc \"Flatten / No Bends\" trên Ribbon.",
+          "preconditions": "Sheet-Metal Body có >= 1 đường chấn (Fold yêu cầu đã có feature Unfold phía trên).",
+          "data_effect": "Ghi UnfoldFeature / FoldFeature trực tiếp vào cây tham số (khác với trạng thái xem tạm Flatten/Tri-View).",
+          "cancel_or_failure": "Esc / Cancel hủy.",
+          "gate": "DESIGN_REVIEW_PENDING",
+          "bbox": [
+            470,
+            76,
+            96,
+            17
+          ],
+          "variant_ids": [
+            "v1-corners-etch-tabslot-light",
+            "v2-convert-rip-step-unfold-dark"
+          ],
+          "behavior_contract": {
+            "selection_sync": "Click Fixed Face + click từng mặt trụ chấn (hoặc Collect All Bends) dạng Selection Chips.",
+            "parameters_defaults": "FixedFace=Auto Base Face, BendsToUnfold=Selected / Collect All Bends.",
+            "affordances": "Highlight mặt trụ uốn đang chọn màu cyan; chuyển đổi mượt giữa trạng thái gập và trải tạm.",
+            "math_protocol": "Biến đổi ngược/xuôi chính xác qua BendNode neutral arc mapping giữ nguyên mọi cut/etch feature nằm giữa cặp Unfold -> Fold.",
+            "lifecycle": "Nằm chính thức trong Feature History, hỗ trợ Rollback, Suppress, Undo/Redo, .tcproj.",
+            "edge_cases": "Cảnh báo nếu người dùng quên thêm Fold tương ứng trước khi xuất 3D STEP lắp ghép."
+          },
+          "benchmark_ids": [
+            "GB-SM-10"
+          ]
+        }
+      ],
+      "data": [
+        {
+          "id": "D01",
+          "label": "CornerAndCutSpecs",
+          "meaning": "Tham số ClosedCorner, WeldedCorner, BreakCorner, CornerRelief (gồm BendBulge), NormalCut, BendNotch và LaserEtch",
+          "source": "TubeCAD.Model::SheetCornerCutFeatures",
+          "units": "mm / deg",
+          "direction": "read/write",
+          "validity": "finite, non-negative gap/radius"
+        },
+        {
+          "id": "D02",
+          "label": "TubeSheetTabSlotSpec",
+          "meaning": "Liên kết Tab & Slot hai miền (sheetBodyId, tabEdgeRef, targetId [sheet hoặc tubeMemberId], count, tabL, tabH, clearanceMm)",
+          "source": "TubeCAD.Model + TubeCAD.TubeCore",
+          "units": "mm",
+          "direction": "read/write",
+          "validity": "clearanceMm >= 0.05"
+        },
+        {
+          "id": "D03",
+          "label": "StepBendGraphResult",
+          "meaning": "Đồ thị mặt song song & cầu trụ uốn từ BendGraphUnfolder (detectedThicknessMm, thicknessSpreadMm, fixedFaceIdx, bendEdges[], ripEdges[], valid)",
+          "source": "TubeCAD.SheetMetalCore::BendGraphUnfolder",
+          "units": "mm",
+          "direction": "read",
+          "validity": "thicknessSpreadMm <= 0.05"
+        }
+      ],
+      "navigation": [
+        {
+          "id": "N01",
+          "label": "Ribbon Corners/Cuts -> FloatingCommandCard",
+          "rule": "Mở thẻ lệnh gọn cạnh Sidebar, tự ẩn trường nâng cao (Progressive Disclosure) không gây thanh cuộn ở 1366x768.",
+          "destination": "FloatingCommandCard",
+          "return_context": "Sheet Metal Tab",
+          "cancel": "Esc / ✕"
+        },
+        {
+          "id": "N02",
+          "label": "Import STEP -> Recognize STEP -> Live Tri-View",
+          "rule": "Sau khi nhấn OK ở Recognize STEP, có nút 1-click mở ngay Simultaneous Tri-View kiểm tra 2D Flat Pattern & Bend Table.",
+          "destination": "INS-SW-12 Tri-View",
+          "return_context": "Sheet Metal Tab",
+          "cancel": "Esc"
+        }
+      ],
+      "children": [],
+      "acceptance": [
+        {
+          "id": "AC01",
+          "rule": "Closed Corner đóng khít góc 90° và góc nghiêng 115° (Butt/Overlap/Underlap); Corner Relief & Bend Bulge tạo rãnh thoát đạt chuẩn >= T+R.",
+          "expected": "0 lỗi self-intersection khi trải phẳng."
+        },
+        {
+          "id": "AC02",
+          "rule": "Laser Etch hiển thị nét tím Magenta trên 3D & 2D và xuất đúng lớp ETCH trong DXF; Bend Notch tạo khía V/Tròn/Vuông trên 2D Flat Pattern.",
+          "expected": "DXF tách lớp chuẩn 100%, không cắt nhầm nét Etch vào CUT_OUTER."
+        },
+        {
+          "id": "AC03",
+          "rule": "Tab & Slot nối cánh tôn chấn với ống RHS 60x40x3 đạt sai số khe hở <= ±0.05 mm; Recognize & Unfold STEP trải phẳng đúng hộp 4 cánh nhập từ .step trung tính.",
+          "expected": "Tự nhận diện đúng 4 bends + 4 rips với sai số bề dày <= 0.01 mm."
+        }
+      ],
+      "open_items": [
+        "DECISION GATE Q3: Xác nhận hợp nhất lệnh \"Tab & Slot\" giữa Sheet Metal và Tube & Weldments dùng chung 1 nhân (hỗ trợ cả Sheet↔Sheet lẫn Sheet↔Tube Round/SHS/RHS) và thống nhất cách giữ/nâng ngưỡng FeatureRegistry (hiện đang là 17)."
+      ]
+    },
+    {
+      "id": "INS-SW-12",
+      "title": "Tri-View (UP-01), Brake DFM & Fold Sim (UP-05), DXF 5-Layer & Co-Pilot",
+      "viewport": [
+        1366,
+        768
+      ],
+      "prototype": "drafts/ins-sw-12/prototype.html",
+      "variants": [
+        {
+          "id": "v1-triview-flat-bendtable-dfm-light",
+          "label": "v1 · Simultaneous Tri-View (3D ↔ 2D ↔ Bend Table) + Live DFM (Light)",
+          "preview": "drafts/ins-sw-12/captures/v1-triview-flat-bendtable-dfm-light.png",
+          "preview_sha256": "0b0a018afdbea82e020b9d990b7ed30dd9131f3f3c06ac13f90b6dd969c6d8a6",
+          "source_image": "sources/render-r63-v2/pdf-001.png",
+          "source_image_sha256": "7d30066fa6750fa1c6007e84f9cf29909bb26fc88e60c75221146ebe406b5ef0",
+          "source_id": "R63",
+          "pdf_page": 1,
+          "printed_label": null,
+          "language": "en/vi",
+          "profile": "Photo Booth",
+          "state": "simultaneous-triview-live-dfm-active",
+          "crop": [
+            42,
+            265,
+            1106,
+            1340
+          ],
+          "source_limit": "UPGRADE (UP-01 Onshape + UP-05 SendCutSend/Protocase): Nâng cấp vượt bậc so với Flatten tuần tự của SOLIDWORKS (R88) — xem đồng thời 3D + 2D trải phẳng + Interactive Bend Table đồng bộ 2 chiều, sửa trực tiếp R/K/Order#/Bend↔Rip trong bảng, bắt tự giao phẳng & 4 luật Press-Brake DFM ngay lúc vẽ."
+        },
+        {
+          "id": "v2-fold-sim-dxf-copilot-dark",
+          "label": "v2 · Fold Sim 0..100% Advisory + DXF 5-Layer + Co-Pilot Ghost (Dark)",
+          "preview": "drafts/ins-sw-12/captures/v2-fold-sim-dxf-copilot-dark.png",
+          "preview_sha256": "7a9bdf6d6a2f799013ad7e2347a677c5ca5a6eb180f6d09f85d36907438b0431",
+          "source_image": "sources/render-r63-v2/pdf-004.png",
+          "source_image_sha256": "8ee856ff14d0b51f6252f275eb40e31a34618a70fb2011f94bf7be4202e935a2",
+          "source_id": "R63",
+          "pdf_page": 4,
+          "printed_label": null,
+          "language": "en/vi",
+          "profile": "Dark Sky",
+          "state": "fold-sim-dxf5-copilot-active",
+          "crop": [
+            42,
+            70,
+            1106,
+            1520
+          ],
+          "source_limit": "UPGRADE (UP-05 Radbend + UP-06 TubeCAD): Thanh trượt mô phỏng gấp 0%..100% kiểm thứ tự chấn & khe hở dao trên (Gooseneck/Straight Punch) + xuất 1-click DXF 5-layer (R89/R90) & Bend_Tables.csv vào Unified Shop Pack + đồng bộ TubeScript/WASM & AI Co-Pilot VerifierLoop."
+        }
+      ],
+      "functions": [
+        {
+          "id": "F01",
+          "label": "Simultaneous Tri-View (3D ↔ 2D Live Flat Pattern ↔ Interactive Bend Table UP-01) + Flatten / Reorder Bends",
+          "disposition": "UPGRADE",
+          "upgrade_source": "UP-01 (Onshape Simultaneous Sheet Metal)",
+          "rule": "Mở ngăn chia phải \"Tri-View Flat 2D\" (472 px) ngay trong Viewport 3D: nửa trên hiển thị bản trải phẳng 2D 1:1 theo đúng 5 màu layer DXF (CUT_OUTER, CUT_INNER, BEND_UP, BEND_DOWN, ETCH, khung Bounding Box L×W & mũi tên Grain Direction); nửa dưới là \"Interactive Bend Table\" (ID, Seq #, Dir UP/DN, Angle°, R, K-Factor, BA, Bend↔Rip, DFM). Click bất kỳ dòng nào hoặc đường chấn 2D/3D lập tức highlight đồng bộ 2 chiều; sửa trực tiếp R, K-Factor, thứ tự chấn (Reorder Bends R91) hoặc đổi Bend↔Rip ngay trong bảng sẽ recompute sống (< 40 ms) và khoanh đỏ tức thì nếu phôi phẳng tự giao (ERR_FLAT_SELF_INTERSECTION)! Vẫn giữ nút Flatten truyền thống.",
+          "source": "R63 PDF1-3,7 (R88 r_flat_pattern_propertymanager.htm, R91 HIDD_BEND_REORDER.htm) + Benchmark UP-01",
+          "trigger": "Click nút Hero \"Tri-View Flat 2D\" trên Ribbon hoặc Double-Click \"Flat-Pattern1\" trên cây lịch sử.",
+          "preconditions": "Có >= 1 Sheet-Metal Body hợp lệ.",
+          "data_effect": "Tạo/cập nhật FlatPatternProjection2D song song; sửa ô inline trong Bend Table ghi 1 bước QUndoCommand cục bộ trên BendNode tương ứng.",
+          "cancel_or_failure": "Click lại \"Tri-View Flat 2D\" hoặc bấm Esc thu gọn ngăn; nếu có lỗi tự giao phôi phẳng vẫn hiển thị bản 2D kèm tô đỏ vùng chồng lấn để kỹ sư sửa ngay.",
+          "gate": "DESIGN_REVIEW_PENDING",
+          "bbox": [
+            894,
+            136,
+            472,
+            606
+          ],
+          "variant_ids": [
+            "v1-triview-flat-bendtable-dfm-light"
+          ],
+          "behavior_contract": {
+            "selection_sync": "Đồng bộ chọn 4 chiều thời gian thực: 3D Bend Cylinder <-> 2D Flat Bend Line <-> Interactive Bend Table Row <-> Feature Tree Feature.",
+            "parameters_defaults": "MergeFaces=ON, ShowBendNotes=ON (UP/DN Angle° R), ShowBoundingBox=ON, ShowGrainDirection=ON, InlineEdit=[Order#, R, K-Factor, Bend↔Rip].",
+            "affordances": "Thanh phân tách kéo giãn độ rộng drawer, zoom/pan độc lập khung 2D, bảng chú giải 5 màu layer DXF, ô chỉnh inline viền xanh dương.",
+            "math_protocol": "OCCT 7.9.0 + BendGraphUnfolder: Quét DFS từ Fixed Face xoay tuần tự các mặt con về mặt phẳng chuẩn với dịch chuyển neutral arc BA = pi*(R+K*T)*A/180; kiểm tra đa giác tự giao 2D O(E log E) (Sweep-line/BOPAlgo) báo chính xác diện tích & vùng chồng lấn.",
+            "lifecycle": "Mọi sửa đổi R/K/Order#/Bend↔Rip trong bảng lưu trực tiếp vào .tcproj v3, hỗ trợ Undo/Redo và đồng bộ sang Bend_Tables.csv + WASM.",
+            "edge_cases": "Đa thân Sheet-Metal cho phép chọn body đang xem ở đầu drawer; tự gắn nhãn \"Read-Only\" nếu đang Rollback phía trên feature."
+          },
+          "benchmark_ids": [
+            "GB-SM-01",
+            "GB-SM-14",
+            "GB-SM-NEG-01"
+          ]
+        },
+        {
+          "id": "F02",
+          "label": "Live Press-Brake DFM (4 Luật Xưởng: Tự Giao, V-Die, Lỗ/Rãnh, Relief UP-05)",
+          "disposition": "UPGRADE",
+          "upgrade_source": "UP-05 (SendCutSend / Protocase Designer Instant Press-Brake DFM)",
+          "rule": "Tự động kiểm tra 4 luật Press-Brake DFM sống sau mỗi thay đổi, gắn kết quả lên \"DFM Pill\" ở Sidebar, khoanh đỏ/vàng trên cả 3D & 2D và đẩy thẳng vào AI Co-Pilot VerifierLoop: (1) ERR_FLAT_SELF_INTERSECTION (chồng phôi phẳng > 0.01 mm²), (2) WARN_MIN_FLANGE_VDIE (L_min < max(4T+R, 0.7*V)), (3) WARN_HOLE_TO_BEND (lỗ tròn d < 2.5T+R; rãnh song song d < 4T+R), (4) WARN_MISSING_RELIEF (chiều sâu rãnh thoát < T+R).",
+          "source": "Benchmark UP-05 (SendCutSend / Protocase Instant DFM)",
+          "trigger": "Chạy ngầm liên tục sau mỗi rebuild; click DFM Pill hoặc \"Press-Brake DFM\" để mở thẻ chi tiết & bấm [Locate] phóng thẳng vào lỗi.",
+          "preconditions": "Có >= 1 Sheet-Metal Body gắn Shop Rule (có V-Die).",
+          "data_effect": "Sinh PressBrakeDfmReport (chỉ đọc, không phá hủy hình học) đồng bộ lên 3D/2D overlays và VerifierLoop.",
+          "cancel_or_failure": "Esc ẩn hộp chi tiết DFM; không bao giờ crash hoặc khóa thao tác chỉnh sửa của kỹ sư.",
+          "gate": "DESIGN_REVIEW_PENDING",
+          "bbox": [
+            256,
+            190,
+            205,
+            88
+          ],
+          "variant_ids": [
+            "v1-triview-flat-bendtable-dfm-light"
+          ],
+          "behavior_contract": {
+            "selection_sync": "Click nút [Locate] cạnh bất kỳ lỗi DFM nào tự phóng tới (zoom-to) và nháy đỏ đúng lỗ/cánh/góc trên cả 3D và 2D Flat Pattern + đánh dấu đỏ dòng feature trên Tree.",
+            "parameters_defaults": "DFM Thresholds: L_min = max(4T+R, 0.7*V_die), HoleToBend = 2.5T+R, SlotToBend = 4.0T+R, ReliefDepth = T+R (kế thừa T, R, V-Die từ Shop Rule).",
+            "affordances": "Thẻ \"Press-Brake Live DFM (4 Rules)\" tóm tắt xanh/đỏ góc trên 3D, vòng tròn đỏ nháy quanh lỗ/cánh vi phạm trên cả 3D & 2D, và Sidebar DFM Pill.",
+            "math_protocol": "Khoảng cách 2D chính xác trên mặt phẳng triển khai giữa biên lỗ/rãnh với đường tiếp tuyến vùng chấn (tangent bend zone); kiểm tra tự giao 2D O(E log E) với diện tích giao > 0.01 mm².",
+            "lifecycle": "Không làm bẩn undo stack hay file .tcproj; báo cáo DFM được nhúng vào JSON của AI Co-Pilot VerifierLoop và cảnh báo trước khi xuất Shop Pack.",
+            "edge_cases": "Phân biệt chính xác rãnh dài (slot) song song đường chấn (4T+R) vs lỗ tròn (2.5T+R); không báo false-positive khi d >= ngưỡng."
+          },
+          "benchmark_ids": [
+            "GB-SM-NEG-01",
+            "GB-SM-NEG-02",
+            "GB-SM-NEG-03",
+            "GB-SM-NEG-04"
+          ]
+        },
+        {
+          "id": "F03",
+          "label": "Thanh Trượt Mô Phỏng Gấp 0%..100% & Kiểm Sơ Bộ Va Chạm Dao Chấn (Advisory UP-05)",
+          "disposition": "UPGRADE",
+          "upgrade_source": "UP-05 (TruTops Boost / BySoft / Radbend Press-Brake Fold Simulation)",
+          "rule": "Chế độ \"Fold Sim 0%..100%\" trượt mô phỏng gập tuần tự theo đúng thứ tự chấn Seq #1..#N từ Bend Table (hỗ trợ Reorder Bends R91), đồng thời kiểm tra sơ bộ khe hở va chạm giữa các cánh đang chấn với bao hình dao trên (Gooseneck / Straight Punch) & cối V-Die; hiển thị rõ nhãn \"Advisory Pre-Check\" (không sinh G-code máy chấn CNC vật lý).",
+          "source": "Benchmark UP-05 (Radbend / TruTops Boost) + R63 PDF7 (R91 HIDD_BEND_REORDER.htm)",
+          "trigger": "Click nút Hero \"Fold Sim 0..100%\" trên Ribbon Sheet Metal.",
+          "preconditions": "Có >= 1 Sheet-Metal Body có >= 1 đường chấn và V-Die từ Shop Rule.",
+          "data_effect": "Biến đổi ma trận góc gập tạm thời t in [0..1] trên nhánh BendTree theo thứ tự Seq #1..#N để dựng preview 3D (chỉ đọc).",
+          "cancel_or_failure": "Esc / đóng thanh Fold Sim lập tức trả chi tiết về trạng thái 100% Folded 3D ban đầu.",
+          "gate": "DESIGN_REVIEW_PENDING",
+          "bbox": [
+            530,
+            603,
+            560,
+            71
+          ],
+          "variant_ids": [
+            "v2-fold-sim-dxf-copilot-dark"
+          ],
+          "behavior_contract": {
+            "selection_sync": "Click bước Step #k trên thanh trượt hoặc đổi thứ tự Seq # trong Bend Table tự cập nhật chuỗi hoạt ảnh & góc mở tương ứng.",
+            "parameters_defaults": "Punch Profile = Gooseneck (default) | Straight; V-Die = kế thừa Shop Rule (vd V16 88°); Slider = 0%..100% + Step #1..#N; ModeBadge = Advisory Pre-Check.",
+            "affordances": "Thanh trượt xanh lam-ngọc mượt mà, bao hình dao Gooseneck/Straight màu hổ phách nét đứt, cối V-Die và chỉ số Min Clearance (+mm xanh SAFE / -mm đỏ COLLISION).",
+            "math_protocol": "Kiểm va chạm dao dùng BVH/BRepExtrema giữa nhánh tôn quay theo góc A*t và biên dạng Punch 2D đùn dọc trục chấn; tại t=0% chi tiết phẳng z=T, tại t=100% khớp 3D gốc <= 0.01 mm.",
+            "lifecycle": "Hoàn toàn không làm bẩn QUndoStack hay hình học lưu trong .tcproj; tuân thủ biên giới an toàn Decision Gate Q5 (Advisory only, không xuất NC/G-code).",
+            "edge_cases": "Hộp sâu chữ C có gờ gấp trong (return flange) phải báo WARN_PUNCH_COLLISION với Straight Punch và xác nhận khoảng hở dương an toàn khi đổi sang Gooseneck Punch."
+          },
+          "benchmark_ids": [
+            "GB-SM-14",
+            "GB-SM-NEG-07"
+          ]
+        },
+        {
+          "id": "F04",
+          "label": "1-Click DXF 5-Layer Chuẩn Máy Laser + Bend_Tables.csv trong Unified Shop Pack (UP-06)",
+          "disposition": "UPGRADE",
+          "upgrade_source": "UP-06 (TubeCAD Unified Shop Pack + Solid Edge/TRUMPF 5-Layer DXF)",
+          "rule": "Xuất 1-click file DXF 1:1 (R12 AC1009, $INSUNITS=4 mm, 0 nét trùng, vòng ngoài CCW, lỗ trong CW) tự động tách sạch 5 layer chuẩn máy cắt Laser CNC: CUT_OUTER (trắng/cyan), CUT_INNER (xanh lam), BEND_UP (xanh lá nét đứt), BEND_DOWN (hổ phách gạch chấm), ETCH (tím magenta), kèm bảng Bend_Tables.csv (Bend ID, Seq, Dir, Angle°, Inside R, K-Factor, BA, BD, V-Die, Blank L×W) tự động đóng gói vào Unified Shop Pack (.zip / TCEX_ZIP) cùng với Tube STEP, YBC CSV & CutList_BOM.csv!",
+          "source": "R63 PDF4-6 (R89 HIDD_DVE_PART_EXPORT_OPTIONS.htm, R90 t_Saving_Sheet_Metal_Flat_Patterns_DXF_Files.htm) + Benchmark UP-06",
+          "trigger": "Click \"DXF 5-Layer Pack\" trên Ribbon Sheet Metal, RMB \"Export Flat DXF 1:1\" trên Flat-Pattern1, hoặc gọi \"Fabrication Pack\" / MCP tool cad.export_shop_pack.",
+          "preconditions": "Có >= 1 Sheet-Metal Body trải phẳng hợp lệ (cảnh báo chặn mềm nếu còn ERR_FLAT_SELF_INTERSECTION).",
+          "data_effect": "Ghi nguyên tử qua QSaveFile (Desktop) hoặc in-memory TCEX_ZIP (WASM/MCP) các file SheetMetal_FlatPatterns_1to1/<Body>.dxf và Bend_Tables.csv.",
+          "cancel_or_failure": "Esc / Cancel không ghi file; nếu ERR_FLAT_SELF_INTERSECTION chặn xuất mặc định (chỉ cho Force Export khi người dùng xác nhận).",
+          "gate": "DESIGN_REVIEW_PENDING",
+          "bbox": [
+            256,
+            148,
+            260,
+            254
+          ],
+          "variant_ids": [
+            "v2-fold-sim-dxf-copilot-dark"
+          ],
+          "behavior_contract": {
+            "selection_sync": "Cho phép xuất riêng 1 Sheet-Metal Body đang chọn hoặc xuất lô toàn bộ Sheet-Metal Bodies trong dự án.",
+            "parameters_defaults": "Format=DXF R12 (AC1009) 1:1 mm, Layers=[CUT_OUTER, CUT_INNER, BEND_UP, BEND_DOWN, ETCH] tất cả ON, IncludeBendTablesCsv=ON, MergeCollinearSegments=ON, DeduplicateTol=0.005mm.",
+            "affordances": "Checkbox chọn từng layer trên Card + xem trước trực tiếp 5 màu layer ngay trong Tri-View 2D.",
+            "math_protocol": "Kiểm chứng hình học DXF đầu ra: 100% thực thể LINE/ARC/CIRCLE nằm trên Z=0, 0 đoạn trùng đè (dedupe <= 0.005mm), vòng CUT_OUTER khép kín <= 0.001mm, $INSUNITS=4, tọa độ dịch về góc (0,0) dương.",
+            "lifecycle": "Đồng bộ 100% giữa Desktop C++ exporter, WASM in-memory TCEX_ZIP và MCP tool cad.export_shop_pack.",
+            "edge_cases": "Từ chối ghi file nếu lỗi self-intersection chưa được xác nhận; tránh trùng tên body khi xuất hàng loạt bằng hậu tố _01, _02."
+          },
+          "benchmark_ids": [
+            "GB-SM-15",
+            "GB-SM-NEG-01"
+          ]
+        },
+        {
+          "id": "F05",
+          "label": "Multi-Domain STL/Wrench/TIG DFM + TubeScript v3 (Python ↔ WASM) & AI Co-Pilot Ctrl+K Parity (UP-06)",
+          "disposition": "UPGRADE",
+          "upgrade_source": "UP-06 (TubeCAD Multi-Domain Scan/Tube + AI Co-Pilot v2 Dual-Edition Sync)",
+          "rule": "Mọi Sheet-Metal Body tham gia nguyên bản vào bộ kiểm định đa miền của TubeCAD (StlCollisionClearanceMap chống đâm lưới Scan, VirtualWrenchClearanceChecker DIN 3124 cho lỗ trên cánh tôn, TigTorchClearanceChecker 24 điểm tại mối hàn Sheet↔Tube). Mở rộng ngôn ngữ TubeScript v3 đồng bộ lockstep 1:1 giữa Python Desktop và TypeScript Web Lite (tubecad_kernel.wasm), nối thẳng vào AI Co-Pilot Ctrl+K Ghost Preview + VerifierLoop (kiểm tra tự động cả 4 luật Press-Brake DFM trước khi trả lời)!",
+          "source": "Benchmark UP-06 + UPGRADE_STATUS.md (AI Co-Pilot v2 Dual-Edition)",
+          "trigger": "Nhấn Ctrl+K gõ mô tả pát tôn chấn bằng tiếng Việt/Anh, chạy TubeScript trên Desktop/Web, hoặc chạy DFM / TIG Check.",
+          "preconditions": "Co-Pilot mode L2/L3 hoặc phiên làm việc Desktop/WASM đang mở.",
+          "data_effect": "Sinh Non-Destructive Ghost Preview được C++ Sandbox Worker + VerifierLoop kiểm chứng Press-Brake DFM -> nhấn Tab để Commit vào Feature History.",
+          "cancel_or_failure": "Esc / Reject xóa sạch Ghost; nếu kịch bản AI vi phạm Press-Brake DFM (vd lỗ sát đường chấn) -> VerifierLoop trả về mã lỗi cụ thể để AI tự sửa trước khi hiện cho người dùng.",
+          "gate": "DESIGN_REVIEW_PENDING",
+          "bbox": [
+            530,
+            688,
+            820,
+            42
+          ],
+          "variant_ids": [
+            "v2-fold-sim-dxf-copilot-dark"
+          ],
+          "behavior_contract": {
+            "selection_sync": "Tận dụng Active Selection + UniversalMeasure gửi ngữ cảnh STL FitPlane / Tube RHS đang chọn vào Ctrl+K; hỗ trợ \"✎ Tune in Card\" mở lại đúng FloatingCommandCard của cánh tôn vừa tạo.",
+            "parameters_defaults": "TubeScript v3 API: sheet_rule(), base_flange(), edge_flange(), miter_flange(), hem(), jog(), sketched_bend(), closed_corner(), break_corner(), corner_relief(), normal_cut(), bend_notch(), laser_etch(), tab_and_slot(), unfold_step(), export_sheet_dxf().",
+            "affordances": "Thanh Co-Pilot Ghost dưới đáy Viewport hiển thị huy hiệu xanh \"✓ VerifierLoop: DFM OK\" / [✓ Accept (Tab)] / [✎ Tune] / [✕ Reject].",
+            "math_protocol": "Độ lệch diện tích, thể tích và kích thước phôi phẳng giữa Desktop C++ OCCT 7.9.0 và Web Lite tubecad_kernel.wasm phải <= 0.01 mm trên cùng 1 kịch bản TubeScript.",
+            "lifecycle": "Đảm bảo SandboxRpcHostFsGuard không ghi file trái phép; chạy bộ Eval Suite v3 Sheet Metal (Pass@1) + Vitest WASM.",
+            "edge_cases": "Khi L0 Off, không bật Co-Pilot hoặc Ghost; kịch bản AI vượt giới hạn số bend (> 64) hoặc tạo tự giao bị VerifierLoop chặn sạch."
+          },
+          "benchmark_ids": [
+            "GB-SM-16",
+            "GB-SM-NEG-02",
+            "GB-SM-NEG-03"
+          ]
+        },
+        {
+          "id": "F06-DEFER-PHASE2",
+          "label": "Danh mục 7 Lệnh Chuyên Biệt SOLIDWORKS Đề Xuất Chia Phase 2 (DEFER — Chờ User Chốt Tại Review Gate)",
+          "disposition": "DEFER",
+          "upgrade_source": "Zero-Omission Disposition Gate (R63 PDF10..26)",
+          "rule": "DEFER (Đề xuất tách sang Phase 2 để giữ gọn kiến trúc Phase 1, KHÔNG bỏ im lặng — trình rõ tại Cổng duyệt thiết kế để user quyết định): (1) Lofted-Bend (R93 — chuyển tiếp tròn-vuông đa đoạn chấn / Formed + Bend Deviation), (2) Swept Flange (R94 — cánh quét 3D/hình nón phức tạp), (3) Forming Tool (R95 — thư viện chày cối dập .SLDFTP louver/lance), (4) Stamp (R96 — dập nổi tự do SW 2024/2025), (5) Sheet Metal Gusset (R97 — gân dập lồi xuyên góc chấn), (6) Cross-Break (R98 — gân chéo HVAC), (7) Vent (R99 — lưới tản nhiệt đa vành, thuộc Fastening Features trong SW).",
+          "source": "R63 PDF10-26 (R93/R94/R95/R96/R97/R98/R99)",
+          "gate": "DEFER_USER_DECISION_REQUIRED",
+          "behavior_contract": {
+            "selection_sync": "Không đưa nút chết/stub lên Ribbon Phase 1 (tuân thủ Zero-Stub Rule của SPEC_DESKTOP_UI_V2).",
+            "parameters_defaults": "Đã trích xuất đầy đủ tham số PropertyManager trong R63 PDF10..26 sẵn sàng mở ở Phase 2.",
+            "affordances": "Nếu gõ tên các lệnh này trong Command Finder [S], hiển thị rõ trạng thái \"(Phase 2 Roadmap)\" thay vì không phản hồi.",
+            "math_protocol": "Lofted-Bend yêu cầu chia mặt khai triển trụ/nón (triangulation/facet bend lines); Forming Tool & Stamp yêu cầu biến dạng cục bộ không khai triển phẳng tuyến tính (non-developable stamping).",
+            "lifecycle": "Giữ nguyên Schema .tcproj v3 có trường mở rộng cho Phase 2 mà không phá vỡ tương thích ngược.",
+            "edge_cases": "File STEP nhập ngoài có louver/dập nổi (Forming/Stamp) được BendGraphUnfolder gắn cờ \"Faces To Exclude\" (như R88) để vẫn trải phẳng được phần tôn xung quanh!"
+          },
+          "benchmark_ids": [
+            "GB-SM-12"
+          ]
+        }
+      ],
+      "data": [
+        {
+          "id": "D01",
+          "label": "SimultaneousTriViewState",
+          "meaning": "Trạng thái đồng bộ 2 chiều giữa 3D Folded, 2D Flat Pattern (5 layers, bounding box, grain dir) và Interactive Bend Table",
+          "source": "TubeCAD.SheetMetalCore + SheetMetalTriViewDrawer",
+          "units": "mm / deg",
+          "direction": "read/write",
+          "validity": "latency < 40 ms typical"
+        },
+        {
+          "id": "D02",
+          "label": "PressBrakeDfmReport",
+          "meaning": "Báo cáo sống 4 luật Press-Brake DFM (selfIntersections[], minFlangeViolations[], holeToBendViolations[], reliefViolations[], punchClearanceMm)",
+          "source": "TubeCAD.SheetMetalCore::PressBrakeDfmEngine",
+          "units": "mm",
+          "direction": "read",
+          "validity": "0 false negatives on golden negative vectors"
+        },
+        {
+          "id": "D03",
+          "label": "SheetDxf5LayerExportPack",
+          "meaning": "Gói dữ liệu xuất DXF R12 5 layer + Bend_Tables.csv tích hợp Unified Shop Pack (.zip) & WASM TCEX_ZIP",
+          "source": "TubeCAD.SheetMetalCore::SheetMetalDxfExporter",
+          "units": "mm ($INSUNITS=4)",
+          "direction": "write",
+          "validity": "0 duplicate entities, closed CCW outer wire"
+        }
+      ],
+      "navigation": [
+        {
+          "id": "N01",
+          "label": "Ribbon Tri-View Flat 2D <-> Split Viewport Drawer",
+          "rule": "Bật/tắt mượt ngăn phải 472px không làm mất góc camera 3D; kéo vách ngăn thay đổi tỷ lệ 3D/2D.",
+          "destination": "SheetMetalTriViewDrawer",
+          "return_context": "Full 3D Viewport",
+          "cancel": "Toggle button / Esc"
+        },
+        {
+          "id": "N02",
+          "label": "DFM Pill / Alert -> [Locate] -> Sync 3D + 2D",
+          "rule": "Bấm vào lỗi DFM tự phóng to đúng vùng lỗi trên cả 3D lẫn 2D Flat Pattern.",
+          "destination": "3D + 2D Focus Target",
+          "return_context": "Sheet Metal Tab",
+          "cancel": "Esc"
+        }
+      ],
+      "children": [],
+      "acceptance": [
+        {
+          "id": "AC01",
+          "rule": "Simultaneous Tri-View đồng bộ 2 chiều 3D ↔ 2D ↔ Bend Table; sửa trực tiếp R/K/Order#/Bend↔Rip cập nhật sống < 40 ms và bắt tức thì ERR_FLAT_SELF_INTERSECTION.",
+          "expected": "Chiều dài triển khai 2D khớp lý thuyết <= 0.01 mm."
+        },
+        {
+          "id": "AC02",
+          "rule": "Live Press-Brake DFM bắt chuẩn 100% 4 lỗi âm tính (tự giao phẳng, cánh < 4T+R/0.7V, lỗ < 2.5T+R / rãnh < 4T+R, thiếu Relief < T+R) và thanh trượt Fold Sim 0%..100% phát hiện va chạm dao trên.",
+          "expected": "0 false negative trên toàn bộ Golden Negative Benchmarks."
+        },
+        {
+          "id": "AC03",
+          "rule": "Xuất DXF 5 layer (CUT_OUTER, CUT_INNER, BEND_UP, BEND_DOWN, ETCH) + Bend_Tables.csv trong Unified Shop Pack và chạy khớp 1:1 cùng kịch bản TubeScript trên cả Desktop CTest & Web WASM Vitest.",
+          "expected": "0 nét trùng, $INSUNITS=4, sai số Desktop vs WASM <= 0.01 mm."
+        }
+      ],
+      "open_items": [
+        "DECISION GATE Q4: Chốt 7 lệnh chuyên biệt SOLIDWORKS (Lofted-Bend, Swept Flange, Forming Tool, Stamp, Sheet Metal Gusset, Cross-Break, Vent) tách sang Phase 2 — hay muốn kéo riêng lệnh nào (vd Lofted-Bend hoặc Sheet Metal Gusset) lên ngay Phase 1?",
+        "DECISION GATE Q5: Xác nhận phạm vi Press-Brake Fold Sim 0%..100% ở Phase 1 dừng ở mức kiểm tra sơ bộ thứ tự chấn + bao hình dao Straight/Gooseneck & V-Die (có nhãn advisory, không tự sinh G-code máy chấn CNC thật)."
+      ]
+    }
+  ]
+}

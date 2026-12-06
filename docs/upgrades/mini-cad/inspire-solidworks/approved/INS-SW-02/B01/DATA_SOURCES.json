@@ -1,0 +1,38 @@
+[
+  {
+    "id": "D01",
+    "label": "InferredRelationCandidate",
+    "meaning": "Cấu trúc ứng viên ràng buộc hình học phát hiện theo thời gian thực dưới con trỏ chuột (type: Horizontal/Vertical/Coincident/Midpoint/Perpendicular/Parallel/Tangent/Concentric, targetEntityIds, snapPoint2D, confidenceDistancePx).",
+    "source": "SketchInferenceEngine (Tầng 2/3) đọc từ active Sketch + chiếu tâm Stud/Axis 3D",
+    "units": "mm (2D sketch plane) + screen px threshold (8..12 px)",
+    "direction": "read -> transient preview -> write Constraint on click",
+    "validity": "Tự động bỏ qua khi người dùng đang giữ phím Shift."
+  },
+  {
+    "id": "D02",
+    "label": "DynamicSketchNumericBuffer",
+    "meaning": "Bộ đệm chuỗi số người dùng đang gõ cho trường kích thước sơ cấp/thứ cấp (ví dụ Length/Angle hoặc Width/Height) kèm cờ userTypedValue để phân biệt click chuột thuần với nhập kích thước khóa cứng.",
+    "source": "Widget overlay cạnh con trỏ trong SketchSessionController",
+    "units": "mm / deg",
+    "direction": "read/write",
+    "validity": "Số thực hữu hạn > 1e-3 mm cho chiều dài/đường kính; góc trong [-360°, +360°]."
+  },
+  {
+    "id": "D03",
+    "label": "PowerTrimStrokePath",
+    "meaning": "Chuỗi điểm 2D trên mặt phẳng Sketch thu được trong một lần giữ-kéo chuột trái của Power Trim dùng để kiểm tra giao cắt đoạn thẳng-thực thể theo thứ tự quét.",
+    "source": "SketchInteractorStyle / SketchTrimExtendTool",
+    "units": "mm (2D sketch coordinates)",
+    "direction": "write (gom thành 1 QUndoCommand khi nhả chuột)",
+    "validity": "Tối thiểu 2 điểm lấy mẫu cách nhau >= 2 px màn hình."
+  },
+  {
+    "id": "D04",
+    "label": "ConvertedOrIntersected3DRefs",
+    "meaning": "Danh sách TopoRef cạnh/mặt B-Rep hoặc ID thân ống Roll Cage được chiếu vuông góc (Convert) hay cắt phẳng BRepAlgoAPI_Section (Intersection Curve) sang hệ tọa độ 2D của Sketch hiện hành.",
+    "source": "BodyRegistry + TubeFrameController + TopoDS_Shape",
+    "units": "mm (3D world -> 2D local sketch UV)",
+    "direction": "read 3D -> write 2D Sketch entities",
+    "validity": "Sai số xấp xỉ cung tròn/elip sang thực thể 2D <= 0.01 mm."
+  }
+]

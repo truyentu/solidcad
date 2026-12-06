@@ -1,0 +1,17 @@
+[
+  {
+    "id": "AC01",
+    "rule": "Vẽ biên dạng bạc lót + 1 đường Centerline -> bấm Revolve tự bắt ngay Centerline đó (hoặc đổi sang trục Cylinder STL) và tạo đúng Boss/Cut Revolve.",
+    "expected": "Thể tích khớp giải tích, BRepCheck hợp lệ."
+  },
+  {
+    "id": "AC02",
+    "rule": "Click trực tiếp 2 mặt trên khối hộp trong lệnh Shell tạo vỏ mỏng mở đúng 2 mặt đó; không chọn mặt nào tạo khối rỗng kín.",
+    "expected": "Highlight mặt trực quan + Live Preview mượt."
+  },
+  {
+    "id": "AC03",
+    "rule": "Rib tạo gân chữ L từ 1 đoạn thẳng hở và End Cap tạo nắp đầu ống xuất sạch sang FlatPlateDxfExporter 1:1.",
+    "expected": "DXF R12 1:1 hợp lệ cho cắt Laser."
+  }
+]

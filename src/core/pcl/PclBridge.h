@@ -2,29 +2,15 @@
 
 /**
  * @file PclBridge.h
- * @brief Bridge for VTK point cloud operations (Eigen-only, no PCL)
- *
- * Originally designed for PCL integration, refactored to use VTK + Eigen
- * to avoid boost dependency conflicts on Windows.
+ * @brief VTK-free Eigen point-with-normal structures, region-query interface, and utilities
  */
 
-// VTK headers
-#include <vtkSmartPointer.h>
-#include <vtkPolyData.h>
-#include <vtkKdTreePointLocator.h>
-#include <vtkIdList.h>
-
-// Eigen
 #include <Eigen/Core>
 
-// Qt headers
-#include <QObject>
-
-// STL
 #include <vector>
 
 /**
- * @brief Point with position and normal
+ * @brief Point with 3D position and surface normal
  */
 struct PointWithNormal {
     Eigen::Vector3f position;
@@ -32,57 +18,28 @@ struct PointWithNormal {
 };
 
 /**
- * @brief Bridge class for VTK point cloud operations
- *
- * This class handles:
- * - VTK polydata point/normal extraction
- * - KdTree building for spatial search (using VTK)
- * - Region extraction for local RANSAC
+ * @brief Pure-core spatial region query interface implemented by Layer-3 VTK bridge
  */
-class PclBridge : public QObject {
-    Q_OBJECT
-
+class IPointCloudRegionProvider {
 public:
-    explicit PclBridge(QObject* parent = nullptr);
-    ~PclBridge() override;
+    virtual ~IPointCloudRegionProvider() = default;
 
-    /**
-     * @brief Initialize from VTK PolyData
-     * @param polyData Input VTK mesh data
-     * @return true on success
-     */
-    bool initialize(vtkPolyData* polyData);
+    virtual bool isReady() const = 0;
 
-    /**
-     * @brief Extract points within radius of a center point
-     * @param center Center point for search
-     * @param radius Search radius
-     * @param outPoints Output vector of points with normals
-     * @return Number of points found
-     */
-    int extractRegion(const Eigen::Vector3f& center, float radius,
-                      std::vector<PointWithNormal>& outPoints);
-
-    /**
-     * @brief Get the underlying VTK polydata
-     */
-    vtkPolyData* getPolyData() const { return m_polyData; }
-
-    /**
-     * @brief Check if data is ready for queries
-     */
-    bool isReady() const { return m_polyData && m_kdTree; }
-
-    /**
-     * @brief Get point count
-     */
-    vtkIdType getPointCount() const;
-
-signals:
-    void conversionProgress(int percent);
-    void conversionComplete(bool success);
-
-private:
-    vtkSmartPointer<vtkPolyData> m_polyData;
-    vtkSmartPointer<vtkKdTreePointLocator> m_kdTree;
+    virtual int extractRegion(const Eigen::Vector3f& center, float radius,
+                              std::vector<PointWithNormal>& outPoints) = 0;
 };
+
+namespace PointCloudMath {
+
+/**
+ * @brief Compute arithmetic centroid of a point set (Zero if empty)
+ */
+Eigen::Vector3f computeCentroid(const std::vector<PointWithNormal>& points);
+
+/**
+ * @brief Normalize all surface normals in-place (defaults near-zero normals to +Z)
+ */
+void normalizeNormals(std::vector<PointWithNormal>& points);
+
+} // namespace PointCloudMath

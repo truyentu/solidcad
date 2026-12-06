@@ -1,0 +1,56 @@
+[
+  {
+    "id": "D01",
+    "label": "NormalFlipState (lastTargetKey + flipSign)",
+    "meaning": "Lưu khóa đối tượng vừa căn Normal To gần nhất (planeId / sketchId / faceHash) và chiều pháp tuyến hiện tại (+1 hoặc -1) để nhận biết cú bấm Normal To liên tiếp lần 2 và lật 180°.",
+    "source": "In-memory session state trong SketchSessionController / VTKViewerWidget",
+    "units": "sign (+1 / -1)",
+    "direction": "read/write",
+    "validity": "Tự động reset về +1 nếu người dùng chọn đối tượng khác hoặc xoay Orbit lệch quá 5° khỏi trục nhìn."
+  },
+  {
+    "id": "D02",
+    "label": "PlaneLocalUpFrame (Origin, Normal, XAxis)",
+    "meaning": "Hệ trục chuẩn trực phải của mặt phẳng nghiêng dùng để tính cả vị trí đặt camera lẫn véc-tơ ViewUp (YAxis = Normal × XAxis), đảm bảo khi lật 180° sang -Normal thì XAxis đảo sang -XAxis để trục Y lên-xuống không bị lộn ngược.",
+    "source": "TubeCAD::Geometry::Plane / OCCT gp_Pln",
+    "units": "mm + unit vectors",
+    "direction": "read",
+    "validity": "|Normal| = 1, |XAxis| = 1, |Normal · XAxis| < 1e-6."
+  },
+  {
+    "id": "D03",
+    "label": "AxonometricCornerMode",
+    "meaning": "Chế độ góc nhìn khi click vào 8 góc của khối ViewCube / View Selector: Isometric (mặc định, 3 trục nghiêng đều), Dimetric hoặc Trimetric.",
+    "source": "QSettings ('view/axonometricMode') + Orientation Palette",
+    "units": "enum {Isometric, Dimetric, Trimetric}",
+    "direction": "read/write",
+    "validity": "Mặc định Isometric."
+  },
+  {
+    "id": "D04",
+    "label": "SavedNamedViews",
+    "meaning": "Danh sách góc nhìn do người dùng tự đặt tên trong phiên làm việc (lưu Camera Position, FocalPoint, ViewUp, ParallelScale) để quay lại nhanh vị trí hốc sườn xe máy đang thiết kế dở.",
+    "source": "Session list trong ViewOrientationController (tùy chọn lưu .tcproj sau)",
+    "units": "mm + world vectors",
+    "direction": "read/write",
+    "validity": "Tên không rỗng, tối đa 16 custom views, các véc-tơ camera hữu hạn."
+  },
+  {
+    "id": "D05",
+    "label": "ShortcutBarPinnedCommands",
+    "meaning": "Danh sách commandId hiển thị trong bảng phím S cho từng chế độ (DatumSTL, Sketch2D, Solid3D, TubeFrame), khởi tạo từ danh mục Pareto mặc định và cho phép ghim thêm từ Search All Commands.",
+    "source": "CommandRegistry + QSettings ('ui/shortcutBar/<mode>')",
+    "units": "list<commandId>",
+    "direction": "read/write",
+    "validity": "Mỗi commandId phải tồn tại trong CommandRegistry / FusionShellController; tối đa 12 nút/chế độ."
+  },
+  {
+    "id": "D06",
+    "label": "SelectionBreadcrumbChain",
+    "meaning": "Chuỗi nút cha-con suy ra từ thực thể 3D đang chọn: Body (BodyRegistry) -> Feature sinh khối (IFeature) -> Sketch cơ sở (Sketch) -> ReferencePlane cơ sở.",
+    "source": "PartDocument + BodyRegistry + TopoRef",
+    "units": "ordered list<BreadcrumbNode>",
+    "direction": "read",
+    "validity": "Chỉ hiển thị các mắt xích còn tồn tại hợp lệ trong PartDocument."
+  }
+]

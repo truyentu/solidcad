@@ -1,0 +1,207 @@
+{
+  "schema_version": "inspire-1",
+  "screen_id": "INS-SF-02",
+  "baseline_id": "B01",
+  "created_utc": "2026-12-05T07:24:08.515141+00:00",
+  "review_sha256": "9059ba8a9195501927a031fdcf0052c3f4361bbea7a4227bdecd2d9e53681752",
+  "dimensions": {
+    "layout": [
+      "v1-edit-cage-triad-crease-light",
+      "v2-hybrid-pin-freepull-flange-dark"
+    ],
+    "functions": [
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F05",
+      "F06",
+      "F07",
+      "F08"
+    ],
+    "data": [
+      "D01",
+      "D02",
+      "D03"
+    ],
+    "navigation": [
+      "N01"
+    ],
+    "children": [],
+    "acceptance": [
+      "AC01",
+      "AC02",
+      "AC03"
+    ]
+  },
+  "inventory": {
+    "layout": [
+      "v1-edit-cage-triad-crease-light",
+      "v2-hybrid-pin-freepull-flange-dark"
+    ],
+    "functions": [
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F05",
+      "F06",
+      "F07",
+      "F08"
+    ],
+    "data": [
+      "D01",
+      "D02",
+      "D03"
+    ],
+    "navigation": [
+      "N01"
+    ],
+    "children": [],
+    "acceptance": [
+      "AC01",
+      "AC02",
+      "AC03"
+    ]
+  },
+  "fingerprints": {
+    "layout": {
+      "v1-edit-cage-triad-crease-light": "12df433fb0b78fc9cb07799442af41e5270abd97afdab664ea006c0b8bcbed6d",
+      "v2-hybrid-pin-freepull-flange-dark": "6a956d2a22948c424531f3bf0f7dd8c5ca3d5fbc6aebef082905f2c60f7a0951"
+    },
+    "functions": {
+      "F01": "ebebcaadae0da1ec2f9dd7382b77f473e97fe5a546d59a70be6fa9a91b172019",
+      "F02": "7cf8c14e01a81de00de0c1fe5d7eae0be5f6631e1525267d6324a3195b4db527",
+      "F03": "7f9462fd658bdfde793bfda26cebf9476c53b9cab0ec971c800db389a03b045a",
+      "F04": "287bd0004d108378000dd23ee8d777ee1f763353e062ac17e1e91688e5e8c92e",
+      "F05": "e3ce65126e66d5365c9ccb67b3e111754d46979d50f1ce10d96a0395839b3814",
+      "F06": "a33a7e69f638e1461d41339ee6241f7c1a7014bef7741abd092fec6fcc96dfb3",
+      "F07": "e6cdb5afe57a618bd4764146c548afbea8b977f908decf74bba7e07694f298db",
+      "F08": "c670c785e27cf71a69ff9706df6e5fdc2250c2b442b290ef86586c0549833973"
+    },
+    "data": {
+      "D01": "a4f274e03e75e0ca4de00c50e95a8e45226673ac36043458b44ecb973310a979",
+      "D02": "288f4a0bdb92e5b3ca825c0b26cf4b6832285f0dd7114e02d8d4f5c9a257830d",
+      "D03": "4536c7ae89dd063b551307249ee2ced574b2e2a211db117b4ca293873b1634b3"
+    },
+    "navigation": {
+      "N01": "911f7fb87543631a22c2ddc67aef770cc489c25925999fd50f49a1d6435fdf26"
+    },
+    "children": {},
+    "acceptance": {
+      "AC01": "a2d7a97eb2536d8788ced2c6ba4a2ac905c86d43eeb30ba5812af316b291d1bf",
+      "AC02": "2426eff8dcf8653f4b433884aad718145ea5d082ece77fce61357d05c5d87ceb",
+      "AC03": "e54eaacc86ec9343385ca4565105f3c29e54d56731540174f580aff899a46040"
+    }
+  },
+  "statuses": {
+    "layout": "APPROVED",
+    "functions": "APPROVED",
+    "data": "APPROVED",
+    "navigation": "APPROVED",
+    "children": "NOT_REVIEWED",
+    "acceptance": "APPROVED"
+  },
+  "implementation_verified": false,
+  "destination_layouts_approved": false,
+  "supersedes": null,
+  "sources": [
+    {
+      "id": "R100",
+      "path": "sources/R100_PowerSurfacingHelp4.pdf",
+      "sha256": "0e6a9536eed0130c886560f08961e2c3ba59c12098cdece5f5e41178fb53ba7c",
+      "model": "Power Surfacing v4 & Power Surfacing RE (nPower / IntegrityWare)",
+      "revision": "v4.0 (2017, 118 pages, English)",
+      "role": "primary-behavior-manual-pdf (verbatim IntegrityWare Power Surfacing Help 4; primary UI shell remains TubeCAD Desktop UI Shell v2.1 Photo Booth / Dark Sky)"
+    },
+    {
+      "id": "R102",
+      "path": "sources/R102_PS4_Select_Triad_Topo_Crease_Mirror_Ref.pdf",
+      "sha256": "3b73a782300364a2c1550cbbc65802668898b7c18e3646a2e05486868339091d",
+      "model": "Power Surfacing v4 & RE — Excerpt R102 (59 pages)",
+      "revision": "Verbatim pages 12-13, 17-22, 24-27, 29-31, 37-52, 57-72, 76-78, 88, 98-99, 109-114 from R100",
+      "role": "verbatim-excerpt-pdf (Selection, Triad/Additive A, Alignment/Flatten, Topo Ops, Crease, Mirror, Boundary, Ref Tools, Quad Draw & Constrained Vertices)"
+    }
+  ],
+  "approval_records": [
+    {
+      "schema_version": 1,
+      "screen_id": "INS-SF-02",
+      "baseline_id": "B01",
+      "review_sha256": "9059ba8a9195501927a031fdcf0052c3f4361bbea7a4227bdecd2d9e53681752",
+      "decision_id": "DEC-INS-SF-02-B01",
+      "user_statement": "duyệt",
+      "dimensions": {
+        "layout": [
+          "v1-edit-cage-triad-crease-light",
+          "v2-hybrid-pin-freepull-flange-dark"
+        ],
+        "functions": [
+          "F01",
+          "F02",
+          "F03",
+          "F04",
+          "F05",
+          "F06",
+          "F07",
+          "F08"
+        ],
+        "data": [
+          "D01",
+          "D02",
+          "D03"
+        ],
+        "navigation": [
+          "N01"
+        ],
+        "acceptance": [
+          "AC01",
+          "AC02",
+          "AC03"
+        ]
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "ACCEPTANCE.json",
+      "sha256": "5f0bd809db42312442ceafcecd56a0e2cd237ea3d4275d7bcefe0d504500c472"
+    },
+    {
+      "path": "DATA_SOURCES.json",
+      "sha256": "2670b59ed5093dd5cdd5da6d0b10cab7042249606fdb6d70b0f315301d517a45"
+    },
+    {
+      "path": "FUNCTIONS.json",
+      "sha256": "85785853d2bc784944b4f458a3fb91071c25141af7be623598b4725c02098c58"
+    },
+    {
+      "path": "NAVIGATION.json",
+      "sha256": "2aaac31c5a04eeec8fcd6f27c707d4701382248c3a39ecdfccd56d1356fd9b25"
+    },
+    {
+      "path": "REVIEW.json",
+      "sha256": "b1abc2e469b0baf9fc83155238cf83d080b40fab69ecda4bbea1845e464bb15b"
+    },
+    {
+      "path": "sources/v1-edit-cage-triad-crease-light.png",
+      "sha256": "4dfa7edbccc1565ad0359a9e84112b5ef55a4542c831dc6ec234406d3bf03d4d"
+    },
+    {
+      "path": "sources/v2-hybrid-pin-freepull-flange-dark.png",
+      "sha256": "976c9c8e299538770e94f35d7bc11d0bb7bd0159290a1f45471c7420acfc27c8"
+    },
+    {
+      "path": "SPEC.md",
+      "sha256": "3c4eee57319ce424855f68a7c4f5b439a349be98375cfc4430614f027bec9adc"
+    },
+    {
+      "path": "ui/v1-edit-cage-triad-crease-light.png",
+      "sha256": "8621073b067ae3f8450a4ea377d9dc4e8286e09c4b8a24ead11af16f7fd5ea71"
+    },
+    {
+      "path": "ui/v2-hybrid-pin-freepull-flange-dark.png",
+      "sha256": "409abf880f05794ea0b42102cf577e73613a643d6530304384a9acbe77361dd7"
+    }
+  ]
+}

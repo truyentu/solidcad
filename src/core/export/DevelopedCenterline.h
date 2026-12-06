@@ -37,6 +37,9 @@ public:
 
     std::optional<gp_Pnt> pointAt(double sMm) const;
     std::optional<TubeFrame> frameAt(double sMm) const;
+    // Caller truyền budget của đúng đầu ống; chỉ ngoại suy support line.
+    std::optional<gp_Pnt> pointAt(double sMm, double allowedOverhangMm) const;
+    std::optional<TubeFrame> frameAt(double sMm, double allowedOverhangMm) const;
     std::optional<double> projectPointToS(const gp_Pnt& point) const;
 
 private:

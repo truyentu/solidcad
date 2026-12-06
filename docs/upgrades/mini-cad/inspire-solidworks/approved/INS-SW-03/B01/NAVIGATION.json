@@ -1,0 +1,34 @@
+[
+  {
+    "id": "N01",
+    "label": "Master Sketch -> Click Từng Miền Selected Contours -> Kéo Mũi Tên 3D / Chọn Khối Đích -> Nhấn D Chốt Lệnh",
+    "rule": "Khi mở Extrude trên một Sketch có nhiều miền kín, click vào miền nào tô sáng miền đó và dựng ngay khối Preview; có thể tái sử dụng cùng một Master Sketch cho nhiều lệnh Extrude/Cut kế tiếp nhau giống hệt SolidWorks.",
+    "destination": "Tạo Boss/Cut Feature mới và giữ Master Sketch có thể bật lại trong cây",
+    "return_context": "Thoát về Tab 3. 3D Part với khối mới được chọn.",
+    "cancellation": "Esc hoặc Cancel hủy preview."
+  },
+  {
+    "id": "N02",
+    "label": "Fillet / Chamfer -> Hover Cam & Click Từng Cạnh 3D Trên Khối -> Full Preview -> OK",
+    "rule": "Mở Fillet/Chamfer tự động bật bộ lọc bắt cạnh 3D (ưu tiên Edge trên Solid hơn mặt và lưới STL); click lần 1 chọn cạnh, click lại cạnh đã sáng xanh để bỏ chọn; khối Preview cập nhật ngay sau mỗi cú click.",
+    "destination": "Ghi FilletFeature / ChamferFeature chọn lọc cạnh vào PartDocument",
+    "return_context": "Trả bộ lọc chọn của Viewport về chế độ mặc định.",
+    "cancellation": "Esc hoặc Cancel khôi phục hiển thị khối sắc cạnh ban đầu."
+  },
+  {
+    "id": "N03",
+    "label": "Hole Wizard Tab 1 (Type) <-> Tab 2 (Positions: Click Mặt 3D Rồi Chấm Nhiều Tâm Lỗ)",
+    "rule": "Chọn thông số lỗ ở Tab 1 (hoặc đổi bất kỳ lúc nào), sang Tab 2 click mặt phẳng đặt lỗ lần đầu rồi chấm liên tiếp N vị trí tâm lỗ (rê gần cung tròn tự bắt tâm Concentric); bấm OK khoan toàn bộ N lỗ trong 1 lần.",
+    "destination": "Sinh 1 HoleWizardFeature chứa N lỗ",
+    "return_context": "Cập nhật hiển thị vòng kiểm tra cờ-lê nếu người dùng ghim DFM.",
+    "cancellation": "Esc hủy toàn bộ lỗ nháp chưa chốt."
+  },
+  {
+    "id": "N04",
+    "label": "Mirror / Pattern 3D -> Click Chọn Symmetry Plane / 3-Point Plane Trên Viewport Hoặc Cây -> Xem Preview -> OK",
+    "rule": "Khi ô 'Mirror Plane / Face' đang active, click vào bất kỳ Reference Plane nghiêng nào trên màn hình hoặc trong Scene Browser đều nhận ngay làm mặt đối xứng và bật khối Preview bên đối diện.",
+    "destination": "Sinh khối đối xứng mới (Bracket_RH) hoặc gộp khối",
+    "return_context": "Quay về chế độ 3D Part.",
+    "cancellation": "Esc hoặc Cancel."
+  }
+]

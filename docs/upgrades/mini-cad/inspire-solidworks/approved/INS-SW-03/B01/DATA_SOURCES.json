@@ -1,0 +1,47 @@
+[
+  {
+    "id": "D01",
+    "label": "SelectedContourIndices",
+    "meaning": "Danh sách chỉ số các miền kín (ClosedProfile) người dùng click chọn trong Sketch để Extrude/Cut (rỗng = mặc định chọn toàn bộ miền kín ngoài cùng như hiện tại để giữ tương thích ngược).",
+    "source": "ClosedProfileFinder + ExtrudeFeature",
+    "units": "list<int> / profile wire signatures",
+    "direction": "read/write (lưu trong .tcproj v2)",
+    "validity": "Mỗi miền phải là wire phẳng khép kín không tự cắt."
+  },
+  {
+    "id": "D02",
+    "label": "ExtrudeUpToBodyTarget & MergeFlag",
+    "meaning": "Tham chiếu khối Solid hoặc thân ống đích (bodyId / tubeId + weldClearanceMm) cho chế độ Up to Surface/Body, cùng cờ boolean mergeResult quyết định Boolean Fuse hay sinh New Body độc lập.",
+    "source": "BodyRegistry + TubeFrameController + ExtrudeFeature",
+    "units": "ID + mm + bool",
+    "direction": "read/write",
+    "validity": "weldClearanceMm >= 0.0 mm; khối đích tồn tại và giao với hình lăng trụ quét thử."
+  },
+  {
+    "id": "D03",
+    "label": "SelectedEdgeTopoRefs & TangentPropagation",
+    "meaning": "Tập các tham chiếu cạnh hình học ổn định (TopoRef: tạo bởi feature gốc + tâm/hướng/chiều dài đặc trưng cạnh) được chọn cho Fillet/Chamfer kèm cờ tự lan tiếp tuyến G1.",
+    "source": "SolidEdgePicker (VTK/OCCT ray/frustum edge pick) -> FilletFeature / ChamferFeature",
+    "units": "vector<TopoRef> + bool",
+    "direction": "read/write (lưu trong .tcproj v2)",
+    "validity": "Tối thiểu 1 cạnh hợp lệ khi allEdges == false; bán kính R > 0.05 mm."
+  },
+  {
+    "id": "D04",
+    "label": "MultiHolePlacementSet",
+    "meaning": "Mặt phẳng cơ sở TopoRef cộng danh sách N điểm tâm lỗ 2D/3D đặt trong một lệnh Hole Wizard duy nhất và kết quả kiểm tra va chạm đầu khẩu DIN 3124 cho từng lỗ.",
+    "source": "SolidRaycastHelper + HoleWizardFeature + VirtualWrenchClearanceChecker",
+    "units": "TopoRef + vector<gp_Pnt> (mm)",
+    "direction": "read/write",
+    "validity": "N >= 1, khoảng cách giữa 2 tâm lỗ >= đường kính lỗ ngoài (tránh giao nhau suy biến)."
+  },
+  {
+    "id": "D05",
+    "label": "ArbitraryMirrorFrameOrAxis",
+    "meaning": "Tham chiếu mặt phẳng đối xứng tổng quát (ReferencePlane ID hoặc Planar Face TopoRef -> gp_Ax2) hay trục mảng (DatumAxis ID / Linear Edge TopoRef -> gp_Ax1) thay thế chỉ số 0/1/2 cứng.",
+    "source": "PartDocument Datums + BodyRegistry + Pattern3DFeature",
+    "units": "Origin (mm) + unit direction vector",
+    "direction": "read/write (tương thích ngược với axisIndex 0/1/2 cũ trong .tcproj)",
+    "validity": "|Normal| = 1."
+  }
+]

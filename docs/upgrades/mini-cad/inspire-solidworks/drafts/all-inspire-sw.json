@@ -1,0 +1,1750 @@
+{
+  "schema_version": 1,
+  "project": "TubeCAD × SOLIDWORKS Selective Inspire — Full 4-Package Suite (INS-SW-01 [Approved B01] + INS-SW-02..04 [Pending Approval])",
+  "sources": [
+    {
+      "id": "R01",
+      "path": "sources/R01_SW2025_2026_View_And_InContext_Compendium.pdf",
+      "sha256": "ea43c018ef454ac689094a1804f9b8ec67aca6194f4fc11467c8e5595cab697f",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2025 / 2026 (English)",
+      "role": "supplementary-behavior-compendium-pdf (verbatim vendor text + unmodified vendor figures; primary visual shell remains TubeCAD Fusion 360 5-Zone UI per DEC-SC-019)",
+      "url": "https://help.solidworks.com/2025/english/SolidWorks/sldworks/c_view_selector.htm"
+    },
+    {
+      "id": "R02",
+      "path": "sources/raw/sw2025_view_selector.html",
+      "sha256": "59b50e3fbc4ec2878aa34f01f28da878de56b5ef9236d7c14763ca2aae568608",
+      "model": "SOLIDWORKS 2025 Design Help",
+      "revision": "2025",
+      "role": "unchanged-vendor-html (sldworks/c_view_selector.htm)",
+      "url": "https://help.solidworks.com/2025/english/SolidWorks/sldworks/c_view_selector.htm"
+    },
+    {
+      "id": "R03",
+      "path": "sources/raw/sw2025_orientation_dialog_exact.html",
+      "sha256": "12f808be698f9ed0ea528876609be585f61341855d5b033a70b744df4c4a5c01",
+      "model": "SOLIDWORKS 2026 Design Help",
+      "revision": "2026",
+      "role": "unchanged-vendor-html (sldworks/c_orientation_dialog_box.htm)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_orientation_dialog_box.htm"
+    },
+    {
+      "id": "R04",
+      "path": "sources/raw/sw2025_normal_to_exact.html",
+      "sha256": "d4baa94abe4ddac321950be41d7c2cdf5f238ab8f7f3836d23fa332027d9db1c",
+      "model": "SOLIDWORKS 2025 Design Help",
+      "revision": "2025",
+      "role": "unchanged-vendor-html (sldworks/t_viewing_models_normal_to.htm)",
+      "url": "https://help.solidworks.com/2025/english/SolidWorks/sldworks/t_viewing_models_normal_to.htm"
+    },
+    {
+      "id": "R05",
+      "path": "sources/raw/sw2025_shortcut_bars.html",
+      "sha256": "25a7bf65b0ba58597dc2480bb904539cd757be0346efdb87f25b7a2110ca78ef",
+      "model": "SOLIDWORKS 2025 Design Help",
+      "revision": "2025",
+      "role": "unchanged-vendor-html (sldworks/c_shortcut_bars.htm)",
+      "url": "https://help.solidworks.com/2025/english/SolidWorks/sldworks/c_shortcut_bars.htm"
+    },
+    {
+      "id": "R06",
+      "path": "sources/raw/sw2025_confirm_corner_exact.html",
+      "sha256": "2c6f0f9bd112c9d6cd2e324670d69789b8f0f90765ea2c6a212dc1128d94ce23",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2023/2025",
+      "role": "unchanged-vendor-html (sldworks/c_accepting_features.htm)",
+      "url": "https://help.solidworks.com/2023/english/SolidWorks/sldworks/c_accepting_features.htm"
+    },
+    {
+      "id": "R07",
+      "path": "sources/raw/cand1_headsup.html",
+      "sha256": "0e0c9934c6e1996d7ac8e496676382cbdf5edddccebd874c8724a9f8900f1bd8",
+      "model": "SOLIDWORKS 2026 Design Help",
+      "revision": "2026",
+      "role": "unchanged-vendor-html (sldworks/c_heads_up_view_toolbar_commands.htm)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/Sldworks/c_heads_up_view_toolbar_commands.htm"
+    },
+    {
+      "id": "R08",
+      "path": "sources/R08_SW2025_Fast_Sketcher_Compendium.pdf",
+      "sha256": "d35429d38639a7c8e96a6152ca1e51576d3bf877f6cf6b01d586feaf9944eb32",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2025 / 2026 (English)",
+      "role": "supplementary-behavior-compendium-pdf (verbatim vendor text + unmodified vendor figures; primary visual shell remains TubeCAD Fusion 360 5-Zone UI per DEC-SC-019)",
+      "url": "https://help.solidworks.com/2025/english/SolidWorks/sldworks/c_sketch_relations_overview.htm"
+    },
+    {
+      "id": "R11",
+      "path": "sources/raw/sw_pkg2_relations_overview.html",
+      "sha256": "d4007aab9ae5b06eb10d14c863db37106249d14dd4b72efba1cebf220783ac27",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2025",
+      "role": "unchanged-vendor-html (sldworks/c_sketch_relations_overview.htm — Sketch Relations Overview)",
+      "url": "https://help.solidworks.com/2025/english/SolidWorks/sldworks/c_sketch_relations_overview.htm"
+    },
+    {
+      "id": "R12",
+      "path": "sources/raw/sw_pkg2_sketch_snaps.html",
+      "sha256": "d9f9c9c7a9b41cdfd68e811a918d827ac4bbb5cbe0078268da1a3d034da2748a",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2019/2025",
+      "role": "unchanged-vendor-html (sldworks/c_sketch_snaps.htm — Sketch Snaps)",
+      "url": "https://help.solidworks.com/2019/english/SolidWorks/sldworks/c_sketch_snaps.htm"
+    },
+    {
+      "id": "R13",
+      "path": "sources/raw/sw_pkg2_dims_while_sketching.html",
+      "sha256": "36fc273a664802dcf76854edee8087fbb5076b39c1b74a5f0f105cfa08977d02",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2017/2025",
+      "role": "unchanged-vendor-html (sldworks/t_numeric_sketch_input.htm — Numeric Sketch Input)",
+      "url": "https://help.solidworks.com/2017/english/SolidWorks/sldworks/t_numeric_sketch_input.htm"
+    },
+    {
+      "id": "R14",
+      "path": "sources/raw/sw_pkg2_sketch_options_numeric.html",
+      "sha256": "6cbaca7b4e243a6bc6e869596ae972630ea2aa3f459e4b5ec1b49893fa375a73",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2023/2025",
+      "role": "unchanged-vendor-html (sldworks/HIDD_OPTIONS_SKETCH.htm — Sketch Options)",
+      "url": "https://help.solidworks.com/2023/English/solidworks/sldworks/HIDD_OPTIONS_SKETCH.htm"
+    },
+    {
+      "id": "R15",
+      "path": "sources/raw/sw_pkg2_center_rectangles.html",
+      "sha256": "10bac87627de9d0c2c9ac728e6334de19503adc4069ba7e5c90a618753960242",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2025",
+      "role": "unchanged-vendor-html (sldworks/t_sketching_center_rectangles.htm — Sketching Center Rectangles and Squares)",
+      "url": "https://help.solidworks.com/2025/english/SolidWorks/sldworks/t_sketching_center_rectangles.htm"
+    },
+    {
+      "id": "R16",
+      "path": "sources/raw/sw_pkg2_power_trim_exact.html",
+      "sha256": "1cc6a1ec643c2472fd98ff3d81508422e15329993b0967448aec01063c20cd0f",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2025",
+      "role": "unchanged-vendor-html (sldworks/t_Trimming_with_Power_Trim.htm — Trimming with Power Trim)",
+      "url": "https://help.solidworks.com/2025/english/solidworks/sldworks/t_Trimming_with_Power_Trim.htm"
+    },
+    {
+      "id": "R17",
+      "path": "sources/raw/sw_pkg2_convert_entities.html",
+      "sha256": "4bef65923455a7e278fc1e841bc1c1128ad44c4195e0170a12ca9c987809549b",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2022/2025",
+      "role": "unchanged-vendor-html (sldworks/c_Convert_Entities.htm — Convert Entities)",
+      "url": "https://help.solidworks.com/2022/english/solidworks/sldworks/c_Convert_Entities.htm"
+    },
+    {
+      "id": "R18",
+      "path": "sources/raw/sw_pkg2_intersection_curves.html",
+      "sha256": "cfca86c1376410212c405d0109e3b0ef69ff99b23d6d1c9fcdb541e117fa6ed6",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2018/2025",
+      "role": "unchanged-vendor-html (sldworks/c_Intersection_Curves.htm — Intersection Curves)",
+      "url": "https://help.solidworks.com/2018/english/Solidworks/sldworks/c_Intersection_Curves.htm"
+    },
+    {
+      "id": "R09",
+      "path": "sources/R09_SW2025_Direct_3D_Features_Compendium.pdf",
+      "sha256": "5ed124f74cf8d4e4515a11d09b1fac0f6656865df74718d56e3bcac853ff6279",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2025 / 2026 (English)",
+      "role": "supplementary-behavior-compendium-pdf (verbatim vendor text + unmodified vendor figures; primary visual shell remains TubeCAD Fusion 360 5-Zone UI per DEC-SC-019)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/Sldworks/r_extrude_propertymanager.htm"
+    },
+    {
+      "id": "R19",
+      "path": "sources/raw/sw_pkg3_extrude_pm.html",
+      "sha256": "827397f72b0b9ef85c382eba5838a539db1421e27ce2eb22c5981fe07fd87afa",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026",
+      "role": "unchanged-vendor-html (sldworks/r_extrude_propertymanager.htm — Extrude PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/Sldworks/r_extrude_propertymanager.htm"
+    },
+    {
+      "id": "R20",
+      "path": "sources/raw/sw_pkg3_fillet_pm.html",
+      "sha256": "ab206ede585fd01265bbabe52cf4320425ddea616453ad6e2d1c640771b9c6b1",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2019/2025",
+      "role": "unchanged-vendor-html (sldworks/c_fillet_propertymanager.htm — Fillet PropertyManager)",
+      "url": "https://help.solidworks.com/2019/english/SolidWorks/sldworks/c_fillet_propertymanager.htm"
+    },
+    {
+      "id": "R21",
+      "path": "sources/raw/sw_pkg3_hole_wizard_positions.html",
+      "sha256": "017523d5d1aae28dd6cdca7edc66b577f0027af71a08a683f63958b3c3baec46",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2023/2025",
+      "role": "unchanged-vendor-html (sldworks/c_Hole_Wizard_Overview.htm — Hole Wizard Overview)",
+      "url": "https://help.solidworks.com/2023/English/solidworks/sldworks/c_Hole_Wizard_Overview.htm"
+    },
+    {
+      "id": "R22",
+      "path": "sources/raw/sw_pkg3_hole_wizard_overview.html",
+      "sha256": "0588d4f6842f2f504415902a01569c5f63c108a9104dd50fd2a3efa560b174e4",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2024/2025",
+      "role": "unchanged-vendor-html (sldworks/r_HIDD_DVE_HW_HOLE_SPEC.htm — Hole Wizard Type PropertyManager)",
+      "url": "https://help.solidworks.com/2024/english/SWConnected/swdotworks/r_HIDD_DVE_HW_HOLE_SPEC.htm"
+    },
+    {
+      "id": "R23",
+      "path": "sources/raw/sw_pkg3_mirror_pm.html",
+      "sha256": "44ae6bb6c7ee174a758eff2faba60920b8acd62707a1add23901e0f517848e87",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2020/2025",
+      "role": "unchanged-vendor-html (sldworks/t_mirroring_features_general.htm — Mirroring Features)",
+      "url": "https://help.solidworks.com/2020/English/solidworks/sldworks/t_mirroring_features_general.htm"
+    },
+    {
+      "id": "R10",
+      "path": "sources/R10_SW2025_Parametric_History_Compendium.pdf",
+      "sha256": "f65e81095fd265893a1d52cbbadfce39eb9e6d17ae69d181b911cc56ee86ac77",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2025 / 2026 (English)",
+      "role": "supplementary-behavior-compendium-pdf (verbatim vendor text + unmodified vendor figures; primary visual shell remains TubeCAD Fusion 360 5-Zone UI per DEC-SC-019)",
+      "url": "https://help.solidworks.com/2020/english/solidworks/sldworks/t_Editing_Features.htm"
+    },
+    {
+      "id": "R24",
+      "path": "sources/raw/sw_pkg4_edit_feature_defs.html",
+      "sha256": "ddd1c8a6a7bb168ff2d2b648efe021071f71eb73737db64f5d2320b22cae1d1a",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2020/2025",
+      "role": "unchanged-vendor-html (sldworks/t_Editing_Features.htm — Editing Features)",
+      "url": "https://help.solidworks.com/2020/english/solidworks/sldworks/t_Editing_Features.htm"
+    },
+    {
+      "id": "R25",
+      "path": "sources/raw/sw_pkg4_rollback_exact.html",
+      "sha256": "d2b07f7860e1a2d3ae948946a62aed10cbc96b074bd85a7c3386600ab6a02291",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2019/2025",
+      "role": "unchanged-vendor-html (sldworks/c_featuremanager_design_tree.htm — FeatureManager Design Tree)",
+      "url": "https://help.solidworks.com/2019/english/SolidWorks/sldworks/c_featuremanager_design_tree.htm"
+    },
+    {
+      "id": "R26",
+      "path": "sources/raw/sw_pkg4_changing_sketch_plane.html",
+      "sha256": "8de6060126911b436e1ac0d77b1161efb6a6b9dedc6ecf63923b4d0536e08c43",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2016/2025",
+      "role": "unchanged-vendor-html (sldworks/HIDD_DVE_SKETCH_PLANE.htm — Sketch Plane PropertyManager)",
+      "url": "https://help.solidworks.com/2016/english/SolidWorks/Sldworks/HIDD_DVE_SKETCH_PLANE.htm"
+    },
+    {
+      "id": "R27",
+      "path": "sources/raw/sw_pkg4_sketch_plane_pm.html",
+      "sha256": "f1af5696592d1a18a063e74a997cf7b8ea8cfc466dd081560f61d132d1da4c36",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2025",
+      "role": "unchanged-vendor-html (sldworks/t_Sketch_Planes_in_Configurations.htm — Sketch Planes in Configurations)",
+      "url": "https://help.solidworks.com/2025/english/Solidworks/sldworks/t_Sketch_Planes_in_Configurations.htm"
+    },
+    {
+      "id": "R28",
+      "path": "sources/raw/sw_pkg4_rollback_menu_exact.html",
+      "sha256": "e44d3f1803ec430ea9b859ebd66ee03b9fb14948666f823586f8cc0d54853a6b",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2021/2025",
+      "role": "unchanged-vendor-html (sldworks/c_rollback_bar.htm — Rollback Bar)",
+      "url": "https://help.solidworks.com/2021/english/solidworks/sldworks/c_rollback_bar.htm"
+    },
+    {
+      "id": "R29",
+      "path": "sources/raw/sw_pkg4_whats_wrong_exact.html",
+      "sha256": "412c8d715f28ba5d8ab068f26e8510d810181218723ca4518a9dd963f88842d1",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2015/2025",
+      "role": "unchanged-vendor-html (sldworks/HIDD_NEW_WHATS_WRONG.htm — What's Wrong?)",
+      "url": "https://help.solidworks.com/2015/english/solidworks/sldworks/HIDD_NEW_WHATS_WRONG.htm"
+    }
+  ],
+  "screens": [
+    {
+      "id": "INS-SW-01",
+      "title": "Cubebox 26 Hướng Nhìn, Spacebar Orientation, Normal To Flip 180° & Thanh Ngữ Cảnh S / D",
+      "viewport": [
+        1366,
+        768
+      ],
+      "prototype": "drafts/ins-sw-01/prototype.html",
+      "variants": [
+        {
+          "id": "v1-viewcube-hud",
+          "label": "v1 · Persistent ViewCube + Normal To Flip 180° + Selection Breadcrumbs (Photo Booth)",
+          "preview": "drafts/ins-sw-01/captures/v1-viewcube-hud.png",
+          "preview_sha256": "9cdf45b08eafe1c9e5571efec2b5300b12ebdd236dfdc8b2f67b7ec8842da0f6",
+          "source_image": "sources/render-r01/pdf-002.png",
+          "source_image_sha256": "c42a7b74dab20fdbc5034ff0013b7840a2cbbaa0ccbd1b7b51d13b91dcbe2b84",
+          "source_id": "R01",
+          "pdf_page": 2,
+          "printed_label": null,
+          "language": "en/vi",
+          "profile": "Photo Booth",
+          "state": "plane-selected-normal-flipped-180",
+          "crop": [
+            40,
+            45,
+            1160,
+            1020
+          ],
+          "source_limit": "ADAPTATION: Giữ khung Fusion 360 5-Zone của TubeCAD; đặt 3D ViewCube + nút Normal To cố định ở góc trên-trái viewport để không bao giờ đụng FloatingCommandCard (bên phải) hay ViewportHudOverlay (giữa)."
+        },
+        {
+          "id": "v2-spacebar-selector",
+          "label": "v2 · Phím Spacebar: Bảng Orientation + Khối Hộp 3D View Selector 26 Hướng Nhìn",
+          "preview": "drafts/ins-sw-01/captures/v2-spacebar-selector.png",
+          "preview_sha256": "02f9b52ace5a9380366b636a8ec5bfe44858c753ab9629b26211107974851238",
+          "source_image": "sources/render-r01/pdf-001.png",
+          "source_image_sha256": "c7f401bd483c6423a5e8e61344c929d959d68ba37146211c73c57f8ca3697727",
+          "source_id": "R01",
+          "pdf_page": 1,
+          "printed_label": null,
+          "language": "en/vi",
+          "profile": "Photo Booth",
+          "state": "spacebar-orientation-open",
+          "crop": [
+            40,
+            45,
+            1160,
+            1215
+          ],
+          "source_limit": "ADOPT + EXCLUDE: Lấy đầy đủ 6 mặt chính + cạnh vát + góc Iso/Dimetric/Trimetric + 3 cánh mở rộng mặt khuất (Back/Left/Bottom); chủ động EXCLUDE chia 4 khung nhìn (Four-Viewports) và Drawing 3D View Mode."
+        },
+        {
+          "id": "v3-s-key-shortcut-bar",
+          "label": "v3 · Phím S: Thanh Shortcut Bar theo Ngữ Cảnh tại Chuột + Search All Commands (Dark Sky)",
+          "preview": "drafts/ins-sw-01/captures/v3-s-key-shortcut-bar.png",
+          "preview_sha256": "d87c40950b4f0bba7c47d7fee3a8bbe3c58aa11efb7069dafd0ea621afc3c76f",
+          "source_image": "sources/render-r01/pdf-003.png",
+          "source_image_sha256": "66d6182077a7187c0fc4b6a49fd56d06d2b8fa246654c77f51bf0e1557d32f9c",
+          "source_id": "R01",
+          "pdf_page": 3,
+          "printed_label": null,
+          "language": "en/vi",
+          "profile": "Dark Sky",
+          "state": "sketch2d-s-bar-active",
+          "crop": [
+            40,
+            45,
+            1160,
+            1180
+          ],
+          "source_limit": "ADAPTATION: Thay 4 chế độ Part/Assembly/Drawing/Sketch của SolidWorks bằng 4 chế độ thực tế của TubeCAD: Datum STL, Sketch 2D, 3D Part, Tube Frame; tích hợp ô Search All Commands lọc trực tiếp CommandRegistry."
+        },
+        {
+          "id": "v4-d-key-pointer-confirm",
+          "label": "v4 · Phím D: Kéo Cụm [✓ OK | ✕ Cancel] về Ngay Con Trỏ Chuột khi Đang Preview 3D",
+          "preview": "drafts/ins-sw-01/captures/v4-d-key-pointer-confirm.png",
+          "preview_sha256": "ad6df62c4c0b43aef3667d98dbce6f2cfccb9f39479658ab9d4cf41f07eca2cf",
+          "source_image": "sources/render-r01/pdf-004.png",
+          "source_image_sha256": "d44b4e18fed1edf96d553c126d8f4d19515811efee88170d973e36d73c0e0332",
+          "source_id": "R01",
+          "pdf_page": 4,
+          "printed_label": null,
+          "language": "en/vi",
+          "profile": "Photo Booth",
+          "state": "extrude-preview-d-pill-at-cursor",
+          "crop": [
+            40,
+            45,
+            1160,
+            1150
+          ],
+          "source_limit": "ADOPT: Giữ nguyên quy tắc phím D của SolidWorks — khi đang mở lệnh/Sketch thì đưa [OK / Cancel] về sát con trỏ chuột; khi không mở lệnh mà đang chọn thực thể 3D thì đưa Selection Breadcrumbs về sát con trỏ."
+        }
+      ],
+      "functions": [
+        {
+          "id": "F01",
+          "label": "Cụm nút HUD Orient [Space] & Normal To [Ctrl+8]",
+          "rule": "ADAPT (manual-text + target-proposal): Bổ sung 2 nút cố định cuối thanh ViewportHudOverlay: 'Orient [Space]' mở/đóng bảng Orientation & View Selector; 'Normal' xoay camera vuông góc với Plane/Face/Sketch đang chọn (hoặc mặt chuẩn XYZ gần nhất nếu chưa chọn gì).",
+          "source": "R01 PDF2 (R04 t_viewing_models_normal_to.htm, R07 c_heads_up_view_toolbar_commands.htm)",
+          "trigger": "Click chuột trái vào nút trên HUD hoặc nhấn phím Space / Ctrl+8.",
+          "preconditions": "Viewport 3D đang hiển thị (mọi tab DESIGN / SKETCH 2D).",
+          "data_effect": "Cập nhật hướng nhìn vtkCamera và trạng thái lật NormalFlipSign (+1 / -1).",
+          "cancel_or_failure": "Nếu chưa chọn Plane/Face và không ở Sketch Mode: căn theo mặt phẳng tọa độ gốc XY/XZ/YZ gần góc nhìn hiện tại nhất (đúng chuẩn SolidWorks).",
+          "gate": "ADAPT_APPROVED_CANDIDATE",
+          "bbox": [
+            936,
+            182,
+            170,
+            30
+          ]
+        },
+        {
+          "id": "F02",
+          "label": "Khối hộp 3D ViewCube cố định góc trên-trái Viewport (Cubebox)",
+          "rule": "ADOPT + ADAPT (image-observation + target-proposal): Thay gizmo 3 bóng tròn X-Y-Z góc dưới bằng widget ViewCube trực quan ở góc trên-trái viewport gồm 6 mặt có chữ (FRONT/BACK/LEFT/RIGHT/TOP/BOTTOM), cạnh vát 45°, nút góc ISO (Ctrl+7), và 2 nút xoay ngang mặt màn hình ↺ 90° / ↻ 90°.",
+          "source": "R01 PDF1 (R02 c_view_selector.htm, R03 c_orientation_dialog_box.htm)",
+          "trigger": "Click mặt/cạnh/góc trên ViewCube hoặc nút ↺ 90° / ↻ 90° / ISO.",
+          "preconditions": "Luôn hiển thị trong 3D Viewport và đồng bộ góc xoay thời gian thực khi người dùng Orbit chuột giữa (MMB).",
+          "data_effect": "Xoay mượt camera về hướng chuẩn tương ứng, giữ tâm nhìn tại mô hình/STL.",
+          "cancel_or_failure": "Không che khuất ViewportHudOverlay (x >= 452) hay FloatingCommandCard (x >= 1074).",
+          "gate": "ADOPT_APPROVED_CANDIDATE",
+          "bbox": [
+            288,
+            178,
+            148,
+            154
+          ]
+        },
+        {
+          "id": "F03",
+          "label": "Nút Normal To cố định kèm Đảo chiều 180° khi bấm lần 2 (Flip Backside)",
+          "rule": "ADOPT (manual-text R04): Nút '⌖ Normal To' nằm ngay dưới ViewCube. Bấm lần 1 xoay camera nhìn trực diện (+Normal) khóa trục ngang theo XAxis địa phương của Plane/Face; bấm liên tiếp lần 2 trên cùng Plane/Face tự động lật 180° sang nhìn từ mặt sau (-Normal) và hiện nhãn '-N 180°'.",
+          "source": "R01 PDF2 (R04 t_viewing_models_normal_to.htm: 'If you click Normal To again, the model flips 180°')",
+          "trigger": "Click nút '⌖ Normal To' dưới ViewCube hoặc nhấn Ctrl+8 lần 2 liên tiếp.",
+          "preconditions": "Có Reference Plane, Planar Solid Face hoặc active 2D Sketch.",
+          "data_effect": "Đảo dấu pháp tuyến nhìn (+N <-> -N), đồng thời đảo dấu XAxis ngang để hình Sketch không bị lật ngược trên-dưới.",
+          "cancel_or_failure": "Khi người dùng tự xoay Orbit bằng MMB lệch quá 5° khỏi phương vuông góc, trạng thái Flip reset để lần bấm kế tiếp quay lại +N chuẩn.",
+          "gate": "ADOPT_APPROVED_CANDIDATE",
+          "bbox": [
+            288,
+            336,
+            148,
+            30
+          ]
+        },
+        {
+          "id": "F04",
+          "label": "Hộp thoại Orientation Palette khi nhấn phím Spacebar",
+          "rule": "ADOPT (manual-text R03): Nhấn phím Spacebar (khi không gõ chữ trong ô input) bật bảng Orientation nổi gồm: lưới 6 hướng chuẩn (Front/Back/Left/Right/Top/Bottom · Ctrl+1..6), bộ chọn kiểu góc xiên (Isometric Ctrl+7 / Dimetric / Trimetric), nút Normal To / Flip 180° (Ctrl+8), Previous View, nút Pin ghim bảng và '+ Save View' lưu góc nhìn tự đặt.",
+          "source": "R01 PDF1 (R03 c_orientation_dialog_box.htm)",
+          "trigger": "Phím Spacebar (hoặc nút Orient [Space] trên HUD).",
+          "preconditions": "Focus không nằm trong QLineEdit / ô nhập số.",
+          "data_effect": "Chọn hướng nhìn xong tự đóng bảng nếu chưa bấm Pin; nếu đã Pin thì giữ mở để chuyển góc liên tục.",
+          "cancel_or_failure": "Nhấn Esc, Spacebar lần nữa hoặc click ra ngoài vùng trống sẽ đóng bảng và ẩn khối View Selector.",
+          "gate": "ADOPT_APPROVED_CANDIDATE",
+          "bbox": [
+            452,
+            228,
+            286,
+            268
+          ],
+          "variant_ids": [
+            "v2-spacebar-selector"
+          ]
+        },
+        {
+          "id": "F05",
+          "label": "Khối Hộp 3D Bán Trong Suốt 26 Hướng Nhìn (On-Model View Selector Cube)",
+          "rule": "ADOPT (image-observation + manual-text R02): Khi mở Orientation (Spacebar) hoặc nhấn Ctrl+Spacebar, hiển thị khối hộp vát cạnh bán trong suốt bao quanh mô hình gồm 6 mặt chính, 12 cạnh vát, 8 góc xiên (tổng 26 vùng chọn) cộng 3 cánh mở tách rời cho 3 mặt khuất phía sau (Back / Left / Bottom). Rê chuột tới vùng nào tô sáng xanh và báo tên hướng nhìn trước khi click.",
+          "source": "R01 PDF1 (R02 c_view_selector.htm + figure ldi1450448835215.image)",
+          "trigger": "Spacebar hoặc Ctrl+Spacebar -> rê & click chuột trái lên mặt/cạnh/góc của khối hộp.",
+          "preconditions": "Có mô hình STL hoặc khối 3D/Datum trong cảnh.",
+          "data_effect": "Xoay camera tới đúng véc-tơ hướng của mặt/cạnh/góc vừa click và tự tắt lớp phủ khối hộp.",
+          "cancel_or_failure": "Nhấn Esc hủy ngay không đổi góc nhìn hiện tại.",
+          "gate": "ADOPT_APPROVED_CANDIDATE",
+          "bbox": [
+            764,
+            250,
+            380,
+            340
+          ],
+          "variant_ids": [
+            "v2-spacebar-selector"
+          ]
+        },
+        {
+          "id": "F06",
+          "label": "Thanh Shortcut Bar Ngữ Cảnh tại Con Trỏ Chuột (Phím S)",
+          "rule": "ADOPT + ADAPT (manual-text + figures R05): Nhấn phím S bật ngay tại vị trí con trỏ chuột (kẹp trong biên viewport) bảng 10 công cụ dùng nhiều nhất theo đúng chế độ hiện hành: (1) Datum STL: Fit Plane, Fit Cyl, Stud, Point, Line, Plane, Live Slice, Sketch, Measure, Auto-Clip; (2) Sketch 2D: Line, Rect, Circle, Slot, Trim, Dim, Project 3D, Slice STL, Extrude, Cut; (3) 3D Part: Sketch, Extrude, Cut, Fillet, Chamfer, Hole, Mirror, Offset Face, Split, Shell; (4) Tube Frame: Bent Tube, Cut-Weld, 2-Click Notch, Auto-Notch, Gusset, Mirror Tube, Jig, DFM.",
+          "source": "R01 PDF3 (R05 c_shortcut_bars.htm + figures fer1450448387230.image, urm1467310375598.image)",
+          "trigger": "Nhấn phím S trên bàn phím.",
+          "preconditions": "Focus không nằm trong ô nhập chữ/số.",
+          "data_effect": "Click lệnh hoặc dùng phím mũi tên + Enter kích hoạt ngay lệnh đó qua CommandRegistry và tự đóng bảng S.",
+          "cancel_or_failure": "Nhấn Esc hoặc click ra ngoài vùng bảng đóng ngay không kích hoạt lệnh.",
+          "gate": "ADAPT_APPROVED_CANDIDATE",
+          "bbox": [
+            586,
+            304,
+            296,
+            198
+          ],
+          "variant_ids": [
+            "v3-s-key-shortcut-bar"
+          ]
+        },
+        {
+          "id": "F07",
+          "label": "Ô Tìm Nhanh Lệnh 'Search All Commands' Tích Hợp Trong Bảng S",
+          "rule": "ADOPT (manual-text + figure aoz1611950288800.image R05): Ngay khi bảng S mở ra, ô Search All Commands nhận focus bàn phím để gõ lọc tức thì mọi lệnh đã đăng ký (theo tên & từ khóa Anh/Việt); nhấn Enter chạy ngay kết quả đầu tiên hoặc bấm '+ Pin' để ghim lệnh đó vào bảng S của chế độ hiện tại.",
+          "source": "R01 PDF3 (R05 c_shortcut_bars.htm + figure aoz1611950288800.image)",
+          "trigger": "Nhấn S rồi gõ ký tự tìm kiếm + Enter.",
+          "preconditions": "Bảng Shortcut Bar [S] đang mở.",
+          "data_effect": "Kích hoạt lệnh khớp từ khóa hoặc cập nhật danh sách ghim QSettings của người dùng.",
+          "cancel_or_failure": "Nếu không có lệnh khớp, hiện dòng báo 'No matching command' và giữ bảng mở để sửa từ khóa.",
+          "gate": "ADOPT_APPROVED_CANDIDATE",
+          "bbox": [
+            598,
+            340,
+            272,
+            32
+          ],
+          "variant_ids": [
+            "v3-s-key-shortcut-bar"
+          ]
+        },
+        {
+          "id": "F08",
+          "label": "Phím D Kéo Cụm Xác Nhận [✓ OK | ✕ Cancel] Về Ngay Con Trỏ Chuột",
+          "rule": "ADOPT (manual-text + figure nxq1498654495362.image R06): Khi đang có công cụ FloatingCommandCard hoạt động (Extrude, Cut, Plane, Point, Fillet...) hoặc đang ở Sketch 2D, nhấn phím D lập tức đưa pill xác nhận '[✓ OK | ✕ Cancel]' (hoặc '[✓ Finish Sketch | ✕ Cancel]') tới ngay cạnh con trỏ chuột hiện tại để bấm chốt lệnh tại chỗ mà không phải kéo chuột sang mép phải màn hình.",
+          "source": "R01 PDF4 (R06 c_accepting_features.htm + figure nxq1498654495362.image)",
+          "trigger": "Nhấn phím D khi đang mở lệnh hoặc đang trong Sketch 2D.",
+          "preconditions": "Có active tool trong InteractionCoordinator hoặc đang mở Sketch 2D.",
+          "data_effect": "Click '✓ OK' gọi commitActiveTool() / onCloseSketch(); click '✕ Cancel' gọi cancelActiveTool(); nhấn D lần 2 ẩn pill tại chuột.",
+          "cancel_or_failure": "Nếu lệnh chưa đủ dữ liệu hợp lệ (validate() == Error), nút '✓ OK' bị khóa mờ và hiển thị tooltip lý do lỗi ngay tại chuột.",
+          "gate": "ADOPT_APPROVED_CANDIDATE",
+          "bbox": [
+            576,
+            408,
+            168,
+            46
+          ],
+          "variant_ids": [
+            "v4-d-key-pointer-confirm"
+          ]
+        },
+        {
+          "id": "F09",
+          "label": "Thanh Selection Breadcrumbs Phân Cấp (Body ▸ Feature ▸ Sketch ▸ Plane)",
+          "rule": "ADOPT + ADAPT (manual-text + figure oil1466177608647.image R01 PDF4): Khi chọn một khối/mặt 3D ở chế độ nhàn rỗi (không mở FloatingCommandCard), hiện chuỗi phân cấp cha-con 'Body ▸ Feature tạo mặt ▸ Sketch gốc ▸ Reference Plane gốc' ở góc trên-trái viewport; nhấn phím D sẽ kéo thanh Breadcrumb này tới ngay con trỏ chuột để click nhảy thẳng vào sửa Sketch hoặc chọn Plane cha dù cây lịch sử đang đóng.",
+          "source": "R01 PDF4 (sldworks/c_selection_breadcrumbs.htm + figure oil1466177608647.image)",
+          "trigger": "Click chọn mặt/khối 3D trong viewport (nhấn D để kéo về vị trí chuột).",
+          "preconditions": "Không có hộp thoại FloatingCommandCard đang mở; đúng 1 thực thể được chọn.",
+          "data_effect": "Click node Sketch mở Edit Sketch; click node Plane chọn & bật thanh ngữ cảnh Plane; click node Feature chọn Feature (nối sang Edit Feature ở gói INS-SW-04).",
+          "cancel_or_failure": "Click vùng trống hoặc nhấn Esc tự ẩn Breadcrumb.",
+          "gate": "ADAPT_APPROVED_CANDIDATE",
+          "bbox": [
+            452,
+            224,
+            446,
+            34
+          ],
+          "variant_ids": [
+            "v1-viewcube-hud"
+          ]
+        },
+        {
+          "id": "F10-EXCLUDED",
+          "label": "Danh mục Chủ động Loại bỏ (EXCLUDE) khỏi Gói INS-SW-01",
+          "rule": "EXCLUDE (intentional-difference): Chủ động KHÔNG đưa vào TubeCAD các tính năng ngách xuất hiện trong trang manual Orientation/Breadcrumbs của SolidWorks: (1) Chia 4 cửa sổ viewport đồng thời (Two/Four Viewports), (2) 3D Drawing View Mode (.slddrw), (3) Camera/Lights/Walkthrough & SOLIDWORKS Visualize/Composer snapshots, (4) Assembly Mates folder trong Breadcrumbs (do TubeCAD dùng kiến trúc Multi-Body Fabrication gọn nhẹ).",
+          "source": "R01 PDF1..PDF4 (explicit scope exclusion per selective Inspire strategy)",
+          "gate": "EXPLICIT_EXCLUDE"
+        }
+      ],
+      "data": [
+        {
+          "id": "D01",
+          "label": "NormalFlipState (lastTargetKey + flipSign)",
+          "meaning": "Lưu khóa đối tượng vừa căn Normal To gần nhất (planeId / sketchId / faceHash) và chiều pháp tuyến hiện tại (+1 hoặc -1) để nhận biết cú bấm Normal To liên tiếp lần 2 và lật 180°.",
+          "source": "In-memory session state trong SketchSessionController / VTKViewerWidget",
+          "units": "sign (+1 / -1)",
+          "direction": "read/write",
+          "validity": "Tự động reset về +1 nếu người dùng chọn đối tượng khác hoặc xoay Orbit lệch quá 5° khỏi trục nhìn."
+        },
+        {
+          "id": "D02",
+          "label": "PlaneLocalUpFrame (Origin, Normal, XAxis)",
+          "meaning": "Hệ trục chuẩn trực phải của mặt phẳng nghiêng dùng để tính cả vị trí đặt camera lẫn véc-tơ ViewUp (YAxis = Normal × XAxis), đảm bảo khi lật 180° sang -Normal thì XAxis đảo sang -XAxis để trục Y lên-xuống không bị lộn ngược.",
+          "source": "TubeCAD::Geometry::Plane / OCCT gp_Pln",
+          "units": "mm + unit vectors",
+          "direction": "read",
+          "validity": "|Normal| = 1, |XAxis| = 1, |Normal · XAxis| < 1e-6."
+        },
+        {
+          "id": "D03",
+          "label": "AxonometricCornerMode",
+          "meaning": "Chế độ góc nhìn khi click vào 8 góc của khối ViewCube / View Selector: Isometric (mặc định, 3 trục nghiêng đều), Dimetric hoặc Trimetric.",
+          "source": "QSettings ('view/axonometricMode') + Orientation Palette",
+          "units": "enum {Isometric, Dimetric, Trimetric}",
+          "direction": "read/write",
+          "validity": "Mặc định Isometric."
+        },
+        {
+          "id": "D04",
+          "label": "SavedNamedViews",
+          "meaning": "Danh sách góc nhìn do người dùng tự đặt tên trong phiên làm việc (lưu Camera Position, FocalPoint, ViewUp, ParallelScale) để quay lại nhanh vị trí hốc sườn xe máy đang thiết kế dở.",
+          "source": "Session list trong ViewOrientationController (tùy chọn lưu .tcproj sau)",
+          "units": "mm + world vectors",
+          "direction": "read/write",
+          "validity": "Tên không rỗng, tối đa 16 custom views, các véc-tơ camera hữu hạn."
+        },
+        {
+          "id": "D05",
+          "label": "ShortcutBarPinnedCommands",
+          "meaning": "Danh sách commandId hiển thị trong bảng phím S cho từng chế độ (DatumSTL, Sketch2D, Solid3D, TubeFrame), khởi tạo từ danh mục Pareto mặc định và cho phép ghim thêm từ Search All Commands.",
+          "source": "CommandRegistry + QSettings ('ui/shortcutBar/<mode>')",
+          "units": "list<commandId>",
+          "direction": "read/write",
+          "validity": "Mỗi commandId phải tồn tại trong CommandRegistry / FusionShellController; tối đa 12 nút/chế độ."
+        },
+        {
+          "id": "D06",
+          "label": "SelectionBreadcrumbChain",
+          "meaning": "Chuỗi nút cha-con suy ra từ thực thể 3D đang chọn: Body (BodyRegistry) -> Feature sinh khối (IFeature) -> Sketch cơ sở (Sketch) -> ReferencePlane cơ sở.",
+          "source": "PartDocument + BodyRegistry + TopoRef",
+          "units": "ordered list<BreadcrumbNode>",
+          "direction": "read",
+          "validity": "Chỉ hiển thị các mắt xích còn tồn tại hợp lệ trong PartDocument."
+        }
+      ],
+      "navigation": [
+        {
+          "id": "N01",
+          "label": "Spacebar / Ctrl+Spacebar <-> Orientation Palette & 26-View Selector Cube",
+          "rule": "Từ bất kỳ chế độ 3D/Sketch nào (ngoài ô gõ chữ), nhấn Spacebar mở đồng thời bảng Orientation và khối hộp 3D View Selector. Chọn 1 hướng nhìn sẽ xoay camera và tự đóng cả hai (trừ khi nút Pin 📌 đang bật). Nhấn Esc đóng ngay không đổi hướng.",
+          "destination": "Overlay Orientation Palette + View Selector Cube ngay trên Viewport hiện tại",
+          "return_context": "Giữ nguyên công cụ đang mở, lựa chọn hiện tại và chế độ DESIGN / SKETCH 2D.",
+          "cancellation": "Esc hoặc nhấn lại Spacebar / click ra vùng trống."
+        },
+        {
+          "id": "N02",
+          "label": "Chuỗi nhấn Normal To (Ctrl+8) Lần 1 (+N) -> Lần 2 (-N Flip 180°)",
+          "rule": "Nhấn Ctrl+8 (hoặc nút Normal To dưới ViewCube / trên HUD): nếu góc nhìn hiện tại chưa vuông góc với đối tượng đích -> xoay về +Normal; nếu đã ở +Normal của cùng đối tượng -> lật 180° sang -Normal; nhấn lần 3 quay lại +Normal.",
+          "destination": "Góc nhìn trực diện +Normal hoặc mặt sau -Normal trên cùng Viewport",
+          "return_context": "Có thể nhấn 'Prev View' trong bảng Spacebar để lùi về góc 3D nghiêng trước đó.",
+          "cancellation": "Xoay MMB Orbit tự do bất kỳ lúc nào."
+        },
+        {
+          "id": "N03",
+          "label": "Phím S -> Bảng Shortcut Bar tại Chuột -> Chạy Lệnh & Đóng",
+          "rule": "Nhấn S đặt bảng Shortcut Bar tại tọa độ chuột hiện tại (tự dịch vào trong nếu sát mép cửa sổ), nạp bộ nút ứng với mode hiện hành và đặt con trỏ gõ vào ô Search All Commands. Chọn nút hoặc nhấn Enter chạy lệnh ngay.",
+          "destination": "Kích hoạt công cụ đích (FloatingCommandCard hoặc công cụ vẽ Sketch)",
+          "return_context": "Tự đóng bảng S ngay khi lệnh bắt đầu hoặc khi nhấn Esc.",
+          "cancellation": "Esc hoặc click bên ngoài bảng S."
+        },
+        {
+          "id": "N04",
+          "label": "Phím D -> Điều phối Thông minh [OK/Cancel tại Chuột] vs [Breadcrumb tại Chuột]",
+          "rule": "Nhấn D kiểm tra ngữ cảnh: (a) Nếu có lệnh FloatingCommandCard đang mở hoặc đang vẽ Sketch 2D -> đặt pill [✓ OK | ✕ Cancel] ngay cạnh con trỏ chuột; (b) Ngược lại nếu đang chọn thực thể 3D -> dời thanh Selection Breadcrumb từ góc trên-trái về ngay con trỏ chuột.",
+          "destination": "Commit/Cancel lệnh hiện hành hoặc nhảy tới phần tử cha qua Breadcrumb",
+          "return_context": "Sau khi OK/Cancel hoặc Esc, pill tự biến mất và trả quyền điều khiển về Viewport.",
+          "cancellation": "Nhấn D lần nữa hoặc Esc."
+        }
+      ],
+      "children": [
+        {
+          "id": "INS-SW-02",
+          "rule": "Gói kế tiếp (Ưu tiên #2 đã chốt): 2D Fast Sketcher — Auto-Inference Relations, On-Screen Numeric Input khi đang vẽ, Center Rectangle, Centerline & Power Trim.",
+          "reference": "docs/upgrades/mini-cad/research-solidworks-pareto-and-manuals-2026-11-25.md"
+        },
+        {
+          "id": "INS-SW-03",
+          "rule": "Gói kế tiếp (Ưu tiên #3 đã chốt): Direct 3D Edge/Face Picking & Live Preview cho Fillet/Chamfer, Mirror qua mặt phẳng nghiêng bất kỳ, Extrude Selected Contours + Merge Result + Up-to-Body.",
+          "reference": "docs/upgrades/mini-cad/research-solidworks-pareto-and-manuals-2026-11-25.md"
+        },
+        {
+          "id": "INS-SW-04",
+          "rule": "Gói kế tiếp (Ưu tiên #4 đã chốt): Vòng lặp Chỉnh sửa Lịch sử Tham số — Edit Feature / Edit Sketch / Edit Sketch Plane / Suppress / Delete từ Scene Browser & Timeline.",
+          "reference": "docs/upgrades/mini-cad/research-solidworks-pareto-and-manuals-2026-11-25.md"
+        }
+      ],
+      "acceptance": [
+        {
+          "id": "AC01",
+          "rule": "ViewCube góc trên-trái viewport hiển thị rõ nhãn mặt (FRONT/TOP/RIGHT...), nút ISO, nút xoay 90°, không che khuất ViewportHudOverlay hay FloatingCommandCard ở độ phân giải 1366×768 trong cả 2 theme Photo Booth & Dark Sky."
+        },
+        {
+          "id": "AC02",
+          "rule": "Click mặt/cạnh/góc trên ViewCube hoặc chọn hướng trong bảng Spacebar xoay chính xác camera về 6 hướng chính và các hướng xiên (26 hướng chuẩn)."
+        },
+        {
+          "id": "AC03",
+          "rule": "Khi chọn một Reference Plane nghiêng (ví dụ 3-Point Plane) hoặc Planar Solid Face: bấm Normal To (Ctrl+8) lần 1 nhìn trực diện +Normal (trục ngang khớp XAxis); bấm liên tiếp lần 2 lật đúng 180° sang -Normal mà không làm lộn ngược chiều trên-dưới."
+        },
+        {
+          "id": "AC04",
+          "rule": "Nhấn phím Spacebar (ngoài ô nhập liệu) bật bảng Orientation kèm lớp phủ khối hộp 3D View Selector (có cả 3 cánh mặt khuất); nhấn Esc hoặc chọn xong 1 mặt thì đóng gọn nếu chưa Pin."
+        },
+        {
+          "id": "AC05",
+          "rule": "Nhấn phím S bật bảng Shortcut Bar ngay tại vị trí con trỏ chuột với đúng bộ công cụ của chế độ hiện tại (Datum STL / Sketch 2D / 3D Part / Tube Frame); gõ từ khóa vào ô Search All Commands lọc đúng lệnh trong CommandRegistry và nhấn Enter kích hoạt được ngay."
+        },
+        {
+          "id": "AC06",
+          "rule": "Khi đang mở lệnh có FloatingCommandCard (ví dụ Extrude / Plane / Point), nhấn phím D đưa pill [✓ OK | ✕ Cancel] tới ngay con trỏ chuột và bấm ✓ OK chốt lệnh thành công giống hệt nút OK trên thẻ."
+        },
+        {
+          "id": "AC07",
+          "rule": "Khi click chọn một khối/mặt 3D ở trạng thái nhàn rỗi, thanh Selection Breadcrumb hiện đúng chuỗi 'Body ▸ Feature ▸ Sketch ▸ Plane', nhấn D dời thanh về con trỏ chuột và click vào Sketch mở ngay chế độ Edit Sketch."
+        },
+        {
+          "id": "AC08",
+          "rule": "Toàn bộ CTest hiện hữu + bài test mới cho INS-SW-01 PASS 100%, 0 vi phạm check_guardrails.ps1, và kiểm thử thực tế trên TubeCAD.exe bằng Windows Computer Use PASS đủ các thao tác trên."
+        }
+      ],
+      "open_items": [
+        "Tùy chọn nâng cao 'Ctrl + chọn 2 mặt phẳng để định hướng Normal + Top' của SolidWorks (R01 PDF2): có thể gộp luôn khi code F03 hoặc để sang INS-SW-03 khi nâng cấp bộ chọn đa mặt 3D.",
+        "Danh sách Saved Named Views (D04) trước mắt lưu trong phiên làm việc + QSettings; nếu bạn muốn lưu kèm vào file .tcproj v2 thì chỉ cần mở rộng thêm 1 mảng nhỏ trong ProjectSerializerV2."
+      ]
+    },
+    {
+      "id": "INS-SW-02",
+      "title": "2D Fast Sketcher: Auto-Relations, On-Screen Numeric Input, Center Rect, Power Trim & 3D Intersection Curve",
+      "viewport": [
+        1366,
+        768
+      ],
+      "prototype": "drafts/ins-sw-02/prototype.html",
+      "variants": [
+        {
+          "id": "v1-auto-relations-numeric",
+          "label": "v1 · Auto-Inference Relations (H/V/Midpoint/⊥/◎) + Ô Nhập Số Động Ngay Cạnh Con Trỏ (Photo Booth)",
+          "preview": "drafts/ins-sw-02/captures/v1-auto-relations-numeric.png",
+          "preview_sha256": "14e87b680743a59d0000dd2c6628b046f5d6b23f21f4396d92d130c8004631fc",
+          "source_image": "sources/render-r08/pdf-001.png",
+          "source_image_sha256": "11c44b4d22f660b158606ede73b27471784da9c4c66511fcf276f72793f02abd",
+          "source_id": "R08",
+          "pdf_page": 1,
+          "printed_label": null,
+          "language": "en/vi",
+          "profile": "Photo Booth",
+          "state": "sketch2d-auto-relations-and-numeric-input",
+          "crop": [
+            36,
+            28,
+            1578,
+            1010
+          ],
+          "source_limit": "ADOPT + ADAPT: Áp dụng đúng cơ chế icon vàng suy luận ràng buộc lúc rê chuột + ô Numeric Sketch Input của SolidWorks (bật mặc định cho chế tạo nhanh thay vì phải vào System Options bật tay như SW gốc)."
+        },
+        {
+          "id": "v2-center-rect-power-trim",
+          "label": "v2 · Center Rectangle Đối Xứng, Centerline Trực Tiếp & Power Trim Giữ-Kéo Chuột (Dark Sky)",
+          "preview": "drafts/ins-sw-02/captures/v2-center-rect-power-trim.png",
+          "preview_sha256": "31e8d03632ef15d03e0e39d78e8f7ed653999512d33fae26f32bbea3aaaf161f",
+          "source_image": "sources/render-r08/pdf-002.png",
+          "source_image_sha256": "c9b8a98b64cc5f52d25aa4b587fde5c429e58b38e42ed79e7fc2cae8fd2ed517",
+          "source_id": "R08",
+          "pdf_page": 2,
+          "printed_label": null,
+          "language": "en/vi",
+          "profile": "Dark Sky",
+          "state": "sketch2d-center-rect-and-power-trim",
+          "crop": [
+            36,
+            28,
+            1578,
+            1060
+          ],
+          "source_limit": "ADOPT: Giữ nguyên vệt quét Power Trim cắt tới giao điểm gần nhất, tùy chọn giữ đoạn cắt thành Construction và giữ phím Shift để chuyển nhanh sang Extend."
+        },
+        {
+          "id": "v3-convert-intersection-curve",
+          "label": "v3 · Convert Entities (Chọn Cạnh/Mặt 3D) & Intersection Curve (Cắt Giao Tuyến Ống Khung Sườn)",
+          "preview": "drafts/ins-sw-02/captures/v3-convert-intersection-curve.png",
+          "preview_sha256": "7cfaf5bda8ea8f726e93ffa9d94d8ad3277453edbcf84c83bc311416dcb01c3c",
+          "source_image": "sources/render-r08/pdf-003.png",
+          "source_image_sha256": "a20c74352ceee8f5f5dcef12f65ede7f10453680162c1640b66c02ab69be86e9",
+          "source_id": "R08",
+          "pdf_page": 3,
+          "printed_label": null,
+          "language": "en/vi",
+          "profile": "Photo Booth",
+          "state": "sketch2d-convert-and-intersection-curve",
+          "crop": [
+            36,
+            28,
+            1578,
+            595
+          ],
+          "source_limit": "ADAPTATION: Kết hợp Convert Entities & Intersection Curve của SolidWorks với hình học đặc thù của TubeCAD (cắt trực tiếp thân ống Roll Cage Ø42.4 / Solid Body bằng mặt phẳng Sketch để lấy cung elip/tròn làm tai gá ôm ống)."
+        }
+      ],
+      "functions": [
+        {
+          "id": "F01",
+          "label": "Nhóm công cụ DRAW bổ sung Centerline & Center Rectangle trực tiếp",
+          "rule": "ADOPT (manual-text R15): Bổ sung nút 'Centerline' (vẽ đoạn thẳng nét đứt construction trực tiếp không cần vẽ Line rồi đổi kiểu) và 'Center Rect' (chọn tâm -> kéo góc kèm 2 đường chéo đối xứng construction) ngay trên dải Ribbon SKETCH 2D và bảng phím S.",
+          "source": "R08 PDF2 (R15 t_sketching_center_rectangles.htm)",
+          "trigger": "Click nút Centerline / Center Rect trên Ribbon SKETCH 2D hoặc bảng phím S.",
+          "preconditions": "Đang ở chế độ chỉnh sửa Sketch 2D.",
+          "data_effect": "Tạo thực thể Sketch (construction=true cho Centerline; 4 cạnh + 2 đường chéo construction + ràng buộc Midpoint tâm cho Center Rect).",
+          "cancel_or_failure": "Nhấn Esc hủy nét đang kéo dở mà không làm bẩn lịch sử Undo.",
+          "gate": "ADOPT_APPROVED_CANDIDATE",
+          "bbox": [
+            14,
+            92,
+            384,
+            68
+          ]
+        },
+        {
+          "id": "F02",
+          "label": "Auto-Inference Sketch Relations & Đường gióng suy luận (Wake Guidelines)",
+          "rule": "ADOPT (manual-text R11, R12): Khi rê chuột vẽ Line / Arc / Circle / Rect, tự động phát hiện và hiện badge vàng cạnh con trỏ cho các quan hệ: Horizontal (—), Vertical (|), Coincident, Midpoint (⊙M), Perpendicular (⊥), Parallel (//), Tangent (◠) và Concentric (◎ với cung tròn / Stud STL). Click chốt điểm tự động ghi Constraint tương ứng vào SolveSpace; giữ phím Shift tạm tắt bắt dính tự động (đúng chuẩn SolidWorks).",
+          "source": "R08 PDF1 (R11 c_sketch_relations_overview.htm, R12 c_sketch_snaps.htm)",
+          "trigger": "Di chuyển chuột khi đang vẽ thực thể 2D và click chuột trái để chốt điểm.",
+          "preconditions": "Nút Auto-Rel trên Ribbon/HUD đang bật (mặc định ON) và không giữ phím Shift.",
+          "data_effect": "Thêm Constraint thật vào Sketch + chạy SketchSolver::solve(); hiện badge xanh lá xác nhận sau khi chốt.",
+          "cancel_or_failure": "Nếu thêm ràng buộc mới gây quá ràng buộc (Over-defined / DOF conflict), chỉ chốt tọa độ hình học và bỏ qua ràng buộc xung đột kèm thông báo nhẹ trên Statusbar.",
+          "gate": "ADOPT_APPROVED_CANDIDATE",
+          "bbox": [
+            590,
+            266,
+            280,
+            148
+          ],
+          "variant_ids": [
+            "v1-auto-relations-numeric"
+          ]
+        },
+        {
+          "id": "F03",
+          "label": "Ô Nhập Kích Thước Động Ngay Khi Đang Vẽ (On-Screen Numeric Sketch Input)",
+          "rule": "ADOPT + ADAPT (manual-text R13, R14): Hiển thị hộp số nổi đi theo con trỏ khi đang kéo vẽ Line (Length + Angle), Circle (Diameter Ø), Corner/Center Rect (Width × Height) và Slot. Gõ chữ số bất kỳ trên bàn phím tự đưa vào ô đang chọn, nhấn Tab chuyển giữa 2 ô (ví dụ Width <-> Height), nhấn Enter tạo ngay thực thể VÀ gắn luôn Driving Dimension vào SolveSpace (nếu chỉ click chuột không gõ số thì không sinh Dimension rác, đúng chuẩn SolidWorks 'Add dimension only when value is entered').",
+          "source": "R08 PDF1 (R13 t_numeric_sketch_input.htm, R14 HIDD_OPTIONS_SKETCH.htm)",
+          "trigger": "Bắt đầu kéo thực thể 2D -> gõ phím số (0..9, '.', '-') -> Tab / Enter.",
+          "preconditions": "Toggle 'Numeric Input' đang ON (mặc định ON trong TubeCAD).",
+          "data_effect": "Khởi tạo thực thể đúng kích thước vừa nhập và gắn Constraint kích thước (Distance / Diameter / Angle) vào Sketch.",
+          "cancel_or_failure": "Giá trị <= 0 hoặc không hợp lệ bị viền đỏ và không đóng lệnh cho tới khi sửa hoặc nhấn Esc.",
+          "gate": "ADAPT_APPROVED_CANDIDATE",
+          "bbox": [
+            750,
+            398,
+            214,
+            68
+          ],
+          "variant_ids": [
+            "v1-auto-relations-numeric"
+          ]
+        },
+        {
+          "id": "F04",
+          "label": "Nút Bật/Tắt Nhanh Numeric Input & Auto-Relations Trên Thanh HUD",
+          "rule": "ADAPT (target-proposal từ R14): Thay vì giấu sâu trong Tools > Options > System Options > Sketch như SolidWorks, đặt pill trạng thái 'Numeric Input: ON · Auto-Rel: ON' ngay trên thanh ViewportHudOverlay khi vào Sketch 2D để bật/tắt 1-click và lưu vào QSettings.",
+          "source": "R08 PDF1 (R14 HIDD_OPTIONS_SKETCH.htm)",
+          "trigger": "Click vào pill trên thanh HUD trong chế độ Sketch 2D.",
+          "preconditions": "Đang mở Sketch 2D.",
+          "data_effect": "Cập nhật cờ enableNumericInput / enableAutoRelations trong phiên và QSettings.",
+          "cancel_or_failure": "Không ảnh hưởng các ràng buộc đã tạo trước đó.",
+          "gate": "ADAPT_APPROVED_CANDIDATE",
+          "bbox": [
+            920,
+            182,
+            212,
+            30
+          ]
+        },
+        {
+          "id": "F05",
+          "label": "Hình Chữ Nhật Từ Tâm (Center Rectangle) Kèm Đường Chéo Construction & Tâm Đối Xứng",
+          "rule": "ADOPT (manual-text R15): Click lần 1 đặt tâm (bắt dính tốt vào gốc tọa độ, tâm lỗ Stud hoặc giao điểm Centerline), kéo ra góc hiện trực tiếp khung chữ nhật đối xứng kèm 2 đường chéo nét đứt giao tại tâm và hộp nhập W × H.",
+          "source": "R08 PDF2 (R15 t_sketching_center_rectangles.htm)",
+          "trigger": "Chọn Center Rect -> click tâm -> kéo góc hoặc gõ W [Tab] H [Enter].",
+          "preconditions": "Đang ở chế độ Sketch 2D.",
+          "data_effect": "Gọi SketchFabOps::addCenterRectangle + tự động gắn ràng buộc Horizontal/Vertical và đối xứng tâm.",
+          "cancel_or_failure": "Esc hủy ngay trước lần click thứ 2.",
+          "gate": "ADOPT_APPROVED_CANDIDATE",
+          "bbox": [
+            484,
+            254,
+            260,
+            184
+          ],
+          "variant_ids": [
+            "v2-center-rect-power-trim"
+          ]
+        },
+        {
+          "id": "F06",
+          "label": "Power Trim Giữ Chuột Trái Quét Cắt Nhanh Kèm Vệt Kéo & Shift-Extend",
+          "rule": "ADOPT (manual-text R16): Nhấn giữ chuột trái ở vùng trống và quét qua các đoạn thừa để cắt tự động tới giao điểm gần nhất kèm đường vệt màu cam trực quan; đoạn sắp bị cắt tô đỏ đứt nét khi vệt chạm tới. Giữ phím Shift trong lúc kéo sẽ chuyển tức thời sang kéo dài đoạn thẳng/cung tròn tới biên kế tiếp (Extend).",
+          "source": "R08 PDF2 (R16 t_Trimming_with_Power_Trim.htm + t_Extending_with_Power_Trim.htm)",
+          "trigger": "Công cụ Power Trim đang bật -> LMB press + drag qua các cạnh Sketch.",
+          "preconditions": "Sketch có các thực thể giao nhau hoặc đoạn đơn.",
+          "data_effect": "Gom toàn bộ các nhát cắt trong 1 lần giữ-kéo chuột thành đúng 1 bước QUndoCommand nguyên tử và cập nhật ClosedProfileFinder ngay lập tức.",
+          "cancel_or_failure": "Ctrl+Z hoàn tác trọn vẹn cả đường quét vừa thực hiện.",
+          "gate": "ADOPT_APPROVED_CANDIDATE",
+          "bbox": [
+            760,
+            254,
+            256,
+            196
+          ],
+          "variant_ids": [
+            "v2-center-rect-power-trim"
+          ]
+        },
+        {
+          "id": "F07",
+          "label": "Thẻ Tuỳ Chọn Trim / Extend (Keep Trimmed as Construction)",
+          "rule": "ADOPT (manual-text R16): FloatingCommandCard của Power Trim cho phép chọn giữa 'Power Trim (Drag)' và 'Trim to Closest (Click)', kèm checkbox 'Keep Trimmed as Construction' (biến đoạn bị cắt thành nét đứt thay vì xóa hẳn để không làm đứt ràng buộc tâm/đối xứng).",
+          "source": "R08 PDF2 (R16 t_Trimming_with_Power_Trim.htm)",
+          "trigger": "Tự mở bên phải khi chọn công cụ Power Trim.",
+          "preconditions": "Công cụ Power Trim đang hoạt động.",
+          "data_effect": "Điều khiển chế độ cắt của SketchTrimExtendTool.",
+          "cancel_or_failure": "Esc hoặc ✓ Done thoát công cụ Trim về Select.",
+          "gate": "ADOPT_APPROVED_CANDIDATE",
+          "bbox": [
+            1066,
+            228,
+            286,
+            282
+          ],
+          "variant_ids": [
+            "v2-center-rect-power-trim"
+          ]
+        },
+        {
+          "id": "F08",
+          "label": "Cụm Nút Convert Entities & Intersection Curve Trên Ribbon SKETCH 2D",
+          "rule": "ADOPT + ADAPT (manual-text R17, R18): Nâng cấp nhóm SCAN & 3D REFERENCE trong Sketch 2D với 2 công cụ chuyên biệt: 'Convert Ent' (chiếu đích danh cạnh/vòng lỗ/mặt phẳng 3D được chọn lên mặt phẳng Sketch) và 'Intersect Crv' (tính giao tuyến chính xác giữa mặt phẳng Sketch và thân ống Roll Cage / Solid Body).",
+          "source": "R08 PDF3 (R17 c_Convert_Entities.htm, R18 c_Intersection_Curves.htm)",
+          "trigger": "Click nút Convert Ent hoặc Intersect Crv trên Ribbon SKETCH 2D / bảng S.",
+          "preconditions": "Có ít nhất 1 Solid Body, Roll Cage Tube hoặc Reference Datum trong cảnh.",
+          "data_effect": "Mở chế độ pick thực thể 3D ngay trong lúc vẫn đang ở Sketch 2D.",
+          "cancel_or_failure": "Nếu mặt phẳng Sketch không cắt qua khối/ống đã chọn, báo rõ 'No intersection with active sketch plane'.",
+          "gate": "ADAPT_APPROVED_CANDIDATE",
+          "bbox": [
+            994,
+            92,
+            210,
+            68
+          ]
+        },
+        {
+          "id": "F09",
+          "label": "Pick Trực Tiếp Cạnh/Mặt 3D & Thân Ống Khung Sườn Sinh Đường Sketch Chính Xác",
+          "rule": "ADOPT + ADAPT (manual-text R17, R18): Cho phép click chọn từng cạnh B-Rep (ví dụ vòng tròn lỗ M8, biên mặt bích) để chiếu vuông góc thành Line/Arc/Circle/BSpline 2D, hoặc click thân ống tròn Ø42.4 / khối 3D để dùng BRepAlgoAPI_Section cắt lấy đúng đường cong giao tuyến trên mặt Sketch (cực kỳ hữu ích khi vẽ ngàm ôm sát thân ống nghiêng).",
+          "source": "R08 PDF3 (R17 c_Convert_Entities.htm, R18 c_Intersection_Curves.htm)",
+          "trigger": "Click cạnh/mặt/ống 3D trên Viewport rồi bấm ✓ OK (hoặc phím D -> ✓ OK).",
+          "preconditions": "Công cụ Convert Ent / Intersect Crv đang mở.",
+          "data_effect": "Sinh các đường cong 2D khép kín/liên tục trong Sketch hiện hành (xấp xỉ elip/BSpline trong sai số <= 0.01 mm khi nghiêng).",
+          "cancel_or_failure": "Esc hủy không thêm nét vào Sketch.",
+          "gate": "ADAPT_APPROVED_CANDIDATE",
+          "bbox": [
+            514,
+            242,
+            368,
+            246
+          ],
+          "variant_ids": [
+            "v3-convert-intersection-curve"
+          ]
+        },
+        {
+          "id": "F10",
+          "label": "Thẻ Điều Khiển Convert & Intersection Curve (Select Chain / Construction)",
+          "rule": "ADOPT (manual-text R17, R18): Thẻ bên phải hiển thị danh sách cạnh/mặt/ống đang chọn, tuỳ chọn 'Select Chain / Inner Loops' (tự lấy trọn vòng biên mặt hoặc toàn bộ lỗ trong của mặt bích) và checkbox 'As Construction Geometry' (dùng làm đường gióng tham chiếu không chia cắt miền kín).",
+          "source": "R08 PDF3 (R17 c_Convert_Entities.htm, R18 c_Intersection_Curves.htm)",
+          "trigger": "Mở kèm lệnh Convert Ent / Intersect Crv.",
+          "preconditions": "Đang ở Sketch 2D.",
+          "data_effect": "Tạo các thực thể Sketch tương ứng trong 1 bước Undo.",
+          "cancel_or_failure": "Cancel xóa preview xanh lá trên mặt Sketch.",
+          "gate": "ADOPT_APPROVED_CANDIDATE",
+          "bbox": [
+            1066,
+            228,
+            286,
+            308
+          ],
+          "variant_ids": [
+            "v3-convert-intersection-curve"
+          ]
+        },
+        {
+          "id": "F11-EXCLUDED",
+          "label": "Danh Mục Chủ Động Loại Bỏ (EXCLUDE) Khỏi Gói INS-SW-02",
+          "rule": "EXCLUDE (intentional-difference): Chủ động KHÔNG đưa vào TubeCAD Sketcher các công cụ phức tạp ít dùng trong chế tạo pát/khung ống: (1) 3D Sketch tự do nhiều mặt phẳng cho Spline không gian (tuyến ống đã có công cụ chuyên dụng BentTube 3D ở Tab 4), (2) Equation Driven Curve, (3) Sketch Picture / Autotrace ảnh bitmap, (4) Sketch Blocks / Belt-Chain / Layout Sketch truyền động.",
+          "source": "R08 PDF1..PDF3 (explicit scope exclusion per selective Inspire strategy)",
+          "gate": "EXPLICIT_EXCLUDE"
+        }
+      ],
+      "data": [
+        {
+          "id": "D01",
+          "label": "InferredRelationCandidate",
+          "meaning": "Cấu trúc ứng viên ràng buộc hình học phát hiện theo thời gian thực dưới con trỏ chuột (type: Horizontal/Vertical/Coincident/Midpoint/Perpendicular/Parallel/Tangent/Concentric, targetEntityIds, snapPoint2D, confidenceDistancePx).",
+          "source": "SketchInferenceEngine (Tầng 2/3) đọc từ active Sketch + chiếu tâm Stud/Axis 3D",
+          "units": "mm (2D sketch plane) + screen px threshold (8..12 px)",
+          "direction": "read -> transient preview -> write Constraint on click",
+          "validity": "Tự động bỏ qua khi người dùng đang giữ phím Shift."
+        },
+        {
+          "id": "D02",
+          "label": "DynamicSketchNumericBuffer",
+          "meaning": "Bộ đệm chuỗi số người dùng đang gõ cho trường kích thước sơ cấp/thứ cấp (ví dụ Length/Angle hoặc Width/Height) kèm cờ userTypedValue để phân biệt click chuột thuần với nhập kích thước khóa cứng.",
+          "source": "Widget overlay cạnh con trỏ trong SketchSessionController",
+          "units": "mm / deg",
+          "direction": "read/write",
+          "validity": "Số thực hữu hạn > 1e-3 mm cho chiều dài/đường kính; góc trong [-360°, +360°]."
+        },
+        {
+          "id": "D03",
+          "label": "PowerTrimStrokePath",
+          "meaning": "Chuỗi điểm 2D trên mặt phẳng Sketch thu được trong một lần giữ-kéo chuột trái của Power Trim dùng để kiểm tra giao cắt đoạn thẳng-thực thể theo thứ tự quét.",
+          "source": "SketchInteractorStyle / SketchTrimExtendTool",
+          "units": "mm (2D sketch coordinates)",
+          "direction": "write (gom thành 1 QUndoCommand khi nhả chuột)",
+          "validity": "Tối thiểu 2 điểm lấy mẫu cách nhau >= 2 px màn hình."
+        },
+        {
+          "id": "D04",
+          "label": "ConvertedOrIntersected3DRefs",
+          "meaning": "Danh sách TopoRef cạnh/mặt B-Rep hoặc ID thân ống Roll Cage được chiếu vuông góc (Convert) hay cắt phẳng BRepAlgoAPI_Section (Intersection Curve) sang hệ tọa độ 2D của Sketch hiện hành.",
+          "source": "BodyRegistry + TubeFrameController + TopoDS_Shape",
+          "units": "mm (3D world -> 2D local sketch UV)",
+          "direction": "read 3D -> write 2D Sketch entities",
+          "validity": "Sai số xấp xỉ cung tròn/elip sang thực thể 2D <= 0.01 mm."
+        }
+      ],
+      "navigation": [
+        {
+          "id": "N01",
+          "label": "Đang Kéo Vẽ Hình -> Gõ Số Trực Tiếp -> Tab Đổi Ô -> Enter Chốt Hình + Driving Dimension",
+          "rule": "Không cần click vào ô input: ngay khi vừa chấm điểm đầu tiên của Line/Rect/Circle/Slot, bàn phím tự động hướng các phím số vào hộp kích thước cạnh con trỏ; Tab đổi sang ô thứ 2; Enter chốt luôn thực thể kèm kích thước SolveSpace và sẵn sàng vẽ nét tiếp theo.",
+          "destination": "Giữ nguyên công cụ vẽ hiện hành trong SKETCH 2D (chế độ chuỗi liên tiếp)",
+          "return_context": "Nhấn Esc 1 lần hủy nét dở dang; nhấn Esc lần 2 thoát về công cụ Select.",
+          "cancellation": "Esc xóa ngay thực thể nháp và hộp nhập số."
+        },
+        {
+          "id": "N02",
+          "label": "Power Trim Giữ Chuột Quét <-> Giữ Phím Shift Tạm Chuyển Sang Extend",
+          "rule": "Trong công cụ Power Trim, giữ LMB quét để cắt; giữ thêm Shift + kéo đầu mút để nối dài tới cạnh gần nhất; nhả Shift quay lại cắt ngay mà không cần đổi lệnh trên Ribbon.",
+          "destination": "Cùng trạng thái Power Trim trong SKETCH 2D",
+          "return_context": "Ctrl+Z hoàn tác trọn lần quét vừa nhả chuột.",
+          "cancellation": "Esc hoặc ✓ Done đóng thẻ Trim."
+        },
+        {
+          "id": "N03",
+          "label": "Sketch 2D -> Convert Entities / Intersection Curve (Xoay 3D Chọn Cạnh/Ống) -> Quay Về Mặt Sketch",
+          "rule": "Khi bấm Convert Ent hoặc Intersect Crv, người dùng có thể xoay nhẹ MMB Orbit để nhìn rõ cạnh khối 3D hoặc cây ống xuyên qua mặt Sketch, click chọn đối tượng, bấm ✓ OK (hoặc D -> OK) và nhấn Ctrl+8 để quay về nhìn trực diện Sketch.",
+          "destination": "Sinh đường cong 2D ngay trong Sketch đang mở",
+          "return_context": "Giữ nguyên phiên Sketch 2D không bị đóng giữa chừng.",
+          "cancellation": "Cancel hoặc Esc xóa đường preview không đổi Sketch."
+        }
+      ],
+      "children": [],
+      "acceptance": [
+        {
+          "id": "AC01",
+          "rule": "Khi rê vẽ Line/Arc/Circle/Rect trong Sketch 2D, hệ thống hiện đúng đường gióng suy luận và badge vàng cho Horizontal, Vertical, Midpoint, Perpendicular, Parallel, Tangent, Concentric; click chuột tự động ghi Constraint vào SolveSpace (giữ Shift thì tạm bỏ qua)."
+        },
+        {
+          "id": "AC02",
+          "rule": "Khi đang kéo vẽ Line, Circle hoặc Corner/Center Rectangle, hộp số động đi theo con trỏ cho phép gõ trực tiếp kích thước, nhấn Tab đổi ô (W <-> H hoặc L <-> Angle) và nhấn Enter tạo ngay thực thể kèm Driving Dimension chuẩn xác (nếu chỉ click chuột không gõ số thì không tạo Dimension thừa)."
+        },
+        {
+          "id": "AC03",
+          "rule": "Công cụ Center Rectangle và Centerline hoạt động trực tiếp từ Ribbon SKETCH 2D và bảng phím S, tạo đúng đường chéo nét đứt đối xứng tâm và cập nhật miền kín tô bóng xanh ngay khi hoàn tất."
+        },
+        {
+          "id": "AC04",
+          "rule": "Power Trim cho phép nhấn giữ chuột trái quét cắt liên tiếp nhiều đoạn thừa trong 1 thao tác kèm vệt kéo trực quan, gom gọn thành 1 bước Undo, hỗ trợ tùy chọn Keep Trimmed as Construction và giữ Shift để Extend."
+        },
+        {
+          "id": "AC05",
+          "rule": "Convert Entities chiếu chính xác cạnh/vòng lỗ/mặt phẳng B-Rep được chọn sang Sketch 2D; Intersection Curve cắt chính xác thân ống Roll Cage / Solid Body bằng mặt phẳng Sketch (kể cả ống nghiêng sinh giao tuyến cong khép kín dùng để Extrude tai gá ôm ống)."
+        },
+        {
+          "id": "AC06",
+          "rule": "100% CTest hiện hữu + unit test hình học mới cho INS-SW-02 PASS, 0 vi phạm check_guardrails.ps1, và kiểm thử trực tiếp bằng Windows Computer Use trên TubeCAD.exe PASS."
+        }
+      ],
+      "open_items": [
+        "Giao tuyến của ống tròn nghiêng với mặt phẳng Sketch là hình elip thật: khi chuyển sang Sketch 2D có thể xấp xỉ bằng chuỗi cung tròn bi-arc / đa giác mịn hoặc bổ sung thực thể Ellipse/BSpline 2D tùy theo khả năng giải của SolveSpace ở bước lập kế hoạch C++."
+      ]
+    },
+    {
+      "id": "INS-SW-03",
+      "title": "Direct 3D Picking & Live Shaded Preview: Extrude Contours/Merge/Up-to-Body, Fillet Edge Pick, Hole Wizard & Mirror",
+      "viewport": [
+        1366,
+        768
+      ],
+      "prototype": "drafts/ins-sw-03/prototype.html",
+      "variants": [
+        {
+          "id": "v1-extrude-contours-merge-uptobody",
+          "label": "v1 · Extrude / Cut: Chọn Từng Miền Selected Contours + Up to Surface/Body + Merge Result + Kéo Mũi Tên 3D",
+          "preview": "drafts/ins-sw-03/captures/v1-extrude-contours-merge-uptobody.png",
+          "preview_sha256": "56b8c13af67292b90c68eae8a475af615e8c2639f5db8e277ced417c9de7cdb3",
+          "source_image": "sources/render-r09/pdf-001.png",
+          "source_image_sha256": "45d1692e8c4b59cd936e71ec5a493a3bd6fb8a5ed1679aea05c4eb068f0750d2",
+          "source_id": "R09",
+          "pdf_page": 1,
+          "printed_label": null,
+          "language": "en/vi",
+          "profile": "Photo Booth",
+          "state": "extrude-selected-contours-up-to-body",
+          "crop": [
+            36,
+            28,
+            1578,
+            1170
+          ],
+          "source_limit": "ADAPTATION: Kết hợp Selected Contours + Merge Result + Up to Body của SolidWorks với đặc sản 'Up to STL + Weld Gap' đã có của TubeCAD trong cùng một FloatingCommandCard gọn gàng."
+        },
+        {
+          "id": "v2-fillet-3d-edge-tangent",
+          "label": "v2 · Fillet & Chamfer: Click Chọn Trực Tiếp Từng Cạnh 3D + Tangent Propagation + Full Shaded Preview (Dark Sky)",
+          "preview": "drafts/ins-sw-03/captures/v2-fillet-3d-edge-tangent.png",
+          "preview_sha256": "4fe1370e01240d27937ed2153b7859215287154aeead72fbae6ee871b5b427eb",
+          "source_image": "sources/render-r09/pdf-002.png",
+          "source_image_sha256": "175150eb15aa26169d372f3496834f09f199526854efd7b4392840f3db59e7d8",
+          "source_id": "R09",
+          "pdf_page": 2,
+          "printed_label": null,
+          "language": "en/vi",
+          "profile": "Dark Sky",
+          "state": "fillet-selective-3d-edge-picking",
+          "crop": [
+            36,
+            28,
+            1578,
+            730
+          ],
+          "source_limit": "ADOPT: Khắc phục triệt để hạn chế 'All Solid Edges = true' hiện tại — cho phép click chọn đích danh từng cạnh ngoài của pát để bo tròn trong khi giữ nguyên cạnh chân hàn sắc."
+        },
+        {
+          "id": "v3-hole-wizard-multi-face",
+          "label": "v3 · Hole Wizard 2 Tab (Type + Positions): Đặt Nhiều Tâm Lỗ Trên Mặt 3D + Vòng Kiểm Tra Cờ-Lê DIN 3124",
+          "preview": "drafts/ins-sw-03/captures/v3-hole-wizard-multi-face.png",
+          "preview_sha256": "d5fff2e1f8b888c97f0f85ebbe0ae42444804f1b739f22ce97aa50a4256ec34a",
+          "source_image": "sources/render-r09/pdf-003.png",
+          "source_image_sha256": "c7acd8faad6558ef16e87469363aa8c59163e5ec23828ca8a2858b121ffad32e",
+          "source_id": "R09",
+          "pdf_page": 3,
+          "printed_label": null,
+          "language": "en/vi",
+          "profile": "Photo Booth",
+          "state": "hole-wizard-multi-point-planar-face",
+          "crop": [
+            36,
+            28,
+            1578,
+            1085
+          ],
+          "source_limit": "ADOPT + ADAPT: Học đúng bố cục 2 tab '1. Type | 2. Positions' của SolidWorks Hole Wizard để chấm nhiều lỗ M5..M20 trong 1 lệnh (bắt đồng tâm cung tròn), đồng thời giữ vòng kiểm tra vướng đầu khẩu DIN 3124 đặc trưng của TubeCAD."
+        },
+        {
+          "id": "v4-mirror-arbitrary-plane",
+          "label": "v4 · Mirror / Pattern 3D: Chọn Mặt Phẳng Đối Xứng Nghiêng Bất Kỳ (ICP Symmetry / 3-Point Plane / Mặt Khối)",
+          "preview": "drafts/ins-sw-03/captures/v4-mirror-arbitrary-plane.png",
+          "preview_sha256": "c708b4b09308f9e9d7f8324c1629098b0662ac9cdbb8f7a62a0e58ed9ea2929d",
+          "source_image": "sources/render-r09/pdf-004.png",
+          "source_image_sha256": "19d2684488ad48dda3d9fce81c4a0a847338e4fd48efcc3cca13590054680220",
+          "source_id": "R09",
+          "pdf_page": 4,
+          "printed_label": null,
+          "language": "en/vi",
+          "profile": "Dark Sky",
+          "state": "mirror-across-arbitrary-symmetry-plane",
+          "crop": [
+            36,
+            28,
+            1578,
+            1210
+          ],
+          "source_limit": "ADOPT: Gỡ bỏ giới hạn chỉ chọn được 3 mặt gốc XY/XZ/YZ — cho phép click trực tiếp lên Symmetry Plane (ICP), 3-Point Plane hoặc mặt phẳng bất kỳ của khối 3D làm mặt gương."
+        }
+      ],
+      "functions": [
+        {
+          "id": "F01",
+          "label": "Click Chọn Từng Miền Kín Selected Contours + Kéo Mũi Tên 3D Instant3D + Đùn Tới Thân Ống/Khối (Up to Body)",
+          "rule": "ADOPT + ADAPT (manual-text R19): Cho phép click chọn 1 hoặc nhiều miền kín con (Selected Contours) từ một Master Sketch nhiều ô thay vì bắt buộc đùn hết mọi miền; hiển thị mũi tên kéo chiều sâu trực tiếp trong không gian 3D (Instant3D) và bổ sung điều kiện kết thúc 'Up to Surface / Body' để pát đùn ra tự động ôm khít mặt ngoài thân ống Roll Cage hoặc khối 3D đích (có tùy chọn khe hở hàn Weld Clearance).",
+          "source": "R09 PDF1 (R19 r_extrude_propertymanager.htm)",
+          "trigger": "Mở Extrude / Cut -> click miền kín trên mặt Sketch hoặc kéo mũi tên vàng trên Viewport.",
+          "preconditions": "Có Sketch chứa ít nhất 1 miền kín hợp lệ.",
+          "data_effect": "Cập nhật danh sách contourIndices, chiều sâu hoặc targetBodyId/targetFaceRef và dựng lại khối Preview 3D mờ ngay lập tức.",
+          "cancel_or_failure": "Nếu miền đùn không giao với mặt/khối đích trong chế độ Up to Body, báo rõ lỗi và giữ khối gốc nguyên vẹn.",
+          "gate": "ADAPT_APPROVED_CANDIDATE",
+          "bbox": [
+            500,
+            240,
+            360,
+            260
+          ],
+          "variant_ids": [
+            "v1-extrude-contours-merge-uptobody"
+          ]
+        },
+        {
+          "id": "F02",
+          "label": "Thẻ Extrude / Cut Hoàn Chỉnh (From Offset + End Condition + Merge Result Toggle)",
+          "rule": "ADOPT (manual-text R19): Nâng cấp FloatingCommandCard của Extrude: bổ sung 'From: Sketch Plane | Offset', 'End Condition: Blind | Symmetric | Two Sides | Through All | Up to Surface/Body | Up to STL', ô hiển thị 'Selected Contours', và checkbox 'Merge Result' (bật = gộp Boolean Fuse vào khối chạm nhau; tắt = tạo New Body độc lập trong BodyRegistry để tách chi tiết hàn riêng).",
+          "source": "R09 PDF1 (R19 r_extrude_propertymanager.htm)",
+          "trigger": "Mở lệnh Extrude / Cut.",
+          "preconditions": "Có Sketch khả dụng.",
+          "data_effect": "Truyền đủ cờ mergeResult, fromOffsetMm, contourIds và upToTarget vào ExtrudeFeature.",
+          "cancel_or_failure": "Cancel hoặc Esc xóa sạch preview 3D.",
+          "gate": "ADOPT_APPROVED_CANDIDATE",
+          "bbox": [
+            1060,
+            224,
+            292,
+            420
+          ],
+          "variant_ids": [
+            "v1-extrude-contours-merge-uptobody"
+          ]
+        },
+        {
+          "id": "F03",
+          "label": "Interactive 3D Edge Picking + Tangent Propagation + Full Shaded Preview Cho Fillet & Chamfer",
+          "rule": "ADOPT (manual-text R20): Cho phép rê chuột (hover cam) và click chọn trực tiếp từng cạnh B-Rep (TopoDS_Edge) trên khối 3D để thêm/bớt vào danh sách bo tròn/vát mép; khi bật 'Tangent Propagation' sẽ tự động gom chuỗi cạnh nối tiếp tuyến G1; hiển thị khối Preview bo/vát thực tế (Full Preview) trước khi bấm OK.",
+          "source": "R09 PDF2 (R20 c_fillet_propertymanager.htm)",
+          "trigger": "Mở Fillet hoặc Chamfer -> click từng cạnh 3D trên khối Solid.",
+          "preconditions": "Có ít nhất 1 Active Solid Body trong cảnh.",
+          "data_effect": "Lưu danh sách ổn định std::vector<TopoRef> của các cạnh đã chọn vào FilletFeature / ChamferFeature (allEdges = false).",
+          "cancel_or_failure": "Nếu bán kính R quá lớn gây lỗi BRepFilletAPI, hiện cảnh báo 'Radius too large for selected edge' trên thẻ và giữ nguyên các cạnh đã chọn để giảm R ngay tại chỗ.",
+          "gate": "ADOPT_APPROVED_CANDIDATE",
+          "bbox": [
+            496,
+            240,
+            368,
+            260
+          ],
+          "variant_ids": [
+            "v2-fillet-3d-edge-tangent"
+          ]
+        },
+        {
+          "id": "F04",
+          "label": "Thẻ Fillet / Chamfer Quản Lý Danh Sách Cạnh Đã Chọn (Items to Fillet)",
+          "rule": "ADOPT (manual-text R20): Hiển thị danh sách cạnh đang chọn (click lại cạnh hoặc bấm Clear để bỏ chọn), ô nhập Radius / Distance-Angle, checkbox 'Tangent Propagation', 'Full Shaded Preview' và giữ 'All Solid Edges' làm tùy chọn phụ không bật mặc định.",
+          "source": "R09 PDF2 (R20 c_fillet_propertymanager.htm)",
+          "trigger": "Mở lệnh Fillet hoặc Chamfer từ Tab 3 / bảng phím S.",
+          "preconditions": "Có Solid Body.",
+          "data_effect": "Cập nhật thông số bo/vát và dựng lại SolidFeaturePreviewOverlay tức thì.",
+          "cancel_or_failure": "Esc hủy preview không sửa khối gốc.",
+          "gate": "ADOPT_APPROVED_CANDIDATE",
+          "bbox": [
+            1060,
+            224,
+            292,
+            396
+          ],
+          "variant_ids": [
+            "v2-fillet-3d-edge-tangent"
+          ]
+        },
+        {
+          "id": "F05",
+          "label": "Đặt Đa Điểm Lỗ Trên Mặt Phẳng 3D (Multi-Point Hole Wizard) + Bắt Tâm Cung Tròn + Kiểm Tra Khẩu DIN 3124",
+          "rule": "ADOPT + ADAPT (manual-text R21, R22): Click lên bất kỳ mặt phẳng 3D nào của pát để khóa mặt đặt lỗ (tự lấy pháp tuyến đi vào trong khối), sau đó mỗi cú click tiếp theo đặt thêm 1 tâm lỗ (hỗ trợ bắt đồng tâm Concentric khi rê qua mép tai bo tròn và bắt lưới/điểm Sketch), dựng đồng thời toàn bộ khối preview lỗ kèm vòng kiểm tra đầu khẩu cờ-lê DIN 3124 xanh/đỏ.",
+          "source": "R09 PDF3 (R21 c_Hole_Wizard_Overview.htm, R22 r_HIDD_DVE_HW_HOLE_SPEC.htm)",
+          "trigger": "Tab Positions trong Hole Wizard -> click mặt phẳng 3D -> click chấm N tâm lỗ.",
+          "preconditions": "Có mặt phẳng hợp lệ trên Solid Body.",
+          "data_effect": "Lưu mảng holeCenters vào một HoleWizardFeature duy nhất thay vì phải lặp lại lệnh N lần.",
+          "cancel_or_failure": "Chuột phải vào 1 tâm nháp hoặc bấm Undo-Last-Point để bỏ điểm chấm nhầm mà không mất các tâm khác.",
+          "gate": "ADAPT_APPROVED_CANDIDATE",
+          "bbox": [
+            496,
+            238,
+            368,
+            264
+          ],
+          "variant_ids": [
+            "v3-hole-wizard-multi-face"
+          ]
+        },
+        {
+          "id": "F06",
+          "label": "Thẻ Hole Wizard 2 Tab Chuẩn SolidWorks (1. Type | 2. Positions)",
+          "rule": "ADOPT (manual-text R21, R22): Chia rõ 2 bước trên thẻ: Tab '1. Type' chọn kiểu lỗ (Simple, Counterbore, Countersink, Tapped ISO M5..M20) & điều kiện chiều sâu (Blind / Through All); Tab '2. Positions' quản lý mặt phẳng 3D và danh sách N tọa độ tâm lỗ + trạng thái DIN 3124 Wrench Clearance.",
+          "source": "R09 PDF3 (R21 c_Hole_Wizard_Overview.htm, R22 r_HIDD_DVE_HW_HOLE_SPEC.htm)",
+          "trigger": "Mở lệnh Hole Wizard.",
+          "preconditions": "Có Solid Body.",
+          "data_effect": "Tạo/cập nhật HoleWizardFeature đa lỗ và xuất đúng đường tròn thông suốt khi sang FlatPlateDxfExporter 1:1.",
+          "cancel_or_failure": "Cancel đóng thẻ và ẩn vòng kiểm tra cờ-lê tạm thời.",
+          "gate": "ADOPT_APPROVED_CANDIDATE",
+          "bbox": [
+            1060,
+            224,
+            292,
+            408
+          ],
+          "variant_ids": [
+            "v3-hole-wizard-multi-face"
+          ]
+        },
+        {
+          "id": "F07",
+          "label": "Mirror & Pattern 3D Qua Mặt Phẳng Nghiêng / Mặt Khối / Trục Datum Bất Kỳ Có Live Preview",
+          "rule": "ADOPT (manual-text R23): Cho phép click chọn trực tiếp bất kỳ Reference Plane nào (Symmetry Plane ICP, 3-Point Plane, Offset/Angle Plane) hoặc mặt phẳng của khối 3D làm mặt gương Mirror (và bất kỳ Datum Axis / cạnh thẳng nào làm trục Linear/Circular Pattern), hiển thị ngay khối đối xứng Preview mờ ở phía bên kia khung xe STL.",
+          "source": "R09 PDF4 (R23 t_mirroring_features_general.htm)",
+          "trigger": "Mở Mirror / Pattern 3D -> click mặt phẳng Datum/Solid trên Viewport hoặc trên Scene Browser.",
+          "preconditions": "Có ít nhất 1 Solid Body và 1 Plane / Planar Face / Axis.",
+          "data_effect": "Lưu planeId hoặc TopoRef mặt phẳng/trục vào Pattern3DFeature và sinh khối đối xứng/mảng chuẩn xác (bỏ khóa cứng 0=YZ, 1=XZ, 2=XY).",
+          "cancel_or_failure": "Nếu bật Merge Solids mà 2 nửa tách rời không chạm nhau, tự tạo thành 2 Active Bodies độc lập (ví dụ Bracket_LH & Bracket_RH) kèm thông báo rõ.",
+          "gate": "ADOPT_APPROVED_CANDIDATE",
+          "bbox": [
+            480,
+            232,
+            396,
+            278
+          ],
+          "variant_ids": [
+            "v4-mirror-arbitrary-plane"
+          ]
+        },
+        {
+          "id": "F08",
+          "label": "Thẻ Mirror / Pattern 3D Với Ô Chọn Mặt/Trục Trực Tiếp & Tùy Chọn Merge Solids",
+          "rule": "ADOPT (manual-text R23): Thay combobox 3 mặt cố định bằng ô Pick 'Mirror Plane / Planar Face' (hoặc 'Pattern Direction Axis'), bộ chọn 'Bodies to Mirror' và checkbox 'Merge Solids' (tắt mặc định khi đối xứng qua mặt giữa xe máy để tạo cặp pát Trái/Phải rời nhau).",
+          "source": "R09 PDF4 (R23 t_mirroring_features_general.htm)",
+          "trigger": "Mở lệnh Mirror / Pattern 3D.",
+          "preconditions": "Có Solid Body.",
+          "data_effect": "Ghi đầy đủ tham chiếu mặt/trục vào Pattern3DFeature và tuần tự hóa sạch vào .tcproj v2.",
+          "cancel_or_failure": "Cancel xóa khối đối xứng preview.",
+          "gate": "ADOPT_APPROVED_CANDIDATE",
+          "bbox": [
+            1060,
+            224,
+            292,
+            392
+          ],
+          "variant_ids": [
+            "v4-mirror-arbitrary-plane"
+          ]
+        },
+        {
+          "id": "F09-EXCLUDED",
+          "label": "Danh Mục Chủ Động Loại Bỏ (EXCLUDE) Khỏi Gói INS-SW-03",
+          "rule": "EXCLUDE (intentional-difference): Chủ động KHÔNG đưa vào TubeCAD các tùy chọn khuôn đúc/hàng tiêu dùng phức tạp trong các PropertyManager trên: (1) Draft / Draft Outward trong Extrude, (2) Variable Size / Face Fillet / Full Round / Setback Fillet, (3) Cosmetic Thread textures & Pipe Tap standards ngách trong Hole Wizard, (4) Vary Sketch / Geometry Pattern / Table-Driven & Fill Pattern.",
+          "source": "R09 PDF1..PDF4 (explicit scope exclusion per selective Inspire strategy)",
+          "gate": "EXPLICIT_EXCLUDE"
+        }
+      ],
+      "data": [
+        {
+          "id": "D01",
+          "label": "SelectedContourIndices",
+          "meaning": "Danh sách chỉ số các miền kín (ClosedProfile) người dùng click chọn trong Sketch để Extrude/Cut (rỗng = mặc định chọn toàn bộ miền kín ngoài cùng như hiện tại để giữ tương thích ngược).",
+          "source": "ClosedProfileFinder + ExtrudeFeature",
+          "units": "list<int> / profile wire signatures",
+          "direction": "read/write (lưu trong .tcproj v2)",
+          "validity": "Mỗi miền phải là wire phẳng khép kín không tự cắt."
+        },
+        {
+          "id": "D02",
+          "label": "ExtrudeUpToBodyTarget & MergeFlag",
+          "meaning": "Tham chiếu khối Solid hoặc thân ống đích (bodyId / tubeId + weldClearanceMm) cho chế độ Up to Surface/Body, cùng cờ boolean mergeResult quyết định Boolean Fuse hay sinh New Body độc lập.",
+          "source": "BodyRegistry + TubeFrameController + ExtrudeFeature",
+          "units": "ID + mm + bool",
+          "direction": "read/write",
+          "validity": "weldClearanceMm >= 0.0 mm; khối đích tồn tại và giao với hình lăng trụ quét thử."
+        },
+        {
+          "id": "D03",
+          "label": "SelectedEdgeTopoRefs & TangentPropagation",
+          "meaning": "Tập các tham chiếu cạnh hình học ổn định (TopoRef: tạo bởi feature gốc + tâm/hướng/chiều dài đặc trưng cạnh) được chọn cho Fillet/Chamfer kèm cờ tự lan tiếp tuyến G1.",
+          "source": "SolidEdgePicker (VTK/OCCT ray/frustum edge pick) -> FilletFeature / ChamferFeature",
+          "units": "vector<TopoRef> + bool",
+          "direction": "read/write (lưu trong .tcproj v2)",
+          "validity": "Tối thiểu 1 cạnh hợp lệ khi allEdges == false; bán kính R > 0.05 mm."
+        },
+        {
+          "id": "D04",
+          "label": "MultiHolePlacementSet",
+          "meaning": "Mặt phẳng cơ sở TopoRef cộng danh sách N điểm tâm lỗ 2D/3D đặt trong một lệnh Hole Wizard duy nhất và kết quả kiểm tra va chạm đầu khẩu DIN 3124 cho từng lỗ.",
+          "source": "SolidRaycastHelper + HoleWizardFeature + VirtualWrenchClearanceChecker",
+          "units": "TopoRef + vector<gp_Pnt> (mm)",
+          "direction": "read/write",
+          "validity": "N >= 1, khoảng cách giữa 2 tâm lỗ >= đường kính lỗ ngoài (tránh giao nhau suy biến)."
+        },
+        {
+          "id": "D05",
+          "label": "ArbitraryMirrorFrameOrAxis",
+          "meaning": "Tham chiếu mặt phẳng đối xứng tổng quát (ReferencePlane ID hoặc Planar Face TopoRef -> gp_Ax2) hay trục mảng (DatumAxis ID / Linear Edge TopoRef -> gp_Ax1) thay thế chỉ số 0/1/2 cứng.",
+          "source": "PartDocument Datums + BodyRegistry + Pattern3DFeature",
+          "units": "Origin (mm) + unit direction vector",
+          "direction": "read/write (tương thích ngược với axisIndex 0/1/2 cũ trong .tcproj)",
+          "validity": "|Normal| = 1."
+        }
+      ],
+      "navigation": [
+        {
+          "id": "N01",
+          "label": "Master Sketch -> Click Từng Miền Selected Contours -> Kéo Mũi Tên 3D / Chọn Khối Đích -> Nhấn D Chốt Lệnh",
+          "rule": "Khi mở Extrude trên một Sketch có nhiều miền kín, click vào miền nào tô sáng miền đó và dựng ngay khối Preview; có thể tái sử dụng cùng một Master Sketch cho nhiều lệnh Extrude/Cut kế tiếp nhau giống hệt SolidWorks.",
+          "destination": "Tạo Boss/Cut Feature mới và giữ Master Sketch có thể bật lại trong cây",
+          "return_context": "Thoát về Tab 3. 3D Part với khối mới được chọn.",
+          "cancellation": "Esc hoặc Cancel hủy preview."
+        },
+        {
+          "id": "N02",
+          "label": "Fillet / Chamfer -> Hover Cam & Click Từng Cạnh 3D Trên Khối -> Full Preview -> OK",
+          "rule": "Mở Fillet/Chamfer tự động bật bộ lọc bắt cạnh 3D (ưu tiên Edge trên Solid hơn mặt và lưới STL); click lần 1 chọn cạnh, click lại cạnh đã sáng xanh để bỏ chọn; khối Preview cập nhật ngay sau mỗi cú click.",
+          "destination": "Ghi FilletFeature / ChamferFeature chọn lọc cạnh vào PartDocument",
+          "return_context": "Trả bộ lọc chọn của Viewport về chế độ mặc định.",
+          "cancellation": "Esc hoặc Cancel khôi phục hiển thị khối sắc cạnh ban đầu."
+        },
+        {
+          "id": "N03",
+          "label": "Hole Wizard Tab 1 (Type) <-> Tab 2 (Positions: Click Mặt 3D Rồi Chấm Nhiều Tâm Lỗ)",
+          "rule": "Chọn thông số lỗ ở Tab 1 (hoặc đổi bất kỳ lúc nào), sang Tab 2 click mặt phẳng đặt lỗ lần đầu rồi chấm liên tiếp N vị trí tâm lỗ (rê gần cung tròn tự bắt tâm Concentric); bấm OK khoan toàn bộ N lỗ trong 1 lần.",
+          "destination": "Sinh 1 HoleWizardFeature chứa N lỗ",
+          "return_context": "Cập nhật hiển thị vòng kiểm tra cờ-lê nếu người dùng ghim DFM.",
+          "cancellation": "Esc hủy toàn bộ lỗ nháp chưa chốt."
+        },
+        {
+          "id": "N04",
+          "label": "Mirror / Pattern 3D -> Click Chọn Symmetry Plane / 3-Point Plane Trên Viewport Hoặc Cây -> Xem Preview -> OK",
+          "rule": "Khi ô 'Mirror Plane / Face' đang active, click vào bất kỳ Reference Plane nghiêng nào trên màn hình hoặc trong Scene Browser đều nhận ngay làm mặt đối xứng và bật khối Preview bên đối diện.",
+          "destination": "Sinh khối đối xứng mới (Bracket_RH) hoặc gộp khối",
+          "return_context": "Quay về chế độ 3D Part.",
+          "cancellation": "Esc hoặc Cancel."
+        }
+      ],
+      "children": [],
+      "acceptance": [
+        {
+          "id": "AC01",
+          "rule": "Extrude / Cut cho phép click chọn tập con miền kín (Selected Contours) từ Master Sketch, bật/tắt Merge Result (gộp khối vs tạo New Body riêng), hỗ trợ From Offset, kéo mũi tên chiều sâu 3D trực tiếp và đùn Up to Surface/Body chạm khít khối 3D hoặc thân ống Roll Cage."
+        },
+        {
+          "id": "AC02",
+          "rule": "Fillet và Chamfer cho phép click chọn trực tiếp từng cạnh 3D riêng lẻ trên Viewport (không ép bo toàn bộ mọi cạnh khối), hỗ trợ Tangent Propagation, hiển thị Full Shaded Preview trước khi bấm OK và lưu/mở lại đúng cạnh qua .tcproj v2."
+        },
+        {
+          "id": "AC03",
+          "rule": "Hole Wizard cho phép chọn mặt phẳng 3D bất kỳ và chấm nhiều tâm lỗ trong 1 lệnh (có bắt đồng tâm cung tròn Concentric), hiển thị đồng thời preview lỗ + kiểm tra vướng khẩu cờ-lê DIN 3124."
+        },
+        {
+          "id": "AC04",
+          "rule": "Mirror và Pattern 3D nhận trực tiếp mọi Reference Plane tự tạo (Symmetry Plane ICP, 3-Point Plane, Offset/Angle Plane), mặt phẳng khối 3D và Datum Axis kèm Live 3D Preview chuẩn xác."
+        },
+        {
+          "id": "AC05",
+          "rule": "100% CTest hiện hữu + bài test hình học mới cho INS-SW-03 PASS, 0 vi phạm check_guardrails.ps1, và kiểm thử trực tiếp bằng Windows Computer Use trên TubeCAD.exe PASS."
+        }
+      ],
+      "open_items": [
+        "Shell và Offset Face cũng sẽ dùng chung bộ chọn mặt phẳng/mặt cong trực tiếp (SolidFacePicker + Live Shaded Preview) của gói INS-SW-03 để loại bỏ hoàn toàn việc phải đoán chỉ số faceIndex thủ công."
+      ]
+    },
+    {
+      "id": "INS-SW-04",
+      "title": "Vòng Lặp Lịch Sử Tham Số: Edit Feature, Edit Sketch Plane, Suppress/Delete, Rollback Bar & What's Wrong",
+      "viewport": [
+        1366,
+        768
+      ],
+      "prototype": "drafts/ins-sw-04/prototype.html",
+      "variants": [
+        {
+          "id": "v1-edit-feature-live-rebuild",
+          "label": "v1 · Nháy Đúp / Chuột Phải Sửa Lại Feature (Edit Feature) + Tô Sáng Cha/Con + Tự Động Recompute Toàn Chuỗi",
+          "preview": "drafts/ins-sw-04/captures/v1-edit-feature-live-rebuild.png",
+          "preview_sha256": "d8aa2c87c9b0b78346ac276c21265d3c4645cbcb91d7c4cc5eaa49a36376dff3",
+          "source_image": "sources/render-r10/pdf-001.png",
+          "source_image_sha256": "462ece63426a649921a8e6b616507189959136af99a8e3d2e1483ec73b127502",
+          "source_id": "R10",
+          "pdf_page": 1,
+          "printed_label": null,
+          "language": "en/vi",
+          "profile": "Photo Booth",
+          "state": "edit-feature-definition-live-rebuild",
+          "crop": [
+            36,
+            28,
+            1578,
+            1495
+          ],
+          "source_limit": "ADOPT + ADAPT: Kết nối đầy đủ cả Feature Tree bên trái lẫn ParametricTimelineBar dưới đáy (kiểu Fusion + SolidWorks) để nháy đúp bất kỳ bước nào cũng mở lại đúng FloatingCommandCard với thông số cũ."
+        },
+        {
+          "id": "v2-edit-sketch-plane-reattach",
+          "label": "v2 · Edit Sketch Plane: Dời Sketch Sang Mặt Phẳng Nghiêng Mới Mà Không Phải Xóa Dựng Lại Feature Con (Dark Sky)",
+          "preview": "drafts/ins-sw-04/captures/v2-edit-sketch-plane-reattach.png",
+          "preview_sha256": "b964e45fddc23ade73c1cb462ec8c6c7d37d1d6d960e5da8193a29f713fa81ed",
+          "source_image": "sources/render-r10/pdf-002.png",
+          "source_image_sha256": "a4787a7b0b99fc8c934fab5c5e9927d578429a907c4ba0ec6f9b57596472f881",
+          "source_id": "R10",
+          "pdf_page": 2,
+          "printed_label": null,
+          "language": "en/vi",
+          "profile": "Dark Sky",
+          "state": "edit-sketch-plane-rehost",
+          "crop": [
+            36,
+            28,
+            1578,
+            1205
+          ],
+          "source_limit": "ADOPT: Cực kỳ quan trọng khi làm việc với scan STL — nếu khớp lại mặt Fit Plane / 3-Point Plane mới chuẩn hơn, chỉ cần Edit Sketch Plane để chuyển toàn bộ Sketch + Extrude + Hole + Fillet sang mặt mới."
+        },
+        {
+          "id": "v3-timeline-rollback-suppress",
+          "label": "v3 · Thanh Kéo Rollback Bar (Chèn Feature Vào Giữa Lịch Sử), Suppress & Hộp Chẩn Đoán Lỗi What's Wrong",
+          "preview": "drafts/ins-sw-04/captures/v3-timeline-rollback-suppress.png",
+          "preview_sha256": "0d41c20e10ee4df6b39b1db51e1b5755aaf9fd14a4831e950d51d49f80af3dc1",
+          "source_image": "sources/render-r10/pdf-003.png",
+          "source_image_sha256": "896920e51ed54c99cddb5b793eb14f22aefe820341bb0fdeab88363d578332cb",
+          "source_id": "R10",
+          "pdf_page": 3,
+          "printed_label": null,
+          "language": "en/vi",
+          "profile": "Photo Booth",
+          "state": "rollback-bar-and-whats-wrong-diagnostics",
+          "crop": [
+            36,
+            28,
+            1578,
+            1000
+          ],
+          "source_limit": "ADOPT + ADAPT: Đồng bộ vị trí thanh Rollback giữa Feature Tree dọc và ParametricTimelineBar ngang dưới đáy; hộp What's Wrong cho phép Re-pick cạnh/mặt bị đứt TopoRef ngay tại chỗ."
+        }
+      ],
+      "functions": [
+        {
+          "id": "F01",
+          "label": "Cây Feature Tree & Menu Chuột Phải Đầy Đủ (Edit Feature, Edit Sketch, Edit Plane, Suppress, Rollback, Delete)",
+          "rule": "ADOPT (manual-text R24, R25): Nối toàn bộ tín hiệu trên Feature Tree & Scene Browser: chọn 1 nút sẽ tô sáng quan hệ Cha (xanh dương, ví dụ Sketch1/Plane1) và Con phụ thuộc (xanh ngọc, ví dụ HoleWizard1/Fillet1); nháy đúp mở thẳng Edit Feature / Edit Sketch; chuột phải hiện menu Edit Feature, Edit Sketch, Edit Sketch Plane, Suppress/Unsuppress, Rollback to Here và Delete (có cảnh báo nếu còn Feature con phụ thuộc).",
+          "source": "R10 PDF1 (R24 t_Editing_Features.htm, R25 c_featuremanager_design_tree.htm)",
+          "trigger": "Double-click hoặc Right-click vào nút trên Feature Tree / Scene Browser.",
+          "preconditions": "PartDocument có ít nhất 1 Datum, Sketch hoặc Feature.",
+          "data_effect": "Khởi chạy phiên chỉnh sửa tham số hoặc đổi trạng thái suppressed / xóa có kiểm soát qua QUndoStack.",
+          "cancel_or_failure": "Khi bấm Delete trên Feature đang có con phụ thuộc, hiện hộp xác nhận rõ danh sách Feature con sẽ bị ảnh hưởng (cho chọn Cancel / Delete Only This / Delete With Children) thay vì xóa mù.",
+          "gate": "ADOPT_APPROVED_CANDIDATE",
+          "bbox": [
+            0,
+            164,
+            366,
+            546
+          ],
+          "variant_ids": [
+            "v1-edit-feature-live-rebuild"
+          ]
+        },
+        {
+          "id": "F02",
+          "label": "Mở Lại FloatingCommandCard Với Thông Số Đã Lưu Khi Bấm Edit Feature",
+          "rule": "ADOPT (manual-text R24): Khi Edit một Feature đã tạo (Extrude, Cut, Revolve, Hole Wizard, Fillet, Chamfer, Shell, Offset Face, Split, Mirror/Pattern, Plane), tạm thời lùi trạng thái hiển thị về ngay trước Feature đó, nạp nguyên vẹn thông số cũ vào FloatingCommandCard và bật Live 3D Preview để người dùng đổi số / chọn lại cạnh mặt.",
+          "source": "R10 PDF1 (R24 t_Editing_Features.htm)",
+          "trigger": "Double-click Feature trên Tree / Timeline / Selection Breadcrumb hoặc chọn 'Edit Feature…'.",
+          "preconditions": "Không có lệnh tạo mới nào khác đang dở dang.",
+          "data_effect": "Khi bấm '✓ Update & Rebuild', ghi thông số mới vào Feature, chạy PartDocument::recompute() cập nhật toàn bộ các bước phía sau trong đúng 1 bước Undo nguyên tử.",
+          "cancel_or_failure": "Bấm '✕ Cancel' hoặc Esc khôi phục 100% thông số và hình học B-Rep trước lúc mở Edit.",
+          "gate": "ADOPT_APPROVED_CANDIDATE",
+          "bbox": [
+            1060,
+            224,
+            292,
+            386
+          ],
+          "variant_ids": [
+            "v1-edit-feature-live-rebuild"
+          ]
+        },
+        {
+          "id": "F03",
+          "label": "So Sánh Bóng Mờ Trước-Sau & Tự Động Cập Nhật Các Feature Con Phía Sau (Downstream Live Rebuild)",
+          "rule": "ADOPT + ADAPT (manual-text R24 + target-proposal): Trong lúc đang sửa thông số (ví dụ tăng chiều dày Extrude1 từ 25 mm lên 38 mm), hiển thị đường viền mờ của kích thước cũ để dễ căn đối chiếu trên nền scan STL, và tự động tính lại vị trí lỗ HoleWizard1 / cạnh bo Fillet1 phụ thuộc ngay sau khi chốt Update.",
+          "source": "R10 PDF1 (R24 t_Editing_Features.htm)",
+          "trigger": "Thay đổi giá trị trong thẻ Edit Feature.",
+          "preconditions": "Đang ở chế độ Edit Feature.",
+          "data_effect": "Cập nhật SolidFeaturePreviewOverlay tức thì và BodyRegistry sau khi commit.",
+          "cancel_or_failure": "Nếu thông số mới làm 1 Feature con phía sau lỗi tái tạo, vẫn cho commit bước cha và bật cảnh báo What's Wrong chỉ rõ bước con cần chỉnh.",
+          "gate": "ADAPT_APPROVED_CANDIDATE",
+          "bbox": [
+            506,
+            244,
+            348,
+            250
+          ],
+          "variant_ids": [
+            "v1-edit-feature-live-rebuild"
+          ]
+        },
+        {
+          "id": "F04",
+          "label": "Edit Sketch Plane: Chuyển Mặt Phẳng Đặt Sketch Kèm Hệ Trục (+N / XAxis) Xem Trước",
+          "rule": "ADOPT (manual-text R26, R27): Cho phép đổi mặt phẳng chủ (Host Plane / Planar Solid Face) của một Sketch đã vẽ sang Reference Plane khác (ví dụ từ mặt gốc XY sang mặt 3-Point Plane 2 vừa khớp trên lốc máy STL), hiển thị triad xem trước chiều pháp tuyến +N và trục ngang XAxis để hình 2D không bị lật ngược.",
+          "source": "R10 PDF2 (R26 HIDD_DVE_SKETCH_PLANE.htm, R27 t_Sketch_Planes_in_Configurations.htm)",
+          "trigger": "Chuột phải vào Sketch -> chọn 'Edit Sketch Plane…' -> click mặt phẳng mới.",
+          "preconditions": "Không tạo chu trình phụ thuộc ngược (mặt đích phải nằm trước Sketch đó trong lịch sử).",
+          "data_effect": "Cập nhật hostPlane của Sketch và tự động chạy PartDocument::recompute() cho mọi Extrude/Cut/Hole con.",
+          "cancel_or_failure": "Chặn chọn mặt thuộc về chính khối con sinh ra từ Sketch đó (ngăn vòng lặp DAG bằng Kahn cycle check sẵn có).",
+          "gate": "ADOPT_APPROVED_CANDIDATE",
+          "bbox": [
+            500,
+            238,
+            368,
+            262
+          ],
+          "variant_ids": [
+            "v2-edit-sketch-plane-reattach"
+          ]
+        },
+        {
+          "id": "F05",
+          "label": "Thẻ Edit Sketch Plane (Flip Normal & XAxis Alignment)",
+          "rule": "ADOPT (manual-text R26): Thẻ bên phải hiển thị mặt phẳng cũ -> mặt phẳng mới, nút 'Flip Normal' đảo mặt trước/sau và chế độ căn trục ngang XAxis để người dùng kiểm tra preview xanh trước khi bấm '✓ Re-attach & Rebuild'.",
+          "source": "R10 PDF2 (R26 HIDD_DVE_SKETCH_PLANE.htm)",
+          "trigger": "Mở lệnh Edit Sketch Plane.",
+          "preconditions": "Sketch hợp lệ được chọn.",
+          "data_effect": "Ghi bước đổi mặt phẳng vào QUndoStack.",
+          "cancel_or_failure": "Cancel giữ nguyên mặt phẳng cũ.",
+          "gate": "ADOPT_APPROVED_CANDIDATE",
+          "bbox": [
+            1060,
+            224,
+            292,
+            362
+          ],
+          "variant_ids": [
+            "v2-edit-sketch-plane-reattach"
+          ]
+        },
+        {
+          "id": "F06",
+          "label": "Thanh ParametricTimelineBar Tương Tác & Thanh Kéo Lùi Lịch Sử (Rollback Bar)",
+          "rule": "ADOPT + ADAPT (manual-text R28): Nối hoạt động thật cho thanh ParametricTimelineBar dưới đáy màn hình đồng bộ 2 chiều với Feature Tree: nháy đúp icon để Edit; kéo thanh vạch màu hổ phách (Rollback Bar) sang trái (hoặc chọn 'Rollback to Here') để tạm ẩn các bước phía sau và chèn thêm Feature mới (ví dụ thêm lỗ hoặc gân tăng cứng) vào đúng giữa dòng thời gian trước bước Fillet.",
+          "source": "R10 PDF3 (R28 c_rollback_bar.htm)",
+          "trigger": "Kéo thanh Rollback Bar hoặc chuột phải chọn 'Rollback to Here' / 'Roll to End'.",
+          "preconditions": "PartDocument có >= 1 Feature.",
+          "data_effect": "Cập nhật rollbackIndex của PartDocument; mọi Feature tạo mới khi đang Rollback sẽ được chèn ngay tại rollbackIndex thay vì nối đuôi cuối mảng.",
+          "cancel_or_failure": "Bấm 'Roll to End' bất kỳ lúc nào để chạy lại đầy đủ toàn bộ các bước cuối.",
+          "gate": "ADAPT_APPROVED_CANDIDATE",
+          "bbox": [
+            0,
+            710,
+            680,
+            32
+          ]
+        },
+        {
+          "id": "F07",
+          "label": "Hộp Chẩn Đoán Lỗi Tái Tạo 'What's Wrong' & Nút Re-pick Tham Chiếu TopoRef Bị Đứt",
+          "rule": "ADOPT (manual-text R29): Khi sửa bước đầu làm đứt tham chiếu cạnh/mặt ở bước sau (ví dụ sửa biên dạng Sketch1 làm mất 1 cạnh của Fillet1), đánh dấu đỏ/vàng ngay trên nút đó ở Tree & Timeline; mở 'What's Wrong' giải thích rõ mã lỗi, tô xanh các cạnh còn sống / tô đỏ nét đứt cạnh bị mất trên Viewport, và cho bấm 'Re-pick Missing Edge…' hoặc 'Suppress' ngay lập tức.",
+          "source": "R10 PDF3 (R29 HIDD_NEW_WHATS_WRONG.htm)",
+          "trigger": "Tự hiện badge cảnh báo sau recompute() có lỗi/cảnh báo, hoặc click nút 'What's Wrong' trên menu chuột phải / Ribbon.",
+          "preconditions": "Có ít nhất 1 Feature ở trạng thái Warning hoặc Rebuild Error.",
+          "data_effect": "Giữ nguyên các tham chiếu còn hợp lệ và mở thẳng chế độ Edit Feature để người dùng chọn bù cạnh/mặt mới.",
+          "cancel_or_failure": "Không bao giờ âm thầm nuốt lỗi hoặc làm văng ứng dụng khi TopoRef không tìm thấy cạnh.",
+          "gate": "ADOPT_APPROVED_CANDIDATE",
+          "bbox": [
+            486,
+            228,
+            438,
+            198
+          ],
+          "variant_ids": [
+            "v3-timeline-rollback-suppress"
+          ]
+        },
+        {
+          "id": "F08-EXCLUDED",
+          "label": "Danh Mục Chủ Động Loại Bỏ (EXCLUDE) Khỏi Gói INS-SW-04",
+          "rule": "EXCLUDE (intentional-difference): Chủ động KHÔNG đưa vào TubeCAD các cơ chế quản trị cấu hình doanh nghiệp nặng nề của SolidWorks: (1) Design Tables liên kết Excel & đa Configurations lồng nhau, (2) Equations Manager toàn cục & Sensors cảnh báo khối lượng, (3) FeatureWorks nhận diện ngược cây lịch sử từ khối STEP đặc ngoại lai, (4) Freeze Bar tối ưu assembly hàng chục nghìn chi tiết & khóa PDM đa người dùng.",
+          "source": "R10 PDF1..PDF3 (explicit scope exclusion per selective Inspire strategy)",
+          "gate": "EXPLICIT_EXCLUDE"
+        }
+      ],
+      "data": [
+        {
+          "id": "D01",
+          "label": "FeatureEditSnapshot",
+          "meaning": "Bản chụp tham số JSON/struct nguyên gốc của Feature trước lúc người dùng mở Edit Feature, dùng để preview so sánh trước-sau, hoàn tác tức thì khi bấm Cancel và tạo lệnh Undo/Redo nguyên tử khi bấm Update.",
+          "source": "IFeature::serializeParams() + FeatureEditController",
+          "units": "structured feature parameter payload",
+          "direction": "read on open -> write on commit / restore on cancel",
+          "validity": "Khớp đúng featureId và kiểu động của IFeature trong PartDocument."
+        },
+        {
+          "id": "D02",
+          "label": "RollbackIndex & SuppressedFlags",
+          "meaning": "Vị trí con trỏ Rollback hiện hành trong danh sách tuần tự các Feature của PartDocument (mặc định = features.size()) và cờ bool isSuppressed riêng cho từng Feature.",
+          "source": "PartDocument + ProjectSerializerV2 (.tcproj schema v2)",
+          "units": "0 <= rollbackIndex <= featureCount + per-feature bool",
+          "direction": "read/write",
+          "validity": "recompute() chỉ thực thi các Feature có index < rollbackIndex và !isSuppressed."
+        },
+        {
+          "id": "D03",
+          "label": "DependencyGraphHighlight (Parents & Children)",
+          "meaning": "Tập ID các phần tử Cha trực tiếp/gián tiếp (Plane, Sketch, Target Body) và các Feature Con phụ thuộc vào nút đang chọn, phục vụ tô màu trên Tree và kiểm tra an toàn trước khi Edit Sketch Plane hoặc Delete.",
+          "source": "DAG phụ thuộc trong PartDocument (đã có Kahn topological check)",
+          "units": "pair<set<NodeId>, set<NodeId>>",
+          "direction": "read",
+          "validity": "Đồ thị có hướng không chu trình (DAG)."
+        },
+        {
+          "id": "D04",
+          "label": "FeatureRebuildDiagnostic",
+          "meaning": "Bản ghi trạng thái tái tạo của từng Feature sau recompute(): {Ok, Warning, Error}, mã chẩn đoán (ví dụ WARN_MISSING_TOPOREF, ERR_SELF_INTERSECTING_WIRE, ERR_FILLET_RADIUS_TOO_LARGE), thông điệp tiếng Anh/Việt và danh sách TopoRef bị đứt.",
+          "source": "PartDocument::recompute() -> What's Wrong dialog & Tree/Timeline badges",
+          "units": "structured diagnostic list",
+          "direction": "write during recompute -> read by UI",
+          "validity": "Cập nhật đồng bộ sau mỗi lần recompute(), Undo hoặc Redo."
+        }
+      ],
+      "navigation": [
+        {
+          "id": "N01",
+          "label": "Double-Click / RMB Nút Trên Tree Hoặc Timeline -> Mở Thẻ Edit Feature -> Update & Rebuild (Hoặc Cancel)",
+          "rule": "Từ bất kỳ tab nào trong DESIGN, nháy đúp vào một Feature trên Feature Tree, Scene Browser, ParametricTimelineBar hoặc Selection Breadcrumb đều chuyển sang thẻ Edit của đúng Feature đó với đầy đủ thông số cũ; bấm Update chạy lại lịch sử và đóng thẻ.",
+          "destination": "Phiên Edit Feature ngay trên Viewport hiện hành",
+          "return_context": "Trở lại trạng thái chọn bình thường sau khi Update hoặc Cancel.",
+          "cancellation": "Esc hoặc Cancel khôi phục nguyên trạng mô hình trước khi mở Edit."
+        },
+        {
+          "id": "N02",
+          "label": "RMB Sketch -> Edit Sketch Plane -> Chọn Mặt Phẳng Mới -> Re-attach & Rebuild",
+          "rule": "Mở Edit Sketch Plane giữ nguyên toàn bộ nét vẽ 2D và ràng buộc bên trong Sketch, chỉ cho chọn mặt phẳng đích hợp lệ đứng trước Sketch đó rồi tự cập nhật toàn bộ khối 3D con.",
+          "destination": "Cập nhật mặt phẳng chủ của Sketch mà không vào chế độ vẽ 2D",
+          "return_context": "Giữ nguyên cây lịch sử phía sau.",
+          "cancellation": "Esc hoặc Cancel."
+        },
+        {
+          "id": "N03",
+          "label": "Kéo Rollback Bar Lên Giữa Lịch Sử -> Tạo Feature Mới Chèn Giữa -> Kéo Rollback Về Cuối (Roll to End)",
+          "rule": "Khi kéo thanh Rollback về trước Fillet1, các bước từ Fillet1 trở đi tạm ẩn; mọi lệnh Sketch/Extrude/Cut/Hole thực hiện lúc này được chèn ngay trước Fillet1; kéo thanh Rollback về cuối tự động chạy lại Fillet1 trên hình học mới.",
+          "destination": "Trạng thái Rollback tạm thời trên cùng PartDocument",
+          "return_context": "Roll to End khôi phục đầy đủ chuỗi lịch sử.",
+          "cancellation": "Ctrl+Z hoàn tác thao tác kéo hoặc chèn."
+        },
+        {
+          "id": "N04",
+          "label": "Cảnh Báo Đỏ/Vàng Trên Tree/Timeline -> Mở What's Wrong -> Click 'Re-pick Missing Edge…'",
+          "rule": "Từ hộp thoại What's Wrong, bấm 'Re-pick Missing Edge…' nhảy thẳng vào thẻ Edit Feature của bước bị lỗi với các cạnh cũ còn sống được giữ nguyên để người dùng chỉ việc click bù cạnh mới.",
+          "destination": "Thẻ Edit Feature của bước đang cần sửa tham chiếu",
+          "return_context": "Sau khi Update thành công, cờ lỗi tự xóa xanh sạch trên cả Tree và Timeline.",
+          "cancellation": "Có thể chọn 'Suppress' để tạm bỏ qua bước lỗi nếu chưa muốn sửa ngay."
+        }
+      ],
+      "children": [],
+      "acceptance": [
+        {
+          "id": "AC01",
+          "rule": "Nháy đúp hoặc chuột phải chọn 'Edit Feature' trên bất kỳ nút Feature nào trong Feature Tree, Scene Browser hoặc ParametricTimelineBar đều mở lại đúng FloatingCommandCard chứa thông số hiện tại của Feature đó kèm Live Preview; sửa thông số và bấm OK tự động chạy PartDocument::recompute() cập nhật chính xác mọi Feature phụ thuộc phía sau; bấm Cancel giữ nguyên 100% trạng thái cũ."
+        },
+        {
+          "id": "AC02",
+          "rule": "Edit Sketch Plane cho phép chuyển một Sketch đã có sang Reference Plane / Planar Solid Face hợp lệ khác (có nút Flip Normal và chặn vòng lặp phụ thuộc Cha-Con) và tự động tính lại các khối Extrude/Cut/Hole sinh ra từ Sketch đó."
+        },
+        {
+          "id": "AC03",
+          "rule": "Suppress / Unsuppress và Delete hoạt động đồng bộ trên cả Tree lẫn Timeline (có Undo/Redo đầy đủ và hộp cảnh báo rõ ràng khi xóa Feature đang có con phụ thuộc)."
+        },
+        {
+          "id": "AC04",
+          "rule": "Thanh Rollback Bar cho phép lùi lịch sử về bước bất kỳ, chèn Feature mới vào đúng vị trí giữa lịch sử rồi Roll to End thành công, và trạng thái Suppress/Rollback được lưu/nạp chuẩn xác trong .tcproj v2."
+        },
+        {
+          "id": "AC05",
+          "rule": "Khi thay đổi hình học phía trước làm đứt tham chiếu cạnh/mặt ở bước sau, nút bị ảnh hưởng hiện rõ cảnh báo và hộp What's Wrong cho phép mở thẳng chế độ Re-pick tham chiếu hoặc Suppress mà không văng hay treo ứng dụng."
+        },
+        {
+          "id": "AC06",
+          "rule": "100% CTest hiện hữu + unit/integration test vòng lặp lịch sử tham số cho INS-SW-04 PASS, 0 vi phạm check_guardrails.ps1, và kiểm thử thực tế bằng Windows Computer Use trên TubeCAD.exe PASS."
+        }
+      ],
+      "open_items": [
+        "Với các Feature tạo ống ở Tab 4 (BentTube / CutWeld / Gusset), cơ chế nháy đúp sửa lại thông số trên Roll Cage Dock & Scene Browser có thể nối chung một chuẩn tín hiệu editRequested để trải nghiệm xuyên suốt từ Tab 2 -> Tab 3 -> Tab 4."
+      ]
+    }
+  ]
+}

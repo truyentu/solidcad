@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "decision_id": "DEC-INS-SW-06-B01",
+  "screen_id": "INS-SW-06",
+  "baseline_id": "B01",
+  "review_sha256": "b76a7abd7ad8d8a3b58c604bfc79d3303d745db2611d192031ed78204dfa5ba1",
+  "user_statement": "đồng ý",
+  "dimensions": {
+    "layout": [
+      "v1-sketch-fillet-chamfer",
+      "v2-mirror-and-linear-pattern",
+      "v3-circular-pattern-polygon-rect"
+    ],
+    "functions": [
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F05-EXCLUDED"
+    ],
+    "data": [
+      "D01",
+      "D02",
+      "D03"
+    ],
+    "navigation": [
+      "N01"
+    ],
+    "acceptance": [
+      "AC01",
+      "AC02",
+      "AC03"
+    ]
+  }
+}

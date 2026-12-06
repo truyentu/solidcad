@@ -1,0 +1,17 @@
+[
+  {
+    "id": "AC01",
+    "rule": "Khi STL che mặt phẳng/mặt khối phía sau, RMB -> Select Other liệt kê đúng thứ tự gần->xa, cho RMB ẩn tạm lớp che và LMB chọn trúng mặt khuất.",
+    "expected": "Chọn được mặt/plane bị che 100% không cần xoay lật camera."
+  },
+  {
+    "id": "AC02",
+    "rule": "Click RMB ngắn (< 14 px) vẫn mở menu chuột phải; giữ RMB kéo >= 14 px hiện vòng 8 hướng đúng ngữ cảnh Sketch vs 3D Part và hủy sạch khi trả về tâm.",
+    "expected": "0 xung đột với RMB context menu hiện có."
+  },
+  {
+    "id": "AC03",
+    "rule": "Kéo mũi tên Instant3D cập nhật mượt thước chia vạch mm, khối Preview 3D và ô số trên FloatingCommandCard.",
+    "expected": "Đồng bộ chính xác hai chiều + hỗ trợ Ctrl+Z."
+  }
+]

@@ -1,0 +1,351 @@
+{
+  "schema_version": 1,
+  "project": "TubeCAD × SOLIDWORKS Sheet Metal Inspire — INS-SW-09 (Sheet Metal Ribbon, Shop Rules (UP-02) & Base Flange + STL (UP-06))",
+  "sources": [
+    {
+      "id": "R60",
+      "path": "sources/R60_SW2026_SheetMetal_Toolbar_Rules_BaseFlange.pdf",
+      "sha256": "8e9e32f10d4c9f4468ad092fa3e19a62861e4f3db5039a4ad41fd7d5949cfb3e",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "supplementary-behavior-compendium-pdf (verbatim Dassault Systemes SOLIDWORKS 2026 text + unmodified official vendor figures; primary UI shell remains TubeCAD Desktop UI v2.0 Photo Booth / Dark Sky)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/r_sheet_metal_toolbar.htm"
+    },
+    {
+      "id": "R64",
+      "path": "sources/raw/sw_sm_toolbar.html",
+      "sha256": "5e28dfa24c5afeaea8fc6bb0607d637bd32769c6062d8c7e60968303c286c1cc",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (r_sheet_metal_toolbar.htm — Sheet Metal Toolbar)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/r_sheet_metal_toolbar.htm"
+    },
+    {
+      "id": "R65",
+      "path": "sources/raw/sw_sm_sheet_metal_pm.html",
+      "sha256": "07fefc28faeb51e5c64bdf38587f273be7446d333d23047bc446da598840934e",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (HIDD_SHEET_METAL_FEATURE.htm — Editing the Default Bend Radius, Bend Allowance, Bend Deduction, or Relief Type)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/HIDD_SHEET_METAL_FEATURE.htm"
+    },
+    {
+      "id": "R66",
+      "path": "sources/raw/sw_sm_base_flange_pm.html",
+      "sha256": "43f146b3b959a12107af2815e634df00e13588c5d5cf96db1ae4a5feb6fd2188",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (r_base_flange_propertymanager.htm — Base Flange PropertyManager)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/r_base_flange_propertymanager.htm"
+    },
+    {
+      "id": "R67",
+      "path": "sources/raw/sw_sm_bend_allowance.html",
+      "sha256": "b08f3225f2790fef7b885675243deb7fff01ab67f7afd054c04413a9afd9ee81",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (c_bend_allowance_and_bend_deduction.htm — Bend Allowance and Bend Deduction)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_bend_allowance_and_bend_deduction.htm"
+    },
+    {
+      "id": "R68",
+      "path": "sources/raw/sw_sm_k_factor.html",
+      "sha256": "8913b9d75e0b137390c61fd868cfa5b0a213e6369125a594bbbdaa0e4af65e88",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (c_K_Factor.htm — K-Factor)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_K_Factor.htm"
+    },
+    {
+      "id": "R69",
+      "path": "sources/raw/sw_sm_gauge_tables.html",
+      "sha256": "dc3a34e82ef496616f4f3b314ee46e75f3709828c7d6fb89fc926decdd56c26d",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (c_Sheet_Metal_Gauge_Tables.htm — Sheet Metal Gauge Tables)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_Sheet_Metal_Gauge_Tables.htm"
+    },
+    {
+      "id": "R70",
+      "path": "sources/raw/sw_sm_bend_calc_tables.html",
+      "sha256": "a9f927478fa5f1a3abc8825ec76b136bfa54c23ad4fe3fde3c06e337e46a0103",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (c_bend_calculation_tables.htm — Bend Calculation Tables)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_bend_calculation_tables.htm"
+    },
+    {
+      "id": "R71",
+      "path": "sources/raw/sw_sm_bend_positions.html",
+      "sha256": "e977b09fa38f3fe81f89f788e793aaf1c1a07a92116f71ab0c4ec82cee076274",
+      "model": "SOLIDWORKS Design Help",
+      "revision": "2026 (English)",
+      "role": "unchanged-vendor-html (c_Bend_Positions.htm — Bend Positions)",
+      "url": "https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_Bend_Positions.htm"
+    }
+  ],
+  "screens": [
+    {
+      "id": "INS-SW-09",
+      "title": "Sheet Metal Ribbon, Shop Rules (UP-02) & Base Flange + STL (UP-06)",
+      "viewport": [
+        1366,
+        768
+      ],
+      "prototype": "drafts/ins-sw-09/prototype.html",
+      "variants": [
+        {
+          "id": "v1-sm-ribbon-base-flange-light",
+          "label": "v1 · Sheet Metal Ribbon & Base Flange Contour trên FitPlane1 STL (Light)",
+          "preview": "drafts/ins-sw-09/captures/v1-sm-ribbon-base-flange-light.png",
+          "preview_sha256": "c518e2fefcbc1ad7eb0fcce3240f2d4991504effb7bb1ab98244a771d6a1b814",
+          "source_image": "sources/render-r60-v2/pdf-001.png",
+          "source_image_sha256": "1cd7ae8eed5733c0f3c3d00c3be7f78b550b889e7708fd2ab40f3caf8e85b042",
+          "source_id": "R60",
+          "pdf_page": 1,
+          "printed_label": null,
+          "language": "en/vi",
+          "profile": "Photo Booth",
+          "state": "base-flange-contour-stl-active",
+          "crop": [
+            42,
+            270,
+            1106,
+            860
+          ],
+          "source_limit": "ADAPT_INTENTIONAL + UPGRADE (UP-02, UP-06): Quy hoạch 27 lệnh SW 2026 Sheet Metal Toolbar (R64) vào Tab thứ 6 mới (\"Sheet Metal\", đặt tại vị trí #3 giữa Sketch và Tube & Weldments) trên CommandManagerBarV2 (4 nhóm, 3 cấp SVG, 0 trùng icon ở 1366x768); gắn Base Flange / Tab vào Shop Rule SS400 2.0mm V16 và cho phép dựng trực tiếp trên FitPlane1 / Live Section STL."
+        },
+        {
+          "id": "v2-shop-rules-kfactor-dark",
+          "label": "v2 · Unified Shop Rules (UP-02) & Live K-Factor / BA / BD Math (Dark)",
+          "preview": "drafts/ins-sw-09/captures/v2-shop-rules-kfactor-dark.png",
+          "preview_sha256": "8582e89a443830e2d5fc6b118de2d5f20ff69a11e4eb770598bf7149698891f2",
+          "source_image": "sources/render-r60-v2/pdf-005.png",
+          "source_image_sha256": "cb018e51c78cf78dc841344509750b613d5ce3d020ce0355b3512c4538d6a7a6",
+          "source_id": "R60",
+          "pdf_page": 5,
+          "printed_label": null,
+          "language": "en/vi",
+          "profile": "Dark Sky",
+          "state": "shop-rules-kfactor-math-active",
+          "crop": [
+            42,
+            70,
+            1106,
+            1380
+          ],
+          "source_limit": "UPGRADE (UP-02 Fusion/Inventor): Gộp vật liệu, Gauge/Thickness T, Inside Radius R, K-Factor/BA/BD, V-Die và Auto-Relief vào 1 Shop Rule preset duy nhất; giữ tương thích công thức BA = pi*(R+K*T)*A/180 và BD = 2*OSSB - BA của SOLIDWORKS (R67/R68)."
+        }
+      ],
+      "functions": [
+        {
+          "id": "F01",
+          "label": "Sheet Metal CommandManager Domain Tab #3 (3-Tier Vector Ribbon)",
+          "disposition": "ADAPT_INTENTIONAL",
+          "upgrade_source": "TubeCAD Desktop UI v2.0 CommandManagerBarV2 (SPEC_DESKTOP_UI_V2)",
+          "rule": "Thêm Domain Tab \"Sheet Metal\" sát đáy Ribbon giữa \"Sketch\" và \"Tube & Weldments\", phân tầng 3 cấp bằng 21 vector SVG riêng biệt (0 trùng lặp, 0 emoji, 0 cắt chữ ở 1366x768 trên cả Photo Booth & Dark Sky): BASE & RULES | FLANGES & BENDS | CORNERS & CUTS | FLAT, DFM & EXPORT; mọi lệnh đều tìm thấy qua Command Finder [S].",
+          "source": "R60 PDF1 (R64 r_sheet_metal_toolbar.htm) + SPEC_DESKTOP_UI_V2",
+          "trigger": "Click Tab \"Sheet Metal\" hoặc tìm lệnh qua Command Finder [S].",
+          "preconditions": "Tài liệu Part đang mở.",
+          "data_effect": "Chuyển dải Ribbon sang cụm công cụ Sheet Metal và phát tín hiệu QAbstractButton::toggled chuẩn UIA.",
+          "cancel_or_failure": "Esc trả về trạng thái rảnh; giữ nguyên Tab hiện hành.",
+          "gate": "DESIGN_REVIEW_PENDING",
+          "bbox": [
+            0,
+            34,
+            1366,
+            102
+          ],
+          "variant_ids": [
+            "v1-sm-ribbon-base-flange-light",
+            "v2-shop-rules-kfactor-dark"
+          ],
+          "behavior_contract": {
+            "selection_sync": "Chuyển Tab không làm mất đối tượng đang chọn trong Feature History / 3D Viewport / Instant Measure; bật sáng trạng thái active pill khi lệnh modal đang mở.",
+            "parameters_defaults": "6 Domain Tabs (Features | Sketch | Sheet Metal | Tube & Weldments | 3D Scan | Evaluate & Export); 4 nhóm lệnh: BASE & RULES, FLANGES & BENDS, CORNERS & CUTS, FLAT/DFM/EXPORT.",
+            "affordances": "100% Vector SVG sắc nét (FusionSvgRenderer), hover pill, active blue border #0696D7/#38BDF8, tooltip mô tả đầy đủ phím tắt và nhóm lệnh.",
+            "math_protocol": "N/A (UI Shell Layer 4; tuân thủ MainWindow.cpp <= 380 dòng qua ModernRibbonSpecs.cpp).",
+            "lifecycle": "Đồng bộ trạng thái enable/disable theo ngữ cảnh (vd lệnh Edge Flange/Flatten sáng khi có >= 1 Sheet-Metal Body; Bend Notch sáng khi đang xem Flat/Tri-View).",
+            "edge_cases": "Không tràn ngang ở 1366x768; hỗ trợ bộ gõ tiếng Việt IME và phím tắt [S] Command Finder."
+          },
+          "benchmark_ids": [
+            "GB-SM-UI-01"
+          ]
+        },
+        {
+          "id": "F02",
+          "label": "Unified Shop Sheet-Metal Rules (UP-02) & Root Sheet-Metal Bend Parameters",
+          "disposition": "UPGRADE",
+          "upgrade_source": "UP-02 (Autodesk Fusion 360 / Inventor Sheet Metal Rules)",
+          "rule": "Hợp nhất Material, Thickness T, Inside Bend Radius R, V-Die, Bend Allowance (K-Factor / BA / BD / Bend Calculation Table), Auto-Relief (Rectangular / Obround / Tear, Ratio) và Default Corner Gap vào 1 preset \"Shop Sheet-Metal Rule\" (sẵn bộ xưởng VN: SS400 / Inox 304 / Al 5052 x 1.0..6.0 mm x V8..V50). Đổi 1 Rule tự động cập nhật đồng bộ toàn bộ chi tiết trừ các đường chấn có Local Override; vẫn cho nhập/xuất SW Gauge Table CSV.",
+          "source": "R60 PDF2,5,7,8,10 (R65/R67/R68/R69/R70) + Benchmark UP-02",
+          "trigger": "Click \"Shop Rules\" trên Ribbon, Double-Click node \"Sheet-Metal\" trên Feature Tree, hoặc chọn Rule ngay trong thẻ Base Flange.",
+          "preconditions": "Luôn khả dụng; áp dụng cho Sheet-Metal Body hiện hành hoặc làm mặc định cho body mới.",
+          "data_effect": "Cập nhật SheetMetalRuleSpec trên PartDocument, tính lại toàn bộ Bend Tree 3D + Flat Pattern 2D + ngưỡng V-Die DFM trong 1 bước QUndoCommand.",
+          "cancel_or_failure": "Esc / Cancel khôi phục nguyên Rule cũ không làm bẩn cây lịch sử; từ chối T <= 0, R <= 0, K ngoài (0, 1).",
+          "gate": "DESIGN_REVIEW_PENDING",
+          "bbox": [
+            256,
+            148,
+            274,
+            362
+          ],
+          "variant_ids": [
+            "v2-shop-rules-kfactor-dark"
+          ],
+          "behavior_contract": {
+            "selection_sync": "Đổi Rule trong Card lập tức cập nhật huy hiệu cạnh node \"Sheet-Metal\" ở Feature History, bảng Bend Table và chỉ số BA/BD trên EngineeringStatusBarV2.",
+            "parameters_defaults": "Default: SS400-2.0-V16 (T=2.0 mm, R=2.0 mm, V-Die=V16, K=0.42, Auto-Relief=Obround 0.5*T, Corner Gap=0.50 mm). Modes allowance: K-Factor | Bend Allowance | Bend Deduction | Bend Table CSV.",
+            "affordances": "Segmented material switcher (SS400 | Inox 304 | Al 5052 | Custom), live equation verification panel (BA, OSSB, BD, L_flat), checkbox \"Sync All Bends (Keep Local Overrides)\".",
+            "math_protocol": "BA = pi*(R + K*T)*(A/180); OSSB = tan(A/2)*(R + T); BD = 2*OSSB - BA; L_flat(OVS) = L1 + L2 - BD; sai số chiều dài triển khai <= 0.01 mm; hỗ trợ bảng góc ISO/DIN Bend Calculation.",
+            "lifecycle": "Edit in-place trên node Sheet-Metal, QUndoCommand nguyên tử, lưu/nạp JSON .tcproj schema v3 (tương thích ngược v2), đồng bộ TubeScript sheet_rule(...) trên Desktop & WASM.",
+            "edge_cases": "Từ chối K <= 0 hoặc K >= 1, T <= 0.1 mm hoặc R < 0.05 mm; cảnh báo ngay nếu R < 0.8*T trên Inox/Nhôm cứng hoặc V-Die < 6*T."
+          },
+          "benchmark_ids": [
+            "GB-SM-01",
+            "GB-SM-02",
+            "GB-SM-NEG-05"
+          ]
+        },
+        {
+          "id": "F03",
+          "label": "Base Flange / Tab + Open-Sketch Contour Flange + STL Fit Plane Start (UP-06)",
+          "disposition": "UPGRADE",
+          "upgrade_source": "UP-02 (Shop Rules) + UP-03 (Solid Edge Contour Flange) + UP-06 (TubeCAD STL Fit Plane / Live Section)",
+          "rule": "Sketch kín trên Base Plane / FitPlane STL / Live Section -> đùn tấm phẳng độ dày T theo Shop Rule (nếu đồng phẳng & chạm Sheet-Metal Body sẵn có -> tự hành xử như \"Tab\" nối gộp Merge Result). Sketch hở đa đoạn (chữ L/U/Z) -> tự nhận diện Contour Flange đa đoạn chấn, tự bo góc bằng Inside Radius R tại mọi đỉnh nối, hỗ trợ Direction 1 & 2 (Blind / Mid-Plane / Up to Vertex / Up to Surface / Up to STL).",
+          "source": "R60 PDF3-4 (R66 r_base_flange_propertymanager.htm) + Benchmark UP-02, UP-06",
+          "trigger": "Click \"Base Flange / Tab\" trên Ribbon (hỗ trợ cả Pre-select Sketch/FitPlane lẫn Tool-First tự mở Sketch).",
+          "preconditions": "Có Sketch 2D hợp lệ (kín hoặc hở liên tục không tự cắt) hoặc chọn Plane/FitPlane STL để vẽ ngay.",
+          "data_effect": "Tạo node Root \"Sheet-Metal\" (nếu chưa có) + BaseFlangeFeature (gồm Bend Tree các cung trụ tự sinh nếu là Sketch hở) vào BodyRegistry.",
+          "cancel_or_failure": "Esc / Cancel hủy sạch Ghost Preview 3D, không tạo node Sheet-Metal mồ côi.",
+          "gate": "DESIGN_REVIEW_PENDING",
+          "bbox": [
+            256,
+            148,
+            256,
+            366
+          ],
+          "variant_ids": [
+            "v1-sm-ribbon-base-flange-light"
+          ],
+          "behavior_contract": {
+            "selection_sync": "Pre-select Sketch hoặc FitPlane1 từ Tree/3D điền ngay Selection Chip; hỗ trợ Tool-First (chưa có Sketch -> nhắc chọn mặt/FitPlane STL -> tự vào Sketch 2D -> Exit Sketch nhảy thẳng vào Base Flange).",
+            "parameters_defaults": "Shop Rule (default active preset), From (Sketch Plane / Offset / Surface), Direction 1/2 (Blind / Mid-Plane / Up to Vertex / Up to Surface / Up to STL, default Mid-Plane 80mm cho open contour), Thickness T (kế thừa Rule), Reverse Direction, Symmetric, Override K/Auto-Relief (collapsed).",
+            "affordances": "Live 3D B-Rep preview (thân xanh cyan, vùng trụ uốn tô vàng hổ phách), mũi tên kéo chiều sâu D1, nút nổi \"⇄ Flip Thickness\" trên canvas, 1 banner tổng hợp số bend & Min Flange DFM.",
+            "math_protocol": "OCCT 7.9.0: Closed wire -> Planar plate + BRepPrimAPI_MakePrism(T); Open polyline -> Offset 2D chính xác giữ tiếp tuyến G1 tại cung tròn R_in / R_out = R_in + T, sinh BendNode với góc A chính xác <= 0.001 deg & thể tích dương BRepCheck valid.",
+            "lifecycle": "Double-Click / RMB Edit Feature in-place (chuyển giữa Open/Closed Sketch an toàn), Rollback, Suppress, Undo/Redo, .tcproj roundtrip, TubeScript base_flange(...) trên Desktop & WASM.",
+            "edge_cases": "Từ chối sketch hở tự giao hoặc đoạn ngắn hơn R+T gây mất cạnh bo; báo ERR_SKETCH_SELF_INTERSECT không phá hỏng document."
+          },
+          "benchmark_ids": [
+            "GB-SM-01",
+            "GB-SM-03",
+            "GB-SM-13",
+            "GB-SM-NEG-01"
+          ]
+        },
+        {
+          "id": "F04",
+          "label": "Sheet-Metal Feature History Tree, Bend Tree & Entities DFM Pill",
+          "disposition": "ADAPT_INTENTIONAL",
+          "upgrade_source": "TubeCAD DualZoneSidebarPanel (SPEC_DESKTOP_UI_V2)",
+          "rule": "Hiển thị cây Feature History chuẩn SOLIDWORKS trên DualZoneSidebarPanel: node gốc \"Sheet-Metal\" gắn huy hiệu Rule, feature lồng Sketch con, node \"Flat-Pattern1\" ở đáy cây trên Rollback Bar hổ phách; ngăn dưới \"ENTITIES & BOM\" hiển thị Sheet-Metal Bodies (kèm kích thước phôi Blank LxW & số đường chấn) cùng nút \"DFM: Brake OK / Alert\".",
+          "source": "R60 PDF2 (R65 HIDD_SHEET_METAL_FEATURE.htm) + SPEC_DESKTOP_UI_V2",
+          "trigger": "Tự động cập nhật khi có Sheet-Metal Body; click/RMB trên từng node để Edit / Suppress / Rollback / Export DXF.",
+          "preconditions": "Có >= 1 Sheet-Metal Body trong PartDocument.",
+          "data_effect": "Đồng bộ 3 chiều Feature Tree <-> 3D Viewport <-> Tri-View 2D & Bend Table.",
+          "cancel_or_failure": "Filter box (:sheet, :bend, :dfm) lọc tức thì không làm mất dữ liệu.",
+          "gate": "DESIGN_REVIEW_PENDING",
+          "bbox": [
+            0,
+            136,
+            244,
+            606
+          ],
+          "variant_ids": [
+            "v1-sm-ribbon-base-flange-light",
+            "v2-shop-rules-kfactor-dark"
+          ],
+          "behavior_contract": {
+            "selection_sync": "Click bất kỳ node Sheet-Metal Feature hoặc Body nào sẽ đồng bộ highlight 3D face/bend, Tri-View 2D bend line, Selection Breadcrumb và Instant Measure.",
+            "parameters_defaults": "Mặc định thu gọn \"Origin & Base Planes (4)\", mở sẵn \"Sheet-Metal\" và ngăn \"Sheet-Metal Bodies (N)\"; Rollback Bar ở cuối cây.",
+            "affordances": "Huy hiệu màu (SS400 2mm xanh ngọc, ETCH tím magenta, DFM đỏ), thanh kéo Rollback Bar hổ phách, pill \"DFM: Brake OK / N Alert\" 1 dòng không gãy.",
+            "math_protocol": "Tính lại Bounding Box phôi phẳng (Blank L x W x T) và tổng số bend O(N_bends) sau mỗi recompute.",
+            "lifecycle": "Hỗ trợ đầy đủ RMB Edit Feature, Edit Sketch, Suppress/Unsuppress, Rollback to Here, Export Flat DXF 1:1 trực tiếp từ Body hoặc Flat-Pattern1.",
+            "edge_cases": "Đa thân Sheet-Metal (Multi-body Sheet Metal) hiển thị mỗi body với Rule/Blank/Bend Count độc lập không đè nhau."
+          },
+          "benchmark_ids": [
+            "GB-SM-UI-01"
+          ]
+        }
+      ],
+      "data": [
+        {
+          "id": "D01",
+          "label": "ShopSheetMetalRule",
+          "meaning": "Bộ quy chuẩn chấn tôn xưởng hợp nhất (Material, T, R_in, V-Die, AllowanceMode, K-Factor/BA/BD, ReliefType, ReliefRatio, DefaultCornerGap)",
+          "source": "TubeCAD.SheetMetalCore::ShopRuleCatalog",
+          "units": "mm / ratio / deg",
+          "direction": "read/write",
+          "validity": "T > 0.1, R >= 0.05, 0 < K < 1, V > 0"
+        },
+        {
+          "id": "D02",
+          "label": "BaseFlangeSpec",
+          "meaning": "Tham số Base Flange / Tab / Open Contour Flange (sketchId, hostPlaneRef, isOpenContour, dir1/2, depthMm, upToStlGapMm, reverseThickness, localOverride)",
+          "source": "TubeCAD.Model::BaseFlangeFeature",
+          "units": "mm",
+          "direction": "read/write",
+          "validity": "valid non-self-intersecting sketch"
+        },
+        {
+          "id": "D03",
+          "label": "BendCalculationReadout",
+          "meaning": "Kết quả toán học triển khai live (neutralOffsetMm, bendAllowanceMm, ossbMm, bendDeductionMm, blankWidthMm, blankLengthMm)",
+          "source": "TubeCAD.SheetMetalCore::BendMath",
+          "units": "mm",
+          "direction": "read",
+          "validity": "finite, error <= 0.01 mm"
+        }
+      ],
+      "navigation": [
+        {
+          "id": "N01",
+          "label": "Ribbon Sheet Metal -> Base Flange / Shop Rules",
+          "rule": "Mở FloatingCommandCard neo cạnh phải Sidebar (256px) không che Feature Tree; giữ nguyên HUD & Viewport 3D.",
+          "destination": "FloatingCommandCard",
+          "return_context": "Sheet Metal Tab Idle",
+          "cancel": "Esc / ✕"
+        },
+        {
+          "id": "N02",
+          "label": "Tool-First Base Flange -> Auto Sketch on FitPlane1",
+          "rule": "Khi chưa có Sketch, chọn Base Flange nhắc chọn mặt/FitPlane STL -> mở Sketch 2D -> Exit Sketch quay thẳng vào Base Flange Card.",
+          "destination": "Sketch 2D -> BaseFlangeCard",
+          "return_context": "Sheet Metal Tab",
+          "cancel": "Esc discards unsaved sketch"
+        }
+      ],
+      "children": [],
+      "acceptance": [
+        {
+          "id": "AC01",
+          "rule": "Tab \"Sheet Metal\" hiển thị đủ 4 nhóm công cụ với 21 icon SVG phân biệt (0 trùng, 0 emoji, 0 cắt chữ) ở 1366x768 trên cả Photo Booth & Dark Sky.",
+          "expected": "0 lỗi bố cục hoặc tương phản; MainWindow.cpp giữ nguyên <= 380 dòng."
+        },
+        {
+          "id": "AC02",
+          "rule": "Đổi 1 Shop Rule (vd SS400 2.0mm V16 -> SS400 3.0mm V24) cập nhật đồng bộ T, R, K-Factor, L_min V-Die DFM, hình học 3D và chiều dài phẳng trong 1 thao tác Undo được.",
+          "expected": "BA/BD/L_flat khớp công thức SOLIDWORKS với sai số <= 0.01 mm."
+        },
+        {
+          "id": "AC03",
+          "rule": "Base Flange tạo được cả tấm kín (Closed Sketch) lẫn Contour Flange 2 đường chấn từ Sketch chữ U hở trên FitPlane1 STL.",
+          "expected": "Khối B-Rep hợp lệ BRepCheck, 0 tự giao, lưu/mở .tcproj nguyên vẹn."
+        }
+      ],
+      "open_items": [
+        "DECISION GATE Q1: Xác nhận bộ preset mặc định \"Shop Sheet-Metal Rules\" cho xưởng VN (SS400 / Inox 304 / Al 5052, độ dày 1.0..6.0 mm, V-Die 8*T) và vị trí Tab \"Sheet Metal\" là Domain Tab #3 ngay sau \"Sketch\"."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "kind": "straight-annular-tube",
+  "axis": [1, 0, 0],
+  "outerRadiusMm": 10,
+  "innerRadiusMm": 8,
+  "lengthMm": 120
+}

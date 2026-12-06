@@ -1,0 +1,18 @@
+[
+  {
+    "id": "N01",
+    "label": "Ribbon Sheet Metal -> Base Flange / Shop Rules",
+    "rule": "Mở FloatingCommandCard neo cạnh phải Sidebar (256px) không che Feature Tree; giữ nguyên HUD & Viewport 3D.",
+    "destination": "FloatingCommandCard",
+    "return_context": "Sheet Metal Tab Idle",
+    "cancel": "Esc / ✕"
+  },
+  {
+    "id": "N02",
+    "label": "Tool-First Base Flange -> Auto Sketch on FitPlane1",
+    "rule": "Khi chưa có Sketch, chọn Base Flange nhắc chọn mặt/FitPlane STL -> mở Sketch 2D -> Exit Sketch quay thẳng vào Base Flange Card.",
+    "destination": "Sketch 2D -> BaseFlangeCard",
+    "return_context": "Sheet Metal Tab",
+    "cancel": "Esc discards unsaved sketch"
+  }
+]
