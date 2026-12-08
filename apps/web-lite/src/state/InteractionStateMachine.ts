@@ -1,11 +1,19 @@
 // apps/web-lite/src/state/InteractionStateMachine.ts
-// 4-Beat CAD Interaction State Machine (Idle3D / ToolActive / SketchEdit2D / CamInspect, <= 450 lines).
+// 5-Beat CAD Interaction State Machine (Idle3D / ToolActive / SketchEdit2D / SubDEditMode / CamInspect, <= 450 lines).
 
 import type { Vec3Tuple } from '../protocol/KernelTypes';
 import { Signal } from './Signals';
 
-export type WorkflowTabId = 'ScanPrep' | 'DatumSlice' | 'Solid3D' | 'TubeFrame' | 'InspectExport';
-export type InteractionMode = 'Idle3D' | 'ToolActive' | 'SketchEdit2D' | 'CamInspect';
+export type WorkflowTabId =
+  | 'ScanPrep'
+  | 'DatumSlice'
+  | 'Solid3D'
+  | 'TubeFrame'
+  | 'SheetMetal'
+  | 'SurfaceSubD'
+  | 'InspectExport';
+
+export type InteractionMode = 'Idle3D' | 'ToolActive' | 'SketchEdit2D' | 'SubDEditMode' | 'CamInspect';
 
 export const SelectionCategoryMask = {
   None: 0,
@@ -42,6 +50,9 @@ export interface PickedSceneEntity {
     | 'Gizmo'
     | 'SketchPoint'
     | 'DatumPoint'
+    | 'SubDCageVertex'
+    | 'SubDCageEdge'
+    | 'SubDCageFace'
     | 'SolidEdge'
     | 'SketchCurve'
     | 'DatumAxis'
@@ -55,6 +66,7 @@ export interface PickedSceneEntity {
   readonly ownerHandle?: string;    // e.g. "B1", "T1"
   readonly objectId?: number;
   readonly subId?: number;
+  readonly edgePair?: readonly [number, number];
   readonly label: string;
   readonly pointWorld: Vec3Tuple;
   readonly normalWorld?: Vec3Tuple;
@@ -76,6 +88,8 @@ export class InteractionStateMachine {
     if (this.mode.value === 'SketchEdit2D') return;
     if (this.mode.value === 'ToolActive') {
       this.cancelActiveTool();
+    } else if (this.mode.value === 'SubDEditMode' && tab !== 'SurfaceSubD') {
+      this.exitSubDEditMode();
     }
     this.activeTab.value = tab;
   }
@@ -105,6 +119,20 @@ export class InteractionStateMachine {
     this.activeSketchToolId.value = 'sketch.select';
     this.selectionMask.value = SelectionCategoryMask.AllIdle;
     this.guidedPrompt.value = 'Sketch finished — Select a Closed Profile to Extrude / Revolve.';
+  }
+
+  enterSubDEditMode(targetName: string): void {
+    this.activeToolId.value = 'surface.edit_cage';
+    this.mode.value = 'SubDEditMode';
+    this.selectionMask.value = SelectionCategoryMask.AllIdle;
+    this.guidedPrompt.value = `Editing Sub-D Cage (${targetName}) — Select Vertices/Edges/Faces, drag Triad, or press Esc to finish.`;
+  }
+
+  exitSubDEditMode(): void {
+    this.activeToolId.value = null;
+    this.mode.value = 'Idle3D';
+    this.selectionMask.value = SelectionCategoryMask.AllIdle;
+    this.guidedPrompt.value = 'Exited Sub-D Edit Cage mode.';
   }
 
   returnToIdle(): void {

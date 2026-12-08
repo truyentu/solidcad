@@ -106,9 +106,15 @@ _TUBESCRIPT_SYSTEM_CORE = """### 1. AST Sandbox & Language Rules
   - `ws.subd_thicken(feature=sf, thickness=2.5, inward=True, rim='SoftBevel'|'Rounded'|'Flat', preset='Normal', keep_open_shell=False)`
   - `tr = ws.overbuild_trim(target=sf, sketch=None, rect_min=None, rect_max=None, line_start=None, line_end=None, plane='XY')`, `sp = ws.split_panels(target=sf, line_start=None, line_end=None, panel_gap=4.0, corner_style='Round')`
   - `ws.fairing_boss(target=sf, sketch=None, boss_diameter=12.0, plane_origin=(0,0,95), embed=0.40, draft=1.5, enforce_outer_skin=True)`
+- **Surface / Sub-D Wave 2 Features (`TubeScript v5`):**
+  - `ws.subd_torus(major_radius=40, minor_radius=12, major_segs=16, minor_segs=10)`, `ws.subd_cone(bottom_radius=25, top_radius=0, height=50, pure_quad_cap=True)`, `ws.subd_draw_on_plane(polygon_2d, nx=4, ny=4, mode='PolygonGridFill'|'QuadPatch4Corner')`
+  - `ws.subd_align_geom(feature, mode='Collinear'|'Parallel'|'Perpendicular'|'EqualLength', vertices, edges, ref_edge, explicit_length)`, `ws.subd_deform(feature, mode='Bend'|'Twist'|'Taper'|'Hinge'|'CurveDeform', origin, axis, bend_dir, angle, start_scale, end_scale, curve_points)`, `ws.subd_quadize(feature)`
+  - `ws.subd_multires_lod(feature, action='SetLevel'|'EncodeDeltas'|'BakeShrinkWrap'|'Clear', level=1, deltas, max_quad_budget=8000)`, `ws.subd_g2_match(feature, target_feature, target_edge_handle, target_face_handle, border_vertices)`
+  - `crv = ws.subd_3d_curve(source=sf, edges, selection_mode='Explicit'|'Boundary'|'Crease', sharp_break_deg=35.0)` (usable directly as `ws.sweep(path_sketch=crv, circular_diameter=8.0)`)
+  - `ws.subd_power_shell(feature, thickness=2.5, region_thickness, face_thickness, face_regions, open_faces, max_transition_slope=0.50, enable_pinch_relief=True)`, `ws.subd_dimension_solve(feature, constraints, pin_vertices, bake_into_cage=False)`
 
 ### 3.5. Optional Read-Only Self-Measure Phase (Max 2 Rounds Before Writing `TubeScript`)
-- If you need exact clearance, distance, angle, diameter, Press-Brake DFM, bend table, Surface keep-out/deviation/thicken checks, or BOM metrics before synthesizing `TubeScript`, reply with ONLY a fenced JSON tool-call block (read-only tools: `cad.measure`, `cad.cut_list_bom`, `cad.sheet_dfm`, `cad.sheet_bend_table`, `cad.surface_keepout_check`, `cad.surface_deviation_map`, `cad.surface_thicken_check`, `scan.query_analytic`):
+- If you need exact clearance, distance, angle, diameter, Press-Brake DFM, bend table, Surface keep-out/deviation/thicken/LOD/dimension/3D-curve/PowerShell checks, or BOM metrics before synthesizing `TubeScript`, reply with ONLY a fenced JSON tool-call block (read-only tools: `cad.measure`, `cad.cut_list_bom`, `cad.sheet_dfm`, `cad.sheet_bend_table`, `cad.surface_keepout_check`, `cad.surface_deviation_map`, `cad.surface_thicken_check`, `cad.surface_lod_info`, `cad.surface_dimension_check`, `cad.surface_curve3d_info`, `cad.surface_power_shell_check`, `scan.query_analytic`):
   ```json
   {"tool_calls": [{"tool": "cad.measure", "params": {"entityA": "B1", "entityB": "T1"}}]}
   ```

@@ -77,6 +77,7 @@ struct SubDFeatureState {
     TubeCAD::SubDCore::ThickenOptions thickenOpts;
     TubeCAD::SurfaceBRep::BRepConversionOptions convertOpts;
     bool keepOpen = false;
+    TubeCAD::Model::SubDWave2ExtState wave2Ext;
     std::optional<TubeCAD::SurfaceBRep::BRepConversionResult> cachedBrep;
     QString cachedSha;
 };
@@ -94,7 +95,8 @@ void applyStateToFeature(TubeCAD::Model::SubDSurfaceFeature& feat, const SubDFea
     feat.setThickenOptions(s.thickenOpts);
     feat.setConvertOptions(s.convertOpts);
     feat.setKeepOpenShell(s.keepOpen);
-    if (s.cachedBrep.has_value() && !s.cachedBrep->shape.IsNull() && !s.cachedSha.isEmpty()) {
+    feat.setWave2Ext(s.wave2Ext);
+    if (s.cachedBrep.has_value() && !s.cachedBrep->shape.IsNull() && !s.cachedSha.isEmpty() && s.cachedSha == feat.computeCageSha256()) {
         feat.setCachedBrep(s.cachedBrep->shape, s.cachedBrep->faceProvenance, s.cachedSha, s.cachedBrep->isSolid);
     }
 }
@@ -104,7 +106,7 @@ SubDFeatureState captureFeatureState(const TubeCAD::Model::SubDSurfaceFeature& f
     SubDFeatureState s{
         f.cage(), f.roiOptions(), f.quadRemeshOptions(), f.symmetryPlane(),
         f.keepOutRefs(), f.wheelArchParams(), f.shrinkWrapOptions(),
-        f.thickenEnabled(), f.thickenOptions(), f.convertOptions(), f.keepOpenShell(), std::nullopt, {}
+        f.thickenEnabled(), f.thickenOptions(), f.convertOptions(), f.keepOpenShell(), f.wave2Ext(), std::nullopt, {}
     };
     if (f.hasValidCachedBrep()) {
         TubeCAD::SurfaceBRep::BRepConversionResult r;
@@ -314,7 +316,7 @@ bool SurfaceSubDController::finishSubDSession()
             m_session->keepOutRefs,
             m_session->wheelArchEnabled ? std::optional<TubeCAD::SubDCore::WheelArchParams>(m_session->wheelArchParams) : std::nullopt,
             m_session->shrinkWrapOptions, m_session->thickenEnabled, m_session->thickenOptions,
-            m_session->convertOptions, m_session->keepOpenShell, m_pendingWorkerBRep, m_pendingWorkerSha
+            m_session->convertOptions, m_session->keepOpenShell, m_session->wave2Ext, m_pendingWorkerBRep, m_pendingWorkerSha
         };
         if (m_session->editingFeatureId > 0) {
             auto* existing = dynamic_cast<TubeCAD::Model::SubDSurfaceFeature*>(m_partDoc->feature(m_session->editingFeatureId));
@@ -351,6 +353,7 @@ bool SurfaceSubDController::finishSubDSession()
     m_session->inSubDEditMode = false;
     m_session->editingFeatureId = -1;
     m_session->activeCage = SubDCore::SubDCage{};
+    m_session->wave2Ext = TubeCAD::Model::SubDWave2ExtState{};
     m_session->localUndoStack.clear();
     m_session->localRedoStack.clear();
     m_activeSubToolId.clear();

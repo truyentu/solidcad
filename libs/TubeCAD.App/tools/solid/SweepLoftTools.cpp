@@ -4,6 +4,7 @@
 
 #include <TubeCAD/Model/Documents/PartDocument.h>
 #include <TubeCAD/Model/Features/BooleanFeature.h>
+#include <TubeCAD/Model/Features/SubD3DCurveFeature.h>
 #include <TubeCAD/Model/Features/SweepFeature.h>
 #include <TubeCAD/Model/Sketch/ISketchEntity.h>
 #include <TubeCAD/Model/Sketch/Sketch.h>
@@ -246,6 +247,13 @@ void SweepTool::onActivate(ToolContext& ctx) {
 
 void SweepTool::onEntityPicked(const PickHit& hit) {
     if (hit.entityId >= 0 && m_document) {
+        if (auto* cf = dynamic_cast<Model::SubD3DCurveFeature*>(m_document->feature(hit.entityId)); cf && cf->isValid()) {
+            const auto refs = cf->capturePathEdgeRefs();
+            if (!refs.empty()) {
+                setPicked3DEdgePath(refs, cf->id());
+                return;
+            }
+        }
         if (m_document->feature(hit.entityId) != nullptr) {
             m_targetBodyFeatureId = hit.entityId;
         } else if (auto* sk = m_document->sketch(hit.entityId)) {

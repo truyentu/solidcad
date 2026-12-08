@@ -27,7 +27,8 @@ bool deserializeSurfaceFeature(
     std::vector<QString>& outWarnings,
     QString* errorOut);
 
-bool linkSurfaceFeatureTarget(IFeature* feat, IFeature* target);
+bool linkSurfaceFeatureTarget(IFeature* feat, IFeature* target,
+                              bool* outHandled = nullptr, QString* errorOut = nullptr);
 
 } // namespace detail
 } // namespace TubeCAD::Model

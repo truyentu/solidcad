@@ -8,8 +8,11 @@
 #include <QLabel>
 #include <QMenu>
 #include <QPushButton>
+#include <QSignalBlocker>
 #include <QTabWidget>
 #include <QVBoxLayout>
+
+#include <algorithm>
 
 namespace TubeCAD::AppShell {
 namespace {
@@ -41,6 +44,7 @@ void SurfaceSubDModelingCards::styleCard(QFrame* card)
             "QLabel { color:#E2E8F0; font-size:8.5pt; background:transparent; }"
             "QLabel#CardTitle { color:#5EEAD4; font-weight:700; font-size:9.5pt; background:transparent; }"
             "QLabel#CardMetric { background:#134E4A; color:#99F6E4; border:1px solid #14B8A6; border-radius:5px; padding:4px 6px; font-size:8pt; }"
+            "QLabel#WarnMetric { background:#450A0A; color:#FCA5A5; border:1px solid #EF4444; border-radius:5px; padding:4px 6px; font-size:8pt; font-weight:600; }"
             "QTabWidget::pane { border:1px solid #353F4F; background:#191E26; border-radius:4px; }"
             "QTabBar::tab { background:#27303E; color:#94A3B8; padding:4px 10px; border-top-left-radius:4px; border-top-right-radius:4px; font-size:8pt; font-weight:600; }"
             "QTabBar::tab:selected { background:#0F766E; color:#FFFFFF; }"
@@ -58,6 +62,7 @@ void SurfaceSubDModelingCards::styleCard(QFrame* card)
             "QLabel { color:#1E293B; font-size:8.5pt; background:transparent; }"
             "QLabel#CardTitle { color:#0F766E; font-weight:700; font-size:9.5pt; background:transparent; }"
             "QLabel#CardMetric { background:#F0FDFA; color:#0F766E; border:1px solid #5EEAD4; border-radius:5px; padding:4px 6px; font-size:8pt; }"
+            "QLabel#WarnMetric { background:#FEE2E2; color:#B91C1C; border:1px solid #FCA5A5; border-radius:5px; padding:4px 6px; font-size:8pt; font-weight:600; }"
             "QTabWidget::pane { border:1px solid #CBD5E1; background:#F8FAFC; border-radius:4px; }"
             "QTabBar::tab { background:#E2E8F0; color:#475569; padding:4px 10px; border-top-left-radius:4px; border-top-right-radius:4px; font-size:8pt; font-weight:600; }"
             "QTabBar::tab:selected { background:#0D9488; color:#FFFFFF; }"
@@ -157,7 +162,7 @@ void SurfaceSubDModelingCards::ensureFlattenPinCard()
     m_flatPinCard = new QFrame(m_host);
     m_flatPinCard->setObjectName(QStringLiteral("SurfaceModelingCard"));
     m_flatPinCard->setAttribute(Qt::WA_StyledBackground, true);
-    m_flatPinCard->setFixedWidth(268);
+    m_flatPinCard->setFixedWidth(304);
 
     auto* lay = new QVBoxLayout(m_flatPinCard);
     lay->setContentsMargins(10, 8, 10, 10);
@@ -220,22 +225,55 @@ void SurfaceSubDModelingCards::ensureFlattenPinCard()
     tPinLay->addWidget(m_pinSummaryLabel);
     m_flatPinTabs->addTab(tPin, QStringLiteral("Pin / Free-Pull"));
 
-    // Tab 3: CAD Match (G0/G1 & Delete & Knit)
+    // Tab 3: CAD Match (G0 / G1 / G2 Curvature & Delete & Knit)
     auto* tMatch = new QWidget(m_flatPinTabs);
     auto* tMatchLay = new QVBoxLayout(tMatch);
-    tMatchLay->setSpacing(6);
+    tMatchLay->setSpacing(5);
     m_cadG1Chk = new QCheckBox(QStringLiteral("Enforce G1 Tangent (<= 1.0 deg)"), tMatch);
     m_cadG1Chk->setChecked(true);
-    m_cadKnitChk = new QCheckBox(QStringLiteral("Delete && Knit (WARN_CAD_MATCH_GAP guard)"), tMatch);
+    m_cadG2Chk = new QCheckBox(QStringLiteral("Enforce G2 Curvature (<= 5%)"), tMatch);
+    m_cadG2Chk->setObjectName(QStringLiteral("CadMatchG2Chk"));
+    m_cadG2Chk->setToolTip(QStringLiteral("Enforce G2 Curvature continuity (<= 5% relative or <= 0.002 mm^-1)"));
+    m_cadG2Chk->setChecked(false);
+    connect(m_cadG2Chk, &QCheckBox::toggled, this, [this](bool on) {
+        if (on && m_cadG1Chk) m_cadG1Chk->setChecked(true);
+    });
+    connect(m_cadG1Chk, &QCheckBox::toggled, this, [this](bool on) {
+        if (!on && m_cadG2Chk && m_cadG2Chk->isChecked()) {
+            const QSignalBlocker blk(m_cadG2Chk);
+            m_cadG2Chk->setChecked(false);
+        }
+    });
+    m_cadKnitChk = new QCheckBox(QStringLiteral("Delete && Knit (GAP guard)"), tMatch);
+    m_cadKnitChk->setToolTip(QStringLiteral("Delete & Knit matched faces with WARN_CAD_MATCH_GAP guard"));
     m_cadKnitChk->setChecked(false);
+    m_cadStatusLabel = new QLabel(QStringLiteral("G0/G1/G2 0-1-2 ring CAD match ready"), tMatch);
+    m_cadStatusLabel->setObjectName(QStringLiteral("CardMetric"));
+    m_cadStatusLabel->setWordWrap(true);
     tMatchLay->addWidget(m_cadG1Chk);
+    tMatchLay->addWidget(m_cadG2Chk);
     tMatchLay->addWidget(m_cadKnitChk);
+    tMatchLay->addWidget(m_cadStatusLabel);
     auto* matchBtn = new QPushButton(QStringLiteral("Match Border to CAD"), tMatch);
     matchBtn->setObjectName(QStringLiteral("PrimaryBtn"));
     connect(matchBtn, &QPushButton::clicked, this, [this]() {
-        emit cadMatchApplyRequested(m_cadG1Chk->isChecked(), m_cadKnitChk->isChecked());
+        if (m_cadG2Chk && m_cadG2Chk->isChecked()) {
+            emit cadMatchG2ApplyRequested(m_cadKnitChk->isChecked());
+        } else {
+            emit cadMatchApplyRequested(m_cadG1Chk->isChecked(), m_cadKnitChk->isChecked());
+        }
     });
     tMatchLay->addWidget(matchBtn);
+    auto* w2Row = new QHBoxLayout();
+    auto* alignBtn = new QPushButton(QStringLiteral("Align Geom..."), tMatch);
+    alignBtn->setObjectName(QStringLiteral("OpenAlignGeomBtn"));
+    auto* curveBtn = new QPushButton(QStringLiteral("3D Curve"), tMatch);
+    curveBtn->setObjectName(QStringLiteral("Extract3DCurveBtn"));
+    connect(alignBtn, &QPushButton::clicked, this, [this]() { emit wave2ToolRequested(QStringLiteral("surf.wave2.align_collinear")); });
+    connect(curveBtn, &QPushButton::clicked, this, [this]() { emit wave2ToolRequested(QStringLiteral("surf.extract_3d_curve")); });
+    w2Row->addWidget(alignBtn, 1);
+    w2Row->addWidget(curveBtn);
+    tMatchLay->addLayout(w2Row);
     m_flatPinTabs->addTab(tMatch, QStringLiteral("CAD Match"));
 
     lay->addWidget(m_flatPinTabs);
@@ -279,6 +317,33 @@ void SurfaceSubDModelingCards::showFlattenPinMatchCard(int pinCount, int freePul
     m_flatPinCard->raise();
 }
 
+void SurfaceSubDModelingCards::showCadMatchTab(bool selectG2, int pinCount, int freePullCount)
+{
+    showFlattenPinMatchCard(pinCount, freePullCount, 0.0);
+    if (m_flatPinTabs) m_flatPinTabs->setCurrentIndex(2);
+    if (m_cadG2Chk) m_cadG2Chk->setChecked(selectG2);
+    repositionInHost();
+}
+
+void SurfaceSubDModelingCards::setCadMatchStatus(const QString& text, bool isWarning)
+{
+    if (!m_cadStatusLabel || !m_flatPinCard) return;
+    m_cadStatusLabel->setText(text);
+    m_cadStatusLabel->setObjectName(isWarning ? QStringLiteral("WarnMetric") : QStringLiteral("CardMetric"));
+    styleCard(m_flatPinCard);
+    repositionInHost();
+}
+
+bool SurfaceSubDModelingCards::isCadG2Checked() const noexcept
+{
+    return m_cadG2Chk && m_cadG2Chk->isChecked();
+}
+
+QTabWidget* SurfaceSubDModelingCards::flattenPinTabs() const noexcept
+{
+    return m_flatPinTabs;
+}
+
 void SurfaceSubDModelingCards::showSubDContextMenu(const QPoint& globalPos, bool hasSelection, bool hasSymmetry)
 {
     QMenu menu(m_host);
@@ -293,6 +358,11 @@ void SurfaceSubDModelingCards::showSubDContextMenu(const QPoint& globalPos, bool
     addAct(QStringLiteral("Subdivide Selection"), QStringLiteral("subdivide"), true);
     addAct(QStringLiteral("Dissolve (Ctrl+Del)"), QStringLiteral("dissolve"), hasSelection);
     addAct(QStringLiteral("Delete (Del)"), QStringLiteral("delete"), hasSelection);
+    menu.addSeparator();
+    addAct(QStringLiteral("Align Geom (Collinear / Parallel / Equal)..."), QStringLiteral("wave2_align_geom"), true);
+    addAct(QStringLiteral("Deform / Quadize (Bend / Twist / Curve)..."), QStringLiteral("wave2_deform"), true);
+    addAct(QStringLiteral("Sub-D Dimensions..."), QStringLiteral("wave2_dimension"), true);
+    addAct(QStringLiteral("Extract 3D Curve (Sub-D -> Sweep)"), QStringLiteral("wave2_extract_3d_curve"), true);
     menu.addSeparator();
     addAct(QStringLiteral("Auto-Fade Dart Tips (10->3->1->0)"), QStringLiteral("autofade_darts"), true);
     addAct(QStringLiteral("Flip Normals"), QStringLiteral("flip_normals"), true);
@@ -315,9 +385,14 @@ bool SurfaceSubDModelingCards::hasVisibleCard() const noexcept
 void SurfaceSubDModelingCards::repositionInHost()
 {
     if (!m_host) return;
+    const int maxH = std::max(220, m_host->height() - 156);
     const QPoint topLeft(12, 52);
-    if (m_roiCard) m_roiCard->move(topLeft);
-    if (m_flatPinCard) m_flatPinCard->move(topLeft);
+    for (QFrame* c : {m_roiCard.data(), m_flatPinCard.data()}) {
+        if (!c) continue;
+        c->setMaximumHeight(maxH);
+        c->adjustSize();
+        c->move(topLeft);
+    }
 }
 
 void SurfaceSubDModelingCards::applyTheme(bool darkSky)

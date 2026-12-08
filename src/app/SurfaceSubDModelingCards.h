@@ -26,6 +26,9 @@ public:
 
     void showSmartRoiCard(int scanTriangleCount = 0);
     void showFlattenPinMatchCard(int pinCount = 0, int freePullCount = 0, double lastFlatnessMm = 0.0);
+    void showCadMatchTab(bool selectG2 = true, int pinCount = 0, int freePullCount = 0);
+    void setCadMatchStatus(const QString& text, bool isWarning = false);
+    bool isCadG2Checked() const noexcept;
     void showSubDContextMenu(const QPoint& globalPos, bool hasSelection, bool hasSymmetry);
     void hideAllCards();
     bool hasVisibleCard() const noexcept;
@@ -34,12 +37,15 @@ public:
 
     QFrame* smartRoiCard() const noexcept { return m_roiCard; }
     QFrame* flattenPinCard() const noexcept { return m_flatPinCard; }
+    QTabWidget* flattenPinTabs() const noexcept;
 
 signals:
     void smartRoiApplyRequested(int modeIdx, double dihedralDeg, bool antiBleed, bool fillPinholes, bool keepHoles, bool chainAutoQuad);
     void flattenApplyRequested(int planeModeIdx, bool tagFlatPad);
     void zoneBrushModeRequested(int zoneMode); // 0=Pin, 1=FreePull, 2=Clear
     void cadMatchApplyRequested(bool g1Continuous, bool deleteAndKnit);
+    void cadMatchG2ApplyRequested(bool deleteAndKnit);
+    void wave2ToolRequested(const QString& cmdId);
     void rmbActionTriggered(const QString& actionKey);
     void cardClosed();
 
@@ -66,7 +72,9 @@ private:
     QPointer<QLabel> m_flatStatusLabel;
     QPointer<QLabel> m_pinSummaryLabel;
     QPointer<QCheckBox> m_cadG1Chk;
+    QPointer<QCheckBox> m_cadG2Chk;
     QPointer<QCheckBox> m_cadKnitChk;
+    QPointer<QLabel> m_cadStatusLabel;
 };
 
 } // namespace TubeCAD::AppShell

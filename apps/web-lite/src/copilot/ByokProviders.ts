@@ -10,6 +10,9 @@ import {
   parseVqaLlmVerdict,
   PROVIDER_DEFAULTS,
   ProviderNetworkError,
+  resolveAnthropicEndpointUrl,
+  resolveGeminiEndpointUrl,
+  resolveOpenAiCompatibleEndpointUrl,
   sanitizeGeminiModelId,
   validateProviderBaseUrl,
 } from './ByokHttpTransport';
@@ -107,7 +110,7 @@ export class OpenAiCompatibleBrowserProvider implements ICadAiProvider {
     if (this.apiKey.trim()) headers.Authorization = `Bearer ${this.apiKey.trim()}`;
     if (this.kind === 'openrouter') headers['X-Title'] = 'TubeCAD Web Lite';
     const data = await fetchJsonWithRetry(
-      `${this.normalizedBaseUrl}/chat/completions`,
+      resolveOpenAiCompatibleEndpointUrl(this.kind, this.normalizedBaseUrl, 'chat/completions'),
       headers,
       { model: this.modelId, messages, temperature },
       signal,
@@ -190,7 +193,7 @@ export class GeminiBrowserProvider implements ICadAiProvider {
     const payload: Record<string, unknown> = { contents: [{ parts }], generationConfig: { temperature } };
     if (systemInstruction) payload.systemInstruction = { parts: [{ text: systemInstruction }] };
     const data = await fetchJsonWithRetry(
-      `${this.normalizedBaseUrl}/v1beta/models/${this.safeModelSegment}:generateContent`,
+      resolveGeminiEndpointUrl(this.normalizedBaseUrl, this.safeModelSegment, ':generateContent'),
       { 'Content-Type': 'application/json', 'x-goog-api-key': this.apiKey.trim() },
       payload,
       signal,
@@ -271,7 +274,7 @@ export class AnthropicBrowserProvider implements ICadAiProvider {
     };
     if (systemPrompt) body.system = systemPrompt;
     const data = await fetchJsonWithRetry(
-      `${this.normalizedBaseUrl}/v1/messages`,
+      resolveAnthropicEndpointUrl(this.normalizedBaseUrl, 'messages'),
       {
         'Content-Type': 'application/json',
         'x-api-key': this.apiKey.trim(),

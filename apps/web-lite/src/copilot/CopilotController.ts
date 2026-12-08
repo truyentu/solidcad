@@ -2,7 +2,6 @@
 // L0..L3 Copilot Lifecycle Controller: Silent Assist, Contextual L2 Ghost, Ctrl+K Agent, Atomic Tune-in-Card & Race Guards (<= 450 lines).
 
 import type {
-  ActiveSelectionHintJson,
   CadContextSnapshotJson,
   CadTransactionJson,
   SketchGetStateResult,
@@ -12,9 +11,10 @@ import { Signal } from '../state/Signals';
 import type { WorkspaceStore } from '../state/WorkspaceStore';
 import { openEditFeatureCard } from '../tools/SolidFeatureTools';
 import { runBrowserClosedLoop } from './BrowserCopilotOrchestrator';
-import { PROVIDER_DEFAULTS } from './ByokHttpTransport';
+import { PROVIDER_DEFAULTS, validateProviderBaseUrl } from './ByokHttpTransport';
 import { ByokKeyVault, redactApiKey } from './ByokKeyVault';
 import { createBrowserProvider } from './ByokProviders';
+import { buildCopilotTaskSpecFromContext, extractCopilotContextSource } from './CopilotContextBuilder';
 import type {
   ActiveCopilotGhostState,
   ByokProviderConfig,
@@ -126,10 +126,12 @@ export class CopilotController {
   private saveSessionPrefs(): void {
     if (typeof window === 'undefined') return;
     const c = this.config.value;
+    const urlCheck = validateProviderBaseUrl(c.providerKind, c.baseUrl);
+    const safeBaseUrl = urlCheck.ok ? urlCheck.normalizedUrl : PROVIDER_DEFAULTS[c.providerKind].defaultBaseUrl;
     window.sessionStorage.setItem(
       PREFS_SESSION_KEY,
       JSON.stringify({
-        providerKind: c.providerKind, modelId: c.modelId, baseUrl: c.baseUrl,
+        providerKind: c.providerKind, modelId: c.modelId, baseUrl: safeBaseUrl,
         enableVisualQa: c.enableVisualQa, enableVlmVisionQa: c.enableVlmVisionQa,
         bestOfN: c.bestOfN, maxRepairRounds: c.maxRepairRounds,
       })
@@ -284,39 +286,52 @@ export class CopilotController {
     await this.autoUnlockReady;
     const cfg = this.config.value;
     const fullCfg: ByokProviderConfig = { ...cfg, apiKey: this.vault.getApiKey(cfg.providerKind) };
+    const getActiveKeys = () => [...this.vault.getAllActiveKeyValues(), fullCfg.apiKey];
+    const redactText = (s: string) => redactApiKey(s, getActiveKeys());
     try {
       const provider = createBrowserProvider(fullCfg);
-      const sel = this.store.selectedEntity.value;
-      const activeSel: ActiveSelectionHintJson[] = sel ? [{ handle: sel.handle, category: sel.category, pickedPointWorld: sel.pointWorld }] : [];
-      const taskSpec: CopilotTaskSpec = {
-        prompt: trimmed, title: trimmed.slice(0, 72),
-        active_user_selection: activeSel, focus_handles: sel ? [sel.handle] : undefined, ...overrideSpec,
-      };
+      const taskSpec = buildCopilotTaskSpecFromContext(extractCopilotContextSource(this.store), trimmed, overrideSpec);
       const out = await runBrowserClosedLoop(this.store.router, provider, taskSpec, {
         nCandidates: fullCfg.bestOfN, maxRepairRounds: fullCfg.maxRepairRounds,
         enableVisualQa: fullCfg.enableVisualQa, enableVlmVisionQa: fullCfg.enableVlmVisionQa,
         maxContextChars: fullCfg.maxContextChars, stageGhost: true, signal: abortCtrl.signal,
-        onEvent: (ev) => { if (myGen === this.queryGeneration) this.roundEvents.value = [...this.roundEvents.value, ev]; },
+        onEvent: (ev) => {
+          if (myGen !== this.queryGeneration) return;
+          const safeEv: CopilotRoundEvent = {
+            ...ev,
+            message: redactText(ev.message),
+            ...(ev.diagnostics ? { diagnostics: ev.diagnostics.map((d) => ({ ...d, ...(d.message ? { message: redactText(d.message) } : {}) })) } : {}),
+          };
+          this.roundEvents.value = [...this.roundEvents.value, safeEv];
+        },
       });
       if (myGen !== this.queryGeneration || abortCtrl.signal.aborted) return { ...out, cancelled: true, passed: false };
-      this.lastRunResult.value = out;
+      const safeVqa = out.vqaResult.feedback ? { ...out.vqaResult, feedback: redactText(out.vqaResult.feedback) } : out.vqaResult;
+      const safeOut: ClosedLoopRunResult = {
+        ...out,
+        vqaResult: safeVqa,
+        ...(out.errorMessage ? { errorMessage: redactText(out.errorMessage) } : {}),
+        ...(out.corsHelpCommand ? { corsHelpCommand: redactText(out.corsHelpCommand) } : {}),
+      };
+      this.lastRunResult.value = safeOut;
       if (out.passed && out.resolvedTransaction && out.verifyReport) {
         if (out.stagedTcmsBuffer) this.store.ingestTcmsBuffer(out.stagedTcmsBuffer, false);
         const ghostState: ActiveCopilotGhostState = {
           intentSummary: taskSpec.title || trimmed, tubeScript: out.bestTubeScript,
-          resolvedTransaction: out.resolvedTransaction, verifyReport: out.verifyReport, vqaResult: out.vqaResult,
+          resolvedTransaction: out.resolvedTransaction, verifyReport: out.verifyReport, vqaResult: safeVqa,
+          softWarnings: out.softWarnings, measureObservations: out.measureObservations,
           orthoPngBase64: out.orthoPngBase64, hlrSvgContent: out.hlrSvgContent,
           iterationsUsed: out.iterationsUsed, providerId: fullCfg.providerKind, modelId: fullCfg.modelId,
         };
         this.store.activeCopilotGhost.value = ghostState;
         const warnSuffix = out.softWarnings?.length ? ` · ⚠ ${out.softWarnings[0]!.code}` : '';
         this.store.statusBanner.value = `✦ AI Ghost ready (${out.iterationsUsed} round${out.iterationsUsed > 1 ? 's' : ''}, R=${out.bestRewardTotal.toFixed(1)}${warnSuffix}) — [Tab] Accept · [Esc] Reject`;
-      } else if (out.errorMessage) {
-        this.store.statusBanner.value = redactApiKey(out.errorMessage, this.vault.getAllActiveKeyValues());
+      } else if (safeOut.errorMessage) {
+        this.store.statusBanner.value = safeOut.errorMessage;
       }
-      return out;
+      return safeOut;
     } catch (err) {
-      const safeMsg = redactApiKey(err instanceof Error ? err.message : String(err), this.vault.getAllActiveKeyValues());
+      const safeMsg = redactText(err instanceof Error ? err.message : String(err));
       const failRes: ClosedLoopRunResult = {
         passed: false, cancelled: abortCtrl.signal.aborted, iterationsUsed: 0, bestRewardTotal: -10.0, bestTubeScript: '',
         vqaResult: { passed: false, questions: [], feedback: safeMsg, tokensUsed: 0 }, errorMessage: safeMsg, tokensUsed: 0, latencyMs: 0, history: [],

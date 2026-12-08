@@ -330,6 +330,9 @@ PackingOutput packRegularPatches(const std::vector<SubDCore::BSplinePatchData>& 
                     used[static_cast<size_t>(newCol[r].patchIdx)] = 1U;
                     claimed.push_back(newCol[r].patchIdx);
                 }
+                for (size_t r = 0; ok && r < nV; ++r) {
+                    if (matchesEast(newCol[r], grid[r].front())) ok = false; // Prevent 360-deg self-seam in +U
+                }
                 if (ok) {
                     for (size_t r = 0; r < nV; ++r) grid[r].push_back(newCol[r]);
                     grew = true;
@@ -355,6 +358,9 @@ PackingOutput packRegularPatches(const std::vector<SubDCore::BSplinePatchData>& 
                     }
                     used[static_cast<size_t>(newCol[r].patchIdx)] = 1U;
                     claimed.push_back(newCol[r].patchIdx);
+                }
+                for (size_t r = 0; ok && r < nV; ++r) {
+                    if (matchesEast(grid[r].back(), newCol[r])) ok = false; // Prevent 360-deg self-seam in -U
                 }
                 if (ok) {
                     for (size_t r = 0; r < nV; ++r) grid[r].insert(grid[r].begin(), newCol[r]);
@@ -382,6 +388,9 @@ PackingOutput packRegularPatches(const std::vector<SubDCore::BSplinePatchData>& 
                     used[static_cast<size_t>(newRow[c].patchIdx)] = 1U;
                     claimed.push_back(newRow[c].patchIdx);
                 }
+                for (size_t c = 0; ok && c < nU; ++c) {
+                    if (matchesNorth(newRow[c], grid.front()[c])) ok = false; // Prevent 360-deg self-seam in +V
+                }
                 if (ok) {
                     grid.push_back(std::move(newRow));
                     grew = true;
@@ -407,6 +416,9 @@ PackingOutput packRegularPatches(const std::vector<SubDCore::BSplinePatchData>& 
                     }
                     used[static_cast<size_t>(newRow[c].patchIdx)] = 1U;
                     claimed.push_back(newRow[c].patchIdx);
+                }
+                for (size_t c = 0; ok && c < nU; ++c) {
+                    if (matchesNorth(grid.back()[c], newRow[c])) ok = false; // Prevent 360-deg self-seam in -V
                 }
                 if (ok) {
                     grid.insert(grid.begin(), std::move(newRow));

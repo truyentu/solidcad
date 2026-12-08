@@ -11,6 +11,9 @@ set(SURFACEBREP_SOURCES
     src/OcctFaceProvenanceTracker.cpp
     src/OcctPatchBridge.cpp
     src/OcctCadBoundaryMatcher.cpp
+    src/OcctCadG2Helpers.cpp
+    src/OcctCadG2CurvatureMatcher.cpp
+    src/OcctSubD3DCurveExtractor.cpp
     src/OcctCadDeleteAndKnit.cpp
     src/OcctFootprintValidator.cpp
     src/OcctSketchCurveValidator.cpp
@@ -28,10 +31,13 @@ set(SURFACEBREP_HEADERS
     include/TubeCAD/SurfaceBRep/ISubDToBRepBridge.h
     include/TubeCAD/SurfaceBRep/OcctPatchBridge.h
     include/TubeCAD/SurfaceBRep/OcctCadBoundaryMatcher.h
+    include/TubeCAD/SurfaceBRep/OcctCadG2CurvatureMatcher.h
+    include/TubeCAD/SurfaceBRep/OcctSubD3DCurveExtractor.h
     include/TubeCAD/SurfaceBRep/OcctSurfaceTrimSplitOps.h
     include/TubeCAD/SurfaceBRep/SurfaceBRepOps.h
     src/OcctPatchPacking.h
     src/OcctEvG1Refiner.h
+    src/OcctCadG2Helpers.h
     src/OcctFaceProvenanceTracker.h
     src/OcctFootprintValidator.h
     src/OcctCutStripBuilder.h

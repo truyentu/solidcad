@@ -14,6 +14,7 @@ import type {
 } from '../protocol/KernelTypes';
 import { decodeTcmsPacket, TcmsFlags, type DecodedSlodBlock, type DecodedTcmsPacket } from '../protocol/TcmsDecoder';
 import type { OpfsProjectStore } from '../storage/OpfsProjectStore';
+import { DomainUiState } from './DomainUiState';
 import { InteractionStateMachine, type PickedSceneEntity } from './InteractionStateMachine';
 import { batchUpdates, Signal } from './Signals';
 import {
@@ -34,6 +35,7 @@ export interface ActiveCommandCardState {
 
 export class WorkspaceStore {
   readonly fsm = new InteractionStateMachine();
+  readonly domainUi = new DomainUiState();
   readonly theme = new Signal<ThemeName>('photo-booth');
   readonly navPreset = new Signal<NavPreset>('SOLIDWORKS');
   readonly transportKind = new Signal<TransportKind>('wasm-worker');

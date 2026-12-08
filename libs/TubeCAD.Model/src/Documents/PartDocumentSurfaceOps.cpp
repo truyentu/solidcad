@@ -9,8 +9,10 @@
 #include <TubeCAD/Model/Features/HoleWizardHostOps.h>
 #include <TubeCAD/Model/Features/SketchBasedFeature.h>
 #include <TubeCAD/Model/Features/SplitPanelsFeature.h>
+#include <TubeCAD/Model/Features/SubD3DCurveFeature.h>
 #include <TubeCAD/Model/Features/SubDSurfaceFeature.h>
 #include <TubeCAD/Model/Features/SurfaceTrimFeature.h>
+#include <TubeCAD/Model/Features/SweepFeature.h>
 #include <TubeCAD/Model/Sketch/Sketch.h>
 
 #include <QString>
@@ -55,6 +57,18 @@ bool detachRemovedSurfaceFeatureRef(
             if (outDetachedSlots) outDetachedSlots->emplace_back(oid, 18);
             return true;
         }
+    } else if (auto* crv = dynamic_cast<SubD3DCurveFeature*>(other)) {
+        if (crv->sourceFeature() == removedPtr) {
+            crv->setSourceFeature(nullptr);
+            if (outDetachedSlots) outDetachedSlots->emplace_back(oid, 19);
+            return true;
+        }
+    } else if (auto* sw = dynamic_cast<SweepFeature*>(other)) {
+        if (sw->pathSourceBody() == removedPtr) {
+            sw->setPathEdgeRefs(sw->pathEdgeRefs(), nullptr);
+            if (outDetachedSlots) outDetachedSlots->emplace_back(oid, 20);
+            return true;
+        }
     }
     return false;
 }
@@ -75,6 +89,16 @@ bool reattachRestoredSurfaceFeatureRef(
             split->setTargetBody(restoredPtr);
             return true;
         }
+    } else if (slot == 19) {
+        if (auto* crv = dynamic_cast<SubD3DCurveFeature*>(other)) {
+            crv->setSourceFeature(dynamic_cast<SubDSurfaceFeature*>(restoredPtr));
+            return true;
+        }
+    } else if (slot == 20) {
+        if (auto* sw = dynamic_cast<SweepFeature*>(other)) {
+            sw->setPathEdgeRefs(sw->pathEdgeRefs(), restoredPtr);
+            return true;
+        }
     }
     return false;
 }
@@ -92,6 +116,12 @@ bool hasInactiveSurfaceParent(
     }
     if (const auto* split = dynamic_cast<const SplitPanelsFeature*>(f)) {
         return isInactive(split->targetBody()) || isSketchHostInactive(split->splitSketch(), inactiveFeatureIds);
+    }
+    if (const auto* crv = dynamic_cast<const SubD3DCurveFeature*>(f)) {
+        return isInactive(crv->sourceFeature());
+    }
+    if (const auto* sw = dynamic_cast<const SweepFeature*>(f)) {
+        if (isInactive(sw->pathSourceBody())) return true;
     }
     if (const auto* ext = dynamic_cast<const ExtrudeFeature*>(f)) {
         if (ext->directionMode() == ExtrudeDirection::UpToBody &&
@@ -128,6 +158,11 @@ void detachSketchFromSurfaceFeature(IFeature* f, const Sketch* sketch)
 bool registerSurfaceFeatureBodies(IFeature* f, BodyRegistry& registry)
 {
     if (!f) return false;
+
+    if (dynamic_cast<SubD3DCurveFeature*>(f) != nullptr) {
+        // Pure 3D TopoDS_Wire curve feature: intentionally NOT registered as Solid/SurfaceShell in BodyRegistry
+        return true;
+    }
 
     if (auto* subd = dynamic_cast<SubDSurfaceFeature*>(f)) {
         const BodyKind kind = subd->isOpenShell() ? BodyKind::SurfaceShell : BodyKind::Solid;

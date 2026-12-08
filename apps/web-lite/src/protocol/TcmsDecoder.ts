@@ -183,6 +183,7 @@ function decodeBedgSubblock(
       isSurfaceCrease: (eFlags & 16) !== 0,
       isSurfaceKeepOut: (eFlags & 32) !== 0,
       isSurfaceHeatmap: (eFlags & 64) !== 0,
+      isSurface3DCurve: (eFlags & 128) !== 0,
     });
   }
 

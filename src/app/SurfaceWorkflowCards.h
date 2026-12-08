@@ -47,6 +47,8 @@ public:
     void setKeepOutGlowChecked(bool enabled);
     void updateShrinkWrapMetrics(double rmsMm, double p95Mm, double maxMm, const QString& summary);
     void setShrinkWrapClearEnabled(bool enabled);
+    void setShrinkWrapLevel(int level); // 0=L0, 1=L1, 2=L2 Local-Frame LOD
+    int shrinkWrapLevel() const noexcept { return m_swLevel; }
     void updateFairingBossStatus(bool outerSafe, const QString& msg);
 
     void hideAllCards();
@@ -66,6 +68,8 @@ signals:
 
     void shrinkWrapRunRequested(bool isL1, double smoothFitRatio, double maxSearchMm,
                                 bool respectPinFreePull, bool excludeHoles, bool respectSymmetry);
+    void shrinkWrapL2LodRequested(double smoothFitRatio, double maxSearchMm,
+                                  bool respectPinFreePull, bool respectSymmetry);
     void shrinkWrapClearToL0Requested();
 
     void overbuildTrimApplyRequested(int projModeIdx, int trimActionIdx);
@@ -104,6 +108,7 @@ private:
     QPointer<QFrame> m_shrinkWrapCard;
     QPointer<QPushButton> m_swL0Btn;
     QPointer<QPushButton> m_swL1Btn;
+    QPointer<QPushButton> m_swL2Btn;
     QPointer<QSlider> m_swSmoothSlider;
     QPointer<QLabel> m_swSmoothValueLbl;
     QPointer<QDoubleSpinBox> m_swSearchDistSpin;
@@ -112,7 +117,7 @@ private:
     QPointer<QCheckBox> m_swSymChk;
     QPointer<QLabel> m_swMetricLbl;
     QPointer<QPushButton> m_swClearBtn;
-    bool m_swIsL1 = false;
+    int m_swLevel = 0;
 
     // Overbuild & Trim card
     QPointer<QFrame> m_trimCard;

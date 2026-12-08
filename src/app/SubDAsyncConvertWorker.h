@@ -7,6 +7,7 @@
 //    with < 50 ms fast 2D/mesh strip preview and cancellation.
 #pragma once
 
+#include <TubeCAD/Model/Features/SubDSurfaceFeature.h>
 #include <TubeCAD/SubDCore/SubDCage.h>
 #include <TubeCAD/SubDCore/SubDCageThickener.h>
 #include <TubeCAD/SubDCore/SubDSymmetryOps.h>
@@ -37,6 +38,7 @@ struct SubDAsyncConvertRequest {
     SubDCore::ThickenOptions thickenOptions;
     SurfaceBRep::BRepConversionOptions convertOptions;
     bool keepOpenShell = false;
+    TubeCAD::Model::SubDWave2ExtState wave2Ext;
     QString sourceCageSha256;
 };
 

@@ -5,10 +5,21 @@
 
 #include <TubeCAD/Model/Core/TopoRef.h>
 #include <TubeCAD/Model/Features/SplitPanelsFeature.h>
+#include <TubeCAD/Model/Features/SubD3DCurveFeature.h>
 #include <TubeCAD/Model/Features/SubDSurfaceFeature.h>
 #include <TubeCAD/Model/Features/SurfaceTrimFeature.h>
 #include <TubeCAD/SubDCore/KeepOutClearanceEngine.h>
 #include <TubeCAD/SubDCore/WheelArchEnvelopeBuilder.h>
+
+#include <BRepAdaptor_Curve.hxx>
+#include <BRep_Tool.hxx>
+#include <GCPnts_TangentialDeflection.hxx>
+#include <GeomAbs_CurveType.hxx>
+#include <Standard_Failure.hxx>
+#include <TopExp_Explorer.hxx>
+#include <TopoDS.hxx>
+#include <TopoDS_Edge.hxx>
+#include <gp_Pnt.hxx>
 
 #include <algorithm>
 #include <cmath>
@@ -25,6 +36,7 @@ constexpr std::uint32_t kEntityFlagSurfaceShell = 64U;
 constexpr std::uint32_t kEdgeFlagSurfaceCrease = 16U;
 constexpr std::uint32_t kEdgeFlagSurfaceKeepOut = 32U;
 constexpr std::uint32_t kEdgeFlagSurfaceHeatmap = 64U;
+constexpr std::uint32_t kEdgeFlagSurface3DCurve = 128U;
 
 constexpr std::uint32_t kColorSubDSolidTeal = 0x14B8A6FFU;
 constexpr std::uint32_t kColorSurfaceShellCyan = 0x06B6D4FFU;
@@ -267,6 +279,61 @@ void appendSurfaceTcmsOverlayEdges(const CadWorkspaceDocument& ws,
             }
             if (es.segmentCount > 0U) ioEdgeSlots.push_back(es);
         }
+    }
+
+    // 4. Wave 2 Native Path A SubD3DCurveFeature C2 3D Curve overlay (bit7 = 128U)
+    for (const auto* f : doc.features()) {
+        const auto* crv = dynamic_cast<const Model::SubD3DCurveFeature*>(f);
+        if (!crv || crv->isSuppressed() || doc.isFeatureRolledBack(crv->id()) || !crv->isValid() || crv->wire().IsNull()) {
+            continue;
+        }
+        std::uint32_t entIdx = 0U;
+        if (const auto* src = crv->sourceFeature()) {
+            const auto itEnt = featToEntityIdx.find(src->id());
+            if (itEnt != featToEntityIdx.end()) entIdx = itEnt->second;
+        }
+        const auto slotIdx = static_cast<std::uint32_t>(ioEdgeSlots.size());
+        TcmsEdgeSlotRecord es{};
+        es.handleStrId = strPool.intern(QStringLiteral("CURVE3D_%1").arg(crv->id()));
+        es.entityIndex = entIdx;
+        es.curveTypeEnum = 3U; // BSplineCurve
+        es.firstSegment = static_cast<std::uint32_t>(ioSegToEdgeSlot.size());
+        es.edgeFlags = kEdgeFlagSurface3DCurve | (crv->isClosed() ? 1U : 0U);
+        try {
+            for (TopExp_Explorer eExp(crv->wire(), TopAbs_EDGE); eExp.More(); eExp.Next()) {
+                const TopoDS_Edge edge = TopoDS::Edge(eExp.Current());
+                if (edge.IsNull() || BRep_Tool::Degenerated(edge)) continue;
+                BRepAdaptor_Curve adapt(edge);
+                const double u0 = adapt.FirstParameter(), u1 = adapt.LastParameter();
+                if (!std::isfinite(u0) || !std::isfinite(u1) || std::abs(u1 - u0) <= 1e-9) continue;
+                std::vector<Eigen::Vector3d> pts;
+                if (adapt.GetType() == GeomAbs_Line) {
+                    const gp_Pnt p0 = adapt.Value(u0), p1 = adapt.Value(u1);
+                    pts.emplace_back(p0.X(), p0.Y(), p0.Z());
+                    pts.emplace_back(p1.X(), p1.Y(), p1.Z());
+                } else {
+                    GCPnts_TangentialDeflection disc(adapt, 0.06, 0.25, 2);
+                    if (disc.NbPoints() >= 2) {
+                        pts.reserve(static_cast<std::size_t>(disc.NbPoints()));
+                        for (int k = 1; k <= disc.NbPoints(); ++k) {
+                            const gp_Pnt p = disc.Value(k);
+                            pts.emplace_back(p.X(), p.Y(), p.Z());
+                        }
+                    } else {
+                        for (int k = 0; k <= 16; ++k) {
+                            const gp_Pnt p = adapt.Value(u0 + (u1 - u0) * (static_cast<double>(k) / 16.0));
+                            pts.emplace_back(p.X(), p.Y(), p.Z());
+                        }
+                    }
+                }
+                for (std::size_t k = 1; k < pts.size(); ++k) {
+                    pushSegment(pts[k - 1], pts[k], slotIdx, es, ioSegPositions, ioSegToEdgeSlot, outBounds);
+                }
+            }
+        } catch (const Standard_Failure&) {
+            // Keep partial segments if any were valid; invalid wire skipped cleanly.
+        }
+        if (es.segmentCount > 0U) ioEdgeSlots.push_back(es);
     }
 }
 

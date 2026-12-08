@@ -67,8 +67,8 @@ export function selectFewShotExemplars(taskSpec: CopilotTaskSpec, snapshot: CadC
   if (snapshot.globalAndScan?.scanLoaded || snapshot.analyticObservations || promptLow.includes('stl') || promptLow.includes('scan')) {
     chosen.push(EXEMPLARS_BY_DOMAIN.L2);
   }
-  if (/(sub-d|subd|fairing|vỏ xe|yếm|shrink.?wrap|wheel arch|cowl|fender|surface shell)/i.test(promptLow)) chosen.push(EXEMPLARS_BY_DOMAIN.SF);
-  if (/(sheet|flange|hem|jog|bend|press.?brake|v.?die|k.?factor|tấm|chấn|bẻ mép|trải phẳng)/i.test(promptLow)) chosen.push(EXEMPLARS_BY_DOMAIN.SM);
+  if (/(sub-?d|fairing|vỏ xe|yếm|shrink.?wrap|wheel arch|cowl|fender|surface shell|power.?shell|3d.?curve|g2.?match|multires|lod\s*l?[012]|torus|quadize|thicken)/i.test(promptLow)) chosen.push(EXEMPLARS_BY_DOMAIN.SF);
+  if (/(sheet|flange|hem|jog|bend|press.?brake|v-?die|k-?factor|tấm|chấn|bẻ mép|trải phẳng|u-?channel|laser.?etch|normal.?cut|corner.?relief)/i.test(promptLow)) chosen.push(EXEMPLARS_BY_DOMAIN.SM);
   if (/(tube|ống|roll|cage|hoop|notch|ngàm|gusset|bản mã)/i.test(promptLow)) chosen.push(EXEMPLARS_BY_DOMAIN.L4);
   if (chosen.length === 0) chosen.push(EXEMPLARS_BY_DOMAIN.L1);
   return chosen.slice(0, 2).join('\n');
@@ -151,6 +151,7 @@ export function formatSpatialContext(
   if (taskSpec.roi_box_mm) constraints.roiBoxMm = taskSpec.roi_box_mm;
   const focusHandles = Array.isArray(taskSpec.focus_handles) ? (taskSpec.focus_handles as string[]) : [];
   if (focusHandles.length > 0) constraints.focusHandles = focusHandles;
+  if (typeof taskSpec.domain_hint === 'string' && taskSpec.domain_hint) constraints.domainHint = taskSpec.domain_hint;
   if (Object.keys(constraints).length > 0) sections.push(`### Verification & ROI Constraints\n${JSON.stringify(constraints)}`);
 
   const gs = snapshot.globalAndScan;
@@ -161,7 +162,11 @@ export function formatSpatialContext(
   if (gs.activeCropBoxMm) scanCtx.activeCropBoxMm = gs.activeCropBoxMm;
   if (gs.extractedDatums?.length) scanCtx.extractedDatums = gs.extractedDatums;
   if (gs.liveSectionPolylines2D?.length) scanCtx.liveSectionPolylines2D = gs.liveSectionPolylines2D;
-  if (gs.activeUserSelection?.length) scanCtx.activeUserSelection = gs.activeUserSelection;
+  if (gs.activeUserSelection?.length) {
+    scanCtx.activeUserSelection = gs.activeUserSelection;
+  } else if (Array.isArray(taskSpec.active_user_selection) && taskSpec.active_user_selection.length > 0) {
+    scanCtx.activeUserSelection = taskSpec.active_user_selection;
+  }
   if (gs.lastMeasureResult && Object.keys(gs.lastMeasureResult).length > 0) scanCtx.lastMeasureResult = gs.lastMeasureResult;
   if (Object.keys(scanCtx).length > 0) sections.push(`### Global Workspace, Selection & Scan State\n${JSON.stringify(scanCtx)}`);
 
@@ -184,7 +189,7 @@ export function formatSpatialContext(
       : '### B-Rep Winged Topology Graph\n(Empty CAD workspace — create base sketch/datum/tube features.)'
   );
   if (snapshot.measureObservations && snapshot.measureObservations.length > 0) {
-    sections.push(`### Self-Measure Observations (\`cad.measure\` / \`cad.cut_list_bom\` / \`cad.sheet_dfm\` / \`cad.sheet_bend_table\`)\n${JSON.stringify(snapshot.measureObservations)}`);
+    sections.push(`### Self-Measure Observations (\`cad.measure\` / \`cad.sheet_dfm\` / \`cad.sheet_bend_table\` / \`cad.surface_get_cage\` / \`cad.surface_lod_info\` / \`cad.surface_dimension_check\` / \`cad.surface_curve3d_info\` / \`cad.surface_power_shell_check\`)\n${JSON.stringify(snapshot.measureObservations)}`);
   }
   if (snapshot.forceTubeScriptOutput) {
     sections.push('### FINAL SYNTHESIS REQUIRED\nRead-only measurement budget exhausted. Output the final ```python ... ``` `TubeScript` block now (no more tool_calls).');

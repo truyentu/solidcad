@@ -11,9 +11,14 @@ set(WORKSPACE_SOURCES
     src/WorkspaceTubeV2DomainOps.cpp
     src/WorkspaceScanDomainOps.cpp
     src/WorkspaceSheetMetalDomainOps.cpp
+    src/WorkspaceSheetMetalWebExtOps.cpp
     src/WorkspaceSurfaceDomainOps.cpp
     src/WorkspaceSurfaceStateHelpers.cpp
     src/WorkspaceSurfaceBRepOps.cpp
+    src/WorkspaceSurfaceWave2Ops.cpp
+    src/WorkspaceSurfaceWave2AdvOps.cpp
+    src/WorkspaceSurfaceWave2State.cpp
+    src/WorkspaceSurfaceInteractiveOps.cpp
     src/BRepTopologyExtractor.cpp
     src/BRepTopologyEdgeBuilder.h
     src/BRepTopologyEdgeBuilder.cpp
@@ -38,6 +43,8 @@ set(WORKSPACE_SOURCES
     src/SandboxRpcCadTools.cpp
     src/SandboxRpcSheetMetalTools.cpp
     src/SandboxRpcSurfaceTools.cpp
+    src/SandboxRpcSurfaceWave2Tools.cpp
+    src/SandboxRpcWebP4Bridge.cpp
     src/SandboxRpcShopPackTools.cpp
     src/SandboxRpcHostFsGuard.cpp
     src/SandboxRpcSketchAndCatalog.cpp
@@ -71,7 +78,10 @@ set(WORKSPACE_HEADERS
     src/WorkspaceDomainOps.h
     src/WorkspaceTubeV2DomainOps.h
     src/WorkspaceSheetMetalDomainOps.h
+    src/WorkspaceSheetMetalWebExtOps.h
     src/WorkspaceSurfaceDomainOps.h
+    src/WorkspaceSurfaceWave2Ops.h
+    src/WorkspaceSurfaceInteractiveOps.h
     src/BRepHandleResolverV2Ops.h
     src/CpuOrthoRoiHelpers.h
     src/PngAndFontCodec.h
@@ -83,6 +93,8 @@ set(WORKSPACE_HEADERS
     src/SandboxRpcCadTools.h
     src/SandboxRpcSheetMetalTools.h
     src/SandboxRpcSurfaceTools.h
+    src/SandboxRpcSurfaceWave2Tools.h
+    src/SandboxRpcWebP4Bridge.h
     src/WebSceneSurfaceTessellator.h
 )
 

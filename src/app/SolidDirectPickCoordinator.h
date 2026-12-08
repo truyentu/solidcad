@@ -19,6 +19,9 @@ class VTKViewerWidget;
 namespace TubeCAD::Model {
 class PartDocument;
 }
+namespace TubeCAD::AppShell {
+class Surface3DCurveOverlay;
+}
 
 class SolidDirectPickCoordinator : public QObject
 {
@@ -34,6 +37,8 @@ public:
 
     void setTubeFrameController(TubeFrameController* tubeController);
     void setViewportOverlays(DocumentSketchesOverlay* sketchesOverlay, ReferencePlaneVisualizer* refPlaneVis);
+    void setSurface3DCurveOverlay(TubeCAD::AppShell::Surface3DCurveOverlay* overlay);
+    bool tryPickSweep3DCurve(const Eigen::Vector3d& rayO, const Eigen::Vector3d& unitD);
     void refreshExtendedPreview();
     void updateFlipArrowButtonPosition();
 
@@ -67,6 +72,7 @@ private:
     QPointer<VTKViewerWidget> m_vtkWidget;
     QPointer<DocumentSketchesOverlay> m_docSketchesOverlay;
     QPointer<ReferencePlaneVisualizer> m_refPlaneVis;
+    TubeCAD::AppShell::Surface3DCurveOverlay* m_surfaceCurveOverlay = nullptr;
     QPointer<QPushButton> m_flipArrowBtn;
 
     bool m_rayOverrideActive = false;

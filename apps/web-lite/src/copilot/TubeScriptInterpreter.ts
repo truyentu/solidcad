@@ -157,8 +157,9 @@ export class TubeScriptInterpreter {
         const m = new Map<string, TsValue>();
         for (const entry of node.entries) {
           const k = this.evalExpr(entry.key);
-          if (typeof k !== 'string') throw new TubeScriptCompileError('Dict keys must be strings.');
-          m.set(k, this.evalExpr(entry.val));
+          if (typeof k === 'string') m.set(k, this.evalExpr(entry.val));
+          else if (typeof k === 'number' && Number.isInteger(k)) m.set(String(k), this.evalExpr(entry.val));
+          else throw new TubeScriptCompileError('Dict keys must be strings or integers.');
         }
         return makeTsDict(m);
       }
@@ -229,10 +230,13 @@ export class TubeScriptInterpreter {
 
     const idx = this.evalExpr(idxNode);
     if (isTsDict(tgt)) {
-      if (typeof idx !== 'string' || !tgt.entries.has(idx)) {
+      const kStr = typeof idx === 'string'
+        ? idx
+        : (typeof idx === 'number' && Number.isInteger(idx) ? String(idx) : null);
+      if (kStr === null || !tgt.entries.has(kStr)) {
         throw new TubeScriptCompileError(`ERR_TUBESCRIPT_SUBSCRIPT: KeyError '${String(idx)}'.`);
       }
-      return tgt.entries.get(idx)!;
+      return tgt.entries.get(kStr)!;
     }
     if (typeof idx !== 'number') throw new TubeScriptCompileError('ERR_TUBESCRIPT_SUBSCRIPT: Index must be integer.');
     const i0 = Math.trunc(idx);

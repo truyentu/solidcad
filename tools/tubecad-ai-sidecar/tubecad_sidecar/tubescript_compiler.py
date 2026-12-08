@@ -12,6 +12,7 @@ import sys
 from . import tubescript_sheet_v3 as _sheet_v3
 from . import tubescript_solid_v2 as _solid_v2
 from . import tubescript_surface_v4 as _surface_v4
+from . import tubescript_surface_w2_v5 as _surface_w2_v5
 from . import tubescript_tube_v2 as _tube_v2
 
 
@@ -1299,6 +1300,135 @@ class WorkspaceDslContext:
         return _surface_v4.emit_fairing_boss(
             self, sys.modules[__name__], target, sketch, boss_diameter, plane_origin, plane_normal,
             offset_x, offset_y, embed, draft, draft_outward, flip_direction, merge, enforce_outer_skin, name,
+        )
+
+    # --- Surface / Sub-D Wave 2 (TubeScript v5 — 11 methods lockstep with TubeScriptSurfaceWave2Dsl.ts) ---
+    def subd_torus(
+        self, major_radius: Any = 40.0, minor_radius: Any = 12.0, major_segs: int = 16, minor_segs: int = 10,
+        center: Any = (0, 0, 0), axis: Any = (0, 0, 1), compensate_limit_radius: bool = True,
+        boundary_group: int = 0, keep_open_shell: bool = False, preset: str = "Normal", name: str = "SubDTorus",
+    ) -> ObjectRefHandle:
+        return _surface_w2_v5.emit_subd_torus(
+            self, sys.modules[__name__], major_radius, minor_radius, major_segs, minor_segs, center, axis,
+            compensate_limit_radius, boundary_group, keep_open_shell, preset, name,
+        )
+
+    def subd_cone(
+        self, bottom_radius: Any = 25.0, top_radius: Any = 0.0, height: Any = 50.0, radial_segs: int = 12,
+        height_segs: int = 4, capped: bool = True, pure_quad_cap: bool = True, crease_cap_rims: bool = True,
+        compensate_limit_radius: bool = True, base_center: Any = (0, 0, 0), axis: Any = (0, 0, 1),
+        keep_open_shell: Any = None, preset: str = "Normal", name: str = "SubDCone",
+    ) -> ObjectRefHandle:
+        return _surface_w2_v5.emit_subd_cone(
+            self, sys.modules[__name__], bottom_radius, top_radius, height, radial_segs, height_segs, capped,
+            pure_quad_cap, crease_cap_rims, compensate_limit_radius, base_center, axis, keep_open_shell, preset, name,
+        )
+
+    def subd_draw_on_plane(
+        self, polygon_2d: Any, plane_origin: Any = (0, 0, 0), plane_u: Any = (1, 0, 0), plane_v: Any = (0, 1, 0),
+        nx: int = 4, ny: int = 4, mode: str = "PolygonGridFill", boundary_group: int = 0,
+        keep_open_shell: bool = True, preset: str = "Normal", name: str = "SubDDrawOnPlane",
+    ) -> ObjectRefHandle:
+        return _surface_w2_v5.emit_subd_draw_on_plane(
+            self, sys.modules[__name__], polygon_2d, plane_origin, plane_u, plane_v, nx, ny, mode,
+            boundary_group, keep_open_shell, preset, name,
+        )
+
+    def subd_align_geom(
+        self, feature: Any = None, mode: str = "Collinear", vertices: Any = None, edges: Any = None,
+        ref_edge: Any = None, use_endpoints_line: bool = False, uniform_spacing: bool = False,
+        equal_length_mode: str = "Mean", explicit_length: Any = 0.0, respect_pinned: bool = True,
+        pin_vertices: Any = None, max_iterations: int = 25, dist_tol: Any = 0.01, angle_tol: Any = 0.01,
+        name: str = "SubDAlignGeom",
+    ) -> None:
+        _surface_w2_v5.emit_subd_align_geom(
+            self, sys.modules[__name__], feature, mode, vertices, edges, ref_edge, use_endpoints_line,
+            uniform_spacing, equal_length_mode, explicit_length, respect_pinned, pin_vertices, max_iterations,
+            dist_tol, angle_tol, name,
+        )
+
+    def subd_deform(
+        self, feature: Any = None, mode: str = "Bend", origin: Any = (0, 0, 0), axis: Any = (1, 0, 0),
+        bend_dir: Any = (0, 0, 1), angle: Any = 90.0, start_scale: Any = 1.0, end_scale: Any = 0.6,
+        use_bounds: bool = False, min_bound: Any = 0.0, max_bound: Any = 100.0, smooth_falloff: bool = False,
+        face_indices: Any = None, hinge_p0: Any = (0, 0, 0), hinge_p1: Any = (0, 1, 0), steps: int = 3,
+        rotate_only: bool = False, curve_points: Any = None, source_up: Any = (0, 0, 1),
+        fit_full_curve_length: bool = True, start_offset: Any = 0.0, respect_pinned: bool = True,
+        name: str = "SubDDeform",
+    ) -> None:
+        _surface_w2_v5.emit_subd_deform(
+            self, sys.modules[__name__], feature, mode, origin, axis, bend_dir, angle, start_scale, end_scale,
+            use_bounds, min_bound, max_bound, smooth_falloff, face_indices, hinge_p0, hinge_p1, steps,
+            rotate_only, curve_points, source_up, fit_full_curve_length, start_offset, respect_pinned, name,
+        )
+
+    def subd_quadize(
+        self, feature: Any = None, allow_break_hard_creases: bool = False,
+        allow_cross_boundary_groups: bool = False, max_dihedral_angle: Any = 45.0,
+        min_quad_angle: Any = 20.0, name: str = "SubDQuadize",
+    ) -> None:
+        _surface_w2_v5.emit_subd_quadize(
+            self, sys.modules[__name__], feature, allow_break_hard_creases, allow_cross_boundary_groups,
+            max_dihedral_angle, min_quad_angle, name,
+        )
+
+    def subd_multires_lod(
+        self, feature: Any = None, action: str = "SetLevel", level: int = 1, clear_from_level: int = 1,
+        max_quad_budget: int = 8000, deltas: Any = None, max_iterations: int = 4, samples_per_face_axis: int = 2,
+        max_normal_angle: Any = 60.0, max_search_dist: Any = 25.0, synthetic_preset: str = "",
+        size_x: Any = 240.0, size_y: Any = 180.0, bulge: Any = 22.0, grid_u: int = 24, grid_v: int = 20,
+        center: Any = (0, 0, 0), name: str = "SubDMultiResLod",
+    ) -> None:
+        _surface_w2_v5.emit_subd_multires_lod(
+            self, sys.modules[__name__], feature, action, level, clear_from_level, max_quad_budget, deltas,
+            max_iterations, samples_per_face_axis, max_normal_angle, max_search_dist, synthetic_preset,
+            size_x, size_y, bulge, grid_u, grid_v, center, name,
+        )
+
+    def subd_g2_match(
+        self, feature: Any = None, target_feature: Any = None, target_edge_handle: str = "",
+        target_face_handle: str = "", border_vertices: Any = None, g0_tol: Any = 0.05, g1_tol: Any = 0.5,
+        g2_rel_tol: Any = 0.05, g2_abs_tol: Any = 0.002, samples_per_edge: int = 5, max_iterations: int = 24,
+        flip_tangent: bool = False, respect_pinned: bool = True, name: str = "SubDG2Match",
+    ) -> None:
+        _surface_w2_v5.emit_subd_g2_match(
+            self, sys.modules[__name__], feature, target_feature, target_edge_handle, target_face_handle,
+            border_vertices, g0_tol, g1_tol, g2_rel_tol, g2_abs_tol, samples_per_edge, max_iterations,
+            flip_tangent, respect_pinned, name,
+        )
+
+    def subd_3d_curve(
+        self, source: Any = None, edges: Any = None, selection_mode: str = "Explicit", samples_per_edge: int = 9,
+        approx_tol: Any = 0.005, max_allowed_deviation: Any = 0.01, hard_crease_threshold: Any = 10.0,
+        sharp_break_deg: Any = 35.0, use_active_lod_cage: bool = False, name: str = "SubD3DCurve",
+    ) -> ObjectRefHandle:
+        return _surface_w2_v5.emit_subd_3d_curve(
+            self, sys.modules[__name__], source, edges, selection_mode, samples_per_edge, approx_tol,
+            max_allowed_deviation, hard_crease_threshold, sharp_break_deg, use_active_lod_cage, name,
+        )
+
+    def subd_power_shell(
+        self, feature: Any = None, thickness: Any = 2.5, inward: bool = True, rim: str = "SoftBevel",
+        mold_clearance: Any = 0.0, clamp_warn_ratio: Any = 0.70, region_thickness: Any = None,
+        face_thickness: Any = None, face_regions: Any = None, open_faces: Any = None,
+        max_transition_slope: Any = 0.50, enable_pinch_relief: bool = True, max_pinch_relief_passes: int = 6,
+        enabled: bool = True, preset: str = "Normal", name: str = "SubDPowerShell",
+    ) -> None:
+        _surface_w2_v5.emit_subd_power_shell(
+            self, sys.modules[__name__], feature, thickness, inward, rim, mold_clearance, clamp_warn_ratio,
+            region_thickness, face_thickness, face_regions, open_faces, max_transition_slope,
+            enable_pinch_relief, max_pinch_relief_passes, enabled, preset, name,
+        )
+
+    def subd_dimension_solve(
+        self, feature: Any = None, constraints: Any = None, pin_vertices: Any = None, max_iterations: int = 30,
+        dist_tol: Any = 0.01, angle_tol: Any = 0.05, w_laplacian: Any = 0.01, w_anchor: Any = 0.0001,
+        lm_damping: Any = 0.00001, respect_pinned: bool = True, bake_into_cage: bool = False,
+        enabled: bool = True, name: str = "SubDDimensionSolve",
+    ) -> None:
+        _surface_w2_v5.emit_subd_dimension_solve(
+            self, sys.modules[__name__], feature, constraints, pin_vertices, max_iterations, dist_tol, angle_tol,
+            w_laplacian, w_anchor, lm_damping, respect_pinned, bake_into_cage, enabled, name,
         )
 
     def to_transaction(self) -> Dict[str, Any]:

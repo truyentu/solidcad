@@ -160,6 +160,11 @@ bool serializeAdvancedFeature(const IFeature& feat, QJsonObject& obj)
         }
         if (sw->mergeResult()) obj[QStringLiteral("mergeResult")] = true;
         if (sw->mergeTargetFeature()) obj[QStringLiteral("mergeTargetFeatureId")] = sw->mergeTargetFeature()->id();
+        if (!sw->pathEdgeRefs().empty() && sw->pathSourceBody()) {
+            obj[QStringLiteral("pathSourceBodyFeatureId")] = sw->pathSourceBody()->id();
+            obj[QStringLiteral("pathEdgeRefs")] = serializeEdgeRefList(
+                sw->pathEdgeRefs(), {}, false, sw->pathSourceBody()->id());
+        }
         return true;
     }
     if (const auto* loft = dynamic_cast<const LoftFeature*>(&feat)) {
@@ -308,16 +313,43 @@ bool deserializeAdvancedFeature(
             profile = requireSketchRef(doc, fo, QStringLiteral("profileSketchId"), fid, errorOut);
             if (!profile) return false;
         }
-        Sketch* path = requireSketchRef(doc, fo, QStringLiteral("pathSketchId"), fid, errorOut);
-        if (!path) return false;
-        if (!isCirc && profile == path) {
-            setErr(errorOut, QStringLiteral("SweepFeature %1 profile and path sketches must be distinct.").arg(fid));
+        int pathSourceId = -1;
+        if (fo.contains(QStringLiteral("pathSourceBodyFeatureId")) &&
+            !readStrictInt(fo, QStringLiteral("pathSourceBodyFeatureId"), pathSourceId, false, -1, errorOut)) {
             return false;
+        }
+        const bool hasEdgePath = isValidPositiveId(pathSourceId);
+        Sketch* path = nullptr;
+        if (!hasEdgePath) {
+            path = requireSketchRef(doc, fo, QStringLiteral("pathSketchId"), fid, errorOut);
+            if (!path) return false;
+            if (!isCirc && profile == path) {
+                setErr(errorOut, QStringLiteral("SweepFeature %1 profile and path sketches must be distinct.").arg(fid));
+                return false;
+            }
         }
         auto sw = std::make_unique<SweepFeature>(fid);
         sw->setProfileMode(isCirc ? SweepProfileMode::CircularProfile : SweepProfileMode::SketchProfile);
         if (profile) sw->setProfileSketch(profile);
-        sw->setPathSketch(path);
+        if (path) sw->setPathSketch(path);
+        if (hasEdgePath) {
+            if (!fo.value(QStringLiteral("pathEdgeRefs")).isArray()) {
+                setErr(errorOut, QStringLiteral("SweepFeature %1 missing 'pathEdgeRefs' array.").arg(fid));
+                return false;
+            }
+            std::vector<TopoRef> pRefs;
+            for (const QJsonValue& pv : fo.value(QStringLiteral("pathEdgeRefs")).toArray()) {
+                if (!pv.isObject()) { setErr(errorOut, QStringLiteral("Non-object entry in pathEdgeRefs.")); return false; }
+                TopoRef tr;
+                if (!jsonToTopoRef(pv.toObject(), tr, errorOut)) return false;
+                pRefs.push_back(tr);
+            }
+            if (pRefs.empty()) {
+                setErr(errorOut, QStringLiteral("SweepFeature %1 has empty pathEdgeRefs.").arg(fid));
+                return false;
+            }
+            sw->setPathEdgeRefs(pRefs, nullptr);
+        }
         double dia = 20.0, wall = 0.0;
         if (!readFiniteDouble(fo, QStringLiteral("circularDiameterMm"), dia, false, 20.0, errorOut) ||
             !readFiniteDouble(fo, QStringLiteral("thinWallThicknessMm"), wall, false, 0.0, errorOut)) return false;

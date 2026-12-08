@@ -224,8 +224,8 @@ void testCommandFinderWave1AndWave2()
         finderIds.insert(item.id);
         if (item.id.startsWith(QLatin1String("surf.wave2."))) {
             ++wave2Count;
-            expect(item.tabName.contains(QLatin1String("Wave 2 Roadmap")),
-                   "Wave 2 item labeled (Wave 2 Roadmap)");
+            expect(item.tabName == QLatin1String("Surface / Sub-D (Wave 2)"),
+                   "Wave 2 item labeled Surface / Sub-D (Wave 2)");
         }
     }
     for (const auto& s : sfSpecs) {

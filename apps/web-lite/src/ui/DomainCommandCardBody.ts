@@ -18,11 +18,14 @@ import { SolveSpaceConstraintType, type SketchController2D } from '../tools/Sket
 import type { ThreeSceneManager } from '../viewport/ThreeSceneManager';
 import type { ViewportGizmos } from '../viewport/ViewportGizmos';
 import { appendCardField, createCardTextInput, mountTubeDomainCardBody, parseVec3InputText } from './DomainTubeCardBody';
+import { mountSheetMetalCardBody } from './DomainSheetMetalCardBody';
+import { mountSurfaceDomainCardBody } from './DomainSurfaceWave1Cards';
 
 export interface DomainCardControllerHandle {
   onScenePick: (pick: PickedSceneEntity) => void;
   commit: () => Promise<boolean>;
   cancel: () => Promise<void>;
+  dispose?: () => void;
 }
 
 export function mountDomainCommandCardBody(
@@ -36,6 +39,10 @@ export function mountDomainCommandCardBody(
 ): DomainCardControllerHandle {
   const tubeCard = mountTubeDomainCardBody(cardId, bodyEl, store, closeCard);
   if (tubeCard) return tubeCard;
+  const sheetCard = mountSheetMetalCardBody(cardId, bodyEl, store, closeCard);
+  if (sheetCard) return sheetCard;
+  const surfaceCard = mountSurfaceDomainCardBody(cardId, bodyEl, store, closeCard);
+  if (surfaceCard) return surfaceCard;
 
   const banner = document.createElement('div');
   banner.className = 'tc-card-banner ok';
@@ -318,6 +325,7 @@ export function mountDomainCommandCardBody(
   const numInp = createCardTextInput('100', 'input-scan-scalar');
   let pickCount = 0;
   if (cardId === 'scan.crop_box') {
+    store.fsm.activateTool(cardId, SelectionCategoryMask.StlSurface, 'Adjust Crop Box min/max or pick bounds on STL scan.');
     if (store.retainedSlod.value && store.latestTcms.value?.hasValidSceneBounds) {
       p1Inp.value = store.latestTcms.value.sceneBBoxMinMm.map((v) => v.toFixed(1)).join(', ');
       p2Inp.value = store.latestTcms.value.sceneBBoxMaxMm.map((v) => v.toFixed(1)).join(', ');

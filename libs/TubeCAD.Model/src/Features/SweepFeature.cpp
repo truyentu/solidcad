@@ -17,6 +17,7 @@
 #include <BRepCheck_Analyzer.hxx>
 #include <BRepGProp.hxx>
 #include <BRepOffsetAPI_MakePipeShell.hxx>
+#include <BRepPrimAPI_MakeSphere.hxx>
 #include <BRepTools.hxx>
 #include <BRepTools_WireExplorer.hxx>
 #include <GC_MakeArcOfCircle.hxx>
@@ -222,11 +223,11 @@ TopoDS_Wire buildExtendedOpenSpine(const TopoDS_Wire& spine, double extMm)
 
 TopoDS_Shape buildPipeSolid(const TopoDS_Wire& spine, const TopoDS_Wire& profileWire, bool withCorrection)
 {
-    const BRepBuilderAPI_TransitionMode modes[2] = {BRepBuilderAPI_RoundCorner, BRepBuilderAPI_RightCorner};
-    for (const auto tm : modes) {
+    auto trySweep = [&](bool discreteMode, BRepBuilderAPI_TransitionMode tm) -> TopoDS_Shape {
         try {
             BRepOffsetAPI_MakePipeShell pipe(spine);
-            pipe.SetMode(Standard_False);
+            if (discreteMode) pipe.SetDiscreteMode();
+            else pipe.SetMode(Standard_False);
             pipe.SetTransitionMode(tm);
             pipe.Add(profileWire, Standard_False, withCorrection ? Standard_True : Standard_False);
             pipe.Build();
@@ -236,8 +237,76 @@ TopoDS_Shape buildPipeSolid(const TopoDS_Wire& spine, const TopoDS_Wire& profile
             }
         } catch (const Standard_Failure&) {
         }
+        return TopoDS_Shape();
+    };
+
+    const BRepBuilderAPI_TransitionMode modes[3] = {
+        BRepBuilderAPI_RoundCorner, BRepBuilderAPI_RightCorner, BRepBuilderAPI_Transformed
+    };
+    for (int i = 0; i < 2; ++i) {
+        if (TopoDS_Shape s = trySweep(false, modes[i]); !s.IsNull()) return s;
+    }
+    if (TopoDS_Shape s = trySweep(false, modes[2]); !s.IsNull()) return s;
+    for (const auto tm : modes) {
+        if (TopoDS_Shape s = trySweep(true, tm); !s.IsNull()) return s;
     }
     return TopoDS_Shape();
+}
+
+TopoDS_Shape buildPiecewiseCircularPipeSolid(const TopoDS_Wire& spine, double rOut)
+{
+    // Exact round-corner Minkowski fallback for multi-edge 3D non-planar sharp-corner spines
+    // where BRepOffsetAPI_MakePipeShell cannot join 3D non-coplanar C0 corners directly.
+    std::vector<TopoDS_Edge> edges;
+    for (BRepTools_WireExplorer we(spine); we.More(); we.Next()) edges.push_back(we.Current());
+    if (edges.size() < 2ULL) return TopoDS_Shape();
+
+    TopTools_ListOfShape solids;
+    std::vector<gp_Pnt> cornerPts;
+    for (size_t i = 0; i < edges.size(); ++i) {
+        BRepBuilderAPI_MakeWire mw(edges[i]);
+        if (!mw.IsDone()) return TopoDS_Shape();
+        const TopoDS_Wire ew = mw.Wire();
+        gp_Pnt p0, p1;
+        gp_Dir t0, t1;
+        if (!spineStartPointAndTangent(ew, p0, t0) || !spineEndPointAndTangent(ew, p1, t1)) return TopoDS_Shape();
+        BRepBuilderAPI_MakeEdge ce(gp_Circ(gp_Ax2(p0, t0), rOut));
+        if (!ce.IsDone()) return TopoDS_Shape();
+        TopoDS_Wire pw = BRepBuilderAPI_MakeWire(ce.Edge()).Wire();
+        TopoDS_Shape seg = buildPipeSolid(ew, pw, true);
+        if (seg.IsNull()) return TopoDS_Shape();
+        solids.Append(seg);
+        if (i + 1ULL < edges.size()) cornerPts.push_back(p1);
+    }
+    gp_Pnt sP, eP; gp_Dir sT, eT;
+    if (spineStartPointAndTangent(spine, sP, sT) && spineEndPointAndTangent(spine, eP, eT) &&
+        sP.Distance(eP) <= 1e-2 && sT.Dot(eT) < 0.999) {
+        cornerPts.push_back(sP);
+    }
+    for (const auto& cp : cornerPts) {
+        BRepPrimAPI_MakeSphere sph(cp, rOut);
+        sph.Build();
+        if (!sph.IsDone()) return TopoDS_Shape();
+        solids.Append(sph.Shape());
+    }
+
+    TopoDS_Shape acc = solids.First();
+    solids.RemoveFirst();
+    while (!solids.IsEmpty()) {
+        BRepAlgoAPI_Fuse fuse;
+        TopTools_ListOfShape a, t;
+        a.Append(acc);
+        t.Append(solids.First());
+        solids.RemoveFirst();
+        fuse.SetArguments(a);
+        fuse.SetTools(t);
+        fuse.SetFuzzyValue(1e-3);
+        fuse.SetNonDestructive(Standard_True);
+        fuse.Build();
+        if (!fuse.IsDone()) return TopoDS_Shape();
+        acc = fuse.Shape();
+    }
+    return validateOrFixSolid(acc) ? acc : TopoDS_Shape();
 }
 
 } // namespace
@@ -360,6 +429,9 @@ bool SweepFeature::recompute()
             BRepBuilderAPI_MakeEdge outerCircEdge(gp_Circ(gp_Ax2(p0, t0), rOut));
             TopoDS_Wire outerProfWire = BRepBuilderAPI_MakeWire(outerCircEdge.Edge()).Wire();
             candidate = buildPipeSolid(spineWire, outerProfWire, true);
+            if (candidate.IsNull()) {
+                candidate = buildPiecewiseCircularPipeSolid(spineWire, rOut);
+            }
             if (candidate.IsNull()) {
                 m_errorMessage = QStringLiteral("ERR_SWEEP_SELF_INTERSECT: Circular sweep failed along path.");
                 m_isDirty = false;

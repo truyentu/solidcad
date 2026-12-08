@@ -406,3 +406,178 @@ set_tests_properties(SurfaceWasmParityTest PROPERTIES
     RESOURCE_LOCK "AI_SANDBOX_BENCHMARK"
     TIMEOUT 420
 )
+
+# --- Wave 2 W2-S1: Extended Primitives, Align Geom, Deformers & Quadize (GB-SF-W2-01..04, NEG-01) ---
+add_executable(test_sf_w2_s1_prim_align_deform
+    Unit/test_sf_w2_s1_prim_align_deform.cpp
+)
+target_link_libraries(test_sf_w2_s1_prim_align_deform
+    PRIVATE
+        TubeCAD.SubDCore
+        TubeCAD.Scan
+        Eigen3::Eigen
+)
+target_compile_definitions(test_sf_w2_s1_prim_align_deform PRIVATE NOMINMAX _USE_MATH_DEFINES)
+set_target_properties(test_sf_w2_s1_prim_align_deform PROPERTIES
+    CXX_STANDARD 17
+    CXX_STANDARD_REQUIRED ON
+    AUTOMOC OFF
+    MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL"
+)
+add_test(NAME SubDWave2PrimAlignDeformTest COMMAND test_sf_w2_s1_prim_align_deform)
+
+# --- Wave 2 W2-S2: Multi-Res Local-Frame LOD, Power Shell 5.0 & Dimension-Driven Sub-D (GB-SF-W2-05..07, NEG-02..03) ---
+add_executable(test_sf_w2_s2_lod_powershell_dim
+    Unit/test_sf_w2_s2_lod_powershell_dim.cpp
+)
+target_link_libraries(test_sf_w2_s2_lod_powershell_dim
+    PRIVATE
+        TubeCAD.SubDCore
+        TubeCAD.Scan
+        Eigen3::Eigen
+)
+target_compile_definitions(test_sf_w2_s2_lod_powershell_dim
+    PRIVATE
+        NOMINMAX
+        _USE_MATH_DEFINES
+        REPO_ROOT_DIR="${CMAKE_SOURCE_DIR}"
+)
+set_target_properties(test_sf_w2_s2_lod_powershell_dim PROPERTIES
+    CXX_STANDARD 17
+    CXX_STANDARD_REQUIRED ON
+    AUTOMOC OFF
+    MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL"
+)
+add_test(NAME SubDWave2LodPowerShellDimTest COMMAND test_sf_w2_s2_lod_powershell_dim)
+
+# --- Wave 2 W2-S3: Layer 2 G2 Curvature Match, SubD3DCurveFeature -> Sweep, .tcproj v3 wave2Ext & Oracles (GB-SF-W2-08..10, NEG-04) ---
+add_executable(test_sf_w2_s3_g2_curve3d_persist
+    Unit/test_sf_w2_s3_g2_curve3d_persist.cpp
+)
+target_link_libraries(test_sf_w2_s3_g2_curve3d_persist
+    PRIVATE
+        TubeCAD.Workspace
+        TubeCAD.Model
+        TubeCAD.SurfaceBRep
+        TubeCAD.SubDCore
+        TubeCAD.Scan
+        Qt6::Core
+        Eigen3::Eigen
+)
+target_compile_definitions(test_sf_w2_s3_g2_curve3d_persist PRIVATE NOMINMAX _USE_MATH_DEFINES)
+set_target_properties(test_sf_w2_s3_g2_curve3d_persist PROPERTIES
+    CXX_STANDARD 17
+    CXX_STANDARD_REQUIRED ON
+    AUTOMOC OFF
+    MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL"
+)
+add_test(NAME SurfaceWave2G2CurvePersistTest COMMAND test_sf_w2_s3_g2_curve3d_persist)
+
+# --- Wave 2 W2-S4: Desktop UI, 5 Wave 2 Tools, 3D Curve Overlay, 0 px^2 Overlap & Live Controller (GB-SF-W2-11) ---
+add_executable(test_sf_w2_s4_ui_and_tools
+    Unit/test_sf_w2_s4_ui_and_tools.cpp
+    ${CMAKE_SOURCE_DIR}/src/app/ModernRibbonSpecs.cpp
+    ${CMAKE_SOURCE_DIR}/src/app/SheetMetalRibbonSpecs.cpp
+    ${CMAKE_SOURCE_DIR}/src/app/SpatialCopilotOverlays.cpp
+    ${CMAKE_SOURCE_DIR}/src/app/SpatialCopilotOverlays.h
+    ${CMAKE_SOURCE_DIR}/src/app/SubDAsyncConvertWorker.cpp
+    ${CMAKE_SOURCE_DIR}/src/app/SubDAsyncConvertWorker.h
+    ${CMAKE_SOURCE_DIR}/src/app/SurfaceRibbonSpecs.cpp
+    ${CMAKE_SOURCE_DIR}/src/app/SurfaceSubDEventFilter.cpp
+    ${CMAKE_SOURCE_DIR}/src/app/SurfaceSubDEventFilter.h
+    ${CMAKE_SOURCE_DIR}/src/app/SurfaceSubDModelingCards.cpp
+    ${CMAKE_SOURCE_DIR}/src/app/SurfaceSubDModelingCards.h
+    ${CMAKE_SOURCE_DIR}/src/app/SurfaceWorkflowCards.cpp
+    ${CMAKE_SOURCE_DIR}/src/app/SurfaceWorkflowCards.h
+    ${CMAKE_SOURCE_DIR}/src/app/SurfaceWave2Cards.cpp
+    ${CMAKE_SOURCE_DIR}/src/app/SurfaceWave2Cards.h
+    ${CMAKE_SOURCE_DIR}/src/app/SurfaceWave2Controller.cpp
+    ${CMAKE_SOURCE_DIR}/src/app/SurfaceWave2ControllerOps.cpp
+    ${CMAKE_SOURCE_DIR}/src/app/SurfaceWave2Controller.h
+    ${CMAKE_SOURCE_DIR}/src/viewer/SubDCageOverlay.cpp
+    ${CMAKE_SOURCE_DIR}/src/viewer/SurfaceAnalysisOverlay.cpp
+    ${CMAKE_SOURCE_DIR}/src/viewer/Surface3DCurveOverlay.cpp
+)
+target_include_directories(test_sf_w2_s4_ui_and_tools PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/app)
+target_link_libraries(test_sf_w2_s4_ui_and_tools
+    PRIVATE
+        TubeCAD.UI
+        TubeCAD.SurfaceTools
+        TubeCAD.SolidTools
+        TubeCAD.Workspace
+        TubeCAD.Model
+        TubeCAD.SurfaceBRep
+        TubeCAD.SubDCore
+        TubeCAD.Scan
+        ${VTK_LIBRARIES}
+        Qt6::Core
+        Qt6::Gui
+        Qt6::Widgets
+        Qt6::OpenGLWidgets
+        Eigen3::Eigen
+)
+target_compile_definitions(test_sf_w2_s4_ui_and_tools PRIVATE NOMINMAX _USE_MATH_DEFINES TUBECAD_NEW_MODEL=1 TUBECAD_HAS_FUSION_SHELL=1)
+set_target_properties(test_sf_w2_s4_ui_and_tools PROPERTIES
+    CXX_STANDARD 17
+    CXX_STANDARD_REQUIRED ON
+    AUTOMOC ON
+    MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL"
+)
+add_test(NAME SurfaceWave2UiAndToolsTest COMMAND test_sf_w2_s4_ui_and_tools)
+
+# --- Wave 2 W2-S5: Dual-Edition WASM, Workspace RPC, Lockstep TubeScript v5 & Eval v5 (GB-SF-W2-12) ---
+add_executable(test_sf_w2_s5_wasm_copilot_parity
+    Unit/test_sf_w2_s5_wasm_copilot_parity.cpp
+)
+target_link_libraries(test_sf_w2_s5_wasm_copilot_parity
+    PRIVATE
+        TubeCAD.Workspace
+        TubeCAD.Model
+        TubeCAD.SurfaceBRep
+        TubeCAD.SubDCore
+        TubeCAD.Scan
+        Qt6::Core
+        Eigen3::Eigen
+)
+target_compile_definitions(test_sf_w2_s5_wasm_copilot_parity
+    PRIVATE
+        NOMINMAX
+        _USE_MATH_DEFINES
+        REPO_ROOT_DIR="${CMAKE_SOURCE_DIR}"
+        TUBECAD_WORKER_EXE="$<TARGET_FILE:tubecad_worker>"
+)
+set_target_properties(test_sf_w2_s5_wasm_copilot_parity PROPERTIES
+    CXX_STANDARD 17
+    CXX_STANDARD_REQUIRED ON
+    MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL"
+)
+add_test(NAME SurfaceWave2WasmParityTest COMMAND test_sf_w2_s5_wasm_copilot_parity)
+set_tests_properties(SurfaceWave2WasmParityTest PROPERTIES
+    LABELS "AI_REPLAY"
+    RESOURCE_LOCK "AI_SANDBOX_BENCHMARK"
+    TIMEOUT 420
+)
+
+# --- Web-P4 W4-S0: Layer 2 Interactive Micro-Bridge (FoldSim, ConvertSolid/UnfoldRAM, GetCage, SubDCageEdit) ---
+add_executable(test_web_p4_interactive_bridge
+    Unit/test_web_p4_interactive_bridge.cpp
+)
+target_link_libraries(test_web_p4_interactive_bridge
+    PRIVATE
+        TubeCAD.Workspace
+        TubeCAD.Model
+        TubeCAD.SheetMetalCore
+        TubeCAD.SurfaceBRep
+        TubeCAD.SubDCore
+        TubeCAD.Scan
+        Qt6::Core
+        Eigen3::Eigen
+)
+target_compile_definitions(test_web_p4_interactive_bridge PRIVATE NOMINMAX _USE_MATH_DEFINES)
+set_target_properties(test_web_p4_interactive_bridge PROPERTIES
+    CXX_STANDARD 17
+    CXX_STANDARD_REQUIRED ON
+    AUTOMOC OFF
+    MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL"
+)
+add_test(NAME WebP4InteractiveBridgeTest COMMAND test_web_p4_interactive_bridge)

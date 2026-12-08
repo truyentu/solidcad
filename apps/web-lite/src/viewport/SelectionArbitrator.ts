@@ -22,6 +22,9 @@ export interface PickQueryContext {
   readonly lockStl: boolean;
   readonly hiddenHandles: ReadonlySet<string>;
   readonly gizmoPicker?: (raycaster: THREE.Raycaster) => PickedSceneEntity | null;
+  readonly cagePicker?: (
+    ray: THREE.Ray, pv: ArrayLike<number>, vpW: number, vpH: number, screenX: number, screenY: number
+  ) => PickedSceneEntity | null;
 }
 
 const POINT_SNAP_PX = 10.0;
@@ -57,6 +60,10 @@ export class SelectionArbitrator {
     if ((ctx.mask & SelectionCategoryMask.Gizmo) !== 0 && ctx.gizmoPicker) {
       const gHit = ctx.gizmoPicker(this.raycaster);
       if (gHit) return gHit;
+    }
+    if (ctx.cagePicker) {
+      const cageHit = ctx.cagePicker(ray, pv, vpW, vpH, ctx.screenX, ctx.screenY);
+      if (cageHit) return cageHit;
     }
 
     const skipConsumedSkIn3D = (ctx.mask & SelectionCategoryMask.SolidBody) !== 0;

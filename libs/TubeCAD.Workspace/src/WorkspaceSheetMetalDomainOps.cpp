@@ -1,6 +1,7 @@
 // libs/TubeCAD.Workspace/src/WorkspaceSheetMetalDomainOps.cpp
 // Internal Layer 2 reversible Sheet Metal WorkspaceDomainOp executor & geometric digest (ZERO VTK/QtGui).
 #include "WorkspaceSheetMetalDomainOps.h"
+#include "WorkspaceSheetMetalWebExtOps.h"
 
 #include <TubeCAD/SheetMetalCore/BaseFlangeBuilder.h>
 #include <TubeCAD/SheetMetalCore/BendGraphUnfolder.h>
@@ -501,17 +502,10 @@ bool executeSheetMetalDomainOp(CadWorkspaceDocument& ws,
         return true;
     }
 
-    if (domainTypeId == QLatin1String("sheet.unfold_step")) {
-        const QString stepPath = bag.stringOr(QStringLiteral("stepFilePath"));
-        StepUnfoldOptions uo;
-        uo.fallbackRule = sm.ruleCatalog().activeRule();
-        const StepUnfoldResult r = BendGraphUnfolder::recognizeAndUnfoldStepFile(stepPath, uo);
-        if (!r.valid) { if (errorOut) *errorOut = r.errorCode + QStringLiteral(": ") + r.errorMessage; return false; }
-        SheetMetalPart rec = r.recognizedPart;
-        rec.id = sm.allocatePartId();
-        sm.addPart(std::move(rec));
-        bag.setInt(QStringLiteral("assignedPartId"), sm.parts().back().id);
-        return true;
+    if (domainTypeId == QLatin1String("sheet.convert_solid") ||
+        domainTypeId == QLatin1String("sheet.unfold_step")) {
+        bool extHandled = false;
+        return executeSheetMetalWebExtDomainOp(ws, domainTypeId, name, bag, errorOut, extHandled);
     }
 
     if (domainTypeId == QLatin1String("sheet.export_dxf")) {

@@ -3,6 +3,7 @@
 #include <TubeCAD/Workspace/SandboxRpcEngine.h>
 #include "SandboxRpcCadTools.h"
 #include "SandboxRpcSurfaceTools.h"
+#include "SandboxRpcWebP4Bridge.h"
 
 #include <TubeCAD/Model/Parametric/IFeatureDefinition.h>
 #include <TubeCAD/Workspace/BRepTopologyExtractor.h>
@@ -387,6 +388,9 @@ QJsonObject SandboxRpcServer::dispatchMethod(const QString& method,
     auto validateFn = [this](const QString& p, QString* e) { return validateHostPathAccess(p, e); };
     auto resolveFn = [this](const QString& p) { return resolveHostPath(p); };
     bool cadToolHandled = false;
+    if (method == QLatin1String("cad.sheet_fold_sim") || method == QLatin1String("cad.surface_get_cage")) {
+        return detail::dispatchSandboxWebP4Rpc(m_workspace, method, params, m_currentRpcRequestId, &m_pendingBinaryAttachment, outRpcErrorCode, &m_currentAppErrorCode, outErrorMsg);
+    }
     if (method.startsWith(QLatin1String("cad.surface_"))) {
         QJsonObject surfOut = detail::dispatchSandboxSurfaceToolRpc(
             m_workspace, method, params, m_hostFsRestricted, validateFn, resolveFn,

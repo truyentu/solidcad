@@ -221,7 +221,7 @@ bool deserializeFeatures(const QJsonArray& featuresArray, PartDocument& doc, QSt
 {
     std::vector<QString> localWarnings;
     auto& warnings = outWarnings ? *outWarnings : localWarnings;
-    struct PendingLink { IFeature* feat = nullptr; int id1 = -1; int id2 = -1; bool isBinary = false; std::vector<int> extraIds; };
+    struct PendingLink { IFeature* feat = nullptr; int id1 = -1; int id2 = -1; bool isBinary = false; std::vector<int> extraIds; bool isSweepPath = false; };
     std::vector<PendingLink> pendingLinks;
     std::vector<std::unique_ptr<IFeature>> created;
     std::unordered_map<int, IFeature*> featById;
@@ -412,12 +412,16 @@ bool deserializeFeatures(const QJsonArray& featuresArray, PartDocument& doc, QSt
             int pendingTargetId = -1;
             if (!deserializeAdvancedFeature(ftype, fid, fo, doc, feat, pendingTargetId, errorOut)) return false;
             if (pendingTargetId >= 0) pendingLinks.push_back({feat.get(), pendingTargetId, -1, false});
+            if (ftype == QLatin1String("SweepFeature")) {
+                const int psId = fo.value(QStringLiteral("pathSourceBodyFeatureId")).toInt(-1);
+                if (psId > 0) pendingLinks.push_back({feat.get(), psId, -1, false, {}, true});
+            }
         } else if (ftype == QLatin1String("ReferencePlaneFeature") ||
                    ftype == QLatin1String("ReferenceAxisFeature") ||
                    ftype == QLatin1String("ReferencePointFeature")) {
             if (!deserializeDatumFeature(ftype, fid, fo, doc, feat, errorOut)) return false;
         } else if (ftype == QLatin1String("SubDSurfaceFeature") || ftype == QLatin1String("SurfaceTrimFeature") ||
-                   ftype == QLatin1String("SplitPanelsFeature")) {
+                   ftype == QLatin1String("SplitPanelsFeature") || ftype == QLatin1String("SubD3DCurveFeature")) {
             int pendingTargetId = -1;
             if (!deserializeSurfaceFeature(ftype, fid, fo, doc, feat, pendingTargetId, warnings, errorOut)) return false;
             if (pendingTargetId >= 0) pendingLinks.push_back({feat.get(), pendingTargetId, -1, false});
@@ -492,11 +496,16 @@ bool deserializeFeatures(const QJsonArray& featuresArray, PartDocument& doc, QSt
         } else if (auto* rib = dynamic_cast<RibFeature*>(link.feat)) {
             rib->setTargetBody(f1);
         } else if (auto* sw = dynamic_cast<SweepFeature*>(link.feat)) {
-            sw->setMergeTargetFeature(f1);
+            if (link.isSweepPath) sw->setPathEdgeRefs(sw->pathEdgeRefs(), f1);
+            else sw->setMergeTargetFeature(f1);
         } else if (auto* lf = dynamic_cast<LoftFeature*>(link.feat)) {
             lf->setMergeTargetFeature(f1);
         } else {
-            if (!linkSurfaceFeatureTarget(link.feat, f1)) linkModifyFeatureTarget(link.feat, f1);
+            bool surfaceHandled = false;
+            if (!linkSurfaceFeatureTarget(link.feat, f1, &surfaceHandled, errorOut)) {
+                if (surfaceHandled) return false;
+                linkModifyFeatureTarget(link.feat, f1);
+            }
             if (auto* pat = dynamic_cast<Pattern3DFeature*>(link.feat)) {
                 for (int eid : link.extraIds) {
                     if (IFeature* fe = findFeat(eid); fe && eid != fid) {

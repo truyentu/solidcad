@@ -1,9 +1,11 @@
 // apps/web-lite/src/ui/CopilotVaultSettingsDrawer.ts
 // Collapsible BYOK Model, Base URL, API Key, WebCrypto Vault & VQA Options Drawer for CopilotCtrlKPalette (<= 450 lines).
 
+import { probeByokProviderConnection } from '../copilot/ByokConnectionProbe';
 import type { CopilotController } from '../copilot/CopilotController';
 import { validateProviderBaseUrl } from '../copilot/ByokHttpTransport';
-import type { VaultStorageMode } from '../copilot/CopilotTypes';
+import { redactApiKey } from '../copilot/ByokKeyVault';
+import type { ProviderKind, VaultStorageMode } from '../copilot/CopilotTypes';
 
 export class CopilotVaultSettingsDrawer {
   readonly root = document.createElement('div');
@@ -15,27 +17,59 @@ export class CopilotVaultSettingsDrawer {
   private readonly vaultActionBtn = document.createElement('button');
   private readonly forgetKeyBtn = document.createElement('button');
   private readonly vaultStatusSpan = document.createElement('span');
+  private readonly testConnBtn = document.createElement('button');
+  private readonly testConnStatusEl = document.createElement('div');
   private readonly visualQaCheckbox = document.createElement('input');
   private readonly vlmQaCheckbox = document.createElement('input');
   private readonly bestOf2Checkbox = document.createElement('input');
 
   private opened = false;
   private pendingStorageMode: VaultStorageMode | null = null;
+  private probeAbort: AbortController | null = null;
+  private probeGen = 0;
+  private lastProviderKind: ProviderKind;
 
   constructor(private readonly copilot: CopilotController) {
+    this.lastProviderKind = copilot.config.value.providerKind;
     this.root.className = 'tc-cp-settings-drawer';
     this.root.setAttribute('data-testid', 'copilot-settings-drawer');
     this.buildDom();
   }
 
+  cancelConnectionProbe(clearStatus = false): void {
+    this.probeGen++;
+    if (this.probeAbort) {
+      this.probeAbort.abort();
+      this.probeAbort = null;
+    }
+    this.testConnBtn.disabled = false;
+    this.testConnBtn.textContent = '🔌 Test Connection';
+    if (clearStatus) {
+      this.testConnStatusEl.textContent = '';
+      this.testConnStatusEl.className = 'tc-cp-probe-status';
+    }
+  }
+
   setOpen(open: boolean): void {
     this.opened = open;
+    if (!open) {
+      this.apiKeyInput.type = 'password';
+      this.cancelConnectionProbe(false);
+    }
     this.sync();
   }
 
   toggleOpen(): void {
     this.opened = !this.opened;
+    if (!this.opened) {
+      this.apiKeyInput.type = 'password';
+      this.cancelConnectionProbe(false);
+    }
     this.sync();
+  }
+
+  private redactUiText(text: string): string {
+    return redactApiKey(text, [...this.copilot.vault.getAllActiveKeyValues(), this.apiKeyInput.value]);
   }
 
   private buildDom(): void {
@@ -55,7 +89,10 @@ export class CopilotVaultSettingsDrawer {
     urlWrap.textContent = 'Endpoint Base URL (Direct Browser BYOK)';
     this.baseUrlInput.className = 'tc-cp-input';
     this.baseUrlInput.setAttribute('data-testid', 'input-copilot-base-url');
-    this.baseUrlInput.onchange = () => this.copilot.updateConfig({ baseUrl: this.baseUrlInput.value.trim() });
+    this.baseUrlInput.onchange = () => {
+      this.cancelConnectionProbe(true);
+      this.copilot.updateConfig({ baseUrl: this.baseUrlInput.value.trim() });
+    };
     urlWrap.appendChild(this.baseUrlInput);
 
     const keyWrap = document.createElement('label');
@@ -82,7 +119,7 @@ export class CopilotVaultSettingsDrawer {
             this.syncControlsVisibility(true);
             this.vaultStatusSpan.textContent = '✓ Key saved (device-bound-idb)';
           })
-          .catch((e) => { this.vaultStatusSpan.textContent = e instanceof Error ? e.message : String(e); });
+          .catch((e) => { this.vaultStatusSpan.textContent = this.redactUiText(e instanceof Error ? e.message : String(e)); });
       }
     };
     const showBtn = document.createElement('button');
@@ -136,6 +173,7 @@ export class CopilotVaultSettingsDrawer {
     this.forgetKeyBtn.textContent = '🗑 Forget Key';
     this.forgetKeyBtn.setAttribute('data-testid', 'btn-forget-key');
     this.forgetKeyBtn.onclick = async () => {
+      this.cancelConnectionProbe(true);
       await this.copilot.vault.forgetKeys();
       this.pendingStorageMode = null;
       this.apiKeyInput.value = '';
@@ -149,6 +187,18 @@ export class CopilotVaultSettingsDrawer {
     this.vaultStatusSpan.style.color = 'var(--tc-text-muted)';
     this.vaultStatusSpan.setAttribute('data-testid', 'vault-status-text');
     vaultRow.append(this.passphraseInput, this.vaultActionBtn, this.forgetKeyBtn, this.vaultStatusSpan);
+
+    const probeRow = document.createElement('div');
+    probeRow.className = 'tc-cp-probe-row';
+    this.testConnBtn.type = 'button';
+    this.testConnBtn.className = 'tc-ghost-btn tc-cp-probe-btn';
+    this.testConnBtn.textContent = '🔌 Test Connection';
+    this.testConnBtn.setAttribute('data-testid', 'btn-copilot-test-conn');
+    this.testConnBtn.onclick = () => void this.runConnectionProbe();
+
+    this.testConnStatusEl.className = 'tc-cp-probe-status';
+    this.testConnStatusEl.setAttribute('data-testid', 'copilot-test-conn-status');
+    probeRow.append(this.testConnBtn, this.testConnStatusEl);
 
     const optRow = document.createElement('div');
     optRow.className = 'tc-cp-row-inline';
@@ -177,7 +227,53 @@ export class CopilotVaultSettingsDrawer {
       mkChk(this.bestOf2Checkbox, 'Best-of-2')
     );
 
-    this.root.append(grid, vaultRow, optRow);
+    this.root.append(grid, vaultRow, probeRow, optRow);
+  }
+
+  private async runConnectionProbe(): Promise<void> {
+    this.cancelConnectionProbe(false);
+    const gen = this.probeGen;
+    const ac = new AbortController();
+    this.probeAbort = ac;
+    this.testConnBtn.disabled = true;
+    this.testConnBtn.textContent = '⏳ Testing...';
+    this.testConnStatusEl.className = 'tc-cp-probe-status pending';
+    this.testConnStatusEl.textContent = 'Probing provider endpoint...';
+
+    const cfg = this.copilot.config.value;
+    const typedUrl = this.baseUrlInput.value.trim();
+    const typedModel = this.modelInput.value.trim();
+    const apiKey = this.copilot.vault.getApiKey(cfg.providerKind);
+    const activeKeys = [...this.copilot.vault.getAllActiveKeyValues(), apiKey, this.apiKeyInput.value];
+
+    try {
+      const res = await probeByokProviderConnection(
+        {
+          providerKind: cfg.providerKind,
+          modelId: typedModel || cfg.modelId,
+          baseUrl: typedUrl || cfg.baseUrl,
+          apiKey,
+        },
+        { signal: ac.signal, activeKeys, timeoutMs: 8000 }
+      );
+      if (gen !== this.probeGen || res.aborted) return;
+      const parts = [res.message];
+      if (res.warning) parts.push(`⚠ ${res.warning}`);
+      if (res.corsHelpCommand) parts.push(`CORS: ${res.corsHelpCommand}`);
+      this.testConnStatusEl.className = `tc-cp-probe-status ${res.ok ? 'ok' : 'err'}`;
+      this.testConnStatusEl.textContent = redactApiKey(parts.join(' · '), activeKeys);
+    } catch (err) {
+      if (gen !== this.probeGen || ac.signal.aborted) return;
+      const safeErr = redactApiKey(err instanceof Error ? err.message : String(err), activeKeys);
+      this.testConnStatusEl.className = 'tc-cp-probe-status err';
+      this.testConnStatusEl.textContent = `✕ ${safeErr}`;
+    } finally {
+      if (gen === this.probeGen) {
+        this.probeAbort = null;
+        this.testConnBtn.disabled = false;
+        this.testConnBtn.textContent = '🔌 Test Connection';
+      }
+    }
   }
 
   private onStorageModeChange(): void {
@@ -195,7 +291,7 @@ export class CopilotVaultSettingsDrawer {
           this.syncControlsVisibility(true);
           this.vaultStatusSpan.textContent = '✓ Saved Device-Bound IndexedDB Vault (device-bound-idb)';
         })
-        .catch((e) => { this.vaultStatusSpan.textContent = e instanceof Error ? e.message : String(e); });
+        .catch((e) => { this.vaultStatusSpan.textContent = this.redactUiText(e instanceof Error ? e.message : String(e)); });
     } else {
       this.pendingStorageMode = mode;
     }
@@ -214,7 +310,7 @@ export class CopilotVaultSettingsDrawer {
         this.vaultStatusSpan.textContent = '✓ Saved Device-Bound IndexedDB Vault (device-bound-idb)';
       } catch (err) {
         this.syncControlsVisibility(true);
-        this.vaultStatusSpan.textContent = err instanceof Error ? err.message : String(err);
+        this.vaultStatusSpan.textContent = this.redactUiText(err instanceof Error ? err.message : String(err));
       }
       return;
     }
@@ -237,12 +333,18 @@ export class CopilotVaultSettingsDrawer {
       this.vaultStatusSpan.textContent = '✓ Saved AES-GCM Encrypted Vault';
     } catch (err) {
       this.syncControlsVisibility(true);
-      this.vaultStatusSpan.textContent = err instanceof Error ? err.message : String(err);
+      this.vaultStatusSpan.textContent = this.redactUiText(err instanceof Error ? err.message : String(err));
     }
   }
 
   sync(): void {
     const c = this.copilot.config.value;
+    if (c.providerKind !== this.lastProviderKind) {
+      this.lastProviderKind = c.providerKind;
+      this.apiKeyInput.value = '';
+      this.apiKeyInput.type = 'password';
+      this.cancelConnectionProbe(true);
+    }
     this.modelInput.value = c.modelId;
     this.baseUrlInput.value = c.baseUrl;
     const hasKey = this.copilot.vault.hasApiKey(c.providerKind);
@@ -274,7 +376,7 @@ export class CopilotVaultSettingsDrawer {
     const hasKey = this.copilot.vault.hasApiKey(c.providerKind);
     const urlCheck = validateProviderBaseUrl(c.providerKind, c.baseUrl);
     if (!urlCheck.ok && urlCheck.error) {
-      this.vaultStatusSpan.textContent = `⚠ ${urlCheck.error}`;
+      this.vaultStatusSpan.textContent = this.redactUiText(`⚠ ${urlCheck.error}`);
       return;
     }
     if (urlCheck.warning) {

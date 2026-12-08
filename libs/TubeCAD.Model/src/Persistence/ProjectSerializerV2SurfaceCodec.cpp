@@ -4,9 +4,11 @@
 #include "ProjectSerializerV2Codec.h"
 #include "ProjectSerializerV2SurfaceCageCodec.h"
 #include "ProjectSerializerV2SurfaceRecipesCodec.h"
+#include "ProjectSerializerV2SurfaceWave2Codec.h"
 
 #include <TubeCAD/Model/Documents/PartDocument.h>
 #include <TubeCAD/Model/Features/SplitPanelsFeature.h>
+#include <TubeCAD/Model/Features/SubD3DCurveFeature.h>
 #include <TubeCAD/Model/Features/SubDSurfaceFeature.h>
 #include <TubeCAD/Model/Features/SurfaceTrimFeature.h>
 #include <TubeCAD/Model/Sketch/Sketch.h>
@@ -117,6 +119,8 @@ bool serializeSurfaceFeature(const IFeature& feature, bool embedCachedBrepZ, QJs
             };
         }
 
+        serializeSurfaceWave2Ext(subd->wave2Ext(), obj);
+
         if (embedCachedBrepZ && subd->hasShape()) {
             QString brepB64;
             if (encodeCachedBrepZ(subd->shape(), brepB64)) {
@@ -174,6 +178,10 @@ bool serializeSurfaceFeature(const IFeature& feature, bool embedCachedBrepZ, QJs
             });
         }
         if (!prevArr.isEmpty()) obj[QStringLiteral("previousPanels")] = prevArr;
+        return true;
+    }
+    if (const auto* crv = dynamic_cast<const SubD3DCurveFeature*>(&feature)) {
+        serializeSubD3DCurveFeature(*crv, obj);
         return true;
     }
     return false;
@@ -254,6 +262,10 @@ bool deserializeSurfaceFeature(
             if (jsonToVec3(waObj.value(QStringLiteral("chassisOrigin")), cx, cy, cz)) wa.chassisOrigin = {cx, cy, cz};
             subd->setWheelArchParams(wa);
         }
+
+        SubDWave2ExtState w2Ext;
+        if (!deserializeSurfaceWave2Ext(fo, w2Ext, errorOut)) return false;
+        if (w2Ext.hasAnyWave2Data()) subd->setWave2Ext(w2Ext);
 
         // Validate optional embedded cachedBrepZ with strict SHA-256 + streaming zip-bomb + BRepCheck + 100% provenance guard
         if (fo.contains(QStringLiteral("cachedBrepZ"))) {
@@ -366,18 +378,38 @@ bool deserializeSurfaceFeature(
         return true;
     }
 
+    if (ftype == QLatin1String("SubD3DCurveFeature")) {
+        return deserializeSubD3DCurveFeature(fid, fo, outFeat, outPendingTargetId, errorOut);
+    }
+
     return false;
 }
 
-bool linkSurfaceFeatureTarget(IFeature* feat, IFeature* target)
+bool linkSurfaceFeatureTarget(IFeature* feat, IFeature* target, bool* outHandled, QString* errorOut)
 {
+    if (outHandled) *outHandled = false;
     if (!feat) return false;
     if (auto* trim = dynamic_cast<SurfaceTrimFeature*>(feat)) {
+        if (outHandled) *outHandled = true;
         trim->setTargetBody(target);
         return true;
     }
     if (auto* sp = dynamic_cast<SplitPanelsFeature*>(feat)) {
+        if (outHandled) *outHandled = true;
         sp->setTargetBody(target);
+        return true;
+    }
+    if (auto* crv = dynamic_cast<SubD3DCurveFeature*>(feat)) {
+        if (outHandled) *outHandled = true;
+        auto* srcSubd = dynamic_cast<SubDSurfaceFeature*>(target);
+        if (!srcSubd) {
+            if (errorOut) {
+                *errorOut = QStringLiteral("SubD3DCurveFeature %1 references non-SubDSurfaceFeature target %2.")
+                    .arg(crv->id()).arg(target ? target->id() : -1);
+            }
+            return false;
+        }
+        crv->setSourceFeature(srcSubd);
         return true;
     }
     return false;

@@ -5,6 +5,7 @@
 #include <TubeCAD/Model/Documents/PartDocument.h>
 #include <TubeCAD/Model/Features/LoftFeature.h>
 #include <TubeCAD/Model/Features/RibFeature.h>
+#include <TubeCAD/Model/Features/SubD3DCurveFeature.h>
 #include <TubeCAD/Model/Features/SweepFeature.h>
 #include <TubeCAD/Model/Sketch/Sketch.h>
 
@@ -42,8 +43,9 @@ public:
         const bool isCirc = bag.stringOr(QStringLiteral("profileMode"), QStringLiteral("SketchProfile")) == QLatin1String("CircularProfile");
         const int pid = bag.objectRefOr(QStringLiteral("profileSketchId"), -1);
         const int qid = bag.objectRefOr(QStringLiteral("pathSketchId"), -1);
-        if (!ctx.partDocument || !ctx.partDocument->sketch(qid)) {
-            return ParamValidation::fail(QStringLiteral("ERR_INVALID_SWEEP_SKETCHES"), QStringLiteral("Sweep requires a valid path Sketch."));
+        const bool hasCurvePath = ctx.partDocument && dynamic_cast<SubD3DCurveFeature*>(ctx.partDocument->feature(qid)) != nullptr;
+        if (!ctx.partDocument || (!ctx.partDocument->sketch(qid) && !hasCurvePath)) {
+            return ParamValidation::fail(QStringLiteral("ERR_INVALID_SWEEP_SKETCHES"), QStringLiteral("Sweep requires a valid path Sketch or SubD3DCurveFeature."));
         }
         if (!isCirc && (!ctx.partDocument->sketch(pid) || pid == qid)) {
             return ParamValidation::fail(QStringLiteral("ERR_INVALID_SWEEP_SKETCHES"), QStringLiteral("Sweep requires distinct valid profile and path Sketches."));
@@ -60,7 +62,13 @@ public:
         sw->setCircularDiameterMm(bag.lengthOr(QStringLiteral("circularDiameterMm"), sw->circularDiameterMm()));
         sw->setThinWallThicknessMm(bag.lengthOr(QStringLiteral("thinWallThicknessMm"), sw->thinWallThicknessMm()));
         if (auto* p = ctx.partDocument->sketch(bag.objectRefOr(QStringLiteral("profileSketchId"), -1))) sw->setProfileSketch(p);
-        if (auto* q = ctx.partDocument->sketch(bag.objectRefOr(QStringLiteral("pathSketchId"), -1))) sw->setPathSketch(q);
+        const int qid = bag.objectRefOr(QStringLiteral("pathSketchId"), -1);
+        if (auto* q = ctx.partDocument->sketch(qid)) {
+            sw->setPathSketch(q);
+        } else if (auto* crv = dynamic_cast<SubD3DCurveFeature*>(ctx.partDocument->feature(qid))) {
+            if (crv->isDirty()) crv->recompute();
+            sw->setPathEdgeRefs(crv->capturePathEdgeRefs(), crv);
+        }
         return true;
     }
 
@@ -74,7 +82,11 @@ public:
         b.setLength(QStringLiteral("circularDiameterMm"), sw->circularDiameterMm());
         b.setLength(QStringLiteral("thinWallThicknessMm"), sw->thinWallThicknessMm());
         b.setObjectRef(QStringLiteral("profileSketchId"), sw->profileSketch() ? sw->profileSketch()->id() : -1);
-        b.setObjectRef(QStringLiteral("pathSketchId"), sw->pathSketch() ? sw->pathSketch()->id() : -1);
+        int pathId = sw->pathSketch() ? sw->pathSketch()->id() : -1;
+        if (pathId < 0 && dynamic_cast<const SubD3DCurveFeature*>(sw->pathSourceBody()) != nullptr) {
+            pathId = sw->pathSourceBody()->id();
+        }
+        b.setObjectRef(QStringLiteral("pathSketchId"), pathId);
         return b;
     }
 

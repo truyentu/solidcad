@@ -9,6 +9,7 @@ import { OpfsProjectStore } from './storage/OpfsProjectStore';
 import { AppShell5Zone } from './ui/AppShell5Zone';
 import './ui/styles/theme-and-layout.css';
 import './ui/styles/copilot.css';
+import './ui/styles/sheet-and-surface.css';
 
 export interface TubeCadWebGlobalHandle {
   readonly ready: boolean;

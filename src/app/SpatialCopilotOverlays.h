@@ -107,6 +107,7 @@ class CopilotCtrlKPaletteWidget : public QFrame {
 
 public:
     explicit CopilotCtrlKPaletteWidget(QWidget* parent = nullptr);
+    ~CopilotCtrlKPaletteWidget() override;
 
     void setContextBadgeText(const QString& text);
     void setBusyState(bool busy, const QString& statusText);
@@ -125,7 +126,9 @@ signals:
     void closeRequested();
 
 protected:
+    void showEvent(QShowEvent* event) override;
     void hideEvent(QHideEvent* event) override;
+    bool eventFilter(QObject* watched, QEvent* event) override;
 
 private:
     QLabel* m_headerLabel = nullptr;
@@ -139,6 +142,8 @@ private:
     bool m_busy = false;
     bool m_darkSky = false;
     bool m_hidDfmHud = false;
+    bool m_siblingFilterInstalled = false;
+    bool m_repositioning = false;
 };
 
 } // namespace TubeCAD

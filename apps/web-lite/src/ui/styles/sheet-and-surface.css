@@ -1,0 +1,1064 @@
+/* apps/web-lite/src/ui/styles/sheet-and-surface.css */
+/* Dual-Theme (Photo Booth & Dark Sky) styles for 7-Tab Ribbon Flyouts, Browser Domain Sections,
+   SheetMetalBendTableDrawer, SheetMetalFoldSimBar & Zero-Overlap Viewport Guards */
+
+/* Keep 7-tab ribbon & toolbar compact and horizontally scrollable at 1024x640 */
+.tc-tab-strip {
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  scrollbar-width: thin;
+}
+
+.tc-tab-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.tc-toolbar-row {
+  scrollbar-width: thin;
+}
+
+.tc-tool-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Fixed Ribbon Flyout Menu (never clipped by toolbar horizontal scroll) */
+.tc-ribbon-flyout-menu {
+  position: fixed;
+  z-index: 95;
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 215px;
+  padding: 5px;
+  border-radius: 7px;
+  background: var(--tc-card-bg);
+  border: 1px solid var(--tc-card-border);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28);
+  color: var(--tc-text-primary);
+  backdrop-filter: blur(8px);
+}
+
+.tc-flyout-item {
+  width: 100%;
+  text-align: left;
+  padding: 6px 9px;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--tc-text-primary);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.tc-flyout-item:hover {
+  background: var(--tc-accent-soft);
+  border-color: var(--tc-accent);
+  color: var(--tc-accent);
+}
+
+/* Browser Domain Sections */
+.tc-tree-empty {
+  padding: 2px 6px;
+  font-size: 11px;
+  color: var(--tc-text-muted);
+}
+
+.tc-tag-warn {
+  background: rgba(217, 119, 6, 0.2);
+  color: var(--tc-warn);
+}
+
+.tc-tree-row.selected .tc-tag {
+  background: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+
+.tc-tree-row.selected .tc-tag-err {
+  background: rgba(239, 68, 68, 0.85);
+  color: #ffffff;
+}
+
+.tc-tree-toggle-btn {
+  width: 100%;
+  text-align: left;
+  margin-bottom: 4px;
+  padding: 4px 7px;
+  border-radius: 4px;
+  border: 1px solid var(--tc-card-border);
+  background: var(--tc-panel-alt);
+  color: var(--tc-text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tc-tree-toggle-btn.active {
+  border-color: var(--tc-danger);
+  background: rgba(239, 68, 68, 0.12);
+  color: var(--tc-text-primary);
+}
+
+/* Anti-Overlap Guard:
+   - Keep Top HUD single-row & clear of ViewCube on 1024x640
+   - Keep FloatingCommandCard strictly below ViewCube (bottom ~114px) and above Bottom Bars (top ~H-56px) */
+.tc-top-hud {
+  max-width: calc(100% - 236px);
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  scrollbar-width: none;
+}
+
+.tc-top-hud > * {
+  flex-shrink: 0;
+}
+
+.tc-command-card {
+  top: 122px;
+  max-height: calc(100% - 190px);
+}
+
+.tc-zone-viewport:has(.tc-heatmap-lut-legend.open) .tc-command-card {
+  max-height: calc(100% - 238px);
+}
+
+/* Lift breadcrumb cleanly above bottom-center bars (FoldSimBar / CopilotGhostBanner) so overlapAreaPx2 === 0 */
+.tc-zone-viewport.tc-has-bottom-bar .tc-breadcrumb-bar {
+  bottom: 62px;
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* W4-S5 Zero-Overlap Guard: Hide On-Canvas Adaptive Mini-Bar while major overlays are active */
+.tc-zone-viewport:has(.tc-copilot-palette.open) .tc-mini-bar,
+.tc-zone-viewport:has(.tc-bend-drawer.open) .tc-mini-bar,
+.tc-zone-viewport:has(.tc-fold-sim-bar.open) .tc-mini-bar,
+.tc-zone-viewport:has(.tc-copilot-ghost-banner.open) .tc-mini-bar {
+  display: none !important;
+}
+
+/* Sheet Metal Bend Table & Press-Brake DFM Drawer (Left-Docked inside Viewport, 0 overlap w/ ViewCube, Card & Bottom Bars) */
+.tc-bend-drawer {
+  position: absolute;
+  top: 52px;
+  left: 12px;
+  width: min(580px, calc(100% - 340px));
+  min-width: 340px;
+  max-height: calc(100% - 150px);
+  display: none;
+  flex-direction: column;
+  background: var(--tc-card-bg);
+  border: 1px solid var(--tc-card-border);
+  border-radius: 8px;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.26);
+  color: var(--tc-text-primary);
+  z-index: 30;
+  overflow: hidden;
+  backdrop-filter: blur(8px);
+}
+
+.tc-bend-drawer.open {
+  display: flex;
+}
+
+.tc-zone-viewport:has(.tc-heatmap-lut-legend.open) .tc-bend-drawer {
+  max-height: calc(100% - 172px);
+}
+
+.tc-bend-drawer-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  background: var(--tc-panel-alt);
+  border-bottom: 1px solid var(--tc-ribbon-border);
+}
+
+.tc-bend-drawer-title {
+  font-weight: 700;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.tc-bend-drawer-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tc-bend-part-select {
+  width: auto;
+  min-width: 110px;
+  max-width: 170px;
+  padding: 2px 6px;
+  font-size: 11.5px;
+}
+
+.tc-bend-close-btn {
+  padding: 2px 7px;
+}
+
+.tc-bend-tab-bar {
+  display: flex;
+  gap: 4px;
+  padding: 5px 10px 0;
+  background: var(--tc-panel-alt);
+  border-bottom: 1px solid var(--tc-ribbon-border);
+}
+
+.tc-bend-tab-btn {
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 5px 5px 0 0;
+  background: transparent;
+  color: var(--tc-text-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tc-bend-tab-btn.active {
+  background: var(--tc-card-bg);
+  color: var(--tc-accent);
+  border-color: var(--tc-ribbon-border);
+}
+
+.tc-bend-summary {
+  padding: 5px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--tc-text-primary);
+  background: var(--tc-accent-soft);
+  border-bottom: 1px solid var(--tc-ribbon-border);
+}
+
+.tc-bend-body {
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 8px 10px;
+}
+
+.tc-bend-empty {
+  padding: 12px 6px;
+  font-size: 12px;
+  color: var(--tc-text-muted);
+}
+
+.tc-bend-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+
+.tc-bend-table th,
+.tc-bend-table td {
+  padding: 4px 4px;
+  border-bottom: 1px solid var(--tc-ribbon-border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.tc-bend-table th {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--tc-text-muted);
+  text-transform: uppercase;
+}
+
+.tc-bend-cell-inp {
+  width: 46px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  border: 1px solid var(--tc-card-border);
+  background: var(--tc-input-bg);
+  color: var(--tc-text-primary);
+  font-size: 11px;
+  user-select: text;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.tc-bend-cell-inp::-webkit-outer-spin-button,
+.tc-bend-cell-inp::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.tc-bend-seq-inp {
+  width: 34px;
+}
+
+.tc-bend-apply-btn {
+  padding: 2px 6px;
+  font-size: 11px;
+}
+
+.tc-dir-up {
+  color: var(--tc-sketch-green);
+  font-weight: 700;
+}
+
+.tc-dir-down {
+  color: var(--tc-warn);
+  font-weight: 700;
+}
+
+.tc-dfm-rules-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+
+.tc-dfm-rule-pill {
+  padding: 4px 7px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid var(--tc-card-border);
+}
+
+.tc-dfm-rule-pill.ok {
+  background: rgba(22, 163, 74, 0.14);
+  color: var(--tc-sketch-green);
+  border-color: rgba(22, 163, 74, 0.4);
+}
+
+.tc-dfm-rule-pill.warn {
+  background: rgba(217, 119, 6, 0.14);
+  color: var(--tc-warn);
+  border-color: rgba(217, 119, 6, 0.45);
+}
+
+.tc-dfm-rule-pill.err {
+  background: rgba(220, 38, 38, 0.15);
+  color: var(--tc-danger);
+  border-color: rgba(220, 38, 38, 0.5);
+}
+
+.tc-dfm-viol-item {
+  width: 100%;
+  text-align: left;
+  margin-bottom: 5px;
+  padding: 6px 8px;
+  border-radius: 5px;
+  border: 1px solid var(--tc-card-border);
+  background: var(--tc-panel-alt);
+  color: var(--tc-text-primary);
+  cursor: pointer;
+}
+
+.tc-dfm-viol-item.err {
+  border-left: 3px solid var(--tc-danger);
+}
+
+.tc-dfm-viol-item.warn {
+  border-left: 3px solid var(--tc-warn);
+}
+
+.tc-dfm-viol-head {
+  font-weight: 700;
+  font-size: 11.5px;
+}
+
+.tc-dfm-viol-msg {
+  font-size: 11px;
+  color: var(--tc-text-muted);
+  margin-top: 2px;
+}
+
+.tc-bend-status {
+  padding: 3px 10px;
+  font-size: 11px;
+  color: var(--tc-text-muted);
+  min-height: 18px;
+}
+
+.tc-bend-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 7px 10px;
+  border-top: 1px solid var(--tc-ribbon-border);
+  background: var(--tc-panel-alt);
+}
+
+/* Sheet Metal Fold Simulation Bar (Bottom-Center, z-index: 68, Mutual Exclusion w/ CopilotGhostBanner z:72) */
+.tc-fold-sim-bar {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 68;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  max-width: calc(100% - 24px);
+  border-radius: 10px;
+  background: var(--tc-card-bg);
+  border: 1px solid var(--tc-accent);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.24);
+  color: var(--tc-text-primary);
+  backdrop-filter: blur(8px);
+}
+
+.tc-fold-sim-bar.open {
+  display: flex;
+}
+
+.tc-fold-btn {
+  padding: 3px 8px;
+  border-radius: 5px;
+  border: 1px solid var(--tc-card-border);
+  background: var(--tc-chip-bg);
+  color: var(--tc-text-primary);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tc-fold-btn.primary {
+  background: var(--tc-accent);
+  color: #ffffff;
+  border-color: var(--tc-accent);
+}
+
+.tc-fold-btn.close {
+  padding: 3px 7px;
+}
+
+.tc-fold-slider {
+  width: 110px;
+  accent-color: var(--tc-accent);
+  cursor: pointer;
+}
+
+.tc-fold-readout {
+  font-family: 'Cascadia Mono', Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tc-fold-select {
+  padding: 2px 5px;
+  border-radius: 5px;
+  border: 1px solid var(--tc-card-border);
+  background: var(--tc-input-bg);
+  color: var(--tc-text-primary);
+  font-size: 11px;
+}
+
+.tc-fold-advisory {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tc-fold-advisory.ok {
+  background: rgba(22, 163, 74, 0.16);
+  color: var(--tc-sketch-green);
+  border: 1px solid rgba(22, 163, 74, 0.45);
+}
+
+.tc-fold-advisory.warn {
+  background: rgba(217, 119, 6, 0.16);
+  color: var(--tc-warn);
+  border: 1px solid rgba(217, 119, 6, 0.5);
+}
+
+.tc-fold-advisory.err {
+  background: rgba(220, 38, 38, 0.16);
+  color: var(--tc-danger);
+  border: 1px solid rgba(220, 38, 38, 0.5);
+}
+
+/* Surface Inspection Strip (Bottom-Center, z-index: 66, Mutual Exclusion: GhostBanner z:72 > FoldSim z:68 > InspectionStrip z:66) */
+.tc-surface-inspection-strip {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 66;
+  display: none;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 8px;
+  max-width: calc(100% - 24px);
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-radius: 10px;
+  background: var(--tc-card-bg);
+  border: 1px solid var(--tc-card-border);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
+  color: var(--tc-text-primary);
+  backdrop-filter: blur(8px);
+}
+
+.tc-surface-inspection-strip > * {
+  flex-shrink: 0;
+}
+
+.tc-surface-inspection-strip.open {
+  display: flex;
+}
+
+.tc-surf-btn {
+  padding: 3px 7px;
+  border-radius: 5px;
+  border: 1px solid var(--tc-card-border);
+  background: var(--tc-chip-bg);
+  color: var(--tc-text-primary);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tc-surf-btn:hover {
+  border-color: var(--tc-accent);
+  color: var(--tc-accent);
+}
+
+.tc-surf-btn.active {
+  background: var(--tc-accent);
+  border-color: var(--tc-accent);
+  color: #ffffff;
+}
+
+.tc-surf-sub-btn {
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--tc-accent);
+  background: var(--tc-accent-soft);
+  color: var(--tc-accent);
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tc-surf-select {
+  padding: 2px 5px;
+  border-radius: 5px;
+  border: 1px solid var(--tc-card-border);
+  background: var(--tc-input-bg);
+  color: var(--tc-text-primary);
+  font-size: 11px;
+}
+
+.tc-surf-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--tc-card-border);
+  margin: 0 2px;
+  flex-shrink: 0;
+}
+
+.tc-surf-counters {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--tc-panel-alt);
+  border: 1px solid var(--tc-card-border);
+  color: var(--tc-text-primary);
+  font-family: 'Cascadia Mono', Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tc-surf-lod-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.tc-surf-lod-btn {
+  padding: 3px 6px;
+}
+
+.tc-surf-lod-warn {
+  display: none;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tc-surf-lod-warn.warn500 {
+  background: rgba(217, 119, 6, 0.16);
+  color: var(--tc-warn);
+  border: 1px solid rgba(217, 119, 6, 0.5);
+}
+
+.tc-surf-lod-warn.warn2000 {
+  background: rgba(234, 88, 12, 0.18);
+  color: #ea580c;
+  border: 1px solid rgba(234, 88, 12, 0.55);
+}
+
+html[data-theme='dark-sky'] .tc-surf-lod-warn.warn2000 {
+  color: #fb923c;
+}
+
+/* Heatmap 5-Stop LUT Legend (Bottom-Right above Inspection Strip, 0 overlap with Breadcrumb & CommandCard) */
+.tc-heatmap-lut-legend {
+  position: absolute;
+  bottom: 60px;
+  right: 12px;
+  z-index: 65;
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 9px;
+  max-width: min(410px, calc(100% - 344px));
+  border-radius: 8px;
+  background: var(--tc-card-bg);
+  border: 1px solid var(--tc-card-border);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.2);
+  color: var(--tc-text-primary);
+  backdrop-filter: blur(8px);
+}
+
+.tc-heatmap-lut-legend.open {
+  display: flex;
+}
+
+.tc-lut-scale-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Cascadia Mono', Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--tc-text-muted);
+}
+
+.tc-lut-bar {
+  flex: 1 1 130px;
+  min-width: 110px;
+  height: 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.2);
+  background: linear-gradient(90deg, #2563eb 0%, #06b6d4 25%, #22c55e 50%, #f59e0b 75%, #ef4444 100%);
+}
+
+.tc-lut-stats {
+  font-family: 'Cascadia Mono', Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--tc-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Sub-D Cage Triad Numeric Pill (Right-Docked strictly below ViewCube, 0 overlap with Card/HUD/Bottom Bars) */
+.tc-triad-pill {
+  position: absolute;
+  top: 122px;
+  right: 12px;
+  width: 238px;
+  max-height: calc(100% - 236px);
+  overflow-y: auto;
+  z-index: 62;
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px 8px;
+  border-radius: 8px;
+  background: var(--tc-card-bg);
+  border: 1px solid var(--tc-accent);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.24);
+  color: var(--tc-text-primary);
+  backdrop-filter: blur(8px);
+}
+
+.tc-triad-pill.open {
+  display: flex;
+}
+
+.tc-triad-pill-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.tc-triad-pill-title {
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.tc-triad-mode-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.tc-triad-mode-btn,
+.tc-triad-mini-btn {
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--tc-card-border);
+  background: var(--tc-chip-bg);
+  color: var(--tc-text-primary);
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tc-triad-mode-btn.active {
+  background: var(--tc-accent);
+  border-color: var(--tc-accent);
+  color: #ffffff;
+}
+
+.tc-triad-mini-btn:disabled,
+.tc-triad-apply-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.tc-triad-sel-label {
+  font-size: 11px;
+  color: var(--tc-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tc-triad-delta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.tc-triad-axis-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.tc-triad-axis-field.axis-x > span { color: #ef4444; }
+.tc-triad-axis-field.axis-y > span { color: #16a34a; }
+.tc-triad-axis-field.axis-z > span { color: #2563eb; }
+html[data-theme='dark-sky'] .tc-triad-axis-field.axis-y > span { color: #22c55e; }
+html[data-theme='dark-sky'] .tc-triad-axis-field.axis-z > span { color: #60a5fa; }
+
+.tc-triad-inp {
+  width: 100%;
+  padding: 3px 5px;
+  border-radius: 4px;
+  border: 1px solid var(--tc-card-border);
+  background: var(--tc-input-bg);
+  color: var(--tc-text-primary);
+  font-family: 'Cascadia Mono', Consolas, monospace;
+  font-size: 11px;
+  user-select: text;
+}
+
+.tc-triad-apply-btn {
+  width: 100%;
+  padding: 4px 8px;
+  border-radius: 5px;
+  border: 1px solid var(--tc-accent);
+  background: var(--tc-accent);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-width: 1120px) {
+  .tc-header-bar {
+    gap: 4px;
+    padding: 0 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tc-header-group {
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .tc-brand {
+    font-size: 11.5px;
+    margin-right: 4px;
+    white-space: nowrap;
+  }
+  .tc-hdr-btn {
+    padding: 2px 6px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .tc-badge {
+    padding: 2px 6px;
+    font-size: 10.5px;
+    white-space: nowrap;
+  }
+  .tc-autosave-pill {
+    font-size: 10.5px;
+    white-space: nowrap;
+  }
+  .tc-toolbar-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .tc-top-hud {
+    gap: 3px;
+    padding: 3px 6px;
+    max-width: calc(100% - 204px);
+  }
+  .tc-top-hud > span {
+    font-size: 10px !important;
+  }
+  .tc-top-hud input[type='range'] {
+    width: 40px !important;
+  }
+  .tc-top-hud .tc-hud-btn {
+    padding: 2px 4px;
+    font-size: 10px;
+  }
+  .tc-viewcube-box {
+    padding: 4px;
+    gap: 3px;
+  }
+  .tc-viewcube-box .tc-hud-btn {
+    padding: 2px 4px;
+    font-size: 10px;
+  }
+  .tc-bend-table {
+    font-size: 11px;
+  }
+  .tc-bend-table th,
+  .tc-bend-table td {
+    padding: 3px 3px;
+  }
+  .tc-bend-cell-inp {
+    width: 42px;
+    padding: 1px 3px;
+  }
+  .tc-bend-seq-inp {
+    width: 32px;
+  }
+  .tc-fold-slider {
+    width: 72px;
+  }
+  .tc-fold-sim-bar {
+    gap: 4px;
+    padding: 5px 7px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tc-fold-sim-bar > * {
+    flex-shrink: 0;
+  }
+  .tc-surface-inspection-strip {
+    gap: 3px;
+    padding: 4px 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tc-surface-inspection-strip > * {
+    flex-shrink: 0;
+  }
+  .tc-surf-btn {
+    padding: 3px 5px;
+    font-size: 10.5px;
+  }
+  .tc-heatmap-lut-legend {
+    bottom: 58px;
+    right: 10px;
+    padding: 5px 7px;
+    max-width: min(360px, calc(100% - 310px));
+  }
+  .tc-triad-pill {
+    width: 218px;
+    padding: 6px 7px;
+  }
+}
+
+/* W4-S3: Edit Cage Quick Ops, Surface Wave 1–2 Cards & Browser Curve Sweep Action (Dual-Theme) */
+.tc-triad-quick-ops {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 5px;
+  border-top: 1px solid var(--tc-card-border);
+}
+
+.tc-triad-lod-guard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: rgba(217, 119, 6, 0.16);
+  border: 1px solid rgba(217, 119, 6, 0.55);
+  color: var(--tc-warn);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.tc-triad-quick-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.tc-triad-qbtn {
+  flex: 1 1 0;
+  padding: 2px 4px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.tc-triad-ext-inp {
+  width: 38px;
+  flex: 0 0 38px;
+  padding: 2px 3px;
+  font-size: 10px;
+  text-align: right;
+}
+
+.tc-triad-quick-status {
+  font-size: 10px;
+  color: var(--tc-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tc-triad-quick-status.ok {
+  color: var(--tc-ok);
+}
+
+.tc-triad-quick-status.err {
+  color: var(--tc-err);
+}
+
+.tc-surf-sub-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tc-surf-inline-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.tc-surf-inline-btn {
+  flex: 1 1 auto;
+  padding: 4px 7px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.tc-surf-diag-box {
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--tc-panel-alt);
+  border: 1px solid var(--tc-card-border);
+  color: var(--tc-text-primary);
+  font-family: 'Cascadia Mono', Consolas, monospace;
+  font-size: 10.5px;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.tc-surf-step-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+
+.tc-tree-mini-action {
+  padding: 0 4px;
+  border-radius: 4px;
+  border: 1px solid var(--tc-card-border);
+  background: var(--tc-chip-bg);
+  color: var(--tc-accent);
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 1.4;
+  flex-shrink: 0;
+}
+
+.tc-tree-row .tc-tag {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.tc-tree-mini-action:hover {
+  background: var(--tc-accent);
+  border-color: var(--tc-accent);
+  color: #ffffff;
+}
+
+/* W4-S5 Visual Audit Polish: Crisp Checkbox Alignment & High-Contrast Dark Sky Solid Accent Fills */
+.tc-field-row > input[type='checkbox'] {
+  align-self: flex-start;
+  margin: 2px 0;
+}
+
+html[data-theme='dark-sky'] .tc-tree-row.selected,
+html[data-theme='dark-sky'] .tc-tool-btn.active,
+html[data-theme='dark-sky'] .tc-btn-primary,
+html[data-theme='dark-sky'] .tc-cp-run-btn:not(.cancel),
+html[data-theme='dark-sky'] .tc-surf-btn.active,
+html[data-theme='dark-sky'] .tc-fold-btn.primary,
+html[data-theme='dark-sky'] .tc-triad-mode-btn.active,
+html[data-theme='dark-sky'] .tc-triad-apply-btn,
+html[data-theme='dark-sky'] .tc-copilot-lvl-btn.active,
+html[data-theme='dark-sky'] .tc-ghost-btn.tune {
+  background: #0284c7;
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+html[data-theme='dark-sky'] .tc-tree-row.selected .tc-tag {
+  background: rgba(15, 23, 42, 0.36);
+  color: #f8fafc;
+}
+
+html[data-theme='dark-sky'] .tc-tag-dof {
+  background: rgba(56, 189, 248, 0.22);
+  color: #7dd3fc;
+}
+
+html[data-theme='dark-sky'] .tc-tag-ok {
+  background: rgba(34, 197, 94, 0.22);
+  color: #4ade80;
+}
+
+html[data-theme='dark-sky'] .tc-tag-warn {
+  background: rgba(251, 191, 36, 0.22);
+  color: #fcd34d;
+}
+
+html[data-theme='dark-sky'] .tc-tag-err {
+  background: rgba(248, 113, 113, 0.22);
+  color: #fca5a5;
+}

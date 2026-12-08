@@ -236,6 +236,9 @@ set(SOURCES
     src/app/SurfaceWorkflowController.cpp
     src/app/SurfaceWorkflowFitOps.cpp
     src/app/SurfaceWorkflowBRepOps.cpp
+    src/app/SurfaceWave2Cards.cpp
+    src/app/SurfaceWave2Controller.cpp
+    src/app/SurfaceWave2ControllerOps.cpp
     src/app/SurfaceExportAndSaveDialogs.cpp
     src/app/SurfaceSubDUiWiring.cpp
     src/app/DatumSelectionCoordinator.cpp
@@ -376,6 +379,7 @@ set(SOURCES
     src/viewer/SubDTriadGizmo.cpp
     src/viewer/SubDCageOverlay.cpp
     src/viewer/SurfaceAnalysisOverlay.cpp
+    src/viewer/Surface3DCurveOverlay.cpp
     src/viewer/SolidFeaturePreviewOverlay.cpp
     src/viewer/WrenchClearanceOverlay.cpp
     # UI Integration (Hybrid CAD Phase D)
@@ -411,6 +415,8 @@ set(HEADERS
     src/app/SubDAsyncConvertWorker.h
     src/app/SurfaceWorkflowCards.h
     src/app/SurfaceWorkflowController.h
+    src/app/SurfaceWave2Cards.h
+    src/app/SurfaceWave2Controller.h
     src/app/SurfaceExportAndSaveDialogs.h
     src/app/SurfaceSubDUiWiring.h
     src/app/DatumSelectionCoordinator.h
@@ -542,6 +548,7 @@ set(HEADERS
     src/viewer/SubDTriadGizmo.h
     src/viewer/SubDCageOverlay.h
     src/viewer/SurfaceAnalysisOverlay.h
+    src/viewer/Surface3DCurveOverlay.h
     src/viewer/WrenchClearanceOverlay.h
     # UI Integration (Hybrid CAD Phase D)
     src/app/AppMode.h

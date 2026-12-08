@@ -10,6 +10,7 @@
 #include "viewer/DocumentSketchesOverlay.h"
 #include "viewer/ReferencePlaneVisualizer.h"
 #include "viewer/SolidFeaturePreviewOverlay.h"
+#include "viewer/Surface3DCurveOverlay.h"
 #include "viewer/VTKViewerWidget.h"
 
 #include <QPushButton>
@@ -27,6 +28,7 @@
 #include <TubeCAD/Geometry/Math/Point3.h>
 #include <TubeCAD/Geometry/Math/Vector3.h>
 #include <TubeCAD/Model/Documents/PartDocument.h>
+#include <TubeCAD/Model/Features/SubD3DCurveFeature.h>
 #include <TubeCAD/Model/Sketch/Sketch.h>
 #include <TubeCAD/UI/Widgets/FloatingCommandCard.h>
 #include <solid/ExtrudeCutTool.h>
@@ -172,6 +174,30 @@ void SolidDirectPickCoordinator::setViewportOverlays(
     m_refPlaneVis = refPlaneVis;
 }
 
+void SolidDirectPickCoordinator::setSurface3DCurveOverlay(TubeCAD::AppShell::Surface3DCurveOverlay* overlay)
+{
+    m_surfaceCurveOverlay = overlay;
+}
+
+bool SolidDirectPickCoordinator::tryPickSweep3DCurve(const Eigen::Vector3d& rayO, const Eigen::Vector3d& unitD)
+{
+#if defined(TUBECAD_NEW_MODEL) && defined(TUBECAD_HAS_FUSION_SHELL)
+    if (!m_surfaceCurveOverlay || !m_solidController || !m_partDocument) return false;
+    auto* sw = dynamic_cast<TubeCAD::App::SweepTool*>(m_solidController->activeInteractiveTool());
+    if (!sw) return false;
+    int pickedFeatId = -1;
+    std::vector<TubeCAD::Model::TopoRef> pickedRefs;
+    if (!m_surfaceCurveOverlay->pickNearestCurve(rayO, unitD, 12.0, pickedFeatId, &pickedRefs) ||
+        pickedFeatId <= 0 || pickedRefs.empty()) {
+        return false;
+    }
+    applyFeatureBodySelection(pickedFeatId);
+    return true;
+#else
+    Q_UNUSED(rayO); Q_UNUSED(unitD); return false;
+#endif
+}
+
 void SolidDirectPickCoordinator::onActiveToolChanged(const QString& commandId)
 {
 #if defined(TUBECAD_NEW_MODEL) && defined(TUBECAD_HAS_FUSION_SHELL)
@@ -303,6 +329,25 @@ void SolidDirectPickCoordinator::applyFeatureBodySelection(int featureId)
     auto* coord = m_solidController->coordinator();
     auto* active = m_solidController->activeInteractiveTool();
     if (!coord || !active) return;
+
+    if (auto* sw = dynamic_cast<TubeCAD::App::SweepTool*>(active)) {
+        if (auto* cf = dynamic_cast<TubeCAD::Model::SubD3DCurveFeature*>(m_partDocument->feature(featureId)); cf && cf->isValid()) {
+            const auto refs = cf->capturePathEdgeRefs();
+            if (!refs.empty()) {
+                sw->setPicked3DEdgePath(refs, cf->id());
+                if (m_surfaceCurveOverlay) m_surfaceCurveOverlay->setHighlightedCurve(cf->id());
+                if (m_fusionShell && m_fusionShell->floatingCommandCard()) {
+                    auto* card = m_fusionShell->floatingCommandCard();
+                    if (const auto desc = coord->activeDescriptor(); desc.has_value()) card->bindSchema(*desc, sw->propertySchema());
+                    card->setValidationSummary(sw->validate());
+                    card->setLiveMetric(QStringLiteral("status"), sw->liveMetricText(), sw->liveMetricSeverity());
+                }
+                refreshExtendedPreview();
+                emit statusMessage(tr("Sweep 3D path set to '%1' (%2 edge(s))").arg(cf->name()).arg(refs.size()));
+                return;
+            }
+        }
+    }
 
     QString b3Msg;
     if (TubeCAD::AppShell::tryHandleStageB3BodySelected(

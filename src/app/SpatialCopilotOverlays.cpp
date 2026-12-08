@@ -2,14 +2,18 @@
 // Layer 4 Spatial Co-Pilot Non-Intrusive UI Widgets (Photo Booth & Dark Sky themed, 5-Zone compliant).
 #include "SpatialCopilotOverlays.h"
 
+#include <QApplication>
 #include <QComboBox>
+#include <QEvent>
 #include <QHBoxLayout>
 #include <QHideEvent>
 #include <QKeyEvent>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QShowEvent>
 #include <QSignalBlocker>
+#include <QTimer>
 #include <QToolButton>
 #include <QVBoxLayout>
 
@@ -320,10 +324,20 @@ CopilotCtrlKPaletteWidget::CopilotCtrlKPaletteWidget(QWidget* parent)
 
     m_statusLabel = new QLabel(QStringLiteral("Ready — Non-destructive Ghost Preview verified by C++ Sandbox Worker."), this);
     m_statusLabel->setObjectName(QStringLiteral("CopilotCtrlKStatusLabel"));
+    m_statusLabel->setMinimumWidth(0);
+    m_statusLabel->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     root->addWidget(m_statusLabel);
 
     applyTheme(false);
     hide();
+}
+
+CopilotCtrlKPaletteWidget::~CopilotCtrlKPaletteWidget()
+{
+    if (m_siblingFilterInstalled && qApp) {
+        qApp->removeEventFilter(this);
+        m_siblingFilterInstalled = false;
+    }
 }
 
 void CopilotCtrlKPaletteWidget::setContextBadgeText(const QString& text)
@@ -377,7 +391,8 @@ void CopilotCtrlKPaletteWidget::focusPromptInput()
 
 void CopilotCtrlKPaletteWidget::repositionInViewport(const QWidget* viewport)
 {
-    if (!viewport) return;
+    if (!viewport || m_repositioning) return;
+    m_repositioning = true;
     if (isVisible()) {
         if (auto* parentW = parentWidget()) {
             if (auto* dfmHud = parentW->findChild<QWidget*>(QStringLiteral("PressBrakeDfmHudCard"));
@@ -387,26 +402,55 @@ void CopilotCtrlKPaletteWidget::repositionInViewport(const QWidget* viewport)
             }
         }
     }
-    adjustSize();
-    int x = std::max(12, (viewport->width() - width()) / 2);
+    int leftObstacleRight = 0;
     for (QObject* ch : viewport->children()) {
         auto* w = qobject_cast<QWidget*>(ch);
         if (!w || w == this || !w->isVisibleTo(viewport)) continue;
         const QString nm = w->objectName();
         if (nm == QLatin1String("SurfacePanelSplitCard") || nm == QLatin1String("SurfaceDiagnosticThickenCard") ||
             nm == QLatin1String("SurfaceWorkflowCard") || nm == QLatin1String("SurfaceModelingCard")) {
-            if (w->geometry().right() + 10 > x) {
-                x = std::min(std::max(12, viewport->width() - width() - 12), w->geometry().right() + 10);
-            }
+            leftObstacleRight = std::max(leftObstacleRight, w->geometry().right());
         }
+    }
+    const int availRight = (leftObstacleRight > 0)
+        ? (viewport->width() - (leftObstacleRight + 10) - 12)
+        : (viewport->width() - 24);
+    const int targetW = std::clamp(availRight, 360, 560);
+    const bool compactPresets = (targetW < 510);
+    for (std::size_t i = 0; i < m_presetBtns.size(); ++i) {
+        if (m_presetBtns[i]) m_presetBtns[i]->setVisible(!compactPresets || i < 2ULL);
+    }
+    if (m_contextChip) m_contextChip->setVisible(targetW >= 470);
+    setFixedWidth(targetW);
+    adjustSize();
+    int x = std::max(12, (viewport->width() - width()) / 2);
+    if (leftObstacleRight > 0 && leftObstacleRight + 10 > x) {
+        x = std::min(std::max(12, viewport->width() - width() - 12), leftObstacleRight + 10);
     }
     move(x, 54);
     raise();
+    m_repositioning = false;
+}
+
+void CopilotCtrlKPaletteWidget::showEvent(QShowEvent* event)
+{
+    QFrame::showEvent(event);
+    if (!m_siblingFilterInstalled && qApp) {
+        qApp->installEventFilter(this);
+        m_siblingFilterInstalled = true;
+    }
+    if (QWidget* p = parentWidget()) {
+        repositionInViewport(p);
+    }
 }
 
 void CopilotCtrlKPaletteWidget::hideEvent(QHideEvent* event)
 {
     QFrame::hideEvent(event);
+    if (m_siblingFilterInstalled && qApp) {
+        qApp->removeEventFilter(this);
+        m_siblingFilterInstalled = false;
+    }
     if (m_hidDfmHud) {
         m_hidDfmHud = false;
         if (auto* parentW = parentWidget()) {
@@ -416,6 +460,26 @@ void CopilotCtrlKPaletteWidget::hideEvent(QHideEvent* event)
             }
         }
     }
+}
+
+bool CopilotCtrlKPaletteWidget::eventFilter(QObject* watched, QEvent* event)
+{
+    if (!m_repositioning && isVisible() && event && parentWidget()) {
+        const QEvent::Type t = event->type();
+        if (t == QEvent::Show || t == QEvent::Hide || t == QEvent::Move || t == QEvent::Resize) {
+            if (auto* w = qobject_cast<QWidget*>(watched); w && w != this && w->parentWidget() == parentWidget()) {
+                const QString nm = w->objectName();
+                if (nm == QLatin1String("SurfacePanelSplitCard") || nm == QLatin1String("SurfaceDiagnosticThickenCard") ||
+                    nm == QLatin1String("SurfaceWorkflowCard") || nm == QLatin1String("SurfaceModelingCard")) {
+                    repositionInViewport(parentWidget());
+                    QTimer::singleShot(0, this, [this]() {
+                        if (isVisible() && parentWidget()) repositionInViewport(parentWidget());
+                    });
+                }
+            }
+        }
+    }
+    return QFrame::eventFilter(watched, event);
 }
 
 void CopilotCtrlKPaletteWidget::applyTheme(bool darkSky)

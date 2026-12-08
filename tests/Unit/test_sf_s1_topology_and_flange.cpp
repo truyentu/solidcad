@@ -188,6 +188,19 @@ void runSubDTopologyOpsTest()
             qd, {{{20,0,0},{20,0,20},{20,20,20},{20,20,0}}}, {1,0,0});
         assert(!badQd.ok && badQd.diagnosticCode == "ERR_SUBD_SELF_INTERSECT");
 
+        // Deterministic normal extrude (useExplicitDirection = false) MUST zero-init extrudeDir (no heap UB)
+        for (int rep = 0; rep < 12; ++rep) {
+            SubDCage extCage = SubDCage::makePlaneGrid(80.0, 80.0, 2, 2);
+            ExtrudeOptions eOpts;
+            eOpts.distanceMm = 15.0;
+            eOpts.useExplicitDirection = false;
+            const TopoOpResult er = SubDTopologyOps::extrudeFaces(extCage, {0}, eOpts);
+            assert(er.ok && er.createdVertices.size() == 4ULL);
+            for (int nv : er.createdVertices) {
+                assert(std::abs(extCage.vertices()[static_cast<size_t>(nv)].z() - 15.0) < 1e-6);
+            }
+        }
+
         // WrapAroundCylinder along curved 3D spine
         std::vector<Eigen::Vector3d> spine;
         for (int i = 0; i <= 8; ++i) {

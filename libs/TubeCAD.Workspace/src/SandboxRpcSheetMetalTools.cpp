@@ -93,6 +93,7 @@ QJsonArray buildSheetMetalToolsListJson()
     return QJsonArray{
         makeTool(QStringLiteral("cad.sheet_dfm"), QStringLiteral("Run 4-rule Live Press-Brake DFM (Self-Intersection, V-Die Min Flange, Hole/Slot-to-Bend, Relief) and flat-pattern blank metrics on sheet metal parts.")),
         makeTool(QStringLiteral("cad.sheet_bend_table"), QStringLiteral("Return deterministic Sheet Metal Interactive Bend Table (Seq, Dir, Angle, R, K, BA, BD, V-Die, Bend/Rip) and Bend_Tables.csv.")),
+        makeTool(QStringLiteral("cad.sheet_fold_sim"), QStringLiteral("Run non-mutating Sheet Metal fold simulation (progress01 0..1), optional sequential punch collision advisory pre-check, and optional TCMS preview.")),
         makeTool(QStringLiteral("cad.export_sheet_dxf"), QStringLiteral("Export 5-layer DXF R12 (AC1009, $INSUNITS=4: CUT_OUTER, CUT_INNER, BEND_UP, BEND_DOWN, ETCH) for a sheet metal part."))
     };
 }
@@ -122,7 +123,8 @@ QJsonArray buildSheetMetalDomainOpSchemasJson()
         opObj("sheet.bend_notch", "Bend Notch", {pf("widthMm","W","LengthMm",3.0), pf("depthMm","D","LengthMm",2.0)}),
         opObj("sheet.laser_etch", "Laser Etch", {pf("text","Text","String","BRK-01"), pf("textHeightMm","Height","LengthMm",6.0)}),
         opObj("sheet.tab_and_slot", "Sheet Tab & Slot", {pf("instanceCount","Count","Integer",3), pf("tabLengthMm","TabL","LengthMm",15.0), pf("tabHeightMm","TabH","LengthMm",3.0), pf("slotClearanceMm","Clr","LengthMm",0.10)}),
-        opObj("sheet.unfold_step", "Recognize & Unfold STEP", {pf("stepFilePath","STEP","String","")}),
+        opObj("sheet.convert_solid", "Convert Solid to Sheet Metal", {pf("bodyId","Body","ObjectIdRef","B1"), pf("thicknessMm","T","LengthMm",2.0), pf("insideRadiusMm","R","LengthMm",2.0), pf("ripGapMm","Rip Gap","LengthMm",0.5), pf("keepOriginalBody","Keep Solid","Boolean",true)}),
+        opObj("sheet.unfold_step", "Recognize & Unfold STEP", {pf("stepFilePath","STEP","String",""), pf("bodyId","Body","ObjectIdRef",""), pf("stepBase64","STEP RAM","String","")}),
         opObj("sheet.export_dxf", "Export Sheet 5-Layer DXF", {pf("forceExport","Force","Boolean",false)})
     };
 }

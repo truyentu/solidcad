@@ -313,6 +313,12 @@ TopoRef SolidEdgeSelector::captureEdgeRef(
         if (TopoRefResolver::computeNormalizedBBoxCoords(ownerShape, ref.centroid, ref.bboxNormalizedCentroid)) {
             ref.hasBboxNormalized = true;
         }
+        if (ownerShape.ShapeType() == TopAbs_WIRE) {
+            TopTools_IndexedMapOfShape wireEdges;
+            TopExp::MapShapes(ownerShape, TopAbs_EDGE, wireEdges);
+            const int idx = wireEdges.FindIndex(edge);
+            if (idx >= 1) ref.localEdgeIndex = idx;
+        }
         TopTools_IndexedDataMapOfShapeListOfShape edgeFaceMap;
         TopExp::MapShapesAndAncestors(ownerShape, TopAbs_EDGE, TopAbs_FACE, edgeFaceMap);
         ref.convexity = classifyEdgeConvexityWithMap(edgeFaceMap, edge);
@@ -376,6 +382,14 @@ TopoResolveResult SolidEdgeSelector::resolveEdge(
     }
     const bool hasEdgeProvenance = (history != nullptr) &&
         (ref.adjFaceA.isMeaningful() || ref.adjFaceB.isMeaningful());
+    if (currentShape.ShapeType() == TopAbs_WIRE && history != nullptr &&
+        ref.role == TopoRole::GenericEdge && ref.localEdgeIndex >= 1 &&
+        ref.localEdgeIndex <= edgeMap.Extent() &&
+        history->hasCreatorProvenance(ref.creatorFeatureId)) {
+        out.state = TopoRefState::Valid;
+        out.shape = TopoDS::Edge(edgeMap(ref.localEdgeIndex));
+        return out;
+    }
     if (hasEdgeProvenance) {
         const auto faceKeyGone = [&](const SemanticFaceKey& fk) {
             if (!fk.isMeaningful()) return false;

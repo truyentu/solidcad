@@ -8,6 +8,7 @@ import type { QuickNotchTwoClickController } from '../tools/TubeAndNotchTools';
 import { STANDARD_26_VIEWS } from '../viewport/CadCameraController';
 import type { ThreeSceneManager } from '../viewport/ThreeSceneManager';
 import { populateAdaptiveMiniBar } from './AdaptiveMiniBarBuilder';
+import { buildExpectedBottomReserveObstacles, positionOverlayAvoidingObstacles } from './ViewportOverlayPositioner';
 
 export interface HudCallbacks {
   readonly onOpenCustomCard: (cardId: string, title: string) => void;
@@ -25,6 +26,10 @@ export class ViewportHudAndMiniBar {
   private readonly selectOtherBox = document.createElement('div');
 
   private show26Views = false;
+  private selectOtherOpen = false;
+  private confirmPillOpen = false;
+  private lastSelectOtherPref = { x: 160, y: 120 };
+  private microtaskScheduled = false;
 
   constructor(
     private readonly viewportEl: HTMLElement,
@@ -34,46 +39,19 @@ export class ViewportHudAndMiniBar {
     private readonly quickNotchCtrl: QuickNotchTwoClickController,
     private readonly callbacks: HudCallbacks
   ) {
-    this.topHud.className = 'tc-top-hud';
-    this.topHud.setAttribute('data-testid', 'viewport-top-hud');
-
-    this.viewCube.className = 'tc-viewcube-box';
-    this.viewCube.setAttribute('data-testid', 'viewport-viewcube');
-
-    this.view26Popup.className = 'tc-select-other';
-    this.view26Popup.style.top = '112px';
-    this.view26Popup.style.right = '12px';
-    this.view26Popup.style.width = '290px';
-    this.view26Popup.style.flexWrap = 'wrap';
-    this.view26Popup.style.display = 'none';
-    this.view26Popup.setAttribute('data-testid', 'popup-26-views');
-
-    this.breadcrumb.className = 'tc-breadcrumb-bar';
-    this.breadcrumb.setAttribute('data-testid', 'selection-breadcrumb');
-
-    this.miniBar.className = 'tc-mini-bar';
-    this.miniBar.style.display = 'none';
-    this.miniBar.setAttribute('data-testid', 'adaptive-mini-bar');
-
-    this.confirmPill.className = 'tc-confirm-pill';
-    this.confirmPill.style.display = 'none';
-    this.confirmPill.setAttribute('data-testid', 'd-confirm-pill');
-
-    this.selectOtherBox.className = 'tc-select-other';
-    this.selectOtherBox.style.flexDirection = 'column';
-    this.selectOtherBox.style.alignItems = 'stretch';
-    this.selectOtherBox.style.display = 'none';
-    this.selectOtherBox.setAttribute('data-testid', 'select-other-popover');
-
-    this.viewportEl.append(
-      this.topHud,
-      this.viewCube,
-      this.view26Popup,
-      this.breadcrumb,
-      this.miniBar,
-      this.confirmPill,
-      this.selectOtherBox
-    );
+    const setup = (el: HTMLElement, cls: string, testId: string, css = '') => {
+      el.className = cls;
+      el.setAttribute('data-testid', testId);
+      if (css) el.style.cssText = css;
+    };
+    setup(this.topHud, 'tc-top-hud', 'viewport-top-hud');
+    setup(this.viewCube, 'tc-viewcube-box', 'viewport-viewcube');
+    setup(this.view26Popup, 'tc-select-other', 'popup-26-views', 'width:290px;flex-wrap:wrap;overflow-y:auto;display:none');
+    setup(this.breadcrumb, 'tc-breadcrumb-bar', 'selection-breadcrumb');
+    setup(this.miniBar, 'tc-mini-bar', 'adaptive-mini-bar', 'display:none');
+    setup(this.confirmPill, 'tc-confirm-pill', 'd-confirm-pill', 'display:none');
+    setup(this.selectOtherBox, 'tc-select-other', 'select-other-popover', 'flex-direction:column;align-items:stretch;overflow-y:auto;display:none');
+    this.viewportEl.append(this.topHud, this.viewCube, this.view26Popup, this.breadcrumb, this.miniBar, this.confirmPill, this.selectOtherBox);
 
     this.renderTopHud();
     this.renderViewCube();
@@ -81,25 +59,34 @@ export class ViewportHudAndMiniBar {
     this.renderBreadcrumb();
     this.renderMiniBar();
 
-    store.stlOpacity.subscribe(() => this.renderTopHud());
-    store.lockStl.subscribe(() => this.renderTopHud());
-    store.autoClipForeground.subscribe(() => this.renderTopHud());
-    store.orthoProjection.subscribe(() => this.renderTopHud());
-    store.navPreset.subscribe(() => this.renderTopHud());
+    const syncHud = () => this.renderTopHud();
+    const syncCrumb = () => this.renderBreadcrumb();
+    const syncPopoversAndMiniBar = () => {
+      this.renderMiniBar();
+      this.repositionActivePopovers();
+      this.scheduleSettleReposition();
+    };
+    const onMajorOverlay = (open: boolean) => {
+      if (open && this.show26Views) {
+        this.show26Views = false;
+        this.view26Popup.style.display = 'none';
+      }
+      syncPopoversAndMiniBar();
+    };
 
-    store.hoveredEntity.subscribe(() => this.renderBreadcrumb());
-    store.selectedEntity.subscribe(() => {
-      this.renderBreadcrumb();
-      this.renderMiniBar();
+    for (const sig of [store.stlOpacity, store.lockStl, store.autoClipForeground, store.orthoProjection, store.navPreset]) sig.subscribe(syncHud);
+    for (const sig of [store.hoveredEntity, store.statusBanner, store.stlStreamProgress]) sig.subscribe(syncCrumb);
+    store.selectedEntity.subscribe(() => { syncCrumb(); this.renderMiniBar(); });
+    for (const sig of [store.activeCard, store.lastNotchSession, store.activeCopilotGhost, store.domainUi.sheetFoldSim, store.domainUi.surfaceShadeMode, store.fsm.activeTab]) {
+      sig.subscribe(syncPopoversAndMiniBar);
+    }
+    store.domainUi.copilotPaletteOpen.subscribe(onMajorOverlay);
+    store.domainUi.bendTableDrawerOpen.subscribe(onMajorOverlay);
+    store.fsm.mode.subscribe(() => { syncCrumb(); syncPopoversAndMiniBar(); });
+    window.addEventListener('resize', () => {
+      if (this.miniBar.style.display !== 'none') this.positionMiniBarNearCursor();
+      this.repositionActivePopovers();
     });
-    store.activeCard.subscribe(() => this.renderMiniBar());
-    store.lastNotchSession.subscribe(() => this.renderMiniBar());
-    store.fsm.mode.subscribe(() => {
-      this.renderBreadcrumb();
-      this.renderMiniBar();
-    });
-    store.statusBanner.subscribe(() => this.renderBreadcrumb());
-    store.stlStreamProgress.subscribe(() => this.renderBreadcrumb());
   }
 
   triggerNormalTo(): void {
@@ -118,7 +105,19 @@ export class ViewportHudAndMiniBar {
 
   toggle26ViewPopup(): void {
     this.show26Views = !this.show26Views;
-    this.view26Popup.style.display = this.show26Views ? 'flex' : 'none';
+    if (this.show26Views) {
+      this.selectOtherOpen = false;
+      this.selectOtherBox.style.display = 'none';
+      this.confirmPillOpen = false;
+      this.confirmPill.style.display = 'none';
+      this.renderMiniBar();
+      this.view26Popup.style.display = 'flex';
+      this.position26ViewsPopup();
+      this.scheduleSettleReposition();
+    } else {
+      this.view26Popup.style.display = 'none';
+      this.renderMiniBar();
+    }
   }
 
   summonConfirmPillAtCursor(): void {
@@ -126,10 +125,14 @@ export class ViewportHudAndMiniBar {
     const hasCard = this.store.activeCard.value !== null;
     if (!inSketch && !hasCard) return;
 
-    const pt = this.store.lastPointerScreen.value;
+    this.show26Views = false;
+    this.view26Popup.style.display = 'none';
+    this.selectOtherOpen = false;
+    this.selectOtherBox.style.display = 'none';
+    this.confirmPillOpen = true;
+    this.renderMiniBar();
+
     this.confirmPill.innerHTML = '';
-    this.confirmPill.style.left = `${Math.max(16, Math.min(pt.x + 12, this.viewportEl.clientWidth - 150))}px`;
-    this.confirmPill.style.top = `${Math.max(44, Math.min(pt.y - 16, this.viewportEl.clientHeight - 54))}px`;
 
     const okBtn = document.createElement('button');
     okBtn.className = 'tc-hud-btn active';
@@ -153,13 +156,24 @@ export class ViewportHudAndMiniBar {
 
     this.confirmPill.append(okBtn, cancelBtn);
     this.confirmPill.style.display = 'flex';
+    const pt = this.store.lastPointerScreen.value;
+    this.placeOverlay(this.confirmPill, pt.x + 12, pt.y - 16, 220);
   }
 
   openSelectOtherAt(clientX: number, clientY: number, candidates: readonly PickedSceneEntity[]): void {
     if (candidates.length === 0) {
+      this.selectOtherOpen = false;
       this.selectOtherBox.style.display = 'none';
+      this.renderMiniBar();
       return;
     }
+    this.show26Views = false;
+    this.view26Popup.style.display = 'none';
+    this.confirmPillOpen = false;
+    this.confirmPill.style.display = 'none';
+    this.selectOtherOpen = true;
+    this.renderMiniBar();
+
     const rect = this.viewportEl.getBoundingClientRect();
     this.selectOtherBox.innerHTML = '';
     const title = document.createElement('div');
@@ -178,22 +192,26 @@ export class ViewportHudAndMiniBar {
         this.store.hoveredEntity.value = c;
       };
       btn.onclick = () => {
-        this.store.selectedEntity.value = c;
+        this.selectOtherOpen = false;
         this.selectOtherBox.style.display = 'none';
+        this.store.selectedEntity.value = c;
       };
       this.selectOtherBox.appendChild(btn);
     }
 
-    this.selectOtherBox.style.left = `${Math.max(12, clientX - rect.left + 8)}px`;
-    this.selectOtherBox.style.top = `${Math.max(44, clientY - rect.top + 8)}px`;
+    this.lastSelectOtherPref = { x: clientX - rect.left + 8, y: clientY - rect.top + 8 };
     this.selectOtherBox.style.display = 'flex';
+    this.positionSelectOtherBox();
   }
 
   hidePopovers(): void {
+    this.confirmPillOpen = false;
     this.confirmPill.style.display = 'none';
+    this.selectOtherOpen = false;
     this.selectOtherBox.style.display = 'none';
     this.show26Views = false;
     this.view26Popup.style.display = 'none';
+    this.renderMiniBar();
   }
 
   private renderTopHud(): void {
@@ -246,68 +264,33 @@ export class ViewportHudAndMiniBar {
 
   private renderViewCube(): void {
     this.viewCube.innerHTML = '';
-    const grid = document.createElement('div');
-    grid.className = 'tc-vc-grid';
-    const items: [string, string][] = [
-      ['Front', 'front'],
-      ['Top', 'top'],
-      ['Right', 'right'],
-      ['Back', 'back'],
-      ['Bottom', 'bottom'],
-      ['Left', 'left'],
-    ];
-    for (const [lbl, id] of items) {
+    const mk = (txt: string, fn: () => void, testId?: string) => {
       const b = document.createElement('button');
       b.className = 'tc-hud-btn';
-      b.setAttribute('data-testid', `vc-${id}`);
-      b.textContent = lbl;
-      b.onclick = () => this.sceneMgr.cameraCtrl.snapToNamedView(id);
-      grid.appendChild(b);
+      if (testId) b.setAttribute('data-testid', testId);
+      b.textContent = txt;
+      b.onclick = fn;
+      return b;
+    };
+    const grid = document.createElement('div');
+    grid.className = 'tc-vc-grid';
+    for (const [lbl, id] of [['Front', 'front'], ['Top', 'top'], ['Right', 'right'], ['Back', 'back'], ['Bottom', 'bottom'], ['Left', 'left']] as const) {
+      grid.appendChild(mk(lbl, () => this.sceneMgr.cameraCtrl.snapToNamedView(id), `vc-${id}`));
     }
-
     const row2 = document.createElement('div');
     row2.className = 'tc-vc-grid';
     row2.style.gridTemplateColumns = 'repeat(4, 1fr)';
-    const isoBtn = document.createElement('button');
-    isoBtn.className = 'tc-hud-btn';
-    isoBtn.setAttribute('data-testid', 'vc-iso');
-    isoBtn.textContent = 'Iso';
-    isoBtn.onclick = () => this.sceneMgr.cameraCtrl.snapToNamedView('iso');
-
-    const rollL = document.createElement('button');
-    rollL.className = 'tc-hud-btn';
-    rollL.textContent = '↶ 90°';
-    rollL.onclick = () => this.sceneMgr.cameraCtrl.rollScreen90Deg(false);
-
-    const fitBtn = document.createElement('button');
-    fitBtn.className = 'tc-hud-btn';
-    fitBtn.setAttribute('data-testid', 'vc-fit-all');
-    fitBtn.textContent = '⤢ Fit';
-    fitBtn.onclick = () => this.sceneMgr.fitAllScene();
-
-    const rollR = document.createElement('button');
-    rollR.className = 'tc-hud-btn';
-    rollR.textContent = '↷ 90°';
-    rollR.onclick = () => this.sceneMgr.cameraCtrl.rollScreen90Deg(true);
-    row2.append(isoBtn, rollL, fitBtn, rollR);
-
+    row2.append(
+      mk('Iso', () => this.sceneMgr.cameraCtrl.snapToNamedView('iso'), 'vc-iso'),
+      mk('↶ 90°', () => this.sceneMgr.cameraCtrl.rollScreen90Deg(false)),
+      mk('⤢ Fit', () => this.sceneMgr.fitAllScene(), 'vc-fit-all'),
+      mk('↷ 90°', () => this.sceneMgr.cameraCtrl.rollScreen90Deg(true))
+    );
     const row3 = document.createElement('div');
-    row3.style.display = 'flex';
-    row3.style.gap = '3px';
-    const normBtn = document.createElement('button');
-    normBtn.className = 'tc-hud-btn';
+    row3.style.cssText = 'display:flex;gap:3px';
+    const normBtn = mk('⌖ Normal [N]', () => this.triggerNormalTo(), 'vc-normal-to');
     normBtn.style.flex = '1';
-    normBtn.setAttribute('data-testid', 'vc-normal-to');
-    normBtn.textContent = '⌖ Normal [N]';
-    normBtn.onclick = () => this.triggerNormalTo();
-
-    const v26Btn = document.createElement('button');
-    v26Btn.className = 'tc-hud-btn';
-    v26Btn.setAttribute('data-testid', 'vc-26-views');
-    v26Btn.textContent = '⊞ [Space]';
-    v26Btn.onclick = () => this.toggle26ViewPopup();
-    row3.append(normBtn, v26Btn);
-
+    row3.append(normBtn, mk('⊞ [Space]', () => this.toggle26ViewPopup(), 'vc-26-views'));
     this.viewCube.append(grid, row2, row3);
   }
 
@@ -351,6 +334,18 @@ export class ViewportHudAndMiniBar {
   }
 
   private renderMiniBar(): void {
+    if (
+      this.store.domainUi.copilotPaletteOpen.value ||
+      this.store.domainUi.bendTableDrawerOpen.value ||
+      this.store.domainUi.sheetFoldSim.value.open ||
+      this.store.activeCopilotGhost.value !== null ||
+      this.show26Views ||
+      this.selectOtherOpen ||
+      this.confirmPillOpen
+    ) {
+      this.miniBar.style.display = 'none';
+      return;
+    }
     const visible = populateAdaptiveMiniBar({
       miniBar: this.miniBar,
       store: this.store,
@@ -363,17 +358,62 @@ export class ViewportHudAndMiniBar {
     if (visible) {
       this.miniBar.style.display = 'flex';
       this.positionMiniBarNearCursor();
+      this.scheduleSettleReposition();
     } else {
       this.miniBar.style.display = 'none';
     }
   }
 
+  private placeOverlay(el: HTMLElement, prefX: number, prefY: number, maxWidthPx: number, pad = 10): void {
+    const vpH = Math.max(240, this.viewportEl.clientHeight);
+    const hasBottomBar =
+      this.store.activeCopilotGhost.value !== null ||
+      this.store.domainUi.sheetFoldSim.value.open ||
+      this.store.fsm.activeTab.value === 'SurfaceSubD' ||
+      this.store.fsm.mode.value === 'SubDEditMode';
+    const extraObstacles = buildExpectedBottomReserveObstacles(this.viewportEl, {
+      hasBottomBar,
+      hasHeatmapLut: this.store.domainUi.surfaceShadeMode.value === 'Heatmap',
+    });
+    positionOverlayAvoidingObstacles(this.viewportEl, el, prefX, prefY, {
+      pad,
+      gap: 8,
+      maxWidthPx,
+      maxHeightPx: Math.max(120, vpH - 128),
+      extraObstacles,
+    });
+  }
+
+  private scheduleSettleReposition(): void {
+    if (this.microtaskScheduled) return;
+    this.microtaskScheduled = true;
+    queueMicrotask(() => {
+      this.microtaskScheduled = false;
+      if (this.miniBar.style.display !== 'none') this.positionMiniBarNearCursor();
+      this.repositionActivePopovers();
+    });
+  }
+
+  private repositionActivePopovers(): void {
+    if (this.show26Views) this.position26ViewsPopup();
+    if (this.selectOtherOpen) this.positionSelectOtherBox();
+    if (this.confirmPillOpen) {
+      const pt = this.store.lastPointerScreen.value;
+      this.placeOverlay(this.confirmPill, pt.x + 12, pt.y - 16, 220);
+    }
+  }
+
+  private position26ViewsPopup(): void {
+    const vpW = Math.max(320, this.viewportEl.clientWidth);
+    this.placeOverlay(this.view26Popup, vpW - 302, 122, 290);
+  }
+
+  private positionSelectOtherBox(): void {
+    this.placeOverlay(this.selectOtherBox, this.lastSelectOtherPref.x, this.lastSelectOtherPref.y, 280);
+  }
+
   private positionMiniBarNearCursor(): void {
     const pt = this.store.lastPointerScreen.value;
-    const barW = Math.max(260, this.miniBar.offsetWidth || 340);
-    const x = Math.max(16, Math.min(pt.x + 14, Math.max(16, this.viewportEl.clientWidth - barW - 16)));
-    const y = Math.max(52, Math.min(pt.y - 42, Math.max(52, this.viewportEl.clientHeight - 64)));
-    this.miniBar.style.left = `${x}px`;
-    this.miniBar.style.top = `${y}px`;
+    this.placeOverlay(this.miniBar, pt.x + 14, pt.y - 42, 460, 12);
   }
 }

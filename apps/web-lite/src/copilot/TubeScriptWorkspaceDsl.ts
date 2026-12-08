@@ -34,11 +34,12 @@ import { invokeSheetDslMethod, SHEET_METAL_DSL_METHODS } from './TubeScriptSheet
 import {
   invokeSurfaceDslMethod,
   SURFACE_DSL_METHODS,
+  SURFACE_WAVE2_DSL_METHODS,
   type SurfaceSoftWarning,
 } from './TubeScriptSurfaceDsl';
 import { invokeTubeDslMethod } from './TubeScriptTubeDsl';
 
-export { type SurfaceSoftWarning, WEBLITE_SOFT_FACE_LIMIT } from './TubeScriptSurfaceDsl';
+export { type SurfaceSoftWarning, WEBLITE_SOFT_FACE_LIMIT, WEBLITE_SOFT_LOD_L2_QUAD_LIMIT } from './TubeScriptSurfaceDsl';
 
 export const WORKSPACE_WHITELIST = new Set<string>([
   'datum_plane', 'crop_scan', 'align_scan',
@@ -51,6 +52,7 @@ export const WORKSPACE_WHITELIST = new Set<string>([
   'sketch_chain_tubes', 'tab_and_slot', 'welding_jig',
   ...SHEET_METAL_DSL_METHODS,
   ...SURFACE_DSL_METHODS,
+  ...SURFACE_WAVE2_DSL_METHODS,
 ]);
 
 const PT0 = makeTsTuple([0, 0, 0]);
@@ -63,6 +65,7 @@ export class WorkspaceDslContext implements IWorkspaceDslHost {
   readonly whitelistedMethods = WORKSPACE_WHITELIST;
   readonly ops: Record<string, unknown>[] = [];
   readonly softWarnings: SurfaceSoftWarning[] = [];
+  readonly surfaceQuadEstimates = new Map<number, number>();
   private nextSymId = -101;
   private readonly datumNames = new Map<string, ObjectRefHandle>();
   private lastSolidHandle: ObjectRefHandle | null = null;

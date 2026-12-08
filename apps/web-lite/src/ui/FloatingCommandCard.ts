@@ -98,6 +98,13 @@ export class FloatingCommandCard {
   }
 
   private mountCard(card: ActiveCommandCardState | null): void {
+    const prevHandle = this.domainHandle;
+    const hadPrevCard = prevHandle !== null || this.currentDef !== null;
+    prevHandle?.dispose?.();
+    if (hadPrevCard) {
+      void this.store.clearGhostPreview(false);
+    }
+
     this.bodyEl.innerHTML = '';
     this.gizmos.clearAll();
     this.domainHandle = null;
@@ -124,6 +131,9 @@ export class FloatingCommandCard {
         this.sketchCtrl,
         () => this.closeCardInternal(card)
       );
+      if (this.store.fsm.mode.value === 'SubDEditMode') {
+        this.store.fsm.exitSubDEditMode();
+      }
       this.dragHeaderCtrl.clampToViewport();
       return;
     }

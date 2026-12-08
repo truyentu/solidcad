@@ -22,6 +22,7 @@ export class CopilotGhostBanner {
     this.root.className = 'tc-copilot-ghost-banner';
     this.root.setAttribute('data-testid', 'copilot-ghost-banner');
 
+    this.intentSpan.className = 'tc-ghost-intent';
     this.intentSpan.style.fontWeight = '600';
     this.intentSpan.style.fontSize = '12px';
     this.intentSpan.setAttribute('data-testid', 'ghost-intent-label');

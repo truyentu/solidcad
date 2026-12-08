@@ -5,8 +5,10 @@
 #include "WorkspaceSurfaceDomainOps.h"
 
 #include <TubeCAD/Model/Features/ExtrudeFeature.h>
+#include <TubeCAD/Model/Features/SubD3DCurveFeature.h>
 #include <TubeCAD/Model/Features/SubDSurfaceFeature.h>
 #include <TubeCAD/SubDCore/KeepOutClearanceEngine.h>
+#include <TubeCAD/SubDCore/SubDDimensionSolver.h>
 #include <TubeCAD/SubDCore/SubDFastTessellator.h>
 #include <TubeCAD/SubDCore/SubDTopologyOps.h>
 #include <TubeCAD/SubDCore/WheelArchEnvelopeBuilder.h>
@@ -90,9 +92,23 @@ double runKeepOutQueryAndReport(const Model::SubDSurfaceFeature& subd,
     if (!koEngine.buildUnifiedBvh(sources, envelopes)) return 0.0;
     SubDCore::KeepOutQueryOptions qOpts;
     qOpts.minClearanceMm = std::max(0.0, minClearanceMm);
-    qOpts.includeThickness = subd.thickenEnabled() && !subd.keepOpenShell();
-    qOpts.inwardThicknessMm = qOpts.includeThickness ? subd.thickenOptions().thicknessMm : 0.0;
-    const auto qRes = koEngine.queryClearance(effectiveSubDCageForQuery(subd), qOpts);
+    const bool usePowerShell = !subd.keepOpenShell() &&
+        subd.wave2Ext().powerShellEnabled && subd.wave2Ext().powerShellOptions.has_value();
+    if (usePowerShell) {
+        const auto& ps = *subd.wave2Ext().powerShellOptions;
+        qOpts.includeThickness = ps.baseOptions.inward;
+        double maxT = ps.baseOptions.thicknessMm;
+        for (const auto& [reg, t] : ps.regionThicknessMm) { (void)reg; maxT = std::max(maxT, t); }
+        for (const auto& [fi, t] : ps.faceThicknessMm) { (void)fi; maxT = std::max(maxT, t); }
+        qOpts.inwardThicknessMm = qOpts.includeThickness ? maxT : 0.0;
+    } else {
+        qOpts.includeThickness = subd.thickenEnabled() && !subd.keepOpenShell();
+        qOpts.inwardThicknessMm = qOpts.includeThickness ? subd.thickenOptions().thicknessMm : 0.0;
+    }
+    const SubDCore::SubDCage queryCage = subd.wave2Ext().hasAnyWave2Data()
+        ? subd.evaluatedSurfaceCage()
+        : effectiveSubDCageForQuery(subd);
+    const auto qRes = koEngine.queryClearance(queryCage, qOpts);
     if (qRes.ok && qRes.minEffectiveClearanceMm < 0.0) {
         appendVerifyDiag(
             rep, QStringLiteral("ERROR"),
@@ -207,10 +223,79 @@ double evaluateSurfaceDomainOracles(
             continue;
         }
 
+        // Oracle 6 (Wave 2): SubD3DCurveFeature (BRepCheck valid & deviation <= 0.01 mm)
+        if (const auto* crv = dynamic_cast<const Model::SubD3DCurveFeature*>(feat)) {
+            const QString cSrcId = QStringLiteral("Feature_%1").arg(crv->id());
+            if (!crv->isValid() || !crv->hasShape()) {
+                appendVerifyDiag(rep, QStringLiteral("ERROR"),
+                                 crv->diagnosticCode().isEmpty() ? QStringLiteral("ERR_SUBD_3D_CURVE_INVALID") : crv->diagnosticCode(),
+                                 cSrcId,
+                                 crv->errorMessage().isEmpty() ? QStringLiteral("SubD3DCurveFeature produced invalid wire.") : crv->errorMessage());
+                penalty += 1.0;
+                continue;
+            }
+            bool wireHealthy = false;
+            try {
+                TopExp_Explorer eExp(crv->shape(), TopAbs_EDGE);
+                wireHealthy = eExp.More() == Standard_True &&
+                              BRepCheck_Analyzer(crv->shape()).IsValid() == Standard_True;
+            } catch (const Standard_Failure&) {
+                wireHealthy = false;
+            }
+            if (!wireHealthy) {
+                appendVerifyDiag(rep, QStringLiteral("ERROR"), QStringLiteral("ERR_SUBD_3D_CURVE_INVALID"),
+                                 cSrcId, QStringLiteral("SubD3DCurveFeature TopoDS_Wire failed BRepCheck_Analyzer."));
+                penalty += 1.0;
+                continue;
+            }
+            if (!std::isfinite(crv->maxDeviationMm()) || crv->maxDeviationMm() > 0.01 + 1e-9) {
+                appendVerifyDiag(rep, QStringLiteral("ERROR"), QStringLiteral("ERR_SUBD_3D_CURVE_DEVIATION"),
+                                 cSrcId,
+                                 QStringLiteral("SubD3DCurveFeature maxDeviationMm (%1 mm) exceeded 0.01 mm.")
+                                     .arg(crv->maxDeviationMm(), 0, 'f', 4),
+                                 QJsonObject{{QStringLiteral("maxDeviationMm"), crv->maxDeviationMm()}});
+                penalty += 0.50;
+            }
+            continue;
+        }
+
         const auto* subd = dynamic_cast<const Model::SubDSurfaceFeature*>(feat);
         if (!subd) continue;
 
         const QString srcId = QStringLiteral("Feature_%1").arg(subd->id());
+
+        // Oracle 7 (Wave 2): DimensionSolver (maxDistResidualMm <= 0.01 mm, maxAngleResidualDeg <= 0.05 deg)
+        if (subd->wave2Ext().dimensionsEnabled && !subd->wave2Ext().dimensionConstraints.empty()) {
+            SubDCore::SubDDimensionSolveOptions dOpts = subd->wave2Ext().dimensionSolveOptions;
+            if (!dOpts.useSymmetryPlane && subd->symmetryPlane().has_value()) {
+                dOpts.useSymmetryPlane = true;
+                dOpts.symmetryPlane = *subd->symmetryPlane();
+            }
+            const auto dimRes = SubDCore::SubDDimensionSolver::solve(
+                subd->cage(), subd->wave2Ext().dimensionConstraints, dOpts);
+            if (!dimRes.ok) {
+                appendVerifyDiag(rep, QStringLiteral("ERROR"),
+                                 dimRes.diagnosticCode.empty() ? QStringLiteral("ERR_SUBD_DIM_OVERCONSTRAINED")
+                                                               : QString::fromStdString(dimRes.diagnosticCode),
+                                 srcId,
+                                 QString::fromStdString(dimRes.errorMessage));
+                penalty += 1.0;
+                continue;
+            }
+            if (!std::isfinite(dimRes.maxDistResidualMm) || dimRes.maxDistResidualMm > 0.01 + 1e-9 ||
+                !std::isfinite(dimRes.maxAngleResidualDeg) || dimRes.maxAngleResidualDeg > 0.05 + 1e-9) {
+                appendVerifyDiag(rep, QStringLiteral("ERROR"), QStringLiteral("ERR_SUBD_DIM_RESIDUAL_EXCEEDED"),
+                                 srcId,
+                                 QStringLiteral("Sub-D DimensionSolver residual exceeded tolerance (%1 mm / %2 deg).")
+                                     .arg(dimRes.maxDistResidualMm, 0, 'f', 4)
+                                     .arg(dimRes.maxAngleResidualDeg, 0, 'f', 3),
+                                 QJsonObject{
+                                     {QStringLiteral("maxDistResidualMm"), dimRes.maxDistResidualMm},
+                                     {QStringLiteral("maxAngleResidualDeg"), dimRes.maxAngleResidualDeg}
+                                 });
+                penalty += 0.50;
+            }
+        }
 
         // Oracle 2: SubDSelfIntersect
         if (subd->diagnosticCode() == QLatin1String("ERR_SUBD_SELF_INTERSECT")) {
@@ -223,7 +308,9 @@ double evaluateSurfaceDomainOracles(
             penalty += 1.0;
             continue;
         }
-        const SubDCore::SubDCage effCage = effectiveSubDCageForQuery(*subd);
+        const SubDCore::SubDCage effCage = subd->wave2Ext().hasAnyWave2Data()
+            ? subd->evaluatedSurfaceCage()
+            : effectiveSubDCageForQuery(*subd);
         if (!effCage.empty()) {
             const auto selfRes = SubDCore::SubDTopologyOps::checkSelfIntersection(effCage);
             if (!selfRes.ok) {

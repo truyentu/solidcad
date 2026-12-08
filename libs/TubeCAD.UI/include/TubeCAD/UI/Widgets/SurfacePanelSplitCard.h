@@ -14,12 +14,14 @@
 #include <cstdint>
 #include <vector>
 
+class QCheckBox;
 class QComboBox;
 class QDoubleSpinBox;
 class QLabel;
 class QListWidget;
 class QProgressBar;
 class QPushButton;
+class QScrollArea;
 class QTableWidget;
 class QTableWidgetItem;
 
@@ -113,6 +115,13 @@ public:
     double moldClearanceOffsetMm() const;
     int worstClampedVertexIndex() const noexcept { return m_worstVertexIndex; }
 
+    // Wave 2 Power Shell 5.0 collapsible section (SF-31)
+    void setPowerShellExpanded(bool expanded);
+    bool isPowerShellExpanded() const noexcept { return m_powerShellExpanded; }
+    void setPowerShellSummary(const QString& text, bool isWarning = false);
+    void setPowerShellConfig(bool enabled, bool useVarThick, double secondaryThickMm,
+                             bool pierceFaces, bool enableAutoRelief, bool expandIfEnabled = true);
+
     void setDarkTheme(bool dark);
     void repositionInParent(const QRect& parentRect);
 
@@ -120,13 +129,21 @@ signals:
     void applyThickenRequested(double thicknessMm, bool inward, int rimProfile, double moldOffsetMm);
     void removeThickenRequested();
     void locateWorstClampedRequested(int vertexIndex);
+    void applyPowerShellRequested(double baseThickMm, bool inward, int rimProfile, double moldOffsetMm,
+                                  bool useVarThick, double secondaryThickMm,
+                                  bool pierceSelectedFaces, bool enableAutoRelief);
+    void openSubDDimensionsRequested();
     void closeRequested();
 
 private:
     void updateDirectionButtons();
     void updateRimButtons();
     void applyThemeStyle();
+    void syncCardHeight(const QRect& parentRect);
+    void scrollPowerShellIntoView();
 
+    QScrollArea* m_scrollArea = nullptr;
+    QWidget* m_scrollBody = nullptr;
     QDoubleSpinBox* m_thicknessSpin = nullptr;
     QPushButton* m_inwardBtn = nullptr;
     QPushButton* m_outwardBtn = nullptr;
@@ -139,9 +156,19 @@ private:
     QPushButton* m_locateWorstBtn = nullptr;
     QLabel* m_p5HintLabel = nullptr;
 
+    QPushButton* m_psToggleBtn = nullptr;
+    QWidget* m_psSection = nullptr;
+    QCheckBox* m_psVarThickChk = nullptr;
+    QDoubleSpinBox* m_psSecThickSpin = nullptr;
+    QCheckBox* m_psPierceChk = nullptr;
+    QCheckBox* m_psReliefChk = nullptr;
+    QLabel* m_psStatusLbl = nullptr;
+
     bool m_inward = true;
     int m_rimProfile = 0; // Soft Bevel (2.5) default
     bool m_warnClamped = false;
+    bool m_powerShellExpanded = false;
+    bool m_psWarning = false;
     int m_worstVertexIndex = -1;
     bool m_darkTheme = false;
 };

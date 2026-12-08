@@ -93,6 +93,14 @@ export function evaluateSensorVqaInMemory(
   };
 }
 
+function computeClearOffsetX(snapshot: CadContextSnapshotJson, halfWidthMm: number): number {
+  const bodies = snapshot.parametricDag?.activeBodies ?? [];
+  if (bodies.length === 0) return 0.0;
+  const bbox = snapshot.globalAndScan?.worldBBoxMm;
+  const maxX = bbox ? bbox.max[0] : Math.max(...bodies.map((b) => b.comMm[0])) + 120.0;
+  return Math.round((maxX + halfWidthMm + 60.0) * 10) / 10;
+}
+
 function synthesizeFromNlPrompt(prompt: string, snapshot: CadContextSnapshotJson): string {
   const low = prompt.toLowerCase();
   const wing = snapshot.brepWingedGraph ?? {};
@@ -115,18 +123,49 @@ function synthesizeFromNlPrompt(prompt: string, snapshot: CadContextSnapshotJson
     }
   }
 
-  if (/(sub-d|subd|fairing|vỏ xe|yếm xe|shrink.?wrap|cowl|fender|surface shell)/i.test(low)) {
+  if (/(wave.?2|power.?shell|3d.?curve|variable.?t|multires|lod\s*l[12]|pierced)/i.test(low)) {
+    const cx = computeClearOffsetX(snapshot, 85.0);
+    const centerArg = cx !== 0 ? `, center=(${cx.toFixed(1)}, 0.0, 0.0)` : '';
     return (
-      "sf = ws.subd_primitive(kind='CurvedPatch', size_x=240.0, size_y=180.0, nx=8, ny=6, bulge=20.0, name='SubDFairing')\n" +
+      `sf = ws.subd_primitive(kind='CurvedPatch', size_x=160.0, size_y=120.0, nx=4, ny=4, bulge=16.0${centerArg}, name='Wave2Fairing')\n` +
+      "ws.subd_dimension_solve(feature=sf, pin_vertices=[0], constraints=[{'id': 1, 'kind': 'EdgeLengthMm', 'vA': 0, 'vB': 1, 'targetValue': 42.0}, {'id': 2, 'kind': 'VertexDistanceMm', 'vA': 0, 'vB': 4, 'targetValue': 168.0}])\n" +
+      "ws.subd_multires_lod(feature=sf, action='EncodeDeltas', level=1, deltas=[(0, 0.0, 0.0, 1.0), (1, 0.0, 0.0, 1.2)])\n" +
+      "ws.subd_power_shell(feature=sf, thickness=2.5, inward=True, face_regions=[(0, 1), (1, 1), (14, 2), (15, 2)], region_thickness=[(1, 3.5), (2, 1.8)], open_faces=[6], enable_pinch_relief=True)\n" +
+      "crv = ws.subd_3d_curve(source=sf, edges=[(10, 11), (11, 12), (12, 13), (13, 14)], samples_per_edge=9, name='Wave2TrimCurve')\n" +
+      "ws.sweep(path_sketch=crv, circular_diameter=8.0, name='Wave2TrimSweep')\n"
+    );
+  }
+
+  if (/(sub-?d|fairing|vỏ xe|yếm xe|shrink.?wrap|cowl|fender|surface shell)/i.test(low)) {
+    const cx = computeClearOffsetX(snapshot, 115.0);
+    const centerArg = cx !== 0 ? `, center=(${cx.toFixed(1)}, 0.0, 0.0)` : '';
+    return (
+      `sf = ws.subd_primitive(kind='CurvedPatch', size_x=220.0, size_y=160.0, nx=6, ny=4, bulge=20.0${centerArg}, name='SubDFairing')\n` +
+      "ws.crease_edges(feature=sf, selection_mode='Boundary', crease_percent=80.0, auto_fade_darts=True)\n" +
       "ws.subd_thicken(feature=sf, thickness=2.5, inward=True, rim='SoftBevel', preset='Normal')\n"
     );
   }
 
-  if (/(sheet.?metal|kim loại tấm|press.?brake|chấn|edge flange|bẻ mép|u-channel|\bhem\b|\bjog\b)/i.test(low)) {
+  if (/\bhem\b|safety\s+hem|bẻ\s+mép\s+gập/i.test(low)) {
+    const ox = computeClearOffsetX(snapshot, 80.0);
+    const planeArg = ox !== 0 ? `, plane={'origin': (${ox.toFixed(1)}, 0.0, 0.0), 'normal': (0.0, 0.0, 1.0)}` : '';
     return (
       "ws.sheet_rule('SS400-2.0-V16')\n" +
-      "sm = ws.base_flange(width=120.0, height=70.0, rule='SS400-2.0-V16', name='SheetMetalBracket')\n" +
-      "ws.edge_flange(part=sm, edges=[0, 2], length=30.0, angle=90.0, position='MaterialInside')\n" +
+      `sm = ws.base_flange(width=150.0, height=80.0, rule='SS400-2.0-V16'${planeArg}, name='SheetHemPanel')\n` +
+      "ws.edge_flange(part=sm, edges=[0], length=28.0, angle=90.0, position='MaterialInside', auto_relief=True)\n" +
+      "ws.hem(part=sm, edges=[2], hem_type='Open', length=14.0, gap=2.0, radius=2.0)\n" +
+      "ws.normal_cut(part=sm, center=(50.0, 40.0), radius=5.0, kind='Circle', host_flange=0)\n" +
+      "ws.normal_cut(part=sm, center=(100.0, 40.0), radius=5.0, kind='Circle', host_flange=0)\n"
+    );
+  }
+
+  if (/(sheet.?metal|kim loại tấm|press.?brake|chấn|edge flange|bẻ mép|u-?channel|\bjog\b)/i.test(low)) {
+    const ox = computeClearOffsetX(snapshot, 65.0);
+    const planeArg = ox !== 0 ? `, plane={'origin': (${ox.toFixed(1)}, 0.0, 0.0), 'normal': (0.0, 0.0, 1.0)}` : '';
+    return (
+      "ws.sheet_rule('SS400-2.0-V16')\n" +
+      `sm = ws.base_flange(width=120.0, height=70.0, rule='SS400-2.0-V16'${planeArg}, name='SheetUChannel')\n` +
+      "ws.edge_flange(part=sm, edges=[0, 2], length=30.0, angle=90.0, position='MaterialInside', auto_relief=True)\n" +
       "ws.normal_cut(part=sm, center=(60.0, 35.0), radius=5.0, kind='Circle', host_flange=0)\n" +
       "ws.laser_etch(part=sm, text='SM-AI01', origin=(25.0, 35.0), text_height=6.0, host_flange=0)\n"
     );

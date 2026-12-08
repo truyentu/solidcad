@@ -353,6 +353,8 @@ std::unique_ptr<QUndoCommand> SurfaceShrinkWrapTool::commit()
     if (m_clearToL0 && m_session->preShrinkWrapL0Cage.has_value()) {
         m_session->pushLocalUndoSnapshot();
         m_session->activeCage = *m_session->preShrinkWrapL0Cage;
+        m_session->wave2Ext.multiResLod.reset();
+        m_session->lastLodResult = SubDCore::MultiResLodResult{};
         m_session->notifyTopologyChanged();
         m_metricSeverity = DiagnosticSeverity::Info;
         m_metricText = QStringLiteral("Cleared Shrink Wrap back to L0 cage (%1 quads).")
@@ -390,7 +392,16 @@ std::unique_ptr<QUndoCommand> SurfaceShrinkWrapTool::commit()
     }
 
     m_session->pushLocalUndoSnapshot();
+    const bool topoChanged = (res.fittedCage.vertexCount() != before.vertexCount() || res.fittedCage.faceCount() != before.faceCount());
     m_session->activeCage = res.fittedCage;
+    if (topoChanged) {
+        const auto savedL0 = m_session->preShrinkWrapL0Cage;
+        m_session->clearTopologyBoundWave2State(false);
+        m_session->preShrinkWrapL0Cage = savedL0;
+    } else {
+        m_session->wave2Ext.multiResLod.reset();
+        m_session->lastLodResult = SubDCore::MultiResLodResult{};
+    }
     m_session->checkCageSelfIntersection();
     m_session->notifyTopologyChanged();
     m_metricSeverity = (res.deviationMap.rmsMm <= 0.15) ? DiagnosticSeverity::Info : DiagnosticSeverity::Warning;
@@ -487,24 +498,26 @@ std::unique_ptr<QUndoCommand> SurfaceDiagnosticThickenTool::commit()
         return nullptr;
     }
 
+    auto clearPowerShell = [&]() {
+        m_session->wave2Ext.powerShellEnabled = false;
+        m_session->wave2Ext.powerShellOptions.reset();
+        m_session->lastPowerShellResult = SubDCore::PowerShellResult{};
+    };
     const SubDCore::SubDCage before = m_session->activeCage;
     if (m_removeThicken) {
         m_session->thickenEnabled = false;
         m_session->lastThickenResult = SubDCore::ThickenResult{};
+        clearPowerShell();
         m_metricSeverity = DiagnosticSeverity::Info;
-        m_metricText = QStringLiteral("Thicken removed — open Sub-D sheet restored.");
+        m_metricText = QStringLiteral("Thicken / Power Shell removed — open Sub-D sheet restored.");
         return m_session->makeLocalCageUndoCommand(QStringLiteral("Remove Thicken"), before, m_session->activeCage);
     }
 
     SubDCore::ThickenOptions opts;
-    opts.thicknessMm = m_thicknessMm;
-    opts.inward = m_inward;
+    opts.thicknessMm = m_thicknessMm; opts.inward = m_inward;
     opts.rimProfile = static_cast<SubDCore::RimProfile>(std::clamp(m_rimProfileIdx, 0, 2));
-    opts.moldClearanceOffsetMm = m_moldOffsetMm;
-    opts.rimCreaseSharpness = -1.0;
-    opts.enableTukeyFilter = true;
-    opts.enableSelfIntersectionGuard = true;
-    opts.clampWarnRatio = 0.70;
+    opts.moldClearanceOffsetMm = m_moldOffsetMm; opts.rimCreaseSharpness = -1.0;
+    opts.enableTukeyFilter = true; opts.enableSelfIntersectionGuard = true; opts.clampWarnRatio = 0.70;
 
     const auto res = SubDCore::SubDCageThickener::thicken(m_session->activeCage, opts);
     m_session->lastThickenResult = res;
@@ -514,9 +527,8 @@ std::unique_ptr<QUndoCommand> SurfaceDiagnosticThickenTool::commit()
         return nullptr;
     }
 
-    m_session->thickenEnabled = true;
-    m_session->thickenOptions = opts;
-    m_session->keepOpenShell = false;
+    m_session->thickenEnabled = true; m_session->thickenOptions = opts; m_session->keepOpenShell = false;
+    clearPowerShell();
     m_metricSeverity = res.warnClamped ? DiagnosticSeverity::Warning : DiagnosticSeverity::Info;
     m_metricText = res.warnClamped
         ? QStringLiteral("WARN_THICKEN_CLAMPED: %1 verts < 70% t (Min T = %2 mm)")

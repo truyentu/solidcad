@@ -8,9 +8,12 @@ import {
   type ArgSlot, type ObjectRefHandle, type TsValue,
 } from './TubeScriptCodecs';
 import { TubeScriptCompileError } from './TubeScriptLexer';
+import { invokeSurfaceWave2DslMethod, SURFACE_WAVE2_DSL_METHODS, WEBLITE_SOFT_LOD_L2_QUAD_LIMIT } from './TubeScriptSurfaceWave2Dsl';
+
+export { SURFACE_WAVE2_DSL_METHODS, WEBLITE_SOFT_LOD_L2_QUAD_LIMIT };
 
 export interface SurfaceSoftWarning {
-  readonly code: 'WARN_WEBLITE_HIGH_FACE_COUNT' | 'WARN_WEBLITE_L1_BAKE_HEAVY';
+  readonly code: 'WARN_WEBLITE_HIGH_FACE_COUNT' | 'WARN_WEBLITE_L1_BAKE_HEAVY' | 'WARN_WEBLITE_LOD_L2_HEAVY';
   readonly method: string;
   readonly message: string;
 }
@@ -20,6 +23,7 @@ export interface SurfaceOpSink {
   ref(kind: ObjectRefHandle['kind'], symbolicId: number, name: string): ObjectRefHandle;
   readonly ops: Record<string, unknown>[];
   readonly softWarnings?: SurfaceSoftWarning[];
+  readonly surfaceQuadEstimates?: Map<number, number>;
 }
 
 export const SURFACE_DSL_METHODS = [
@@ -108,11 +112,13 @@ export function invokeSurfaceDslMethod(
     const nz = requireInt(b.get('nz')!, 'nz');
     const rSegs = requireInt(b.get('radial_segs')!, 'radial_segs');
     const hSegs = requireInt(b.get('height_segs')!, 'height_segs');
+    const capped = pyTruthyValue(b.get('capped')!);
     const estFaces = kindStr.toLowerCase() === 'box'
       ? 2 * (nx * ny + ny * nz + nx * nz)
       : kindStr.toLowerCase() === 'cylinder'
-        ? rSegs * hSegs
+        ? rSegs * hSegs + (capped ? rSegs : 0)
         : nx * ny;
+    sink.surfaceQuadEstimates?.set(sid, estFaces);
     if (estFaces > WEBLITE_SOFT_FACE_LIMIT) {
       warnSoft(sink, {
         code: 'WARN_WEBLITE_HIGH_FACE_COUNT', method,
@@ -143,14 +149,19 @@ export function invokeSurfaceDslMethod(
       opt('keep_open_shell', true), opt('name', 'SubDLoft'),
     ], args, kwargs);
     const sid = sink.allocSym(); const name = requireStr(b.get('name')!, 'name');
+    const uSpans = requireInt(b.get('u_spans')!, 'u_spans');
+    const vSpans = requireInt(b.get('v_spans')!, 'v_spans');
+    const profVal = b.get('profiles')!;
+    const segCount = pyTruthyValue(profVal) ? Math.max(1, asSequence(profVal, 'profiles').length - 1) : 1;
+    sink.surfaceQuadEstimates?.set(sid, uSpans * vSpans * segCount);
     const p: Record<string, unknown> = {
       symbolicFeatureId: pvInt(sid), lengthMm: pvLen(b.get('length')!),
       startRadiusMm: pvLen(b.get('start_radius')!), endRadiusMm: pvLen(b.get('end_radius')!),
-      uSpans: pvInt(b.get('u_spans')!), vSpansPerSeg: pvInt(b.get('v_spans')!),
+      uSpans: pvInt(uSpans), vSpansPerSeg: pvInt(vSpans),
       closedLoop: pvBool(b.get('closed_loop')!), alignSeams: pvBool(b.get('align_seams')!),
       keepOpenShell: pvBool(b.get('keep_open_shell')!),
     };
-    if (pyTruthyValue(b.get('profiles')!)) p.profilesJson = pvStr(encodeProfilesJson(b.get('profiles')!));
+    if (pyTruthyValue(profVal)) p.profilesJson = pvStr(encodeProfilesJson(profVal));
     pushOp(sink, 'surface.subd_loft', name, p);
     return sink.ref('surface', sid, name);
   }
@@ -162,6 +173,7 @@ export function invokeSurfaceDslMethod(
     ], args, kwargs);
     const sid = sink.allocSym(); const name = requireStr(b.get('name')!, 'name');
     const tq = requireInt(b.get('target_quads')!, 'target_quads');
+    sink.surfaceQuadEstimates?.set(sid, tq);
     if (tq > WEBLITE_SOFT_FACE_LIMIT) {
       warnSoft(sink, {
         code: 'WARN_WEBLITE_HIGH_FACE_COUNT', method,
@@ -207,6 +219,7 @@ export function invokeSurfaceDslMethod(
     ], args, kwargs);
     const sid = sink.allocSym(); const name = requireStr(b.get('name')!, 'name');
     const tf = requireInt(b.get('target_faces')!, 'target_faces');
+    sink.surfaceQuadEstimates?.set(sid, tf);
     if (tf > WEBLITE_SOFT_FACE_LIMIT) {
       warnSoft(sink, {
         code: 'WARN_WEBLITE_HIGH_FACE_COUNT', method,
@@ -429,5 +442,5 @@ export function invokeSurfaceDslMethod(
     pushOp(sink, 'surface.fairing_boss', name, p);
     return sink.ref('solid', sid, name);
   }
-  return undefined;
+  return invokeSurfaceWave2DslMethod(sink, method, args, kwargs);
 }

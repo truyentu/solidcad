@@ -51,10 +51,23 @@ export function redactApiKey(text: string, activeKeys: readonly string[]): strin
   for (const rawKey of activeKeys) {
     const key = rawKey.trim();
     if (key.length < 4) continue;
-    out = out.split(key).join('***REDACTED***');
-    const encoded = encodeURIComponent(key);
-    if (encoded !== key) {
-      out = out.split(encoded).join('***REDACTED***');
+    const variants = new Set<string>([key]);
+    const encComp = encodeURIComponent(key);
+    variants.add(encComp);
+    variants.add(encComp.replace(/%[0-9A-F]{2}/g, (m) => m.toLowerCase()));
+    try {
+      const encUri = encodeURI(key);
+      variants.add(encUri);
+      variants.add(encUri.replace(/%[0-9A-F]{2}/g, (m) => m.toLowerCase()));
+    } catch {
+      // Ignore malformed surrogate sequences
+    }
+    variants.add(key.replace(/\//g, '\\/'));
+    const jsonEsc = JSON.stringify(key).slice(1, -1);
+    variants.add(jsonEsc);
+    variants.add(jsonEsc.replace(/\//g, '\\/'));
+    for (const v of variants) {
+      if (v.length >= 4) out = out.split(v).join('***REDACTED***');
     }
   }
   return out;

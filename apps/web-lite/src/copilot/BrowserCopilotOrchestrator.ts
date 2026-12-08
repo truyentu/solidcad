@@ -32,7 +32,7 @@ function isAbortErr(err: unknown, signal: AbortSignal): boolean {
 }
 
 const MAX_SELF_MEASURE_ROUNDS = 2;
-const READONLY_SELF_MEASURE_TOOLS = new Set<string>([
+export const READONLY_SELF_MEASURE_TOOLS: ReadonlySet<string> = new Set<string>([
   'cad.measure',
   'cad.cut_list_bom',
   'cad.sheet_dfm',
@@ -40,8 +40,21 @@ const READONLY_SELF_MEASURE_TOOLS = new Set<string>([
   'cad.surface_keepout_check',
   'cad.surface_deviation_map',
   'cad.surface_thicken_check',
+  'cad.surface_lod_info',
+  'cad.surface_dimension_check',
+  'cad.surface_curve3d_info',
+  'cad.surface_power_shell_check',
   'scan.query_analytic',
 ]);
+
+// W4-S0/W4-S4 Web-Lite read-only extension (kept separate from READONLY_SELF_MEASURE_TOOLS so W3-T7 12-tool Python Sidecar lockstep stays 100% intact)
+export const WEBLITE_EXTRA_SELF_MEASURE_TOOLS: ReadonlySet<string> = new Set<string>([
+  'cad.surface_get_cage',
+]);
+
+export function isReadonlySelfMeasureTool(toolName: string): boolean {
+  return READONLY_SELF_MEASURE_TOOLS.has(toolName) || WEBLITE_EXTRA_SELF_MEASURE_TOOLS.has(toolName);
+}
 
 function compileProposalPayload(
   kind: 'tubescript' | 'transaction',
@@ -87,13 +100,16 @@ export async function runBrowserClosedLoop(
   let bestCode = '';
   let bestWarnings: readonly SurfaceSoftWarning[] = [];
   let bestVerify: VerifyReportJson | undefined;
+  let latestMeasureObservations: readonly Record<string, unknown>[] = [];
   let vqaResult: VisualQaResult = { passed: false, questions: [], feedback: '', tokensUsed: 0 };
 
   const makeCancelled = (): OrchestratorRunOutput => {
     emit?.({ round: iterationsUsed, maxRounds, phase: 'cancelled', message: 'Cancelled by user.' });
     return {
       passed: false, cancelled: true, iterationsUsed, bestRewardTotal: bestVerify?.rewardTotal ?? -10.0,
-      bestTubeScript: bestCode, verifyReport: bestVerify, vqaResult, tokensUsed: totalTokens,
+      bestTubeScript: bestCode, verifyReport: bestVerify, vqaResult,
+      measureObservations: latestMeasureObservations.length > 0 ? latestMeasureObservations : undefined,
+      tokensUsed: totalTokens,
       latencyMs: Math.round((performance.now() - t0) * 100) / 100, history,
     };
   };
@@ -148,11 +164,18 @@ export async function runBrowserClosedLoop(
           totalTokens += p.promptTokens + p.completionTokens;
           if (p.kind === 'tool_call' && Array.isArray(p.payload)) calls.push(...(p.payload as readonly ToolCallRequest[]));
         }
-        for (const call of calls.slice(0, 8)) {
+        const boundedCalls = calls.slice(0, 8);
+        emit?.({
+          round,
+          maxRounds,
+          phase: 'snapshot',
+          message: `Round ${round}/${maxRounds}: Self-Measure (${boundedCalls.map((c) => c.tool).join(', ')})...`,
+        });
+        for (const call of boundedCalls) {
           if (signal.aborted) return makeCancelled();
           const tname = String(call.tool || '').trim();
           const tparams = (call.params && typeof call.params === 'object') ? call.params : {};
-          if (!READONLY_SELF_MEASURE_TOOLS.has(tname)) {
+          if (!isReadonlySelfMeasureTool(tname)) {
             obsList.push({ tool: tname, error: `ERR_TOOL_NOT_ALLOWED_IN_MEASURE_PHASE: '${tname}' is not in read-only whitelist.` });
             continue;
           }
@@ -160,6 +183,7 @@ export async function runBrowserClosedLoop(
           if (resp.error) obsList.push({ tool: tname, params: tparams, error: resp.error.message });
           else obsList.push({ tool: tname, params: tparams, result: resp.result });
         }
+        latestMeasureObservations = obsList;
         enrichedSnapshot = {
           ...enrichedSnapshot,
           measureObservations: obsList,
@@ -311,6 +335,7 @@ export async function runBrowserClosedLoop(
       passed: finalPassed, cancelled: false, iterationsUsed, bestRewardTotal: bestVerify?.rewardTotal ?? -10.0,
       bestTubeScript: bestCode, resolvedTransaction: resolvedTx, verifyReport: bestVerify, vqaResult,
       softWarnings: bestWarnings.length > 0 ? bestWarnings : undefined,
+      measureObservations: latestMeasureObservations.length > 0 ? latestMeasureObservations : undefined,
       orthoPngBase64: bestVerify?.orthoPngBase64, hlrSvgContent: bestVerify?.hlrSvgContent, stagedTcmsBuffer,
       tokensUsed: totalTokens, latencyMs: Math.round((performance.now() - t0) * 100) / 100, history,
     };
@@ -320,7 +345,9 @@ export async function runBrowserClosedLoop(
     emit?.({ round: iterationsUsed, maxRounds, phase: 'error', message: msg });
     return {
       passed: false, cancelled: false, iterationsUsed, bestRewardTotal: bestVerify?.rewardTotal ?? -10.0,
-      bestTubeScript: bestCode, verifyReport: bestVerify, vqaResult, errorMessage: msg,
+      bestTubeScript: bestCode, verifyReport: bestVerify, vqaResult,
+      measureObservations: latestMeasureObservations.length > 0 ? latestMeasureObservations : undefined,
+      errorMessage: msg,
       corsHelpCommand: err instanceof ProviderNetworkError ? err.corsHelpCommand : undefined,
       tokensUsed: totalTokens, latencyMs: Math.round((performance.now() - t0) * 100) / 100, history,
     };

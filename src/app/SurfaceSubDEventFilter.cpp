@@ -20,6 +20,23 @@
 #include <cmath>
 
 namespace TubeCAD::AppShell {
+namespace {
+
+bool isFocusInsideSurfaceCard(const QWidget* w)
+{
+    for (const QWidget* cur = w; cur != nullptr; cur = cur->parentWidget()) {
+        const QString nm = cur->objectName();
+        if (nm == QLatin1String("SurfaceWorkflowCard") ||
+            nm == QLatin1String("SurfaceModelingCard") ||
+            nm == QLatin1String("SurfaceDiagnosticThickenCard") ||
+            nm == QLatin1String("SurfacePanelSplitCard")) {
+            return true;
+        }
+    }
+    return false;
+}
+
+} // namespace
 
 SurfaceSubDEventFilter::SurfaceSubDEventFilter(QWidget* mainWindow, QWidget* viewportWidget, QObject* parent)
     : QObject(parent)
@@ -61,6 +78,9 @@ bool SurfaceSubDEventFilter::isShellOverlayVisible() const
     if (auto* confirm = m_mainWindow->findChild<TubeCAD::UI::ConfirmationCornerWidget*>()) {
         if (confirm->isVisible()) return true;
     }
+    if (auto* ctrlK = m_mainWindow->findChild<QWidget*>(QStringLiteral("CopilotCtrlKPaletteWidget"))) {
+        if (ctrlK->isVisible()) return true;
+    }
     return false;
 }
 
@@ -93,7 +113,15 @@ bool SurfaceSubDEventFilter::handleKeyOrOverride(QKeyEvent* ke, bool isOverride)
     const bool hasCtrlOrAlt = (mods & (Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier)) != Qt::NoModifier;
 
     // 1. Absolute pass-through for text inputs, spinboxes, menus, modals & IME!
-    if (isTextInputOrPopupActive()) return false;
+    // Exception: Escape with NO open popup/modal when focus sits inside a Surface card (e.g. closed QComboBox/SpinBox)
+    // still triggers the Sub-D 4-step Esc cascade so the engineer can dismiss the card without clicking viewport first.
+    const bool surfaceCardEsc = (key == Qt::Key_Escape) &&
+        !hasCtrlOrAlt &&
+        QApplication::activePopupWidget() == nullptr &&
+        QApplication::activeModalWidget() == nullptr &&
+        !isShellOverlayVisible() &&
+        isFocusInsideSurfaceCard(QApplication::focusWidget());
+    if (isTextInputOrPopupActive() && !surfaceCardEsc) return false;
 
     // 2. If a Shell popup ([S] CommandFinder, [Space] Orientation) is visible, let Esc close THAT popup first!
     if (isShellOverlayVisible()) {
@@ -171,6 +199,9 @@ bool SurfaceSubDEventFilter::handleKeyOrOverride(QKeyEvent* ke, bool isOverride)
         ++m_interceptedKeys;
         ke->accept();
         if (!isOverride) {
+            if (surfaceCardEsc && m_viewportWidget) {
+                m_viewportWidget->setFocus(Qt::OtherFocusReason);
+            }
             if (m_hasDragCb && m_hasDragCb()) {
                 emit escapeCancelDragRequested();
             } else if (m_hasSubToolCb && m_hasSubToolCb()) {

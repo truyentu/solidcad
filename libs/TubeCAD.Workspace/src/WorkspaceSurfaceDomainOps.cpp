@@ -1,6 +1,7 @@
 // libs/TubeCAD.Workspace/src/WorkspaceSurfaceDomainOps.cpp
 // Layer 2 reversible Surface/Sub-D domain ops 1..8 (Primitive, Loft, OffsetWrap, SmartROI, AutoQuadWrap, Crease, Symmetry, FlattenPad).
 #include "WorkspaceSurfaceDomainOps.h"
+#include "WorkspaceSurfaceWave2Ops.h"
 
 #include <TubeCAD/Model/Features/SubDSurfaceFeature.h>
 #include <TubeCAD/SubDCore/InstantMeshesAdapter.h>
@@ -409,6 +410,10 @@ bool executeSurfaceDomainOp(CadWorkspaceDocument& ws,
     bool handledBRep = false;
     const bool okBRep = executeSurfaceBRepDomainOp(ws, domainTypeId, name, bag, outCreatedPartFeatureIds, errorOut, handledBRep);
     if (handledBRep) return okBRep;
+
+    bool handledWave2 = false;
+    const bool okWave2 = executeSurfaceWave2DomainOp(ws, domainTypeId, name, bag, outCreatedPartFeatureIds, errorOut, handledWave2);
+    if (handledWave2) return okWave2;
 
     if (errorOut) *errorOut = QStringLiteral("Unsupported Surface WorkspaceDomainOp '%1'").arg(domainTypeId);
     return false;

@@ -75,6 +75,7 @@ export interface DecodedEdgeSlot {
   readonly isSurfaceCrease?: boolean;
   readonly isSurfaceKeepOut?: boolean;
   readonly isSurfaceHeatmap?: boolean;
+  readonly isSurface3DCurve?: boolean;
 }
 
 export interface DecodedBedgBlock {
@@ -209,7 +210,7 @@ export interface DecodedTcmsPacket {
 export interface BrepDrawGroupSpec {
   readonly startIndex: number;
   readonly indexCount: number;
-  readonly materialIndex: 0 | 1;
+  readonly materialIndex: 0 | 1 | 2;
   readonly entityIndex: number;
   readonly handle: string;
 }
@@ -243,10 +244,15 @@ export function computeBrepDrawGroups(
     const indexCount = (endTri - startTri) * 3;
     if (indexCount <= 0) continue;
     const key = entityKey(ent);
+    const matIdx: 0 | 1 | 2 = supersededKeys.has(key)
+      ? 1
+      : ent.isSurfaceSubD || ent.isSurfaceShell
+        ? 2
+        : 0;
     groups.push({
       startIndex: startTri * 3,
       indexCount,
-      materialIndex: supersededKeys.has(key) ? 1 : 0,
+      materialIndex: matIdx,
       entityIndex: eIdx,
       handle: ent.handle,
     });

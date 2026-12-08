@@ -64,13 +64,16 @@ export function validateProviderBaseUrl(
   try {
     parsed = new URL(candidate);
   } catch {
-    return { ok: false, normalizedUrl: '', error: `ERR_BYOK_URL: Malformed URL '${candidate}'.` };
+    return { ok: false, normalizedUrl: '', error: 'ERR_BYOK_URL: Malformed endpoint URL.' };
   }
   if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
     return { ok: false, normalizedUrl: '', error: `ERR_BYOK_URL: Forbidden protocol '${parsed.protocol}'.` };
   }
   if (parsed.username || parsed.password) {
     return { ok: false, normalizedUrl: '', error: 'ERR_BYOK_URL: Embedded credentials (user:pass@host) are forbidden.' };
+  }
+  if (parsed.search || parsed.hash) {
+    return { ok: false, normalizedUrl: '', error: 'ERR_BYOK_URL: Query parameters (?...) and fragments (#...) are forbidden in Endpoint Base URL.' };
   }
   const loopback = isLoopbackHost(parsed.hostname);
   if (kind === 'ollama') {
@@ -84,6 +87,42 @@ export function validateProviderBaseUrl(
     return { ok: false, normalizedUrl: '', error: `ERR_BYOK_URL: Cloud provider '${kind}' requires HTTPS (plain HTTP allowed only on 127.0.0.1/localhost).` };
   }
   return { ok: true, normalizedUrl: candidate };
+}
+
+export function resolveGeminiEndpointUrl(
+  normalizedBaseUrl: string,
+  safeModelSegment: string,
+  suffix: '' | ':generateContent'
+): string {
+  const root = normalizedBaseUrl.replace(/\/+$/, '').replace(/\/v1beta(?:\/models)?$/i, '');
+  return `${root}/v1beta/models/${safeModelSegment}${suffix}`;
+}
+
+export function resolveAnthropicEndpointUrl(
+  normalizedBaseUrl: string,
+  resource: 'models' | 'messages'
+): string {
+  const clean = normalizedBaseUrl.replace(/\/+$/, '');
+  return /\/v1$/i.test(clean) ? `${clean}/${resource}` : `${clean}/v1/${resource}`;
+}
+
+export function resolveOpenAiCompatibleEndpointUrl(
+  kind: 'openai' | 'openrouter' | 'ollama',
+  normalizedBaseUrl: string,
+  resource: 'models' | 'chat/completions'
+): string {
+  const clean = normalizedBaseUrl.replace(/\/+$/, '');
+  if (kind === 'ollama') {
+    try {
+      const parsed = new URL(clean);
+      if (parsed.pathname === '' || parsed.pathname === '/') {
+        return `${clean}/v1/${resource}`;
+      }
+    } catch {
+      // Fall through to clean concatenation
+    }
+  }
+  return `${clean}/${resource}`;
 }
 
 export function parseRetryAfterMs(headerVal: string | null): number | null {
@@ -135,7 +174,7 @@ export async function fetchJsonWithRetry(
       if (err instanceof DOMException && err.name === 'AbortError') throw err;
       if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
       const rawMsg = redactApiKey(err instanceof Error ? err.message : String(err), activeKeys);
-      const isLocal = kind === 'ollama' || /127\.0\.0\.1|localhost/.test(url);
+      const isLocal = kind === 'ollama' || /127\.0\.0\.1|localhost|\[::1\]/.test(url);
       throw new ProviderNetworkError(
         isLocal
           ? `Cannot reach local LLM endpoint (${rawMsg}). Ensure Ollama/LM Studio is running with OLLAMA_ORIGINS enabled.`

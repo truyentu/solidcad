@@ -189,7 +189,8 @@ bool isKnownFeatureType(const QString& t)
            t == QLatin1String("TransformBodyFeature")  || t == QLatin1String("RibFeature") ||
            t == QLatin1String("ReferencePlaneFeature") || t == QLatin1String("ReferenceAxisFeature") ||
            t == QLatin1String("ReferencePointFeature") || t == QLatin1String("SubDSurfaceFeature") ||
-           t == QLatin1String("SurfaceTrimFeature")    || t == QLatin1String("SplitPanelsFeature");
+           t == QLatin1String("SurfaceTrimFeature")    || t == QLatin1String("SplitPanelsFeature") ||
+           t == QLatin1String("SubD3DCurveFeature");
 }
 
 } // namespace TubeCAD::Model::detail

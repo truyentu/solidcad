@@ -173,19 +173,25 @@ void SurfaceWorkflowCards::ensureKeepOutCard()
 void SurfaceWorkflowCards::ensureShrinkWrapCard()
 {
     if (m_shrinkWrapCard || !m_host) return;
-    auto* lay = createCardShell(m_host, 282, QStringLiteral("Shrink Wrap (L0 / L1 Fit)"),
+    auto* lay = createCardShell(m_host, 282, QStringLiteral("Shrink Wrap (L0 / L1 / L2 LOD)"),
                                 m_shrinkWrapCard, [this]() { hideAllCards(); emit cardClosed(); });
 
     auto* lvlRow = new QHBoxLayout();
-    m_swL0Btn = new QPushButton(QStringLiteral("L0 Fast (~0.4s)"), m_shrinkWrapCard);
+    m_swL0Btn = new QPushButton(QStringLiteral("L0 Fast"), m_shrinkWrapCard);
     m_swL0Btn->setCheckable(true);
     m_swL0Btn->setChecked(true);
-    m_swL1Btn = new QPushButton(QStringLiteral("L1 Detail (~2.5s)"), m_shrinkWrapCard);
+    m_swL1Btn = new QPushButton(QStringLiteral("L1 Detail"), m_shrinkWrapCard);
     m_swL1Btn->setCheckable(true);
-    connect(m_swL0Btn, &QPushButton::clicked, this, [this]() { m_swIsL1 = false; m_swL0Btn->setChecked(true); m_swL1Btn->setChecked(false); });
-    connect(m_swL1Btn, &QPushButton::clicked, this, [this]() { m_swIsL1 = true; m_swL0Btn->setChecked(false); m_swL1Btn->setChecked(true); });
+    m_swL2Btn = new QPushButton(QStringLiteral("L2 LOD"), m_shrinkWrapCard);
+    m_swL2Btn->setObjectName(QStringLiteral("ShrinkWrapL2Btn"));
+    m_swL2Btn->setToolTip(QStringLiteral("Multi-Res Local-Frame Darboux LOD (L2, <= 8,000 quads)"));
+    m_swL2Btn->setCheckable(true);
+    connect(m_swL0Btn, &QPushButton::toggled, this, [this](bool on) { if (on || m_swLevel == 0) setShrinkWrapLevel(0); });
+    connect(m_swL1Btn, &QPushButton::toggled, this, [this](bool on) { if (on || m_swLevel == 1) setShrinkWrapLevel(1); });
+    connect(m_swL2Btn, &QPushButton::toggled, this, [this](bool on) { if (on || m_swLevel == 2) setShrinkWrapLevel(2); });
     lvlRow->addWidget(m_swL0Btn, 1);
     lvlRow->addWidget(m_swL1Btn, 1);
+    lvlRow->addWidget(m_swL2Btn, 1);
     lay->addLayout(lvlRow);
 
     auto* slHdr = new QHBoxLayout();
@@ -230,8 +236,13 @@ void SurfaceWorkflowCards::ensureShrinkWrapCard()
     runBtn->setObjectName(QStringLiteral("PrimaryBtn"));
     m_swClearBtn = new QPushButton(QStringLiteral("Clear to L0"), m_shrinkWrapCard);
     connect(runBtn, &QPushButton::clicked, this, [this]() {
-        emit shrinkWrapRunRequested(m_swIsL1, m_swSmoothSlider->value() / 100.0, m_swSearchDistSpin->value(),
-                                    m_swPinChk->isChecked(), m_swHolesChk->isChecked(), m_swSymChk->isChecked());
+        if (m_swLevel == 2) {
+            emit shrinkWrapL2LodRequested(m_swSmoothSlider->value() / 100.0, m_swSearchDistSpin->value(),
+                                          m_swPinChk->isChecked(), m_swSymChk->isChecked());
+        } else {
+            emit shrinkWrapRunRequested(m_swLevel == 1, m_swSmoothSlider->value() / 100.0, m_swSearchDistSpin->value(),
+                                        m_swPinChk->isChecked(), m_swHolesChk->isChecked(), m_swSymChk->isChecked());
+        }
     });
     connect(m_swClearBtn, &QPushButton::clicked, this, &SurfaceWorkflowCards::shrinkWrapClearToL0Requested);
     btnRow->addWidget(runBtn, 1);
@@ -407,15 +418,22 @@ void SurfaceWorkflowCards::showShrinkWrapCard(bool isL1, double smoothFitRatio, 
     hideAllCards();
     ensureShrinkWrapCard();
     if (!m_shrinkWrapCard) return;
-    m_swIsL1 = isL1;
-    m_swL0Btn->setChecked(!isL1);
-    m_swL1Btn->setChecked(isL1);
+    setShrinkWrapLevel(isL1 ? 1 : 0);
     m_swSmoothSlider->setValue(std::clamp(static_cast<int>(std::llround(smoothFitRatio * 100.0)), 0, 100));
     if (m_swClearBtn) m_swClearBtn->setEnabled(hasPreL0);
     if (rmsMm > 0.0) updateShrinkWrapMetrics(rmsMm, p95Mm, maxMm, QString());
     repositionInHost();
     m_shrinkWrapCard->show();
     m_shrinkWrapCard->raise();
+}
+
+void SurfaceWorkflowCards::setShrinkWrapLevel(int level)
+{
+    m_swLevel = std::clamp(level, 0, 2);
+    const QSignalBlocker b0(m_swL0Btn), b1(m_swL1Btn), b2(m_swL2Btn);
+    if (m_swL0Btn) m_swL0Btn->setChecked(m_swLevel == 0);
+    if (m_swL1Btn) m_swL1Btn->setChecked(m_swLevel == 1);
+    if (m_swL2Btn) m_swL2Btn->setChecked(m_swLevel == 2);
 }
 
 void SurfaceWorkflowCards::updateShrinkWrapMetrics(double rmsMm, double p95Mm, double maxMm, const QString& summary)

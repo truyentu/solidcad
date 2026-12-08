@@ -23,8 +23,16 @@ bool SurfaceToolSession::beginNewSession(const QString& name)
     preShrinkWrapL0Cage.reset();
     lastShrinkWrapResult = SubDCore::ShrinkWrapResult{};
     keepOutGlowActive = false;
+    wave2Ext = Model::SubDWave2ExtState{};
+    lastLodResult = SubDCore::MultiResLodResult{};
+    lastPowerShellResult = SubDCore::PowerShellResult{};
+    lastDimensionResult = SubDCore::SubDDimensionSolveResult{};
+    lastG2MatchResult = SurfaceBRep::CadG2MatchResult{};
+    lastCurve3DResult = SurfaceBRep::SubD3DCurveExtractResult{};
     localUndoStack.clear();
     localRedoStack.clear();
+    localUndoWave2Stack.clear();
+    localRedoWave2Stack.clear();
     lastSelfIntersect = SubDCore::SelfIntersectionCheckResult{};
     if (onSessionModeChanged) onSessionModeChanged();
     notifyTopologyChanged();
@@ -68,8 +76,16 @@ bool SurfaceToolSession::beginEditExistingFeature(int featureId)
     lastShrinkWrapResult = SubDCore::ShrinkWrapResult{};
     lastThickenResult = SubDCore::ThickenResult{};
     keepOutGlowActive = false;
+    wave2Ext = feat->wave2Ext();
+    lastLodResult = SubDCore::MultiResLodResult{};
+    lastPowerShellResult = SubDCore::PowerShellResult{};
+    lastDimensionResult = SubDCore::SubDDimensionSolveResult{};
+    lastG2MatchResult = SurfaceBRep::CadG2MatchResult{};
+    lastCurve3DResult = SurfaceBRep::SubD3DCurveExtractResult{};
     localUndoStack.clear();
     localRedoStack.clear();
+    localUndoWave2Stack.clear();
+    localRedoWave2Stack.clear();
     clearSelection();
     checkCageSelfIntersection();
     if (onSessionModeChanged) onSessionModeChanged();
@@ -86,7 +102,13 @@ void SurfaceToolSession::cancelSessionDiscardLocal()
     editingFeatureId = -1;
     localUndoStack.clear();
     localRedoStack.clear();
+    localUndoWave2Stack.clear();
+    localRedoWave2Stack.clear();
     clearSelection();
+    wave2Ext = Model::SubDWave2ExtState{};
+    lastLodResult = SubDCore::MultiResLodResult{};
+    lastPowerShellResult = SubDCore::PowerShellResult{};
+    lastDimensionResult = SubDCore::SubDDimensionSolveResult{};
     lastSelfIntersect = SubDCore::SelfIntersectionCheckResult{};
     if (onSessionModeChanged) onSessionModeChanged();
 }
@@ -96,17 +118,33 @@ void SurfaceToolSession::pushLocalUndoSnapshot()
     if (activeCage.empty()) return;
     if (localUndoStack.size() >= kMaxLocalUndo) {
         localUndoStack.erase(localUndoStack.begin());
+        if (!localUndoWave2Stack.empty()) localUndoWave2Stack.erase(localUndoWave2Stack.begin());
     }
     localUndoStack.push_back(activeCage);
+    localUndoWave2Stack.push_back({wave2Ext, thickenEnabled, thickenOptions, keepOpenShell});
     localRedoStack.clear();
+    localRedoWave2Stack.clear();
 }
 
 bool SurfaceToolSession::localUndo()
 {
     if (localUndoStack.empty()) return false;
     localRedoStack.push_back(activeCage);
+    localRedoWave2Stack.push_back({wave2Ext, thickenEnabled, thickenOptions, keepOpenShell});
     activeCage = std::move(localUndoStack.back());
     localUndoStack.pop_back();
+    if (!localUndoWave2Stack.empty()) {
+        auto w2 = std::move(localUndoWave2Stack.back());
+        localUndoWave2Stack.pop_back();
+        wave2Ext = std::move(w2.wave2Ext);
+        thickenEnabled = w2.thickenEnabled;
+        thickenOptions = std::move(w2.thickenOptions);
+        keepOpenShell = w2.keepOpenShell;
+        if (!thickenEnabled) {
+            lastThickenResult = SubDCore::ThickenResult{};
+            lastPowerShellResult = SubDCore::PowerShellResult{};
+        }
+    }
     checkCageSelfIntersection();
     notifyTopologyChanged();
     return true;
@@ -116,8 +154,21 @@ bool SurfaceToolSession::localRedo()
 {
     if (localRedoStack.empty()) return false;
     localUndoStack.push_back(activeCage);
+    localUndoWave2Stack.push_back({wave2Ext, thickenEnabled, thickenOptions, keepOpenShell});
     activeCage = std::move(localRedoStack.back());
     localRedoStack.pop_back();
+    if (!localRedoWave2Stack.empty()) {
+        auto w2 = std::move(localRedoWave2Stack.back());
+        localRedoWave2Stack.pop_back();
+        wave2Ext = std::move(w2.wave2Ext);
+        thickenEnabled = w2.thickenEnabled;
+        thickenOptions = std::move(w2.thickenOptions);
+        keepOpenShell = w2.keepOpenShell;
+        if (!thickenEnabled) {
+            lastThickenResult = SubDCore::ThickenResult{};
+            lastPowerShellResult = SubDCore::PowerShellResult{};
+        }
+    }
     checkCageSelfIntersection();
     notifyTopologyChanged();
     return true;
@@ -131,6 +182,23 @@ bool SurfaceToolSession::checkCageSelfIntersection(const std::vector<Eigen::Vect
     }
     lastSelfIntersect = SubDCore::SubDTopologyOps::checkSelfIntersection(activeCage, prevVerts);
     return lastSelfIntersect.ok;
+}
+
+void SurfaceToolSession::clearTopologyBoundWave2State(bool clearStandardThicken)
+{
+    wave2Ext.multiResLod.reset();
+    wave2Ext.dimensionConstraints.clear();
+    wave2Ext.dimensionsEnabled = false;
+    wave2Ext.powerShellEnabled = false;
+    wave2Ext.powerShellOptions.reset();
+    preShrinkWrapL0Cage.reset();
+    lastLodResult = SubDCore::MultiResLodResult{};
+    lastPowerShellResult = SubDCore::PowerShellResult{};
+    lastDimensionResult = SubDCore::SubDDimensionSolveResult{};
+    if (clearStandardThicken) {
+        thickenEnabled = false;
+        lastThickenResult = SubDCore::ThickenResult{};
+    }
 }
 
 void SurfaceToolSession::clearSelection()

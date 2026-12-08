@@ -257,13 +257,17 @@ void SurfaceWorkflowController::openShrinkWrapCard()
     hideViewportBreadcrumb();
     const auto& sess = *m_subDCtrl->session();
     if (m_workflowCards) {
+        const bool hasWave2Lod = sess.wave2Ext.multiResLod.has_value() && sess.wave2Ext.multiResLod->activeEditLevel > 0;
         m_workflowCards->showShrinkWrapCard(
             sess.shrinkWrapOptions.bakeLevel1Offset,
             (sess.shrinkWrapOptions.smoothFitRatio >= 0.0) ? sess.shrinkWrapOptions.smoothFitRatio : 0.50,
             sess.lastShrinkWrapResult.deviationMap.rmsMm,
             sess.lastShrinkWrapResult.deviationMap.p95Mm,
             sess.lastShrinkWrapResult.deviationMap.maxMm,
-            sess.preShrinkWrapL0Cage.has_value());
+            sess.preShrinkWrapL0Cage.has_value() || hasWave2Lod);
+        if (hasWave2Lod && sess.wave2Ext.multiResLod->activeEditLevel == 2) {
+            m_workflowCards->setShrinkWrapLevel(2);
+        }
     }
     updateStatus(QStringLiteral("Shrink Wrap (L0 Fast / L1 Detail Bake + Hybrid Pin/Free-Pull) opened."));
 }

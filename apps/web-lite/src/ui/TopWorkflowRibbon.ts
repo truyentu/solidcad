@@ -1,8 +1,9 @@
 // apps/web-lite/src/ui/TopWorkflowRibbon.ts
-// Zone 1: Top Header Bar, 5 Linear Workflow Tabs + Contextual [SKETCH 2D] Ribbon & File Inputs (<= 450 lines).
+// Zone 1: Top Header Bar, 7 Linear Workflow Tabs + Contextual [SKETCH 2D] Ribbon, Flyouts & File Inputs (<= 450 lines).
 
 import {
   exportFlatDxfDownload,
+  exportSheetDxfDownload,
   exportStepDownload,
   exportYbcJsonDownload,
   importExternalStepFile,
@@ -13,9 +14,17 @@ import {
 import type { WorkflowTabId } from '../state/InteractionStateMachine';
 import type { WorkspaceStore } from '../state/WorkspaceStore';
 import { executeScanDomainCommand } from '../tools/ScanAndDatumTools';
+import { parseSheetPartId } from '../tools/SheetMetalTools';
+import { exportSurfaceStepDownload, isSelectedSurfaceOrShell } from '../tools/SurfaceSubDTools';
 import type { SketchController2D } from '../tools/SketchTools2D';
 import { openSolidFeatureCard } from '../tools/SolidFeatureTools';
 import { runAutoNotchAll, type QuickNotchTwoClickController } from '../tools/TubeAndNotchTools';
+import {
+  buildSheetMetalRibbonTools,
+  buildSurfaceSubDRibbonTools,
+  RibbonFlyoutController,
+  type RibbonToolButtonSpec,
+} from './RibbonSheetAndSurfaceSpecs';
 
 export interface RibbonActionCallbacks {
   readonly onOpenCustomCard: (cardId: string, title: string) => void;
@@ -23,13 +32,9 @@ export interface RibbonActionCallbacks {
   readonly onOpenYbcOrDfmModal: (mode: 'ybc' | 'dfm') => void;
   readonly onOpenShortcutSearch: () => void;
   readonly onOpenCopilotPalette: () => void;
-}
-
-interface RibbonToolButtonSpec {
-  readonly id: string;
-  readonly label: string;
-  readonly testId: string;
-  readonly onClick: () => void;
+  readonly onToggleBendTableDrawer: () => void;
+  readonly onToggleFoldSimBar: () => void;
+  readonly onSurfaceAction?: (actionId: string, title: string) => void;
 }
 
 export class TopWorkflowRibbon {
@@ -37,6 +42,7 @@ export class TopWorkflowRibbon {
   private readonly stlFileInput = document.createElement('input');
   private readonly stepFileInput = document.createElement('input');
   private readonly tcprojFileInput = document.createElement('input');
+  private readonly flyout = new RibbonFlyoutController();
 
   constructor(
     private readonly store: WorkspaceStore,
@@ -80,15 +86,31 @@ export class TopWorkflowRibbon {
     document.body.append(this.stlFileInput, this.stepFileInput, this.tcprojFileInput);
 
     this.render();
-    store.fsm.activeTab.subscribe(() => this.render());
-    store.fsm.mode.subscribe(() => this.render());
+    store.fsm.activeTab.subscribe(() => {
+      this.flyout.close();
+      this.render();
+    });
+    store.fsm.mode.subscribe(() => {
+      this.flyout.close();
+      this.render();
+    });
     store.fsm.activeSketchToolId.subscribe(() => this.render());
     store.fsm.activeToolId.subscribe(() => this.render());
+    store.domainUi.bendTableDrawerOpen.subscribe(() => this.render());
+    store.domainUi.sheetFoldSim.subscribe(() => this.render());
     store.undoDepth.subscribe(() => this.render());
     store.redoDepth.subscribe(() => this.render());
     store.autosaveStatus.subscribe(() => this.render());
     store.transportKind.subscribe(() => this.render());
     store.theme.subscribe(() => this.render());
+  }
+
+  get hasOpenFlyout(): boolean {
+    return this.flyout.hasOpenFlyout;
+  }
+
+  closeFlyout(): void {
+    this.flyout.close();
   }
 
   triggerStlPicker(): void {
@@ -157,7 +179,9 @@ export class TopWorkflowRibbon {
       { id: 'DatumSlice', label: '2. Datum & Slice' },
       { id: 'Solid3D', label: '3. 3D Part' },
       { id: 'TubeFrame', label: '4. Tube Frame' },
-      { id: 'InspectExport', label: '5. Inspect & Export' },
+      { id: 'SheetMetal', label: '5. Sheet Metal' },
+      { id: 'SurfaceSubD', label: '6. Surface / Sub-D' },
+      { id: 'InspectExport', label: '7. Inspect & Export' },
     ];
     const inSketch = this.store.fsm.mode.value === 'SketchEdit2D';
     for (const t of tabs) {
@@ -187,13 +211,27 @@ export class TopWorkflowRibbon {
     const specs = inSketch ? this.getSketchTools() : this.getToolsForTab(this.store.fsm.activeTab.value);
     for (const sp of specs) {
       const b = document.createElement('button');
-      const isActive = inSketch
-        ? this.store.fsm.activeSketchToolId.value === sp.id
-        : this.store.fsm.activeToolId.value === sp.id;
-      b.className = `tc-tool-btn ${isActive ? 'active' : ''}`;
+      const isActive =
+        Boolean(sp.active) ||
+        (inSketch
+          ? this.store.fsm.activeSketchToolId.value === sp.id
+          : this.store.fsm.activeToolId.value === sp.id);
+      b.className = `tc-tool-btn ${isActive ? 'active' : ''}${sp.flyoutItems ? ' tc-tool-flyout' : ''}`;
       b.setAttribute('data-testid', sp.testId);
       b.textContent = sp.label;
-      b.onclick = sp.onClick;
+      if (sp.flyoutItems && sp.flyoutItems.length > 0) {
+        const items = sp.flyoutItems;
+        b.onclick = (ev) => {
+          ev.stopPropagation();
+          this.flyout.toggle(sp.id, b, items);
+        };
+      } else if (sp.onClick) {
+        const fn = sp.onClick;
+        b.onclick = () => {
+          this.flyout.close();
+          fn();
+        };
+      }
       toolRow.appendChild(b);
     }
 
@@ -257,7 +295,7 @@ export class TopWorkflowRibbon {
         { id: 'scan.crop_box', label: '📦 Workzone Crop Box', testId: 'tool-crop-box', onClick: () => this.callbacks.onOpenCustomCard('scan.crop_box', 'Workzone Crop Box') },
         { id: 'scan.caliper_scale', label: '📐 2-Pt Caliper Scale', testId: 'tool-caliper', onClick: () => this.callbacks.onOpenCustomCard('scan.caliper_scale', '2-Point Caliper Scale') },
         { id: 'scan.align_321', label: '🧭 3-2-1 Alignment', testId: 'tool-align-321', onClick: () => this.callbacks.onOpenCustomCard('scan.align_321', '3-2-1 Vehicle Alignment') },
-        { id: 'scan.symmetry_plane', label: '🪞 Symmetry Plane ICP', testId: 'tool-symmetry-icp', onClick: () => this.callbacks.onOpenCustomCard('scan.symmetry_plane', 'Symmetry Plane ICP') },
+        { id: 'scan.symmetry_plane', label: '⇆ Symmetry Plane ICP', testId: 'tool-symmetry-icp', onClick: () => this.callbacks.onOpenCustomCard('scan.symmetry_plane', 'Symmetry Plane ICP') },
         { id: 'scan.clean_islands', label: '🧹 Clean Islands', testId: 'tool-clean-islands', onClick: () => void executeScanDomainCommand(this.store, 'scan.clean_islands', 'Clean Disconnected Islands', { minIslandRatio: 0.005, minIslandTriangles: 500 }) },
         { id: 'scan.reset_xf', label: '↺ Reset Transform', testId: 'tool-reset-scan-xf', onClick: () => void executeScanDomainCommand(this.store, 'scan.set_transform', 'Reset Scan Transform', { reset: true }) },
       ];
@@ -304,17 +342,33 @@ export class TopWorkflowRibbon {
         { id: 'tube.end_cap', label: '⬭ Tube End Cap', testId: 'tool-tube-endcap', onClick: () => this.callbacks.onOpenCustomCard('tube.end_cap', 'Tube End Cap') },
       ];
     }
+    if (tab === 'SheetMetal') {
+      return buildSheetMetalRibbonTools(this.store, this.callbacks);
+    }
+    if (tab === 'SurfaceSubD') {
+      return buildSurfaceSubDRibbonTools(this.store, this.callbacks);
+    }
     return [
       { id: 'inspect.measure', label: '📏 3D Measure', testId: 'tool-measure-3d', onClick: () => this.callbacks.onOpenCustomCard('inspect.measure', '3D Distance / Angle / Ø Circle') },
       { id: 'inspect.dfm', label: '🛡️ Run DFM & Verifier Audit', testId: 'tool-dfm-audit', onClick: () => this.callbacks.onOpenYbcOrDfmModal('dfm') },
       { id: 'inspect.ybc_viewer', label: '📋 YBC CNC Bend Table', testId: 'tool-ybc-viewer', onClick: () => this.callbacks.onOpenYbcOrDfmModal('ybc') },
       { id: 'export.tcproj', label: '💾 Save .tcproj v3', testId: 'tool-export-tcproj', onClick: () => void saveTcprojDownload(this.store) },
-      { id: 'export.step', label: '📦 Export STEP AP214', testId: 'tool-export-step', onClick: () => void exportStepDownload(this.store) },
+      { id: 'export.step', label: '📦 Export STEP AP214', testId: 'tool-export-step', onClick: () => {
+        if (isSelectedSurfaceOrShell(this.store)) {
+          void exportSurfaceStepDownload(this.store, { allowSurfaceShells: true });
+          return;
+        }
+        void exportStepDownload(this.store);
+      } },
       { id: 'export.dxf', label: '📐 Export Flat DXF R12 1:1', testId: 'tool-export-dxf', onClick: () => {
-        const owner = this.store.selectedEntity.value?.ownerHandle ?? '';
-        const selBodyId = owner.startsWith('B') || owner.startsWith('SM')
-          ? this.store.selectedEntity.value?.objectId
-          : undefined;
+        const sel = this.store.selectedEntity.value;
+        const owner = (sel?.ownerHandle ?? sel?.handle.split('.')[0] ?? '').toUpperCase();
+        if (owner.startsWith('SM')) {
+          const pid = parseSheetPartId(owner) ?? sel?.objectId;
+          void exportSheetDxfDownload(this.store, pid, pid ? `SM${pid}_flat_5layer.dxf` : 'sheet_flat_5layer.dxf');
+          return;
+        }
+        const selBodyId = owner.startsWith('B') ? sel?.objectId : undefined;
         void exportFlatDxfDownload(this.store, selBodyId);
       } },
       { id: 'export.ybc', label: '📄 Export YBC JSON', testId: 'tool-export-ybc', onClick: () => void exportYbcJsonDownload(this.store) },

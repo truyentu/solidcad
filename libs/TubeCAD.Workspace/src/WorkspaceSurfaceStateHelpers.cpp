@@ -1,9 +1,12 @@
 // libs/TubeCAD.Workspace/src/WorkspaceSurfaceStateHelpers.cpp
 // Layer 2 Surface/Sub-D undoable state capture/restore/digest & Keep-Out/Target-BVH helpers (ZERO VTK/QtGui).
 #include "WorkspaceSurfaceDomainOps.h"
+#include "WorkspaceSurfaceWave2Ops.h"
 
+#include <TubeCAD/Model/Features/SubD3DCurveFeature.h>
 #include <TubeCAD/Model/Features/SubDSurfaceFeature.h>
 #include <TubeCAD/Scan/ImmutableRawMesh.h>
+#include <TubeCAD/SubDCore/ScanRoiMeshCleaner.h>
 #include <TubeCAD/SubDCore/SubDSymmetryOps.h>
 #include <TubeCAD/TubeCore/TubeSolidBuilder.h>
 #include <TubeCAD/Workspace/CadWorkspaceDocument.h>
@@ -106,6 +109,7 @@ QJsonObject serializeSubDState(const Model::SubDSurfaceFeature& f)
             {QStringLiteral("tr"), w.trackRearMm}, {QStringLiteral("hz"), w.hubZMm},
             {QStringLiteral("co"), vec3ToArr(w.chassisOrigin)}};
     }
+    captureSubDWave2State(f, o);
     return o;
 }
 
@@ -204,6 +208,7 @@ void deserializeSubDState(Model::SubDSurfaceFeature& f, const QJsonObject& o)
     dc.pullDir = arrToVec3(o.value(QStringLiteral("draftDir")).toArray(), Eigen::Vector3d::UnitZ());
     dc.minDraftDeg = o.value(QStringLiteral("draftDeg")).toDouble(2.0);
     f.setDraftCheckConfig(dc);
+    restoreSubDWave2State(f, o);
 }
 
 SubDCore::CleanTriMesh tessellateBrepForKeepOut(const TopoDS_Shape& shape, double deflectionMm = 0.8)
@@ -267,7 +272,8 @@ std::shared_ptr<const Scan::ImmutableRawMesh> cleanTriToRawMesh(const SubDCore::
 bool hasSurfaceDomainFeatures(const CadWorkspaceDocument& ws)
 {
     for (const auto* f : ws.partDocument().features()) {
-        if (dynamic_cast<const Model::SubDSurfaceFeature*>(f) != nullptr) return true;
+        if (dynamic_cast<const Model::SubDSurfaceFeature*>(f) != nullptr ||
+            dynamic_cast<const Model::SubD3DCurveFeature*>(f) != nullptr) return true;
     }
     return false;
 }
@@ -326,10 +332,12 @@ void appendSurfaceDomainDigest(QCryptographicHash& sha, const CadWorkspaceDocume
         sha.addData(QByteArray::number(subd->draftCheckConfig().minDraftDeg, 'f', 2));
         sha.addData("|");
     }
+    appendSubD3DCurveDomainDigest(sha, ws);
 }
 
 SubDCore::SubDCage effectiveSubDCageForQuery(const Model::SubDSurfaceFeature& subd)
 {
+    if (subd.wave2Ext().hasAnyWave2Data()) return subd.evaluatedSurfaceCage();
     if (subd.symmetryPlane().has_value() && !subd.cage().empty()) {
         const auto symRes = SubDCore::SubDSymmetryOps::applyLiveSymmetry(subd.cage(), *subd.symmetryPlane());
         if (symRes.ok && !symRes.symmetricCage.empty()) return symRes.symmetricCage;
@@ -432,9 +440,8 @@ std::shared_ptr<const Scan::ScanBvh> buildOrFetchSurfaceTargetBvh(
         const bool cropped = cb.valid;
         const float* vd = raw.vertexData();
         const size_t nTri = static_cast<size_t>(raw.triangleCount());
-        SubDCore::CleanTriMesh cm;
-        cm.vertices.reserve(nTri * 3ULL);
-        cm.triangles.reserve(nTri);
+        std::vector<float> soup;
+        soup.reserve(nTri * 9ULL);
         for (size_t ti = 0; ti < nTri; ++ti) {
             const float* tp = vd + ti * 9ULL;
             const Eigen::Vector3d p0 = tr.rawToWorld(Eigen::Vector3d(tp[0], tp[1], tp[2]));
@@ -446,15 +453,20 @@ std::shared_ptr<const Scan::ScanBvh> buildOrFetchSurfaceTargetBvh(
                     cen.y() < cb.min[1] || cen.y() > cb.max[1] ||
                     cen.z() < cb.min[2] || cen.z() > cb.max[2]) continue;
             }
-            const int b = static_cast<int>(cm.vertices.size());
-            cm.vertices.insert(cm.vertices.end(), {p0, p1, p2});
-            cm.triangles.push_back({b, b + 1, b + 2});
+            soup.insert(soup.end(), {static_cast<float>(p0.x()), static_cast<float>(p0.y()), static_cast<float>(p0.z()),
+                                     static_cast<float>(p1.x()), static_cast<float>(p1.y()), static_cast<float>(p1.z()),
+                                     static_cast<float>(p2.x()), static_cast<float>(p2.y()), static_cast<float>(p2.z())});
         }
-        if (!cm.empty()) {
-            if (outCleanMesh) *outCleanMesh = cm;
+        SubDCore::RoiCleanOptions cOpts;
+        cOpts.weldTolMm = 1e-3;
+        cOpts.isolateLargestComponent = false; cOpts.splitPinchVertices = false;
+        cOpts.dropNonManifoldTriangles = true; cOpts.fillPinholes = false; cOpts.smoothBoundaryIterations = 0;
+        const auto cleaned = SubDCore::ScanRoiMeshCleaner::cleanTriangleSoup(soup, cOpts);
+        if (cleaned.ok && !cleaned.mesh.empty()) {
+            if (outCleanMesh) *outCleanMesh = cleaned.mesh;
             Scan::ScanBvhBuildOptions bOpts;
             bOpts.forceSingleThread = true;
-            return Scan::ScanBvh::build(cleanTriToRawMesh(cm), bOpts);
+            return Scan::ScanBvh::build(cleanTriToRawMesh(cleaned.mesh), bOpts);
         }
     }
 

@@ -200,6 +200,8 @@ std::unique_ptr<QUndoCommand> SurfaceCreatePrimitiveTool::commit()
     } else {
         m_session->pushLocalUndoSnapshot();
         m_session->activeCage = next;
+        m_session->clearTopologyBoundWave2State(true);
+        m_session->clearSelection();
         m_session->checkCageSelfIntersection();
         m_session->notifyTopologyChanged();
     }

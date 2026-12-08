@@ -189,6 +189,7 @@ TopoOpResult SubDTopologyOps::extrudeFaces(SubDCage& cage,
         const Eigen::Vector3d d = opts.direction.normalized();
         for (int vi : selVerts) extrudeDir[vi] = d;
     } else {
+        for (int vi : selVerts) extrudeDir[vi] = Eigen::Vector3d::Zero();
         for (int fi : selSet) {
             const Eigen::Vector3d fn = faceNewellNormal(cage.vertices(), cage.faces()[static_cast<size_t>(fi)]);
             for (int vi : cage.faces()[static_cast<size_t>(fi)]) extrudeDir[vi] += fn;

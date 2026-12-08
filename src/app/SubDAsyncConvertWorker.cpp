@@ -1,6 +1,9 @@
 // src/app/SubDAsyncConvertWorker.cpp
 #include "SubDAsyncConvertWorker.h"
 
+#include <TubeCAD/SubDCore/SubDDimensionSolver.h>
+#include <TubeCAD/SubDCore/SubDMultiResLod.h>
+#include <TubeCAD/SubDCore/SubDPowerShellOps.h>
 #include <TubeCAD/SubDCore/SubDTopologyOps.h>
 #include <TubeCAD/SurfaceBRep/OcctPatchBridge.h>
 
@@ -216,14 +219,41 @@ void SubDAsyncConvertWorker::runSingleJob(uint64_t genId, const SubDAsyncConvert
             return;
         }
 
+        auto emitDiagFail = [&](const QString& code, const std::vector<int>& badFaces, const QString& msg) {
+            QPointer<SubDAsyncConvertWorker> self(this);
+            QMetaObject::invokeMethod(this, [self, genId, code, badFaces, msg]() {
+                if (!self || genId != self->m_generationId.load()) return;
+                emit self->convertFailedDiagnostic(genId, code, badFaces, msg);
+            }, Qt::QueuedConnection);
+        };
+
         SubDCore::SubDCage evalCage = req.cage;
+        if (req.wave2Ext.dimensionsEnabled && !req.wave2Ext.dimensionConstraints.empty()) {
+            auto dOpts = req.wave2Ext.dimensionSolveOptions;
+            if (!dOpts.useSymmetryPlane && req.symmetrySpec.has_value()) { dOpts.useSymmetryPlane = true; dOpts.symmetryPlane = *req.symmetrySpec; }
+            const auto dr = SubDCore::SubDDimensionSolver::solve(evalCage, req.wave2Ext.dimensionConstraints, dOpts);
+            if (isCancelled()) { emitCancelledQueued(genId); return; }
+            if (!dr.ok) { emitDiagFail(QString::fromStdString(dr.diagnosticCode.empty() ? "ERR_SUBD_DIM_OVERCONSTRAINED" : dr.diagnosticCode), {}, QString::fromStdString(dr.errorMessage)); return; }
+            evalCage = dr.solvedCage;
+        }
+        if (req.wave2Ext.multiResLod.has_value() && req.wave2Ext.multiResLod->activeEditLevel > 0) {
+            auto lodCopy = *req.wave2Ext.multiResLod; lodCopy.baseCage = evalCage;
+            const auto lr = SubDCore::SubDMultiResLod::reconstructLevel(lodCopy, lodCopy.activeEditLevel);
+            if (isCancelled()) { emitCancelledQueued(genId); return; }
+            if (!lr.ok) { emitDiagFail(QString::fromStdString(lr.diagnosticCode.empty() ? "ERR_LOD_FACE_BUDGET_EXCEEDED" : lr.diagnosticCode), {}, QString::fromStdString(lr.errorMessage)); return; }
+            evalCage = lr.cage;
+        }
         if (req.symmetrySpec.has_value()) {
             const auto symRes = SubDCore::SubDSymmetryOps::applyLiveSymmetry(evalCage, *req.symmetrySpec);
             if (isCancelled()) { emitCancelledQueued(genId); return; }
             if (symRes.ok) evalCage = symRes.symmetricCage;
         }
-
-        if (req.thickenEnabled && !req.keepOpenShell) {
+        if (!req.keepOpenShell && req.wave2Ext.powerShellEnabled && req.wave2Ext.powerShellOptions.has_value()) {
+            const auto psr = SubDCore::SubDPowerShellOps::shell(evalCage, *req.wave2Ext.powerShellOptions);
+            if (isCancelled()) { emitCancelledQueued(genId); return; }
+            if (!psr.thicken.ok) { emitDiagFail(QString::fromStdString(psr.thicken.diagnosticCode.empty() ? "ERR_BREP_CONVERT_INVALID" : psr.thicken.diagnosticCode), {}, QString::fromStdString(psr.thicken.errorMessage)); return; }
+            evalCage = psr.thicken.closedCage;
+        } else if (req.thickenEnabled && !req.keepOpenShell) {
             SubDCore::CageTopologyStats evalStats;
             evalCage.validate(evalStats);
             if (evalStats.isOpenManifold) {

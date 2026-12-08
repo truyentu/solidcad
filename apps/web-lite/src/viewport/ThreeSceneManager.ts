@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import type { WorkspaceStore } from '../state/WorkspaceStore';
 import { CadCameraController } from './CadCameraController';
 import { SelectionArbitrator, type PickQueryContext } from './SelectionArbitrator';
+import { SurfaceInspectionShaders } from './SurfaceInspectionShaders';
 import { TcmsMeshBuilder } from './TcmsMeshBuilder';
 
 export interface WebGlHardwareInfo {
@@ -20,6 +21,7 @@ export class ThreeSceneManager {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
   readonly meshBuilder = new TcmsMeshBuilder();
+  readonly surfaceShaders = new SurfaceInspectionShaders();
   readonly cameraCtrl: CadCameraController;
   readonly arbitrator = new SelectionArbitrator();
 
@@ -34,6 +36,7 @@ export class ThreeSceneManager {
   private disposed = false;
   private hasAutoFittedOnce = false;
   private resizeObserver: ResizeObserver | null = null;
+  private readonly beforeRenderCallbacks: ((cam: THREE.Camera) => void)[] = [];
   private readonly afterRenderCallbacks: (() => void)[] = [];
 
   constructor(
@@ -160,6 +163,7 @@ export class ThreeSceneManager {
       stlClip = new THREE.Plane().setFromNormalAndCoplanarPoint(awayFromCam, o);
     }
     this.meshBuilder.setSectionClipPlanes(this.cadSectionClip, stlClip);
+    this.surfaceShaders.setClippingPlanes(this.cadSectionClip ? [this.cadSectionClip] : []);
   }
 
   syncViewportSize(): void {
@@ -185,6 +189,10 @@ export class ThreeSceneManager {
     });
   }
 
+  onBeforeRender(cb: (cam: THREE.Camera) => void): void {
+    this.beforeRenderCallbacks.push(cb);
+  }
+
   onAfterRender(cb: () => void): void {
     this.afterRenderCallbacks.push(cb);
   }
@@ -201,6 +209,7 @@ export class ThreeSceneManager {
     this.fillLight.position.copy(right).multiplyScalar(-1.5).addScaledVector(up, 0.5).addScaledVector(fwd, 1.1).multiplyScalar(500);
     this.rimLight.position.copy(up).multiplyScalar(1.2).addScaledVector(fwd, -1.6).multiplyScalar(500);
 
+    for (const cb of this.beforeRenderCallbacks) cb(cam);
     this.renderer.render(this.scene, cam);
     for (const cb of this.afterRenderCallbacks) cb();
     if (keepAnimating) {
@@ -211,7 +220,8 @@ export class ThreeSceneManager {
   buildPickContext(
     clientX: number,
     clientY: number,
-    gizmoPicker?: PickQueryContext['gizmoPicker']
+    gizmoPicker?: PickQueryContext['gizmoPicker'],
+    cagePicker?: PickQueryContext['cagePicker']
   ): PickQueryContext {
     const rect = this.renderer.domElement.getBoundingClientRect();
     return {
@@ -225,6 +235,7 @@ export class ThreeSceneManager {
       lockStl: this.store.lockStl.value,
       hiddenHandles: this.store.hiddenHandles.value,
       gizmoPicker,
+      cagePicker,
     };
   }
 
@@ -255,6 +266,7 @@ export class ThreeSceneManager {
   dispose(): void {
     this.disposed = true;
     this.resizeObserver?.disconnect();
+    this.surfaceShaders.dispose();
     this.meshBuilder.disposeAll();
     this.renderer.dispose();
   }

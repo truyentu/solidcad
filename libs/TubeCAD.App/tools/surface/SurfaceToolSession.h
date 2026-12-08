@@ -17,6 +17,8 @@
 #include <TubeCAD/SubDCore/SubDTopologyOps.h>
 #include <TubeCAD/SubDCore/WheelArchEnvelopeBuilder.h>
 #include <TubeCAD/SurfaceBRep/ISubDToBRepBridge.h>
+#include <TubeCAD/SurfaceBRep/OcctCadG2CurvatureMatcher.h>
+#include <TubeCAD/SurfaceBRep/OcctSubD3DCurveExtractor.h>
 #include <scan/ScanToolState.h>
 
 #include <Eigen/Core>
@@ -49,8 +51,16 @@ struct SurfaceToolSession {
 
     SubDCore::SubDCage activeCage;
     SubDCore::SubDCage sessionStartCage;
+    struct LocalUndoWave2State {
+        Model::SubDWave2ExtState wave2Ext;
+        bool thickenEnabled = false;
+        SubDCore::ThickenOptions thickenOptions;
+        bool keepOpenShell = false;
+    };
     std::vector<SubDCore::SubDCage> localUndoStack;
     std::vector<SubDCore::SubDCage> localRedoStack;
+    std::vector<LocalUndoWave2State> localUndoWave2Stack;
+    std::vector<LocalUndoWave2State> localRedoWave2Stack;
     static constexpr size_t kMaxLocalUndo = 100ULL;
 
     // Selection & modeling parameters
@@ -92,6 +102,14 @@ struct SurfaceToolSession {
     SubDCore::ThickenOptions thickenOptions;
     SubDCore::ThickenResult lastThickenResult;
 
+    // Wave 2 extended state & diagnostics (SF-24 LOD, SF-28 G2/3D Curve, SF-31 Power Shell/Dimensions)
+    Model::SubDWave2ExtState wave2Ext;
+    SubDCore::MultiResLodResult lastLodResult;
+    SubDCore::PowerShellResult lastPowerShellResult;
+    SubDCore::SubDDimensionSolveResult lastDimensionResult;
+    SurfaceBRep::CadG2MatchResult lastG2MatchResult;
+    SurfaceBRep::SubD3DCurveExtractResult lastCurve3DResult;
+
     QString lastStatusSummary;
 
     std::function<void()> onCageTopologyChanged;
@@ -111,6 +129,7 @@ struct SurfaceToolSession {
 
     bool checkCageSelfIntersection(const std::vector<Eigen::Vector3d>* prevVerts = nullptr);
     bool hasBlockingSelfIntersection() const noexcept { return !lastSelfIntersect.ok; }
+    void clearTopologyBoundWave2State(bool clearStandardThicken = false);
     void clearSelection();
     void notifyTopologyChanged();
     void notifyPositionsChanged();

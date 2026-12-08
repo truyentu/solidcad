@@ -81,6 +81,9 @@ set(MODEL_SOURCES
     src/Features/ReferenceDatumAxisPointSolver.cpp
     src/Features/ReferenceDatumFeatures.cpp
     src/Features/SubDSurfaceFeature.cpp
+    src/Features/SubDSurfaceWave2Ops.h
+    src/Features/SubDSurfaceWave2Ops.cpp
+    src/Features/SubD3DCurveFeature.cpp
     src/Features/SurfaceTrimFeature.cpp
     src/Features/SplitPanelsFeature.cpp
     src/Documents/BodyRegistry.cpp
@@ -112,6 +115,8 @@ set(MODEL_SOURCES
     src/Persistence/ProjectSerializerV2SurfaceCageCodec.cpp
     src/Persistence/ProjectSerializerV2SurfaceRecipesCodec.h
     src/Persistence/ProjectSerializerV2SurfaceRecipesCodec.cpp
+    src/Persistence/ProjectSerializerV2SurfaceWave2Codec.h
+    src/Persistence/ProjectSerializerV2SurfaceWave2Codec.cpp
     src/Persistence/ProjectSerializerV2Codec.h
     src/Assembly/AssemblyConstraint.cpp
     src/Drawing/DrawingView.cpp
@@ -172,6 +177,7 @@ set(MODEL_HEADERS
     include/TubeCAD/Model/Features/ReferenceDatumSolver.h
     include/TubeCAD/Model/Features/ReferenceDatumFeatures.h
     include/TubeCAD/Model/Features/SubDSurfaceFeature.h
+    include/TubeCAD/Model/Features/SubD3DCurveFeature.h
     include/TubeCAD/Model/Features/SurfaceTrimFeature.h
     include/TubeCAD/Model/Features/SplitPanelsFeature.h
     include/TubeCAD/Model/Features/Tube/TubeFeature.h

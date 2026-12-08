@@ -77,12 +77,14 @@ export interface SharedBedgMaterials {
   readonly surfaceCreaseMat?: LineMaterial;
   readonly surfaceKeepOutMat?: LineMaterial;
   readonly surfaceHeatmapMat?: LineMaterial;
+  readonly surface3dCurveMat?: LineMaterial;
 }
 
 const surfOverlayRes = new THREE.Vector2(1280, 720);
 const defaultSurfCreaseMat = new LineMaterial({ color: 0xa855f7, linewidth: 2.2, worldUnits: false, resolution: surfOverlayRes });
 const defaultSurfKeepOutMat = new LineMaterial({ color: 0xef4444, linewidth: 2.0, worldUnits: false, resolution: surfOverlayRes });
 const defaultSurfHeatmapMat = new LineMaterial({ color: 0x14b8a6, linewidth: 1.9, worldUnits: false, resolution: surfOverlayRes });
+const defaultSurf3dCurveMat = new LineMaterial({ color: 0x06b6d4, linewidth: 2.5, worldUnits: false, resolution: surfOverlayRes });
 
 export function populateBedgLayerGroup(
   targetGroup: THREE.Group,
@@ -102,25 +104,28 @@ export function populateBedgLayerGroup(
   const surfCreaseFloats: number[] = [];
   const surfKeepOutFloats: number[] = [];
   const surfHeatmapFloats: number[] = [];
+  const surf3dCurveFloats: number[] = [];
 
   for (const slot of bedg.edgeSlots) {
     if (hiddenHandles.size > 0 && brep) {
       const ent = brep.entities[slot.entityIndex];
       if (ent && hiddenHandles.has(ent.handle)) continue;
     }
-    const bucket = slot.isSurfaceKeepOut
-      ? surfKeepOutFloats
-      : slot.isSurfaceCrease
-        ? surfCreaseFloats
-        : slot.isSurfaceHeatmap
-          ? surfHeatmapFloats
-          : slot.isSheetEtch
-            ? etchFloats
-            : slot.isSheetBendUp
-              ? bendUpFloats
-              : slot.isSheetBendDown
-                ? bendDownFloats
-                : solidFloats;
+    const bucket = slot.isSurface3DCurve
+      ? surf3dCurveFloats
+      : slot.isSurfaceKeepOut
+        ? surfKeepOutFloats
+        : slot.isSurfaceCrease
+          ? surfCreaseFloats
+          : slot.isSurfaceHeatmap
+            ? surfHeatmapFloats
+            : slot.isSheetEtch
+              ? etchFloats
+              : slot.isSheetBendUp
+                ? bendUpFloats
+                : slot.isSheetBendDown
+                  ? bendDownFloats
+                  : solidFloats;
     const start = slot.firstSegment * 6;
     const end = (slot.firstSegment + slot.segmentCount) * 6;
     for (let k = start; k < end; k++) bucket.push(bedg.segmentPositions[k]!);
@@ -144,6 +149,7 @@ export function populateBedgLayerGroup(
   addBucket(surfCreaseFloats, mats.surfaceCreaseMat ?? defaultSurfCreaseMat, 'surf_crease', baseRenderOrder + 4);
   addBucket(surfKeepOutFloats, mats.surfaceKeepOutMat ?? defaultSurfKeepOutMat, 'surf_keepout', baseRenderOrder + 4);
   addBucket(surfHeatmapFloats, mats.surfaceHeatmapMat ?? defaultSurfHeatmapMat, 'surf_heatmap', baseRenderOrder + 4);
+  addBucket(surf3dCurveFloats, mats.surface3dCurveMat ?? defaultSurf3dCurveMat, 'surf_3d_curve', baseRenderOrder + 5);
 }
 
 export interface SharedSketchMaterials {

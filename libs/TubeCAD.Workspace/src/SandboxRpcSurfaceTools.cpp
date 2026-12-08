@@ -1,6 +1,7 @@
 // libs/TubeCAD.Workspace/src/SandboxRpcSurfaceTools.cpp
 // Layer 2 Surface/Sub-D Wave 1 RPC tools (Keep-Out, Deviation Map, Thicken Check, STEP Export) & catalogs.
 #include "SandboxRpcSurfaceTools.h"
+#include "SandboxRpcSurfaceWave2Tools.h"
 #include "WorkspaceSurfaceDomainOps.h"
 
 #include <TubeCAD/Model/Features/SubDSurfaceFeature.h>
@@ -113,7 +114,7 @@ QJsonArray buildSurfaceToolsListJson()
             {QStringLiteral("inputSchema"), QJsonObject{{QStringLiteral("type"), QStringLiteral("object")}}}
         };
     };
-    return QJsonArray{
+    QJsonArray tools{
         makeTool(QStringLiteral("cad.surface_keepout_check"),
                  QStringLiteral("Check effective clearance c_eff = d_signed - t_inward of Sub-D fairing(s) against Keep-Out solids, tubes, scans and 4-wheel arch envelopes.")),
         makeTool(QStringLiteral("cad.surface_deviation_map"),
@@ -123,6 +124,8 @@ QJsonArray buildSurfaceToolsListJson()
         makeTool(QStringLiteral("cad.surface_export_step"),
                  QStringLiteral("Export PartDocument Sub-D solid/surface bodies to STEP AP214/AP203 with Q3 allowSurfaceShells guard, TCEX_STEP binary attachment, and 0 6-pole knot check."))
     };
+    appendSurfaceWave2ToolsListJson(tools);
+    return tools;
 }
 
 QJsonArray buildSurfaceDomainOpSchemasJson()
@@ -143,7 +146,7 @@ QJsonArray buildSurfaceDomainOpSchemasJson()
             {QStringLiteral("defaultVal"), dv}
         };
     };
-    return QJsonArray{
+    QJsonArray schemas{
         opObj("surface.subd_primitive", "Sub-D Primitive", {pf("primitiveKind","Kind","EnumChoice","CurvedPatch"), pf("sizeXMm","X","LengthMm",200.0), pf("sizeYMm","Y","LengthMm",150.0), pf("nx","NX","Integer",6), pf("ny","NY","Integer",6), pf("bulgeMm","Bulge","LengthMm",18.0)}),
         opObj("surface.subd_loft", "Sub-D Loft", {pf("uSpans","U Spans","Integer",12), pf("vSpansPerSeg","V Spans","Integer",2), pf("closedLoop","Closed","Boolean",false)}),
         opObj("surface.subd_offset_wrap", "Sub-D Offset Wrap", {pf("offsetMm","Offset","LengthMm",12.0), pf("targetQuads","Quads","Integer",120), pf("coverage","Coverage","EnumChoice","FullWrap")}),
@@ -161,6 +164,8 @@ QJsonArray buildSurfaceDomainOpSchemasJson()
         opObj("surface.split_panels", "Split Panels + Gap", {pf("panelGapMm","Gap","LengthMm",4.0), pf("cornerJoinStyle","Corner","EnumChoice","Round")}),
         opObj("surface.fairing_boss", "Fairing Mounting Boss", {pf("bossDiameterMm","Dia","LengthMm",12.0), pf("upToBodyEmbedMm","Embed","LengthMm",0.40), pf("draftAngleDeg","Draft","AngleDeg",1.5), pf("enforceOuterSkinUntouched","Guard Outer","Boolean",true)})
     };
+    appendSurfaceWave2DomainOpSchemasJson(schemas);
+    return schemas;
 }
 
 QJsonObject dispatchSandboxSurfaceToolRpc(
@@ -470,6 +475,11 @@ QJsonObject dispatchSandboxSurfaceToolRpc(
         }
         return out;
     }
+
+    bool wave2Handled = false;
+    QJsonObject wave2Res = dispatchSandboxSurfaceWave2ToolRpc(
+        ws, method, params, &wave2Handled, outRpcErrorCode, outAppErrorCode, outErrorMsg);
+    if (wave2Handled) return wave2Res;
 
     if (outHandled) *outHandled = false;
     return {};

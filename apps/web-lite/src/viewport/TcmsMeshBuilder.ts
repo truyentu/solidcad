@@ -168,6 +168,12 @@ export class TcmsMeshBuilder {
   private faceSelectMesh: THREE.Mesh | null = null;
   private edgeHoverLine: LineSegments2 | null = null;
   private edgeSelectLine: LineSegments2 | null = null;
+  private surfaceMat: THREE.Material = this.opaqueCadMat;
+
+  setSurfaceMaterial(mat: THREE.Material | null): void {
+    this.surfaceMat = mat ?? this.opaqueCadMat;
+    if (this.brepMesh) this.brepMesh.material[2] = this.surfaceMat;
+  }
 
   updateResolution(widthPx: number, heightPx: number): void {
     this.resolution.set(Math.max(1, widthPx), Math.max(1, heightPx));
@@ -261,7 +267,7 @@ export class TcmsMeshBuilder {
     const geo: BufferGeometryWithBvh = new THREE.BufferGeometry();
     const posAttr = new THREE.BufferAttribute(brep.positions, 3);
     const nrmAttr = new THREE.BufferAttribute(brep.normals, 3);
-    const colAttr = new THREE.BufferAttribute(brep.vertexColorsRgb, 3);
+    const colAttr = new THREE.BufferAttribute(brep.vertexColorsRgb.slice(), 3);
     const idxAttr = new THREE.BufferAttribute(brep.indices, 1);
 
     geo.setAttribute('position', posAttr);
@@ -277,7 +283,7 @@ export class TcmsMeshBuilder {
       geo.addGroup(g.startIndex, g.indexCount, g.materialIndex);
     }
 
-    const mesh = new THREE.Mesh(geo, [this.opaqueCadMat, this.ghostSupersededMat]);
+    const mesh = new THREE.Mesh(geo, [this.opaqueCadMat, this.ghostSupersededMat, this.surfaceMat]);
     mesh.frustumCulled = false;
     this.brepMesh = mesh;
     this.brepGroup.add(mesh);

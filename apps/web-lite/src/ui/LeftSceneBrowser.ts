@@ -6,6 +6,19 @@ import type { PickedSceneEntity } from '../state/InteractionStateMachine';
 import type { WorkspaceStore } from '../state/WorkspaceStore';
 import type { SketchController2D } from '../tools/SketchTools2D';
 import type { ThreeSceneManager } from '../viewport/ThreeSceneManager';
+import {
+  isSheetMetalBody,
+  isSurfaceDomainBody,
+  renderSheetMetalBrowserSection,
+  renderSurfaceBrowserSection,
+  syncSurfaceKeepOutMeshVisibility,
+  type BrowserRowAdderOptions,
+} from './BrowserDomainSections';
+
+export interface LeftBrowserDomainCallbacks {
+  readonly onEnterEditCage?: (featureId?: number) => void;
+  readonly onSweepCurve3D?: (curveId: number) => void;
+}
 
 export class LeftSceneBrowser {
   readonly root = document.createElement('aside');
@@ -16,7 +29,9 @@ export class LeftSceneBrowser {
     private readonly store: WorkspaceStore,
     private readonly sceneMgr: ThreeSceneManager,
     private readonly sketchCtrl: SketchController2D,
-    private readonly onBrowserPick?: (pick: PickedSceneEntity) => boolean
+    private readonly onBrowserPick?: (pick: PickedSceneEntity) => boolean,
+    private readonly onOpenBendTableForPart?: (partId: number) => void,
+    private readonly surfaceCallbacks?: LeftBrowserDomainCallbacks
   ) {
     this.root.className = 'tc-zone-browser';
     this.root.setAttribute('data-testid', 'zone-left-browser');
@@ -29,11 +44,13 @@ export class LeftSceneBrowser {
     store.snapshot.subscribe(rerender);
     store.latestTcms.subscribe((pkt) => {
       if (pkt && (pkt.flags & ~TcmsFlags.HasSk2d) === 0) return; // Skip DOM tree rebuild during 60 FPS sketch drag!
+      syncSurfaceKeepOutMeshVisibility(this.sceneMgr, this.store.domainUi.surfaceKeepOutVisible.value);
       this.render();
     });
     store.hiddenHandles.subscribe(rerender);
     store.selectedEntity.subscribe(rerender);
     store.lastVerifyReport.subscribe(rerender);
+    store.domainUi.surfaceKeepOutVisible.subscribe(rerender);
     this.render();
   }
 
@@ -45,9 +62,10 @@ export class LeftSceneBrowser {
     const selHandle = this.store.selectedEntity.value?.handle ?? '';
     const selOwner = this.store.selectedEntity.value?.ownerHandle ?? '';
 
-    const makeSection = (title: string): HTMLElement => {
+    const makeSection = (title: string, testId?: string): HTMLElement => {
       const sec = document.createElement('div');
       sec.className = 'tc-tree-section';
+      if (testId) sec.setAttribute('data-testid', testId);
       const h = document.createElement('div');
       h.className = 'tc-tree-header';
       h.textContent = title;
@@ -56,18 +74,7 @@ export class LeftSceneBrowser {
       return sec;
     };
 
-    const addRow = (
-      sec: HTMLElement,
-      opts: {
-        handle: string;
-        label: string;
-        badgeText?: string;
-        badgeClass?: string;
-        testId?: string;
-        onSelect: () => void;
-        onDoubleClick?: () => void;
-      }
-    ) => {
+    const addRow = (sec: HTMLElement, opts: BrowserRowAdderOptions) => {
       const row = document.createElement('div');
       const isSelected = selHandle === opts.handle || selOwner === opts.handle;
       row.className = `tc-tree-row ${isSelected ? 'selected' : ''}`;
@@ -83,6 +90,21 @@ export class LeftSceneBrowser {
       rightWrap.style.display = 'inline-flex';
       rightWrap.style.alignItems = 'center';
       rightWrap.style.gap = '4px';
+
+      if (opts.actionBtn) {
+        const act = document.createElement('button');
+        act.type = 'button';
+        act.className = 'tc-tree-mini-action';
+        act.textContent = opts.actionBtn.label;
+        act.title = opts.actionBtn.title;
+        act.setAttribute('data-testid', opts.actionBtn.testId);
+        const fn = opts.actionBtn.onClick;
+        act.onclick = (ev) => {
+          ev.stopPropagation();
+          fn();
+        };
+        rightWrap.appendChild(act);
+      }
 
       if (opts.badgeText) {
         const tag = document.createElement('span');
@@ -222,20 +244,21 @@ export class LeftSceneBrowser {
       });
     }
 
-    // 4. Solid Bodies (B1 .. Bn)
-    const bodySec = makeSection('Solid Bodies');
-    const bodies = snap?.parametricDag.activeBodies.filter((b) => !b.isTubeMember) ?? [];
+    // 4. Solid Bodies (B1 .. Bn, excluding Sheet Metal SM* & Surface/Sub-D bodies)
+    const bodySec = makeSection('Solid Bodies', 'tree-section-solids');
+    const bodies =
+      snap?.parametricDag.activeBodies.filter(
+        (b) => !b.isTubeMember && !isSheetMetalBody(b) && !isSurfaceDomainBody(b, tcms, snap)
+      ) ?? [];
     for (const b of bodies) {
       const faceIdx = tcms?.brep?.faceSlots.findIndex(
         (fs) => tcms.brep?.entities[fs.entityIndex]?.handle === b.bodyHandle
       ) ?? -1;
-      const isSheet = Boolean(b.isSheetMetal || b.bodyHandle.startsWith('SM'));
-      const isShell = Boolean(b.isSurfaceShell);
-      const parsedId = Number(b.bodyHandle.replace(/^(?:SM|B)/i, '')) || 1;
+      const parsedId = Number(b.bodyHandle.replace(/^B/i, '')) || 1;
       addRow(bodySec, {
         handle: b.bodyHandle,
-        label: `${isSheet ? '📐' : isShell ? '🌊' : '🧊'} ${b.bodyHandle}: ${b.name}`,
-        badgeText: isShell ? 'Shell' : `${(b.volumeMm3 / 1000).toFixed(1)} cm³`,
+        label: `🧊 ${b.bodyHandle}: ${b.name}`,
+        badgeText: `${(b.volumeMm3 / 1000).toFixed(1)} cm³`,
         badgeClass: 'tc-tag-ok',
         testId: `tree-body-${b.bodyHandle}`,
         onSelect: () => {
@@ -245,7 +268,7 @@ export class LeftSceneBrowser {
             handle: b.bodyHandle,
             ownerHandle: b.bodyHandle,
             objectId: parsedId,
-            label: `${isSheet ? 'Sheet' : 'Solid'} ${b.bodyHandle} (${b.name})`,
+            label: `Solid ${b.bodyHandle} (${b.name})`,
             pointWorld: b.comMm,
             screenDistPx: 0,
             rayDepthMm: 0,
@@ -256,6 +279,30 @@ export class LeftSceneBrowser {
         },
       });
     }
+
+    // 5. Sheet Metal Parts (SM1 .. SMk — preserves tree-body-SM*)
+    renderSheetMetalBrowserSection({
+      store: this.store,
+      snap,
+      tcms,
+      makeSection,
+      addRow,
+      onBrowserPick: this.onBrowserPick,
+      onOpenBendTableForPart: this.onOpenBendTableForPart,
+    });
+
+    // 6. Surface Bodies & 3D Curves (preserves tree-body-B* & Keep-Out toggle)
+    renderSurfaceBrowserSection({
+      store: this.store,
+      sceneMgr: this.sceneMgr,
+      snap,
+      tcms,
+      makeSection,
+      addRow,
+      onBrowserPick: this.onBrowserPick,
+      onEnterEditCage: this.surfaceCallbacks?.onEnterEditCage,
+      onSweepCurve3D: this.surfaceCallbacks?.onSweepCurve3D,
+    });
 
     // 5. Tube Members (T1 .. Tm)
     const tubeSec = makeSection('Tube Members');

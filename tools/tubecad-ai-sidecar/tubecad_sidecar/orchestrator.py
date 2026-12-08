@@ -22,6 +22,10 @@ READONLY_SELF_MEASURE_TOOLS = frozenset({
     "cad.surface_keepout_check",
     "cad.surface_deviation_map",
     "cad.surface_thicken_check",
+    "cad.surface_lod_info",
+    "cad.surface_dimension_check",
+    "cad.surface_curve3d_info",
+    "cad.surface_power_shell_check",
     "scan.query_analytic",
 })
 

@@ -138,15 +138,16 @@ void runPersistenceAndStepTests()
 {
     std::cout << "[SF-S3-5] FeatureRegistry == 17 invariant + GB-SF-11 .tcproj v3 + STEP Q3 + GB-SF-NEG-06 Cache..." << std::endl;
 
-    // 1. Hard invariant: FeatureRegistry::allDefinitions().size() == 17, plus 3 Surface definitions
+    // 1. Hard invariant: FeatureRegistry::allDefinitions().size() == 17, plus 4 Surface definitions (Wave 1 + Wave 2 SubD3DCurveFeature)
     const auto& reg = FeatureRegistry::instance();
     std::cout << "  FeatureRegistry: allDefinitions=" << reg.allDefinitions().size()
               << " surfaceDefinitions=" << reg.surfaceDefinitions().size() << std::endl;
     assert(reg.allDefinitions().size() == 17);
-    assert(reg.surfaceDefinitions().size() == 3);
+    assert(reg.surfaceDefinitions().size() == 4);
     assert(reg.findByTypeId(QStringLiteral("surface.subd")) != nullptr);
     assert(reg.findByTypeId(QStringLiteral("surface.overbuild_trim")) != nullptr);
     assert(reg.findByTypeId(QStringLiteral("surface.split_panels")) != nullptr);
+    assert(reg.findByTypeId(QStringLiteral("surface.subd_3d_curve")) != nullptr);
 
     // 2. Build a realistic fairing (12x12 -> 288+ thickened patches) with SubDFlatPad
     //    Test A: .tcproj v3 Cache ON reload < 500 ms preserving 100% TopoRef v2 from cachedFaceProvenance!

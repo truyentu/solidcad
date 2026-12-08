@@ -1,6 +1,10 @@
 // apps/web-lite/src/protocol/KernelTypes.ts
 // Strict TypeScript protocol definitions mirroring SandboxRpcServer, FeatureRegistry & CadContextSnapshot (<= 450 lines).
 
+import type { SheetMetalRuleCatalogItem } from './DomainExtensionTypes';
+
+export * from './DomainExtensionTypes';
+
 export type ParamKindName =
   | 'LengthMm'
   | 'AngleDeg'
@@ -107,6 +111,7 @@ export interface KernelCatalogsPayload {
   readonly domainOpSchemas: readonly DomainOpSchema[];
   readonly tubeDies: readonly BendingDieCatalogItem[];
   readonly metricBolts: readonly MetricBoltCatalogItem[];
+  readonly sheetMetalRules?: readonly SheetMetalRuleCatalogItem[];
 }
 
 export interface SketchPointRec {
@@ -339,6 +344,17 @@ export interface DagNodeJson {
   readonly wallThicknessMm?: number;
   readonly hasNotch?: boolean;
   readonly valid?: boolean;
+  readonly ruleId?: string;
+  readonly thicknessMm?: number;
+  readonly bendCount?: number;
+  readonly blankLengthMm?: number;
+  readonly blankWidthMm?: number;
+  readonly quadCount?: number;
+  readonly isOpenShell?: boolean;
+  readonly thickenEnabled?: boolean;
+  readonly keepOutRefCount?: number;
+  readonly hasWheelArch?: boolean;
+  readonly diagnosticCode?: string;
 }
 
 export interface ActiveBodySummaryJson {

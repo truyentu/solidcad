@@ -56,6 +56,7 @@ export interface CopilotTaskSpec {
   readonly roi_box_mm?: BoundingBox3Json;
   readonly focus_handles?: readonly string[];
   readonly active_user_selection?: readonly ActiveSelectionHintJson[];
+  readonly domain_hint?: string;
   readonly require_hidden_lines?: boolean;
   readonly require_focus_som?: boolean;
   readonly detail_level?: 'Compact' | 'Standard' | 'Full';
@@ -134,6 +135,7 @@ export interface ClosedLoopRunResult {
   readonly verifyReport?: VerifyReportJson;
   readonly vqaResult: VisualQaResult;
   readonly softWarnings?: readonly { readonly code: string; readonly method: string; readonly message: string }[];
+  readonly measureObservations?: readonly Record<string, unknown>[];
   readonly orthoPngBase64?: string;
   readonly hlrSvgContent?: string;
   readonly errorMessage?: string;
@@ -157,6 +159,7 @@ export interface ActiveCopilotGhostState {
   readonly verifyReport: VerifyReportJson;
   readonly vqaResult: VisualQaResult;
   readonly softWarnings?: readonly { readonly code: string; readonly method: string; readonly message: string }[];
+  readonly measureObservations?: readonly Record<string, unknown>[];
   readonly orthoPngBase64?: string;
   readonly hlrSvgContent?: string;
   readonly iterationsUsed: number;

@@ -69,7 +69,10 @@ export function pyIn(needle: TsValue, haystack: TsValue): boolean {
     if (typeof needle !== 'string') throw new TubeScriptCompileError("ERR_TUBESCRIPT_ARITH: 'in <string>' requires string.");
     return haystack.includes(needle);
   }
-  if (isTsDict(haystack)) return typeof needle === 'string' && haystack.entries.has(needle);
+  if (isTsDict(haystack)) {
+    const k = typeof needle === 'string' ? needle : (typeof needle === 'number' && Number.isInteger(needle) ? String(needle) : null);
+    return k !== null && haystack.entries.has(k);
+  }
   if (Array.isArray(haystack)) return haystack.some((x) => pyDeepEquals(needle, x));
   if (isTsTuple(haystack)) return haystack.items.some((x) => pyDeepEquals(needle, x));
   throw new TubeScriptCompileError("ERR_TUBESCRIPT_ARITH: Right operand of 'in' is not iterable.");

@@ -6,8 +6,11 @@ import { WasmWorkerTransport } from '../protocol/WasmWorkerTransport';
 import type { VerifyReportJson } from '../protocol/KernelTypes';
 import type { WorkspaceStore } from '../state/WorkspaceStore';
 import type { SketchController2D } from '../tools/SketchTools2D';
-import { openSolidFeatureCard } from '../tools/SolidFeatureTools';
 import type { QuickNotchTwoClickController } from '../tools/TubeAndNotchTools';
+import {
+  buildShortcutCommandEntries,
+  type ShortcutCatalogCallbacks,
+} from './ShortcutCommandCatalog';
 
 export class ShortcutSearchModal {
   private readonly backdrop = document.createElement('div');
@@ -17,7 +20,8 @@ export class ShortcutSearchModal {
     private readonly store: WorkspaceStore,
     private readonly sketchCtrl: SketchController2D,
     private readonly quickNotchCtrl: QuickNotchTwoClickController,
-    private readonly onOpenCustomCard: (cardId: string, title: string) => void
+    private readonly onOpenCustomCard: (cardId: string, title: string) => void,
+    private readonly domainCallbacks?: Omit<ShortcutCatalogCallbacks, 'onOpenCustomCard'>
   ) {
     this.backdrop.className = 'tc-modal-backdrop';
     this.backdrop.style.display = 'none';
@@ -49,7 +53,7 @@ export class ShortcutSearchModal {
 
     const inp = document.createElement('input');
     inp.className = 'tc-input';
-    inp.placeholder = 'Type command name (e.g. Extrude, Fillet, Hole Wizard, Fit Plane, Notch)...';
+    inp.placeholder = 'Type command name (e.g. Extrude, Base Flange, Bend Table, Power Shell, Torus, Edit Cage, STEP Q3)...';
     inp.setAttribute('data-testid', 'input-command-search');
 
     const list = document.createElement('div');
@@ -60,28 +64,24 @@ export class ShortcutSearchModal {
     list.style.maxHeight = '320px';
     list.style.overflowY = 'auto';
 
-    const entries: { label: string; run: () => void }[] = [
-      { label: '✏️ Create 2D Sketch', run: () => void this.sketchCtrl.createAndEnterSketchOnTarget(this.store.selectedEntity.value) },
-      { label: '▭ Fit Plane on STL Scan', run: () => this.onOpenCustomCard('datum.fit_plane', 'Fit Plane on STL Scan') },
-      { label: '🔩 1-Click Stud Extractor', run: () => this.onOpenCustomCard('datum.extract_stud', '1-Click Stud Extractor') },
-      { label: '✂️ Live Section Slice', run: () => this.onOpenCustomCard('scan.set_live_section', 'Live Section Slice') },
-      { label: '➰ Route CNC BentTube', run: () => this.onOpenCustomCard('tube.bent_member', 'Route CNC BentTube') },
-      { label: '📏 Create CutWeldMember', run: () => this.onOpenCustomCard('tube.cut_weld_member', 'Create CutWeldMember') },
-      { label: '⚡ 2-Click Quick Notch (Laser ID)', run: () => this.quickNotchCtrl.activate() },
-      { label: '◢ Corner Gusset Plate', run: () => this.onOpenCustomCard('tube.corner_gusset', 'Corner Gusset Plate') },
-      { label: '📏 3D Measure Distance / Angle', run: () => this.onOpenCustomCard('inspect.measure', '3D Measure') },
-    ];
-    for (const f of this.store.catalogs.value?.featureSchema.features ?? []) {
-      entries.push({ label: `🧊 ${f.displayName} (${f.typeId})`, run: () => openSolidFeatureCard(this.store, f.typeId) });
-    }
+    const entries = buildShortcutCommandEntries(this.store, this.sketchCtrl, this.quickNotchCtrl, {
+      onOpenCustomCard: this.onOpenCustomCard,
+      onToggleBendTableDrawer: this.domainCallbacks?.onToggleBendTableDrawer,
+      onToggleFoldSimBar: this.domainCallbacks?.onToggleFoldSimBar,
+      onSurfaceAction: this.domainCallbacks?.onSurfaceAction,
+    });
 
     const renderMatches = () => {
       list.innerHTML = '';
       const q = inp.value.trim().toLowerCase();
-      for (const item of entries.filter((e) => !q || e.label.toLowerCase().includes(q)).slice(0, 14)) {
+      const filtered = entries.filter(
+        (e) => !q || e.label.toLowerCase().includes(q) || e.keywords.toLowerCase().includes(q) || e.id.toLowerCase().includes(q)
+      );
+      for (const item of filtered.slice(0, 18)) {
         const b = document.createElement('button');
         b.className = 'tc-tool-btn';
         b.style.justifyContent = 'flex-start';
+        b.setAttribute('data-testid', `cmd-search-item-${item.id}`);
         b.textContent = item.label;
         b.onclick = () => {
           this.close();

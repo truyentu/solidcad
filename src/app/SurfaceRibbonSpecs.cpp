@@ -24,13 +24,19 @@ void appendSurfaceRibbonSpecs(std::vector<TubeCAD::UI::RibbonCommandItemSpec>& o
          }},
         {Tab::SurfaceSubD, QStringLiteral("Start & Scan"), Tier::SplitHero, QStringLiteral("surf.create_prim"),
          QStringLiteral("Create"), QStringLiteral("sf_create_prim"),
-         QStringLiteral("Create Plane Sheet (click arrow for Box, Cylinder, Sub-D Loft, Offset Wrap +12 mm)"), false, {
+         QStringLiteral("Create Plane Sheet (click arrow for Box, Cylinder, Torus, Cone, Draw on Plane, Sub-D Loft, Offset Wrap)"), false, {
              Sub{QStringLiteral("surf.create_plane"), QStringLiteral("Plane Sheet (200x120 · 6x4)"),
                  QStringLiteral("sf_create_prim"), QStringLiteral("Create flat Sub-D quad sheet primitive")},
              Sub{QStringLiteral("surf.create_box"), QStringLiteral("Box Primitive (100^3)"),
                  QStringLiteral("sf_create_prim"), QStringLiteral("Create closed Sub-D box primitive")},
              Sub{QStringLiteral("surf.create_cylinder"), QStringLiteral("Cylinder (R50x120)"),
                  QStringLiteral("sf_create_prim"), QStringLiteral("Create open Sub-D cylinder primitive")},
+             Sub{QStringLiteral("surf.create_torus"), QStringLiteral("Torus Primitive (R60 / r18)"),
+                 QStringLiteral("sf_create_prim"), QStringLiteral("Create 100% quad manifold Sub-D torus primitive (SF-02)")},
+             Sub{QStringLiteral("surf.create_cone"), QStringLiteral("Cone / Frustum (Pure Quad Cap)"),
+                 QStringLiteral("sf_create_prim"), QStringLiteral("Create 100% quad manifold Sub-D cone or frustum primitive (SF-02)")},
+             Sub{QStringLiteral("surf.draw_on_plane"), QStringLiteral("Draw on Plane (3D Reference)"),
+                 QStringLiteral("sf_create_prim"), QStringLiteral("Draw pure-quad Sub-D patch on any 3D ReferencePlane (SF-02)")},
              Sub{QStringLiteral("surf.create_loft"), QStringLiteral("Sub-D Loft (>= 2 Sketches)"),
                  QStringLiteral("sf_create_prim"), QStringLiteral("Loft smooth Sub-D cage across closed sketch sections")},
              Sub{QStringLiteral("surf.create_offset_wrap"), QStringLiteral("Offset Wrap +12 mm (Keep-Out)"),
@@ -69,7 +75,7 @@ void appendSurfaceRibbonSpecs(std::vector<TubeCAD::UI::RibbonCommandItemSpec>& o
          QStringLiteral("Scan-linked Live Symmetry across ICP/Datum plane with auto-weld <= 0.5 mm & G1 lock [M]"), true, {}},
         {Tab::SurfaceSubD, QStringLiteral("Shape & Guide"), Tier::CompactStack, QStringLiteral("surf.flatten_pin"),
          QStringLiteral("Flatten / Pin"), QStringLiteral("sf_flatten_pin"),
-         QStringLiteral("3-tab card: Flatten (SubDFlatPad <= 0.01 mm), Pin / Free-Pull zones, CAD Match G0/G1"), false, {}},
+         QStringLiteral("3-tab card: Flatten (SubDFlatPad <= 0.01 mm), Pin / Free-Pull zones, CAD Match G0/G1/G2"), false, {}},
         {Tab::SurfaceSubD, QStringLiteral("Shape & Guide"), Tier::CompactStack, QStringLiteral("surf.keep_out"),
          QStringLiteral("Keep-Out Guard"), QStringLiteral("sf_keep_out"),
          QStringLiteral("Manage Keep-Out clearance [K], 4 Wheel Arch Envelopes (Q4), and Auto Push-Out"), false, {}},
@@ -77,19 +83,21 @@ void appendSurfaceRibbonSpecs(std::vector<TubeCAD::UI::RibbonCommandItemSpec>& o
         // Group 4: Fit & Thicken (2 items: 2 Hero)
         {Tab::SurfaceSubD, QStringLiteral("Fit & Thicken"), Tier::Hero, QStringLiteral("surf.shrink_wrap"),
          QStringLiteral("Shrink\nWrap"), QStringLiteral("sf_shrink_wrap"),
-         QStringLiteral("Inverse limit-surface Shrink Wrap (L0/L1) respecting Pin & Free-Pull zones"), false, {}},
+         QStringLiteral("Inverse limit-surface Shrink Wrap (L0/L1/L2 Local-Frame LOD) respecting Pin & Free-Pull zones"), false, {}},
         {Tab::SurfaceSubD, QStringLiteral("Fit & Thicken"), Tier::Hero, QStringLiteral("surf.thicken"),
          QStringLiteral("Thicken\nShell"), QStringLiteral("sf_thicken"),
-         QStringLiteral("Diagnostic Thicken with red clamped vertex preview, Soft Bevel & Mold Clearance Offset"), false, {}},
+         QStringLiteral("Diagnostic Thicken + Power Shell 5.0 (Variable-t / Open Faces), Soft Bevel & Mold Offset"), false, {}},
 
         // Group 5: Solid & Panels (2 items: 1 SplitHero + 1 Hero #17)
         {Tab::SurfaceSubD, QStringLiteral("Solid & Panels"), Tier::SplitHero, QStringLiteral("surf.trim_split"),
          QStringLiteral("Trim / Split"), QStringLiteral("sf_trim_split"),
-         QStringLiteral("Overbuild & Trim (click arrow for Split Panels + Gap 3-5 mm or Export STEP)"), false, {
+         QStringLiteral("Overbuild & Trim (click arrow for Split Panels, Extract 3D Curve, or Export STEP)"), false, {
              Sub{QStringLiteral("surf.overbuild_trim"), QStringLiteral("Overbuild && Trim (Sketch 2D)"),
                  QStringLiteral("sf_trim_split"), QStringLiteral("Trim Solid or SurfaceShell cleanly with analytic 2D Sketch")},
              Sub{QStringLiteral("surf.split_panels"), QStringLiteral("Split Panels + Gap (3-5 mm)"),
                  QStringLiteral("sf_trim_split"), QStringLiteral("Split Master Shell into multi-body panels with stable panelUid")},
+             Sub{QStringLiteral("surf.extract_3d_curve"), QStringLiteral("Extract 3D Curve (Sub-D -> Sweep)"),
+                 QStringLiteral("sf_trim_split"), QStringLiteral("Extract C2 cubic B-Spline 3D curve wire from Sub-D edges for SweepFeature (SF-28)")},
              Sub{QStringLiteral("surf.export_step"), QStringLiteral("Export STEP (Solid / SurfaceShell)"),
                  QStringLiteral("export_tube_all"), QStringLiteral("Export active Solid and optional SurfaceShell bodies to STEP (Q3)")}
          }},
@@ -103,28 +111,28 @@ void appendSurfaceRibbonSpecs(std::vector<TubeCAD::UI::RibbonCommandItemSpec>& o
 
 void appendSurfaceWave2FinderItems(std::vector<TubeCAD::UI::FinderCommandItem>& out)
 {
-    const QString tabLabel = QStringLiteral("Surface / Sub-D (Wave 2 Roadmap)");
-    const std::vector<TubeCAD::UI::FinderCommandItem> deferred = {
+    const QString tabLabel = QStringLiteral("Surface / Sub-D (Wave 2)");
+    const std::vector<TubeCAD::UI::FinderCommandItem> wave2Live = {
         {QStringLiteral("surf.wave2.torus_cone"), QStringLiteral("Create Torus / Cone / Draw on Plane"),
          tabLabel, QStringLiteral("sf_create_prim"), QString(),
-         QStringLiteral("Wave 2 Roadmap (SF-02): Use Create -> Plane / Box / Cylinder / Loft in Wave 1")},
+         QStringLiteral("SF-02: Create 100% quad Torus, Cone/Frustum (pureQuadCap), or Draw on 3D ReferencePlane")},
         {QStringLiteral("surf.wave2.align_collinear"), QStringLiteral("Align Collinear / Parallel / Equal Length"),
          tabLabel, QStringLiteral("sf_flatten_pin"), QString(),
-         QStringLiteral("Wave 2 Roadmap (SF-10): Use Flatten / Align XYZ & CAD Match G0/G1 in Wave 1")},
+         QStringLiteral("SF-10: Align Sub-D edges Collinear, Parallel, Perpendicular, or Equal Length with Pin protection")},
         {QStringLiteral("surf.wave2.curve_deform"), QStringLiteral("Curve Deform / Bend / Twist / Taper / Hinge"),
          tabLabel, QStringLiteral("sf_edit_cage"), QString(),
-         QStringLiteral("Wave 2 Roadmap (SF-22): Use Edit Cage Soft Selection & Sub-D Loft in Wave 1")},
+         QStringLiteral("SF-22: Deform Sub-D cage (Bend, Twist, Taper, Hinge, Curve Deform RMF) or Quadize to 100% quad")},
         {QStringLiteral("surf.wave2.bake_lod"), QStringLiteral("Bake into Multi-Res LOD (L1-L2 Local Frame)"),
          tabLabel, QStringLiteral("sf_shrink_wrap"), QString(),
-         QStringLiteral("Wave 2 Roadmap (SF-24): Use Shrink Wrap L1 Detail Bake in Wave 1")},
-        {QStringLiteral("surf.wave2.g2_match"), QStringLiteral("G2 Curvature Match & 3D Sketch from Sub-D"),
+         QStringLiteral("SF-24: Bake & switch Multi-Res Local-Frame Darboux LOD (L0 / L1 / L2, <= 8,000 quads)")},
+        {QStringLiteral("surf.wave2.g2_match"), QStringLiteral("G2 Curvature Match && 3D Sketch from Sub-D"),
          tabLabel, QStringLiteral("sf_flatten_pin"), QString(),
-         QStringLiteral("Wave 2 Roadmap (SF-28): Use CAD Match G0/G1 & Delete-and-Knit in Wave 1")},
+         QStringLiteral("SF-28: Match Sub-D border to CAD with G2 Curvature & Extract C2 3D Curve wire for Sweep")},
         {QStringLiteral("surf.wave2.dimension_subd"), QStringLiteral("Dimension-Driven Sub-D / Power Shell 5.0"),
          tabLabel, QStringLiteral("sf_thicken"), QString(),
-         QStringLiteral("Wave 2 Roadmap (SF-31): Use SubDTriadGizmo numeric mm input & Diagnostic Thicken in Wave 1")}
+         QStringLiteral("SF-31: Solve parametric Sub-D Dimensions (<= 0.01 mm) & Power Shell 5.0 Variable-t / Open Faces")}
     };
-    out.insert(out.end(), deferred.begin(), deferred.end());
+    out.insert(out.end(), wave2Live.begin(), wave2Live.end());
 }
 
 } // namespace TubeCAD::AppShell

@@ -298,6 +298,8 @@ set(SURFACE_TOOLS_SOURCES
     tools/surface/SurfaceShapeGuideTools.cpp
     tools/surface/SurfaceFitAndBRepTools.cpp
     tools/surface/SurfaceBRepFeatureTools.cpp
+    tools/surface/SurfaceWave2Tools.cpp
+    tools/surface/SurfaceWave2LodPowerDimTools.cpp
 )
 
 set(SURFACE_TOOLS_HEADERS
@@ -305,6 +307,7 @@ set(SURFACE_TOOLS_HEADERS
     tools/surface/SurfaceStartAndRoiTools.h
     tools/surface/SurfaceModelAndShapeTools.h
     tools/surface/SurfaceFitAndBRepTools.h
+    tools/surface/SurfaceWave2Tools.h
 )
 
 add_library(TubeCAD.SurfaceTools STATIC ${SURFACE_TOOLS_SOURCES} ${SURFACE_TOOLS_HEADERS})

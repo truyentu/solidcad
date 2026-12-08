@@ -35,6 +35,16 @@ set(SUBDCORE_SOURCES
     src/WheelArchEnvelopeBuilder.cpp
     src/ShrinkWrapDeviationAndZones.cpp
     src/SubDCageThickenerHelpers.cpp
+    src/SubDWave2DrawOnPlaneHelpers.cpp
+    src/SubDWave2Primitives.cpp
+    src/SubDAlignGeomOps.cpp
+    src/SubDBishopRmfHelper.cpp
+    src/SubDCageDeformers.cpp
+    src/SubDQuadizeOps.cpp
+    src/SubDMultiResLod.cpp
+    src/SubDPowerShellHelpers.cpp
+    src/SubDPowerShellOps.cpp
+    src/SubDDimensionSolver.cpp
 )
 
 set(SUBDCORE_HEADERS
@@ -54,12 +64,22 @@ set(SUBDCORE_HEADERS
     include/TubeCAD/SubDCore/ScanSmartRoiOps.h
     include/TubeCAD/SubDCore/KeepOutClearanceEngine.h
     include/TubeCAD/SubDCore/WheelArchEnvelopeBuilder.h
+    include/TubeCAD/SubDCore/SubDWave2Primitives.h
+    include/TubeCAD/SubDCore/SubDAlignGeomOps.h
+    include/TubeCAD/SubDCore/SubDCageDeformers.h
+    include/TubeCAD/SubDCore/SubDQuadizeOps.h
+    include/TubeCAD/SubDCore/SubDMultiResLod.h
+    include/TubeCAD/SubDCore/SubDPowerShellOps.h
+    include/TubeCAD/SubDCore/SubDDimensionSolver.h
     src/OpenSubdivRefinerHelpers.h
     src/ShrinkWrapHelpers.h
     src/ShrinkWrapDeviationAndZones.h
     src/SubDCageThickenerHelpers.h
     src/ScanRoiTopologyHelpers.h
     src/InstantMeshesPostProcess.h
+    src/SubDWave2DrawOnPlaneHelpers.h
+    src/SubDBishopRmfHelper.h
+    src/SubDPowerShellHelpers.h
 )
 
 set(TUBECAD_SUBDCORE_HAS_P2 ON PARENT_SCOPE)

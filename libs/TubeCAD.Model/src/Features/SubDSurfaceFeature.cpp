@@ -1,5 +1,6 @@
 // libs/TubeCAD.Model/src/Features/SubDSurfaceFeature.cpp
 #include <TubeCAD/Model/Features/SubDSurfaceFeature.h>
+#include "SubDSurfaceWave2Ops.h"
 
 #include <TubeCAD/SubDCore/SubDTopologyOps.h>
 #include <TubeCAD/SurfaceBRep/OcctPatchBridge.h>
@@ -71,9 +72,8 @@ SubDSurfaceFeature::SubDSurfaceFeature(int id)
 
 void SubDSurfaceFeature::setCage(const SubDCore::SubDCage& cage)
 {
-    m_cage = cage;
-    m_isDirty = true;
-    ++m_generationId;
+    m_cage = cage; m_evaluatedBaseCage.clear(); m_evaluatedSurfaceCage.clear();
+    m_isDirty = true; ++m_generationId;
 }
 
 void SubDSurfaceFeature::setRoiOptions(const std::optional<SubDCore::SmartRoiOptions>& opts)
@@ -90,9 +90,8 @@ void SubDSurfaceFeature::setQuadRemeshOptions(const std::optional<SubDCore::Quad
 
 void SubDSurfaceFeature::setSymmetryPlane(const std::optional<SubDCore::SymmetryPlaneSpec>& spec)
 {
-    m_symmetryPlane = spec;
-    m_isDirty = true;
-    ++m_generationId;
+    m_symmetryPlane = spec; m_evaluatedBaseCage.clear(); m_evaluatedSurfaceCage.clear();
+    m_isDirty = true; ++m_generationId;
 }
 
 void SubDSurfaceFeature::setKeepOutRefs(const std::vector<SurfaceKeepOutRef>& refs)
@@ -145,6 +144,29 @@ void SubDSurfaceFeature::setKeepOpenShell(bool keepOpen)
 void SubDSurfaceFeature::setDraftCheckConfig(const SurfaceDraftCheckConfig& cfg)
 {
     m_draftCheckConfig = cfg;
+}
+
+void SubDSurfaceFeature::setWave2Ext(const SubDWave2ExtState& ext) { m_wave2Ext = ext; m_evaluatedBaseCage.clear(); m_evaluatedSurfaceCage.clear(); m_isDirty = true; ++m_generationId; }
+void SubDSurfaceFeature::setMultiResLod(const std::optional<SubDCore::MultiResLodHierarchy>& lod) { m_wave2Ext.multiResLod = lod; m_evaluatedBaseCage.clear(); m_evaluatedSurfaceCage.clear(); m_isDirty = true; ++m_generationId; }
+void SubDSurfaceFeature::setPowerShellOptions(const std::optional<SubDCore::PowerShellOptions>& opts, bool enabled) { m_wave2Ext.powerShellOptions = opts; m_wave2Ext.powerShellEnabled = enabled && opts.has_value(); m_evaluatedBaseCage.clear(); m_evaluatedSurfaceCage.clear(); m_isDirty = true; ++m_generationId; }
+void SubDSurfaceFeature::setDimensionConstraints(const std::vector<SubDCore::SubDDimensionConstraint>& c, bool enabled) { m_wave2Ext.dimensionConstraints = c; m_wave2Ext.dimensionsEnabled = enabled && !c.empty(); m_evaluatedBaseCage.clear(); m_evaluatedSurfaceCage.clear(); m_isDirty = true; ++m_generationId; }
+
+SubDCore::SubDCage SubDSurfaceFeature::evaluatedBaseCage() const
+{
+    if (!m_evaluatedBaseCage.empty()) return m_evaluatedBaseCage;
+    if (m_cage.empty() || !m_wave2Ext.dimensionsEnabled || m_wave2Ext.dimensionConstraints.empty()) return m_cage;
+    SubDCore::SubDCage baseOut, surfOut;
+    double dDist = 0.0, dAng = 0.0; QString diag, err;
+    return detail::applyWave2PreThickenPipeline(m_cage, m_wave2Ext, m_symmetryPlane, baseOut, surfOut, dDist, dAng, diag, err) ? baseOut : m_cage;
+}
+
+SubDCore::SubDCage SubDSurfaceFeature::evaluatedSurfaceCage() const
+{
+    if (!m_evaluatedSurfaceCage.empty()) return m_evaluatedSurfaceCage;
+    if (m_cage.empty() || (!m_wave2Ext.hasAnyWave2Data() && !m_symmetryPlane.has_value())) return m_cage;
+    SubDCore::SubDCage baseOut, surfOut;
+    double dDist = 0.0, dAng = 0.0; QString diag, err;
+    return detail::applyWave2PreThickenPipeline(m_cage, m_wave2Ext, m_symmetryPlane, baseOut, surfOut, dDist, dAng, diag, err) ? surfOut : m_cage;
 }
 
 TopoRole SubDSurfaceFeature::roleFromProvenanceEntry(const SurfaceBRep::FaceProvenanceEntry& entry) noexcept
@@ -290,6 +312,7 @@ QString SubDSurfaceFeature::computeCageSha256() const
         hashBool(h, m_symmetryPlane->softClampCenterline);
     }
 
+    detail::appendWave2ExtHash(h, m_wave2Ext);
     return QString::fromLatin1(h.result().toHex());
 }
 
@@ -335,6 +358,8 @@ bool SubDSurfaceFeature::commitAsyncResult(uint64_t expectedGenerationId,
     }
 
     m_shape = result.shape;
+    m_evaluatedBaseCage.clear();
+    m_evaluatedSurfaceCage.clear();
     m_isSolid = result.isSolid && !m_keepOpenShell;
     m_faceProvenance = result.faceProvenance;
     populateShapeHistoryFromProvenance(m_id, m_shape, m_faceProvenance, m_shapeHistory);
@@ -358,21 +383,16 @@ bool SubDSurfaceFeature::recompute()
     m_lastRecomputeUsedCache = false;
 
     if (m_isSuppressed) {
-        m_shape = TopoDS_Shape();
-        m_shapeHistory.clear();
-        m_faceProvenance.clear();
-        m_isSolid = false;
-        m_isValid = true;
-        m_isDirty = false;
+        m_shape = TopoDS_Shape(); m_shapeHistory.clear(); m_faceProvenance.clear();
+        m_evaluatedBaseCage.clear(); m_evaluatedSurfaceCage.clear();
+        m_isSolid = false; m_isValid = true; m_isDirty = false;
         return true;
     }
 
     if (m_cage.empty()) {
-        m_shape = TopoDS_Shape();
-        m_shapeHistory.clear();
-        m_faceProvenance.clear();
-        m_isSolid = false;
-        m_isValid = false;
+        m_shape = TopoDS_Shape(); m_shapeHistory.clear(); m_faceProvenance.clear();
+        m_evaluatedBaseCage.clear(); m_evaluatedSurfaceCage.clear();
+        m_isSolid = false; m_isValid = false;
         m_diagnosticCode = QStringLiteral("ERR_BREP_CONVERT_INVALID");
         m_errorMessage = QStringLiteral("Sub-D control cage is empty.");
         m_isDirty = false;
@@ -387,6 +407,8 @@ bool SubDSurfaceFeature::recompute()
             // thousands of B-spline PCurves, preserving sub-500 ms .tcproj v3 reload for heavy fairings.
             if (BRepCheck_Analyzer(m_cachedBrepShape, Standard_False).IsValid() == Standard_True) {
                 m_shape = m_cachedBrepShape;
+                m_evaluatedBaseCage.clear();
+                m_evaluatedSurfaceCage.clear();
                 m_isSolid = m_cachedIsSolid && !m_keepOpenShell && shapeHasSolid(m_shape);
                 m_faceProvenance = m_cachedFaceProvenance;
                 populateShapeHistoryFromProvenance(m_id, m_shape, m_faceProvenance, m_shapeHistory);
@@ -434,35 +456,36 @@ bool SubDSurfaceFeature::recompute()
         return false;
     }
 
-    // 2. Apply optional Live Symmetry & Thicken (unless keepOpenShell is explicitly requested)
-    SubDCore::SubDCage evalCage = m_cage;
-    if (m_symmetryPlane.has_value()) {
-        const auto symRes = SubDCore::SubDSymmetryOps::applyLiveSymmetry(evalCage, *m_symmetryPlane);
-        if (!symRes.ok) {
-            m_shape = TopoDS_Shape();
-            m_shapeHistory.clear();
-            m_faceProvenance.clear();
-            m_isSolid = false;
-            m_isValid = false;
-            m_diagnosticCode = QStringLiteral("ERR_BREP_CONVERT_INVALID");
-            m_errorMessage = QString::fromStdString(symRes.errorMessage);
-            m_isDirty = false;
-            return false;
-        }
-        evalCage = symRes.symmetricCage;
+    // 2. Apply Wave 2 pipeline (DimensionConstraints -> MultiResLod -> Live Symmetry -> PowerShell / Thicken)
+    m_evaluatedBaseCage.clear();
+    m_evaluatedSurfaceCage.clear();
+    m_lastDimDistResMm = 0.0;
+    m_lastDimAngleResDeg = 0.0;
+    if (!detail::applyWave2PreThickenPipeline(
+            m_cage, m_wave2Ext, m_symmetryPlane,
+            m_evaluatedBaseCage, m_evaluatedSurfaceCage,
+            m_lastDimDistResMm, m_lastDimAngleResDeg,
+            m_diagnosticCode, m_errorMessage)) {
+        m_shape = TopoDS_Shape(); m_shapeHistory.clear(); m_faceProvenance.clear();
+        m_isSolid = false; m_isValid = false; m_isDirty = false;
+        return false;
     }
 
-    if (m_thickenEnabled && !m_keepOpenShell) {
+    SubDCore::SubDCage evalCage = m_evaluatedSurfaceCage;
+    if (!m_keepOpenShell && m_wave2Ext.powerShellEnabled && m_wave2Ext.powerShellOptions.has_value()) {
+        if (!detail::applyWave2PowerShell(evalCage, *m_wave2Ext.powerShellOptions, evalCage, m_diagnosticCode, m_errorMessage)) {
+            m_shape = TopoDS_Shape(); m_shapeHistory.clear(); m_faceProvenance.clear();
+            m_isSolid = false; m_isValid = false; m_isDirty = false;
+            return false;
+        }
+    } else if (m_thickenEnabled && !m_keepOpenShell) {
         SubDCore::CageTopologyStats evalStats;
         evalCage.validate(evalStats);
         if (evalStats.isOpenManifold) {
             const auto thRes = SubDCore::SubDCageThickener::thicken(evalCage, m_thickenOptions);
             if (!thRes.ok) {
-                m_shape = TopoDS_Shape();
-                m_shapeHistory.clear();
-                m_faceProvenance.clear();
-                m_isSolid = false;
-                m_isValid = false;
+                m_shape = TopoDS_Shape(); m_shapeHistory.clear(); m_faceProvenance.clear();
+                m_isSolid = false; m_isValid = false;
                 m_diagnosticCode = QStringLiteral("ERR_BREP_CONVERT_INVALID");
                 m_errorMessage = QString::fromStdString(thRes.errorMessage);
                 m_isDirty = false;

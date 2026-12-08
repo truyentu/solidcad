@@ -128,7 +128,10 @@ bool SubDCageOverlay::updateControlPositions(const SubDCore::SubDCage& cage,
 bool SubDCageOverlay::setDisplayMode(SubDCore::FastTessDisplayMode mode, const SubDCore::SubDCage& cage)
 {
     m_displayMode = mode;
-    if (cage.empty() || !m_tess.isInitialized()) return false;
+    if (cage.empty()) return false;
+    if (!m_tess.isInitialized() || m_tess.controlVertexCount() != cage.vertexCount()) {
+        return setCage(cage);
+    }
     const auto t0 = std::chrono::steady_clock::now();
     if (!m_tess.setDisplayMode(mode, cage.vertices())) return false;
     rebuildSurfacePipeline();

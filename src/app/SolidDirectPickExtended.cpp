@@ -14,6 +14,7 @@
 #include "viewer/DocumentSketchesOverlay.h"
 #include "viewer/ReferencePlaneVisualizer.h"
 #include "viewer/SolidFeaturePreviewOverlay.h"
+#include "viewer/Surface3DCurveOverlay.h"
 #include "viewer/VTKViewerWidget.h"
 
 #if defined(TUBECAD_NEW_MODEL) && defined(TUBECAD_HAS_FUSION_SHELL)
@@ -213,6 +214,7 @@ void SolidDirectPickCoordinator::clearExtendedToolVisuals()
 #if defined(TUBECAD_NEW_MODEL) && defined(TUBECAD_HAS_FUSION_SHELL)
     if (m_refPlaneVis) m_refPlaneVis->clearDraftPlanePreview();
     if (m_docSketchesOverlay) m_docSketchesOverlay->setHoveredSketch(-1);
+    if (m_surfaceCurveOverlay) m_surfaceCurveOverlay->setHighlightedCurve(-1);
     if (m_solidController && m_solidController->featurePreviewOverlay()) {
         m_solidController->featurePreviewOverlay()->clearEdgeHighlights();
     }
@@ -440,8 +442,9 @@ bool SolidDirectPickCoordinator::tryHandleExtendedRayPick(
         return true;
     }
 
-    // 3. Sweep & Loft: Direct 3D Sketch Wire / Closed-Profile Picking
+    // 3. Sweep & Loft: Direct SubD3DCurveFeature 3D Picking + 3D Sketch Wire / Closed-Profile Picking
     if (dynamic_cast<TubeCAD::App::SweepTool*>(active) || dynamic_cast<TubeCAD::App::LoftTool*>(active)) {
+        if (tryPickSweep3DCurve(rayO, unitD)) return true;
         int hitSketchId = -1;
         if (m_docSketchesOverlay && m_vtkWidget && m_lastHoverQtPos.x() >= 0) {
             const double dpr = std::max(0.5, m_vtkWidget->devicePixelRatioF());

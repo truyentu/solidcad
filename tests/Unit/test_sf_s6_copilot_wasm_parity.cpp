@@ -21,9 +21,12 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QProcess>
+#include <QSet>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 
+#include <array>
+#include <cmath>
 #include <cstring>
 #include <iostream>
 
@@ -158,22 +161,37 @@ int main(int argc, char* argv[])
     TubeCAD::Workspace::SandboxRpcServer srv;
     srv.setHostFilesystemRestricted(true);
 
-    // 2. tools/list & workspace.get_catalogs expose 4 Surface RPCs & 16 surface.* domain ops
+    // 2. tools/list & workspace.get_catalogs expose Wave 1 (4 RPCs, 16 ops) + Wave 2 (4 RPCs, 11 ops) + Web-P4 (1 RPC, 1 op) = 9 RPCs & 28 ops
     const auto toolsResp = rpcCall(srv, 1, QStringLiteral("tools/list"), {});
     const auto toolsArr = toolsResp.value(QStringLiteral("result")).toObject().value(QStringLiteral("tools")).toArray();
-    int surfToolCount = 0;
+    QSet<QString> surfTools;
     for (const auto& tv : toolsArr) {
-        if (tv.toObject().value(QStringLiteral("name")).toString().startsWith(QLatin1String("cad.surface_"))) ++surfToolCount;
+        const QString tn = tv.toObject().value(QStringLiteral("name")).toString();
+        if (tn.startsWith(QLatin1String("cad.surface_"))) surfTools.insert(tn);
     }
-    check(surfToolCount == 4, "tools/list exposes all 4 cad.surface_* RPC tools");
+    check(surfTools.size() == 9 &&
+          surfTools.contains(QStringLiteral("cad.surface_keepout_check")) &&
+          surfTools.contains(QStringLiteral("cad.surface_deviation_map")) &&
+          surfTools.contains(QStringLiteral("cad.surface_thicken_check")) &&
+          surfTools.contains(QStringLiteral("cad.surface_export_step")) &&
+          surfTools.contains(QStringLiteral("cad.surface_get_cage")),
+          "tools/list exposes all 4 Wave 1 cad.surface_* RPC tools (total 9 with Wave 2 + Web-P4)");
 
     const auto catResp = rpcCall(srv, 2, QStringLiteral("workspace.get_catalogs"), {});
     const auto opSchemas = catResp.value(QStringLiteral("result")).toObject().value(QStringLiteral("domainOpSchemas")).toArray();
-    int surfOpSchemaCount = 0;
+    QSet<QString> surfOps;
     for (const auto& sv : opSchemas) {
-        if (sv.toObject().value(QStringLiteral("domainTypeId")).toString().startsWith(QLatin1String("surface."))) ++surfOpSchemaCount;
+        const QString id = sv.toObject().value(QStringLiteral("domainTypeId")).toString();
+        if (id.startsWith(QLatin1String("surface."))) surfOps.insert(id);
     }
-    check(surfOpSchemaCount == 16, "workspace.get_catalogs exposes all 16 surface.* domainOpSchemas");
+    check(surfOps.size() == 28 &&
+          surfOps.contains(QStringLiteral("surface.subd_primitive")) &&
+          surfOps.contains(QStringLiteral("surface.subd_thicken")) &&
+          surfOps.contains(QStringLiteral("surface.overbuild_trim")) &&
+          surfOps.contains(QStringLiteral("surface.split_panels")) &&
+          surfOps.contains(QStringLiteral("surface.fairing_boss")) &&
+          surfOps.contains(QStringLiteral("surface.subd_cage_edit")),
+          "workspace.get_catalogs exposes all 16 Wave 1 surface.* domainOpSchemas (total 28 with Wave 2 + Web-P4)");
 
     // 3. Commit 300q -> ShrinkWrap L0 -> Crease -> Thicken 2.5 mm -> Solid + TCMS v1 binary
     QByteArray tcmsBytes;
@@ -330,6 +348,48 @@ int main(int argc, char* argv[])
           shellAllowed.value(QStringLiteral("ok")).toBool(false) &&
           shellAllowed.value(QStringLiteral("warningCode")).toString() == QLatin1String("WARN_STEP_CONTAINS_SURFACE_SHELL"),
           "cad.surface_export_step enforces Q3 Solid-only block & allowSurfaceShells warning");
+
+    // 6b. Auto-Quad Wrap on raw unwelded STL triangle soup (no syntheticPreset) must weld & succeed
+    {
+        (void)rpcCall(srv, 22, QStringLiteral("workspace.load"), {});
+        std::vector<float> soup;
+        std::vector<float> norms;
+        const int nu = 12, nv = 12;
+        soup.reserve(static_cast<size_t>(nu * nv * 2 * 9));
+        norms.reserve(static_cast<size_t>(nu * nv * 2 * 3));
+        auto ptAt = [&](int i, int j) -> std::array<float, 3> {
+            const double u = static_cast<double>(i) / nu, v = static_cast<double>(j) / nv;
+            return {static_cast<float>((u - 0.5) * 180.0), static_cast<float>((v - 0.5) * 140.0),
+                    static_cast<float>(18.0 * std::sin(3.141592653589793 * u) * std::sin(3.141592653589793 * v))};
+        };
+        auto pushTri = [&](std::array<float, 3> a, std::array<float, 3> b, std::array<float, 3> c) {
+            soup.insert(soup.end(), {a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]});
+            norms.insert(norms.end(), {0.0f, 0.0f, 1.0f});
+        };
+        for (int j = 0; j < nv; ++j) {
+            for (int i = 0; i < nu; ++i) {
+                pushTri(ptAt(i, j), ptAt(i + 1, j), ptAt(i + 1, j + 1));
+                pushTri(ptAt(i, j), ptAt(i + 1, j + 1), ptAt(i, j + 1));
+            }
+        }
+        auto rawMesh = TubeCAD::Scan::ImmutableRawMesh::fromTriangleSoup(std::move(soup), std::move(norms));
+        TubeCAD::Scan::ScanBvhBuildOptions bOpts;
+        bOpts.forceSingleThread = true;
+        srv.workspace().setRawScanResources(rawMesh, TubeCAD::Scan::ScanBvh::build(rawMesh, bOpts));
+        QJsonObject wrapTx{
+            {QStringLiteral("schemaVersion"), 1}, {QStringLiteral("actor"), QStringLiteral("MacroTubeScript")},
+            {QStringLiteral("intentSummary"), QStringLiteral("AutoQuadOnRawUnweldedStl")},
+            {QStringLiteral("ops"), QJsonArray{
+                QJsonObject{{QStringLiteral("op"), QStringLiteral("WorkspaceDomainOp")}, {QStringLiteral("domainTypeId"), QStringLiteral("surface.auto_quad_wrap")}, {QStringLiteral("name"), QStringLiteral("StlAutoQuad")},
+                    {QStringLiteral("params"), QJsonObject{{QStringLiteral("targetFaces"), pvInt(64)}, {QStringLiteral("pureQuad"), pvBool(true)}}}}
+            }}
+        };
+        const auto wrapResp = rpcCall(srv, 23, QStringLiteral("workspace.stage_or_commit"), QJsonObject{{QStringLiteral("stageMode"), QStringLiteral("CommitUndoable")}, {QStringLiteral("transaction"), wrapTx}});
+        const auto wrapRes = wrapResp.value(QStringLiteral("result")).toObject();
+        const auto wrapCage = rpcCall(srv, 24, QStringLiteral("cad.surface_get_cage"), {}).value(QStringLiteral("result")).toObject();
+        check(wrapRes.value(QStringLiteral("committed")).toBool(false) && wrapCage.value(QStringLiteral("quadCount")).toInt(0) >= 8,
+              "surface.auto_quad_wrap on raw unwelded STL scan welds vertices & produces valid quad cage");
+    }
 
     // 7. Run Python AI Eval Suite v4 (8/8 Surface tasks + 2/2 Self-Repair + Track B1 Replay)
 #ifdef REPO_ROOT_DIR
