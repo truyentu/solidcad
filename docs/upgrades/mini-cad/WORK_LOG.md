@@ -2508,3 +2508,38 @@ Lịch sử append-only. Live entry point: [UPGRADE_STATUS.md](UPGRADE_STATUS.md
   - `playwright-verify.log`: **Playwright WebGL2 `6/6` PASS (`4.1 m`, `0` console/page errors)** — `w2_t6`, `w4_t3b-1/2/3`, `w4_t5` (làm mới `12/12` PNG), `w4_t5b`.
   - `ctest-full-release.log`: **FULL Release CTest `165/165` PASS (`1,656.28 s`, `0` failures, `9` `AI_REPLAY`)**.
 - **Next action:** **`Web-P4` + C++ Hotfix `DEC-SC-056` CLOSED & VERIFIED (0 lỗi tồn đọng)** — giữ nguyên working tree theo `D4`, sẵn sàng khi User muốn rà soát/commit cục bộ mốc Wave 2 + Web-P4 hoặc mở chặng tiếp theo.
+
+
+## 2026-12-08 — Bước 0 (Commit/Tag `v1.1.0-wave2-web-p4`) + Đóng Gói Phát Hành & Chạy Thực Địa (`Field Pilot 100% PASS`)
+
+- **Bước 0 — Khóa mốc Git cục bộ (`0` push, `0` xóa file ngoài phạm vi):**
+  - Đã quét kiểm tra bí mật (`0` key thật, chỉ 2 chuỗi giả định trong test `W4T4`) và tách sạch `10` mục không thuộc milestone (`D ong25_*.txt`, `.claude/`, `documentation/`, root scratch notes).
+  - Tạo commit **`3271af0`** (`217 files changed, 41,601 insertions(+), 626 deletions(-)`, `0` staged deletions) và annotated tag **`v1.1.0-wave2-web-p4`** trên nhánh `milestone/wave1-surface-subd`.
+- **Đóng gói phát hành (`tools/release/` -> `out/release/v1.1.0-wave2-web-p4/`):**
+  - Tạo bộ script tái lặp: `tools/release/Package-TubeCADRelease.ps1`, `Start-WebLiteServer.ps1` (tự đàm phán Brotli `.wasm.br`, không cần Node/Python, kèm `.cmd` nháy đúp), `Start-CompanionWorker.ps1` (kèm `.cmd`), `Run-FieldPilot.ps1`, `verify_field_pilot.mjs`, và hướng dẫn vận hành `docs/release/RELEASE_AND_FIELD_PILOT_v1.1.0.md`.
+  - **Web Lite Static / PWA:** `16` file sạch (`0` stale Vite chunks), active gzip **`329.75 KiB`**, `tubecad_kernel.wasm.br = 6,882,972 B`, kèm `_headers` (Cloudflare Pages / Netlify) & `TubeCAD-WebLite-v1.1.0-wave2-web-p4.zip` (`16.33 MiB`).
+  - **Desktop Pro Portable Win64:** `127` file sạch (`TubeCAD.exe`, `tubecad_worker.exe`, `106` DLL, `platforms/`, `styles/`, `ai-sidecar/`, `Start-CompanionWorker.{ps1,cmd}`, `0` test `.exe`) & `TubeCAD-DesktopPro-win64-v1.1.0-wave2-web-p4.zip` (`63.97 MiB`).
+- **Nghiệm thu Field Pilot Thực Địa (`debug_output/release-pilot/v1.1.0/`):**
+  - `SHA256SUMS.txt`: **`15/15`** Web Lite OK · **`126/126`** Desktop Pro OK.
+  - **Check 1 (Brotli `.wasm.br`):** `200 OK`, `Content-Encoding: br`, `application/wasm`, **`6,882,972 B`** wire (`-79%` so với `32.86 MB` thô).
+  - **Check 2 (Cold Boot + Offline PWA):** Cold Boot **`849 ms`** (`WASM 571 ms`), SW `tubecad-wasm-5eda9b068ef0a22f` active, Offline reload (`setOffline(true)`) **`507 ms`**, `0` lỗi.
+  - **Check 3 (`PG1_aligned.stl` `366.4 MB` / `7,328,641` tris):** Live handoff `wasm-worker -> local-ws` (standalone `desktop-pro/tubecad_worker.exe`) → stream `16 MiB` chunks + `ScanBvh` + render WebGL2 trong **`14.99 s`** (`01_pilot_pg1_366mb_packaged_localws.png`, đã soi trực quan qua `read_file`).
+  - **Check 4 (Offline WASM CAD Smoke):** Chuyển mạch ngược `local-ws -> wasm-worker` → `SM1: SheetBracket` + `Fold Sim 50%` (`02_pilot_sheetmetal_foldsim_packaged_wasm.png`) → `B1: AutoQuadWrap` + `Zebra H` + mở `Ctrl+K BYOK Settings` (`03_pilot_surface_zebra_byok_packaged_wasm.png`), **`0` console/page/HTTP errors**.
+  - **Standalone Desktop Pro (Clean `System32` PATH):** `tubecad_worker.exe --mode export-ai-schema` EXIT `0` (`featureCount=17`); `TubeCAD.exe` (`QT_QPA_PLATFORM=offscreen`) chạy ổn định `83.8 MiB`, `0` thiếu DLL; `check_guardrails.ps1` **PASS (`0` violations / `1,159` C++)**.
+- **Next action:** Chờ User chọn bước kế tiếp (commit riêng tooling `tools/release/` + `docs/release/`, triển khai thực tế lên LAN/Cloudflare Pages & test API key BYOK thật, hoặc mở `Phase 5 FABRICATE/CAM` / `Assembly 6-DOF`).
+
+
+## 2026-12-08 — Vá Điểm Nghẽn Thực Địa `HLR / Generate Ghost` + Đóng Gói `v1.1.1-wave2-web-p4` & Commit Bộ `tools/release/`
+
+- **Chẩn đoán & Sửa gốc (TDD RED -> GREEN, thuần TS trong `apps/web-lite/`, `0` C++, mọi file `<= 450` dòng):**
+  1. `apps/web-lite/src/copilot/BrowserCopilotOrchestrator.ts` (`398 L`) & `MockDeterministicProvider.ts` (`392 L`): Thêm `shouldSkipHeavyHlrForScene(snapshot, tx, taskSpec)` tự bỏ qua `includeHlrSvg` ($O(N^2)$ `HLRBRep_Algo` trên WASM đơn luồng) khi cảnh/giao dịch có bề mặt NURBS/Sub-D hoặc `>= 60` mặt B-Rep (giữ nguyên `includeHlrSvg: true` cho Solid/Tube/SheetMetal hoặc khi `require_hidden_lines: true`), giữ trọn `2×2 Ortho SoM PNG` thuần CPU.
+  2. `apps/web-lite/src/copilot/CopilotController.ts` (`418 L`) & `CopilotCtrlKPalette.ts` (`384 L`): `cancelActiveRun()` ghi rõ `"Cancelled by user."` vào `roundEvents`, khóa preset chips khi `copilotBusy === true`, đổi nút chạy thành `⏳ Verifying… (Cancel)`.
+  3. `apps/web-lite/tests/unit/W4T4b_ByokSecurityAndCopilotEdgeCases.test.ts` (`381 L`): Bổ sung test hồi quy thật trên `AutoQuadWrap 192q` + `Sub-D Fairing + Thicken` (`2.44 s`) và `cancelActiveRun()`.
+- **Fresh Verification (`debug_output/release-pilot/v1.1.1/`):**
+  - `check_guardrails.ps1`: **PASS (`0` violations / `1,159` C++)**.
+  - `npm.cmd run build`: **EXIT `0`** (`3.91 s`, active gzip **`330.19 KiB`**).
+  - **FULL Vitest:** **`20/20` files PASS (`81 passed | 1 skipped / 82`, `244.87 s`)**.
+  - **Playwright WebGL2 E2E:** **`5/5` PASS (`2.6 m`, `0` errors)** — `w2_t6`, `w4_t4`, `w4_t4b`, `w4_t5`, `w4_t5b`.
+  - **Release `out/release/v1.1.1-wave2-web-p4/` & Field Pilot 100% PASS:** `Web Lite` (`16` file, `16.33 MiB` zip) + `Desktop Pro` (`127` file, `63.97 MiB` zip); Brotli `.wasm.br` `6,882,972 B`, Cold Boot `1,158 ms`, Offline PWA `835 ms`, `PG1_aligned.stl` `366.4 MB` / `7.33M` tris **`19.59 s`**, và **`Ctrl+K Sub-D Fairing Ghost` trên cảnh `192q NURBS` chỉ `4.53 s`** (`R=10.0`, `0` lỗi, soi trực quan `04_pilot_copilot_ghost_on_192q_nurbs_packaged.png`).
+- **Git Commit & Tag Cục Bộ (`0` push, `0` xóa file):** Thêm ngoại lệ `!/tools/release/` & `!/docs/release/` vào `.gitignore`, commit gọn bộ vá `HLR / Cancel UX` + toàn bộ `tools/release/` + `docs/release/` + checkpoints, gắn tag **`v1.1.1-wave2-web-p4`**.
+- **Next action:** Máy chủ `http://127.0.0.1:4173/` đang chạy bản `v1.1.1` sẵn sàng cho trải nghiệm thực địa / triển khai LAN-Cloudflare hoặc mở `Phase 5 FABRICATE/CAM` / `Assembly 6-DOF`.

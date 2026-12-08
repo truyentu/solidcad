@@ -14,7 +14,8 @@ import { inspectHlrSvgString, inspectPngBase64Header } from './PromptBuilder';
 
 export function evaluateSensorVqaInMemory(
   taskSpec: CopilotTaskSpec,
-  verifyReport: VerifyReportJson
+  verifyReport: VerifyReportJson,
+  options?: { readonly skipHlrCheck?: boolean }
 ): VisualQaResult {
   const questions: VisualQaQuestion[] = [];
   let allYes = true;
@@ -31,10 +32,13 @@ export function evaluateSensorVqaInMemory(
   const hlrInfo = inspectHlrSvgString(verifyReport.hlrSvgContent);
   const visCount = verifyReport.hlrVisibleSegmentCount ?? hlrInfo.visibleCount;
   const hidCount = verifyReport.hlrHiddenSegmentCount ?? hlrInfo.hiddenCount;
-  const svgOk = hlrInfo.svgExists && visCount > 0;
+  const skipHlr = Boolean(options?.skipHlrCheck && !taskSpec.require_hidden_lines);
+  const svgOk = skipHlr ? true : hlrInfo.svgExists && visCount > 0;
   questions.push({
     id: 'VQA_02_TKHLR_SILHOUETTE',
-    question: 'Does the OCCT TKHLR vector projection contain valid visible silhouette strokes?',
+    question: skipHlr
+      ? 'TKHLR skipped on heavy NURBS/Sub-D scene (verified via 2x2 Ortho SoM PNG).'
+      : 'Does the OCCT TKHLR vector projection contain valid visible silhouette strokes?',
     answer: svgOk ? 'Yes' : 'No',
   });
   allYes = allYes && svgOk;

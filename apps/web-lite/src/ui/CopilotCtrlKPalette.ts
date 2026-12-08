@@ -60,6 +60,7 @@ export class CopilotCtrlKPalette {
   private readonly settingsBtn = document.createElement('button');
   private readonly promptInput = document.createElement('input');
   private readonly runBtn = document.createElement('button');
+  private readonly presetChips: HTMLButtonElement[] = [];
   private readonly traceBox = document.createElement('div');
   private readonly corsBox = document.createElement('div');
   private readonly inspectorBox = document.createElement('div');
@@ -202,6 +203,7 @@ export class CopilotCtrlKPalette {
       chip.textContent = p.label;
       chip.setAttribute('data-testid', p.testId);
       chip.onclick = () => {
+        if (this.store.copilotBusy.value) return;
         this.promptInput.value = p.prompt;
         void this.triggerGenerate({
           ...(p.tier ? { tier: p.tier } : {}),
@@ -209,6 +211,7 @@ export class CopilotCtrlKPalette {
           active_user_selection: [],
         });
       };
+      this.presetChips.push(chip);
       presetRow.appendChild(chip);
     }
 
@@ -301,9 +304,10 @@ export class CopilotCtrlKPalette {
 
   private syncBusyState(): void {
     const busy = this.store.copilotBusy.value;
-    this.runBtn.textContent = busy ? '✕ Cancel' : 'Generate Ghost';
+    this.runBtn.textContent = busy ? '⏳ Verifying… (Cancel)' : 'Generate Ghost';
     this.runBtn.classList.toggle('cancel', busy);
     this.promptInput.disabled = busy;
+    for (const chip of this.presetChips) chip.disabled = busy;
   }
 
   private syncTraceAndInspector(): void {

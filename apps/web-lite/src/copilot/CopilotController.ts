@@ -347,9 +347,16 @@ export class CopilotController {
   }
 
   cancelActiveRun(): void {
+    const wasRunning = this.activeAbort !== null || this.store.copilotBusy.value;
     this.queryGeneration++;
     if (this.activeAbort) { this.activeAbort.abort(); this.activeAbort = null; }
     this.store.copilotBusy.value = false;
+    if (wasRunning) {
+      this.roundEvents.value = [
+        ...this.roundEvents.value,
+        { round: 0, maxRounds: this.config.value.maxRepairRounds, phase: 'cancelled', message: 'Cancelled by user.' },
+      ];
+    }
   }
 
   async acceptGhost(): Promise<boolean> {

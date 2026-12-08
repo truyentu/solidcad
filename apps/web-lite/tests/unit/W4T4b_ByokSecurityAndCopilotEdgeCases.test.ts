@@ -7,15 +7,17 @@ import http, { type IncomingHttpHeaders, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { TubeCadKernelModule } from '../../../../out/wasm-sdk/dist/tubecad_kernel';
-import { runBrowserClosedLoop } from '../../src/copilot/BrowserCopilotOrchestrator';
+import { runBrowserClosedLoop, shouldSkipHeavyHlrForScene } from '../../src/copilot/BrowserCopilotOrchestrator';
+import { CopilotController } from '../../src/copilot/CopilotController';
 import { probeByokProviderConnection } from '../../src/copilot/ByokConnectionProbe';
 import { validateProviderBaseUrl } from '../../src/copilot/ByokHttpTransport';
 import { redactApiKey } from '../../src/copilot/ByokKeyVault';
 import { AnthropicBrowserProvider, GeminiBrowserProvider, OpenAiCompatibleBrowserProvider } from '../../src/copilot/ByokProviders';
 import { buildCopilotLiveContext, buildCopilotTaskSpecFromContext, type CopilotContextSource } from '../../src/copilot/CopilotContextBuilder';
 import { MockDeterministicProvider } from '../../src/copilot/MockDeterministicProvider';
-import type { IKernelTransport, KernelBinaryAttachment, KernelRpcResponse } from '../../src/protocol/IKernelTransport';
+import { KernelTransportRouter, type IKernelTransport, type KernelBinaryAttachment, type KernelRpcResponse } from '../../src/protocol/IKernelTransport';
 import type { CadContextSnapshotJson } from '../../src/protocol/KernelTypes';
+import { WorkspaceStore } from '../../src/state/WorkspaceStore';
 import { formatSelfMeasureObservation, LIVE_SELF_MEASURE_BUTTONS } from '../../src/ui/CopilotSelfMeasurePanel';
 
 async function createWasmDirectTransport(): Promise<{ transport: IKernelTransport; destroy: () => void }> {
@@ -300,4 +302,83 @@ describe('W4-T4b: BYOK Security Hardening, URL Subpath Normalization, Context Cr
       destroy();
     }
   }, 60000);
+
+  it('skips slow O(N^2) TKHLR on heavy NURBS/Sub-D scenes (keeping fast 2x2 Ortho SoM) and records explicit cancel trace on cancelActiveRun()', async () => {
+    // 1. Unit contract for shouldSkipHeavyHlrForScene
+    const emptySnap: CadContextSnapshotJson = {
+      schemaVersion: '1', detailLevel: 'Standard',
+      globalAndScan: { scanLoaded: false, scanTriangleCount: 0 },
+      parametricDag: { rollbackIndex: -1, stateHash: 'h0', nodes: [], activeBodies: [] },
+      brepWingedGraph: {}, structuredDiagnostics: [],
+    };
+    const solidTx = { actor: 'AiCoPilot' as const, intentSummary: 'Solid', ops: [{ op: 'CreateFeatureOp', featureType: 'Extrude' }] };
+    const surfTx = { actor: 'AiCoPilot' as const, intentSummary: 'SubD', ops: [{ op: 'DomainOp', domainTypeId: 'surface.subd_primitive' }] };
+    expect(shouldSkipHeavyHlrForScene(emptySnap, solidTx, { prompt: 'bracket' })).toBe(false);
+    expect(shouldSkipHeavyHlrForScene(emptySnap, surfTx, { prompt: 'fairing' })).toBe(true);
+    // Explicit require_hidden_lines must NEVER skip TKHLR
+    expect(shouldSkipHeavyHlrForScene(emptySnap, surfTx, { prompt: 'cavity', require_hidden_lines: true })).toBe(false);
+    const heavySnap: CadContextSnapshotJson = {
+      ...emptySnap,
+      parametricDag: {
+        ...emptySnap.parametricDag,
+        nodes: [{ id: 1, type: 'SurfaceAutoQuadWrap', name: 'AutoQuadWrap', quadCount: 192 }],
+        activeBodies: [{ bodyHandle: 'B1', name: 'AutoQuadWrap', isTubeMember: false, isSurfaceShell: true, volumeMm3: 0, comMm: [0, 0, 0] }],
+      },
+    };
+    expect(shouldSkipHeavyHlrForScene(heavySnap, solidTx, { prompt: 'bracket' })).toBe(true);
+
+    // 2. Real WASM timing proof: commit 192q AutoQuadWrap NURBS dome FIRST, then run Sub-D Fairing + Thicken w/ Visual QA ON
+    const { transport, destroy } = await createWasmDirectTransport();
+    try {
+      const wrapResp = await transport.call<{ committed: boolean }>('workspace.stage_or_commit', {
+        stageMode: 'CommitUndoable',
+        skipVerify: true,
+        transaction: {
+          schemaVersion: 1,
+          actor: 'UserCard',
+          intentSummary: 'Seed 192q AutoQuadWrap NURBS',
+          ops: [{
+            op: 'WorkspaceDomainOp',
+            domainTypeId: 'surface.auto_quad_wrap',
+            name: 'AutoQuadWrap',
+            params: {
+              syntheticPreset: { kind: 'String', val: 'CurvedPatch' },
+              targetFaces: { kind: 'Integer', val: 180 },
+              pureQuad: { kind: 'Boolean', val: true },
+            },
+          }],
+        },
+      });
+      expect(wrapResp.result?.committed).toBe(true);
+
+      const events: string[] = [];
+      const out = await runBrowserClosedLoop(
+        transport,
+        new MockDeterministicProvider(),
+        { prompt: 'Create a Sub-D curved fairing bodywork panel with boundary creases and 2.5 mm inward diagnostic thicken' },
+        {
+          enableVisualQa: true,
+          stageGhost: true,
+          signal: new AbortController().signal,
+          onEvent: (ev) => events.push(ev.message),
+        }
+      );
+      expect(out.passed, `Failed on 192q NURBS workspace: ${JSON.stringify(out.verifyReport?.diagnostics ?? out.errorMessage)}`).toBe(true);
+      expect(out.vqaResult.passed).toBe(true);
+      expect((out.orthoPngBase64 ?? '').length).toBeGreaterThan(800);
+      expect(out.latencyMs).toBeLessThan(15000);
+      expect(events.some((m) => m.includes('TKHLR skipped for NURBS/Sub-D'))).toBe(true);
+
+      // 3. cancelActiveRun() must visibly append 'Cancelled by user.' to roundEvents & clear copilotBusy
+      const store = new WorkspaceStore(new KernelTransportRouter(transport));
+      const ctrl = new CopilotController(store);
+      const pending = ctrl.submitCtrlKPrompt('Create a Sub-D fairing');
+      ctrl.cancelActiveRun();
+      expect(store.copilotBusy.value).toBe(false);
+      expect(ctrl.roundEvents.value.some((e) => e.phase === 'cancelled' && e.message.includes('Cancelled by user'))).toBe(true);
+      await pending;
+    } finally {
+      destroy();
+    }
+  }, 45000);
 });

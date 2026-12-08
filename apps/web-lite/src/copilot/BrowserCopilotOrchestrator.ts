@@ -56,6 +56,36 @@ export function isReadonlySelfMeasureTool(toolName: string): boolean {
   return READONLY_SELF_MEASURE_TOOLS.has(toolName) || WEBLITE_EXTRA_SELF_MEASURE_TOOLS.has(toolName);
 }
 
+/**
+ * Avoids O(N^2) OCCT HLRBRep_Algo stalls on single-threaded WASM when the scene or candidate
+ * contains curved NURBS / Sub-D surfaces or >= 60 B-Rep faces, while preserving fast 2x2 Ortho SoM PNG.
+ * Never skips TKHLR when taskSpec.require_hidden_lines is explicitly requested.
+ */
+export function shouldSkipHeavyHlrForScene(
+  snapshot: CadContextSnapshotJson | null | undefined,
+  tx: CadTransactionJson | null | undefined,
+  taskSpec: CopilotTaskSpec
+): boolean {
+  if (taskSpec.require_hidden_lines) return false;
+  if (tx?.ops?.some((op) => {
+    const dom = String((op as Record<string, unknown>).domainTypeId ?? '');
+    const ft = String((op as Record<string, unknown>).featureType ?? '');
+    return dom.startsWith('surface.') || ft.startsWith('Surface') || ft.startsWith('SubD');
+  })) {
+    return true;
+  }
+  const dag = snapshot?.parametricDag;
+  if (dag?.activeBodies?.some((b) => b.isSurfaceShell)) return true;
+  if (dag?.nodes?.some((n) => n.type.startsWith('Surface') || (n.quadCount ?? 0) > 0)) return true;
+  const wing = snapshot?.brepWingedGraph ?? {};
+  let totalFaces = 0;
+  for (const ent of Object.values(wing)) {
+    totalFaces += ent.faceCount ?? 0;
+    if (totalFaces >= 60) return true;
+  }
+  return false;
+}
+
 function compileProposalPayload(
   kind: 'tubescript' | 'transaction',
   payload: string | CadTransactionJson,
@@ -228,10 +258,16 @@ export async function runBrowserClosedLoop(
         continue;
       }
 
-      emit?.({ round, maxRounds, phase: 'verifying', message: `Round ${round}/${maxRounds}: Running C++ VerifierLoop (BRepCheck + 5 DFM Oracles)...` });
       const singlePassVisual = enableVisualQa && compiledPairs.length === 1;
+      const skipHlrRound = singlePassVisual && compiledPairs.some((p) => shouldSkipHeavyHlrForScene(enrichedSnapshot, p.tx, taskSpec));
+      emit?.({
+        round, maxRounds, phase: 'verifying',
+        message: skipHlrRound
+          ? `Round ${round}/${maxRounds}: Running C++ VerifierLoop (fast Ortho SoM · TKHLR skipped for NURBS/Sub-D)...`
+          : `Round ${round}/${maxRounds}: Running C++ VerifierLoop (BRepCheck + 5 DFM Oracles)...`,
+      });
       const roundVerifyOpts: Record<string, unknown> = {
-        ...baseVerifyOpts, includeOrthoPngBase64: singlePassVisual, includeHlrSvg: singlePassVisual,
+        ...baseVerifyOpts, includeOrthoPngBase64: singlePassVisual, includeHlrSvg: singlePassVisual && !skipHlrRound,
         orthoImageSizePx, visualSensorsOnlyOnPha1Pass: true,
       };
 
@@ -267,17 +303,24 @@ export async function runBrowserClosedLoop(
 
       let visRep = winner.rep;
       if (enableVisualQa) {
-        if (!visRep.orthoPngBase64 || !visRep.hlrSvgContent) {
+        const winnerSkipHlr = shouldSkipHeavyHlrForScene(enrichedSnapshot, winner.tx, taskSpec);
+        if (!visRep.orthoPngBase64 || (!winnerSkipHlr && !visRep.hlrSvgContent)) {
           const visResp = await transport.call<VerifyReportJson>('sandbox.verify_candidate', {
             transaction: winner.tx as unknown as Record<string, unknown>,
-            verifyOptions: { ...baseVerifyOpts, includeOrthoPngBase64: true, includeHlrSvg: true, orthoImageSizePx, visualSensorsOnlyOnPha1Pass: true },
+            verifyOptions: { ...baseVerifyOpts, includeOrthoPngBase64: true, includeHlrSvg: !winnerSkipHlr, orthoImageSizePx, visualSensorsOnlyOnPha1Pass: true },
           });
           if (signal.aborted) return makeCancelled();
           if (visResp.result) { visRep = visResp.result; bestVerify = visRep; }
         }
-        emit?.({ round, maxRounds, phase: 'vqa', message: `Round ${round}/${maxRounds}: Running CADCodeVerify VQA (2×2 Ortho PNG + TKHLR SVG)...`, rewardTotal: visRep.rewardTotal, pha1Passed: true });
+        emit?.({
+          round, maxRounds, phase: 'vqa',
+          message: winnerSkipHlr
+            ? `Round ${round}/${maxRounds}: Running CADCodeVerify VQA (2×2 Ortho PNG · TKHLR skipped for NURBS/Sub-D)...`
+            : `Round ${round}/${maxRounds}: Running CADCodeVerify VQA (2×2 Ortho PNG + TKHLR SVG)...`,
+          rewardTotal: visRep.rewardTotal, pha1Passed: true,
+        });
 
-        const sensorVqa = evaluateSensorVqaInMemory(taskSpec, visRep);
+        const sensorVqa = evaluateSensorVqaInMemory(taskSpec, visRep, { skipHlrCheck: winnerSkipHlr });
         vqaResult = sensorVqa;
         if (sensorVqa.passed && enableVlmVisionQa && provider.supportsVision) {
           const vlmVqa = await provider.visualQaVerify(providerSpec, enrichedSnapshot, visRep, signal);

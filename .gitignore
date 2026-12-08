@@ -5,6 +5,8 @@ cmake-build-*/
 x64/
 Debug/
 Release/
+!/tools/release/
+!/docs/release/
 
 # IDE and editor files
 .vs/
